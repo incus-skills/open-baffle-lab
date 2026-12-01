@@ -8,7 +8,22 @@ The working driver set is:
 - **Midrange:** Eminence Beta-12LTA
 - **Treble:** Fostex FT17H horn tweeter
 
-This is the current system concept, not a completed design. The physical relationship between the drivers, baffle topology, dimensions, crossover points and electrical networks remain open.
+This is the current system concept, not a completed design. The initial physical arrangement is one continuous baffle carrying all three drivers. Baffle dimensions, outline, driver coordinates, crossover points and electrical networks remain open.
+
+## Initial physical model
+
+The first complete-system model will use a single continuous baffle as the common reference plane for all three drivers.
+
+The initial bass cases are:
+
+1. **Flat open baffle:** Alpha-15A mounted directly to the continuous baffle, with its rear radiation unobstructed apart from the baffle itself.
+2. **Slot-loaded bass variant:** Alpha-15A loading modified by a slot/cavity arrangement while retaining the continuous-baffle mounting concept. The exact topology and geometry are not yet selected; model it as a distinct case only after its physical surfaces and openings are explicitly defined.
+
+The first case establishes the reference. The second tests whether slot loading produces a useful change in low-frequency response, excursion, impedance and the transition to the Beta-12LTA without unacceptable resonances or radiation changes.
+
+Separate baffles and an Alpha-15A H-frame are deferred alternative implementations. They should be assessed after the continuous-baffle reference is understood, rather than mixed into the first geometry definition.
+
+See [Initial model baseline](initial-model-baseline.md) for the comparison structure and unresolved parameters.
 
 ## Development stages
 
@@ -30,14 +45,15 @@ The longer-term direction is independent amplification and active crossover for 
 
 ## Integration questions
 
-- What are the measured on- and off-axis acoustic responses of each driver in the intended mounting geometry?
+- What are the measured or defensible on- and off-axis acoustic responses of each driver in the intended mounting geometry?
 - What are their complex impedance curves?
 - Where do directivity and acoustic output permit useful overlap?
 - What are the acoustic-centre offsets and required delay/polarity relationships?
 - What excursion, thermal and power limits apply in the intended bands?
-- How does the baffle alter front/rear radiation and edge diffraction?
-- Does the proposed physical layout permit the desired vertical and horizontal polar response?
+- How does the continuous baffle alter front/rear radiation and edge diffraction?
+- Does slot loading change the Alpha-15A response or introduce resonances that constrain the bass/midrange handoff?
+- Does the physical layout permit the desired vertical and horizontal polar response?
 
 ## Design status
 
-No crossover frequency, filter alignment, component value, polarity, delay or final baffle geometry is established here. Treat historical values in working notes as hypotheses until their derivation and applicability are checked.
+The continuous-baffle arrangement is selected as the initial modelling baseline, not as a final construction decision. No baffle dimensions, driver coordinates, slot geometry, crossover frequency, filter alignment, component value, polarity or delay is established here. Treat historical values in working notes as hypotheses until their derivation and applicability are checked.
