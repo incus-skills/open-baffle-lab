@@ -87,3 +87,12 @@ A plotted on-axis magnitude response alone is not sufficient to establish the mo
 ## Scope boundary
 
 The first objective is to obtain a traceable, internally consistent model of the continuous-baffle three-way system. The model should reveal which questions can be answered with the selected tools and which require measurements or a more capable solver. It is not a requirement to settle the final bass loading, crossover or physical construction in this first pass.
+
+
+## Historical slot-loading note: input discrepancy
+
+The inherited [H-frame and slot-loading note](../h-frame_vs_slot-loading.md) proposes a front slot area of roughly 150–225 cm², described as one-quarter to one-third of the Alpha-15A's Sd, and refers to approximately 5 mm linear Xmax. The repository's current [Alpha-15A parameter note](../eminence_alpha-15a_TS.md) lists Sd = 856 cm² and one-way Xmax = 3.8 mm.
+
+Those inputs do not agree. In particular, 150–225 cm² is approximately 17.5–26.3% of 856 cm², not one-third; 200 cm² is approximately 23.4%. The inherited slot-area rule therefore cannot be adopted as a design target without resolving the source data and re-deriving the geometry. This is a source-consistency warning, not a replacement slot-area recommendation.
+
+The Alpha-15A parameter note itself combines manufacturer specifications and independent measurements; record the exact parameter source and measurement conditions when preparing the model. Do not treat the nominal data table as a substitute for checking the manufacturer datasheet or measuring the actual driver.
