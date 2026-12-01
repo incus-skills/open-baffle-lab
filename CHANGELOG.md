@@ -14,3 +14,5 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Flagged the mismatch between historical Alpha-15A slot-loading calculations (Sd ≈ 600 cm², Xmax ≈ 5 mm) and the repository parameter note (Sd = 856 cm², Xmax = 3.8 mm); historical slot-area recommendations are not accepted as model inputs.
 - Added a documentation-based ElectroacouPy BEM suitability assessment and explicit validation gates for open-baffle two-sided radiation, finite-thickness edges, phase-coherent multi-driver summation and slot/cavity coupling.
 - Recorded Martin J. King's 20 in × 38 in Alpha-15A open-baffle geometry as a published reference case, explicitly not as the selected three-way dimensions or driver layout.
+- Added `docs/interface-contracts-and-subsidiarity.md` to preserve the provisional cross-terrain methodological finding, relational acoustic interface abstraction, subsidiarity of compensation and TLR/RSR questions.
+- Updated `PROJECT-STATE.md`, `PROGRESS.md` and README navigation to make the new synthesis and re-entry point discoverable.

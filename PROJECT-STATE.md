@@ -64,6 +64,20 @@ These functions must not silently collapse into one another. A descriptive recor
 
 The OE is not the repository. A Git repository may preserve and expose artifacts and references, but it is only one representation of parts of the wider ecology.
 
+### Cross-terrain methodology and interface investigation
+
+A comparison with an orthogonal MFHIS-aligned LLM pipeline terrain has exposed a useful methodological result: a common observational discipline can make different terrains tractable to a broadly similar compartmentalisation strategy without implying that they share an underlying architecture. The compartments remain provisional observational distinctions and must remain open to challenge by observations from either terrain.
+
+For the loudspeaker terrain, the current acoustic objective is to reproduce as much as practicable of the human audible range (approximately 20 Hz–20 kHz), including relevant harmonic and overtone content, with a supertweeter included. The number of drivers is not predetermined. The Alpha-15A / Beta-12LTA / FT17H set is an initial experimental projection, not the identity of the investigation.
+
+A useful general interface statement is: **the two sources must combine to provide continuous, coherent acoustic reproduction across their shared operating region.** This describes required interface behaviour without prescribing passive crossover, active crossover, DSP, physical geometry or another implementation.
+
+The interface is relational and bidirectional. Its actual state and the parameterisation required to realise a contract depend on both participating sources and their arrangement. A contract may remain invariant at one level of abstraction while its parameterisation changes when either source or the arrangement changes.
+
+A provisional principle of **subsidiarity of compensation** has also emerged: seek to satisfy requirements at the earliest appropriate level of physical and architectural organisation, so subsequent levels address only residual conditions that cannot adequately be resolved upstream. This suggests investigating driver capability, orientation, spacing, baffle geometry and acoustic loading before assigning every mismatch to electrical compensation. It is an allocation principle, not an absolute preference for physical over electrical intervention; trade-offs and recursive interactions remain open.
+
+See [Interface contracts, cross-terrain observation and subsidiarity](docs/interface-contracts-and-subsidiarity.md) for the fuller provisional synthesis and open questions.
+
 ### Initial investigation principles
 
 - Observation precedes interpretation.
@@ -89,7 +103,7 @@ The initial experimental component set is a three-way system:
 | Midrange | Eminence Beta-12LTA | Midrange |
 | Treble | Fostex FT17H | Horn tweeter |
 
-This component set is an initial means of investigating the ecology and establishing the modelling, measurement and reconstruction process. It is not the identity of the project or a predetermined production configuration. Alternative components may produce other projections while preserving, revising or replacing relevant relationships and contracts.
+This component set is an initial means of investigating the ecology and establishing the modelling, measurement and reconstruction process. It is not the identity of the project or a predetermined production configuration. The wider objective does not prescribe three drivers; alternative components and driver counts may produce other projections while preserving, revising or replacing relevant relationships and contracts. The Beta-12LTA's unavailability is a perturbation to this initial projection and its dependencies, not by itself a refutation of the wider objective.
 
 ### Initial physical arrangement
 
@@ -149,7 +163,8 @@ No simulation pipeline or model has yet been declared validated by this reposito
 - Clarify the role and reconstructive requirements of documentation within the OE.
 - Continue the baffle geometry, dipole-response and driver-integration investigations without prematurely fixing dimensions or crossover targets.
 - Inventory and migrate the existing research corpus with provenance.
-- Characterise the Beta-12LTA/FT17H transition before deciding whether an alternative tweeter is needed.
+- Clarify the system-level acoustic objective and the behaviour required at driver interfaces before treating the initial three-way component set as fixed.
+- Examine the Beta-12LTA's role and dependencies as a concrete perturbation of the initial projection; do not select a replacement solely by nominal frequency range.
 - Establish a reproducible continuous-baffle reference model.
 - Define the Alpha-15A slot-loading variant sufficiently to model it as a controlled comparison.
 - Establish candidate dimensions and driver coordinates without assuming them from inherited simplified estimates.
@@ -170,12 +185,9 @@ No repository structure, component schema, configuration model, document templat
 
 ## Resume point
 
-Continue developing the two separate questions:
+Continue investigating the relationship between the MFHIS observational discipline and the role of documentation within the OE, keeping them distinct and open to challenge. The cross-terrain comparison and the provisional acoustic interface/subsidiarity findings are now recorded in [the interface and subsidiarity note](docs/interface-contracts-and-subsidiarity.md); do not treat its compartments or propositions as settled definitions.
 
-1. What is the MFHIS investigation framework that allows open-baffle-lab to be investigated as a recursive design ecology?
-2. What is the role of documentation within the observational ecology (OE) that supports that investigation?
-
-Keep the OE, traversal discipline and documentation discipline connected but distinct. Investigate what must be observed and what must remain reconstructable before deciding how the repository should represent it. Do not prematurely turn the framework into a filing system.
+For the loudspeaker terrain, next clarify the system-level acoustic objective and interface behaviour before deciding the driver count or selecting a replacement for the unavailable Beta-12LTA. Keep the original three-way arrangement as a historical and modelling reference. Then examine which capabilities, interface parameterisations and compensation responsibilities change under alternative configurations.
 
 ### Engineering model re-entry
 

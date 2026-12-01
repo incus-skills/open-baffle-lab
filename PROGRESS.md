@@ -193,3 +193,33 @@ Define candidate continuous-baffle dimensions and driver coordinates, then speci
 
 - Martin J. King's revised Part 1 paper documents a 20 in × 38 in baffle with the Alpha-15A centre 10 in above the bottom edge and a Fostex FE103E at 32 in, offset 2 in from centre.
 - Recorded this as a reproducible reference geometry only. It is a two-way FE103E/Alpha-15A design and is not adopted as the three-way layout; the Beta-12LTA and FT17H require a new driver-position study.
+
+## 2026-12-01 — Cross-terrain methodology and acoustic interface synthesis
+
+### Work undertaken
+
+- Recorded the comparison between the loudspeaker investigation and an orthogonal MFHIS-aligned LLM pipeline terrain in `docs/interface-contracts-and-subsidiarity.md`.
+- Captured the commonality as a shared observational methodology and provisional compartmentalisation strategy, not as evidence that the terrains share an underlying architecture.
+- Recorded the relational and bidirectional character of acoustic interfaces, the distinction between a high-level contract and its changing interface state and parameterisation, and the provisional principle of subsidiarity of compensation.
+- Added the current implications for investigating TLR and RSR without treating them as settled definitions.
+
+### Findings and boundaries
+
+- The general interface statement is: **the two sources must combine to provide continuous, coherent acoustic reproduction across their shared operating region.** It is independent of a particular passive or active crossover implementation.
+- The interface depends on both participating sources and their arrangement. A contract may remain invariant at one abstraction level while the parameterisation changes as either side changes.
+- Subsidiarity of compensation proposes addressing requirements at the earliest appropriate physical or architectural level, leaving subsequent levels to handle residual conditions. It is an allocation principle, not an absolute rule that physical intervention is always preferable to electrical compensation.
+- The full-range objective (approximately 20 Hz–20 kHz, including relevant harmonic/overtone content and a supertweeter) does not prescribe a fixed driver count. A wide useful midrange bandwidth is a hypothesis to investigate, not an adopted selection rule.
+- The cross-terrain compartmentalisation remains provisional and challengeable. No MFHIS definition, repository taxonomy or mandatory workflow was established.
+- No driver, crossover, baffle, geometry, electrical parameter or physical implementation was selected or changed. No measurement or simulation result is claimed.
+
+### State changes
+
+- Updated `PROJECT-STATE.md` to preserve the cross-terrain methodological finding and current loudspeaker re-entry point.
+- Added the synthesis note and linked it from the project state and README.
+- Updated this chronological trace and the changelog.
+
+### Resume from
+
+Clarify the system-level acoustic objective and the behaviour required at driver interfaces before fixing the driver count or selecting a replacement for the unavailable Beta-12LTA. Examine the original three-way arrangement as a historical and modelling reference, then investigate which node capabilities, interface parameterisations and compensation responsibilities change under alternative configurations.
+
+For engineering model work, retain the separate re-entry through [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md) and [issue #1](https://github.com/incus-skills/open-baffle-lab/issues/1).
