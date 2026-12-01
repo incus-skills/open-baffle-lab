@@ -75,3 +75,9 @@ Define candidate continuous-baffle dimensions and driver coordinates, then speci
 - The historical slot-loading note bases its Alpha-15A slot-area rule on Sd ≈ 600 cm² and Xmax ≈ 5 mm.
 - The repository's Alpha-15A parameter note lists Sd = 856 cm² and one-way Xmax = 3.8 mm.
 - The historical 150–225 cm² slot-area range therefore does not represent one-quarter to one-third of the listed Sd. It is flagged in the model-baseline document and must not be reused without source reconciliation.
+
+### Modelling tool review
+
+- Reviewed the published ElectroacouPy handbook. Its LEM/BEM split, exterior-radiation focus, diffraction evaluation, multi-radiator surface grouping and polar/pressure-field outputs make it a plausible candidate for the flat-baffle model.
+- The handbook does not establish correct two-sided open-baffle diaphragm radiation or coupled slot/cavity behaviour for this project. Structural analysis and acoustic interfaces between domains are documented limitations.
+- Added a validation-gate assessment. No software was installed and no simulation was run.
