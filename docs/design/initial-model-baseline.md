@@ -101,3 +101,12 @@ The Alpha-15A parameter note itself combines manufacturer specifications and ind
 ## Candidate solver assessment
 
 See [ElectroacouPy BEM suitability assessment](../research/modelling/electroacoupy-bem-assessment.md). The published documentation makes it a promising candidate for exterior radiation and diffraction, but open-baffle two-sided diaphragm radiation, finite-thickness edge representation, phase-consistent multi-driver summation and slot/cavity coupling still require explicit validation.
+
+
+## Published geometry reference for a first candidate
+
+Martin J. King's [Designing a Passive Two Way Open Baffle Speaker System, Part 1](https://www.quarter-wave.com/OBs/OB_Design_Part_1.pdf) documents an Alpha-15A reference design on a **20 in × 38 in** baffle. In that two-way example, the Alpha-15A centre is 10 in above the bottom edge; the Fostex FE103E centre is 32 in above the bottom edge and 2 in off the baffle centreline. The article's stated revision is 5 October 2022.
+
+This is a useful published geometry to reproduce as a reference case or starting point for a parameter sweep, not a design prescription for this three-way system. The FE103E is not the Beta-12LTA, and the addition of the FT17H changes the upper driver layout, spacing, edge relationships and polar integration. Do not copy the two-way driver coordinates as the final three-way arrangement.
+
+The same article explicitly treats the driver, finite baffle, floor reflection and crossover as a combined system, and cautions against relying on a baffle response curve without complex system summation. Its calculations and results are specific to its own geometry, drivers, listening axis and assumptions.
