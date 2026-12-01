@@ -1,0 +1,89 @@
+# Initial continuous-baffle model baseline
+
+## Purpose
+
+Define a controlled starting point for the first complete-system acoustic model. This is a modelling baseline, not a construction drawing or a final design decision.
+
+## Reference system
+
+All three drivers are mounted on one continuous baffle:
+
+| Band | Driver | Initial mounting |
+|---|---|---|
+| Bass | Eminence Alpha-15A | Open-baffle mounting at a lower position to be defined |
+| Midrange | Eminence Beta-12LTA | Same continuous baffle; coordinates to be defined |
+| Treble | Fostex FT17H | Same continuous baffle; coordinates and orientation to be defined |
+
+The initial model should preserve a common baffle geometry and driver coordinate system. Driver positions should be parameters, not hard-coded assumptions buried in a CAD model.
+
+## Bass geometry cases
+
+### Case A — Flat open-baffle reference
+
+Mount the Alpha-15A directly to the continuous baffle. The rear of the driver is open; there is no slot, channel or cavity added around the bass driver beyond the finite baffle itself.
+
+This is the reference against which any bass-loading modification is compared.
+
+### Case B — Slot-loaded bass variant
+
+Retain the continuous baffle carrying all three drivers, but introduce a defined slot-loading structure associated with the Alpha-15A.
+
+The topology is deliberately left open at this stage. Before modelling, specify:
+- whether the slot is in front of, behind, or around the driver;
+- whether the arrangement is front-only slot loading or constrains both front and rear radiation;
+- slot width, length, depth and cross-section;
+- cavity volume and boundaries;
+- opening/termination geometry;
+- driver orientation and position relative to the slot;
+- intended radiation path and which surfaces are rigid.
+
+Do not transfer numerical dimensions or performance claims from the historical H-frame/SLOB note without checking its sources and the exact geometry. In particular, do not assume that slot loading changes far-field dipole roll-off in the same way as it changes the driver's acoustic loading.
+
+### Deferred Case C — Alpha-15A H-frame
+
+An H-frame around the Alpha-15A is a separate alternative implementation to revisit after the continuous-baffle reference and slot-loaded variant have been defined. Do not combine it with Case B by default or import its cavity resonance/crossover assumptions into the initial model.
+
+### Deferred Case D — Separate baffles
+
+Mounting the bass, midrange and/or tweeter on separate baffles is another later implementation branch. It changes relative geometry, edge diffraction, acoustic-centre relationships and potentially room interaction; it is not the first reference case.
+
+## Modelling sequence
+
+1. **Geometry sanity check:** establish the continuous baffle outline, thickness, material assumptions, driver cut-outs, coordinates and orientations.
+2. **Driver source models:** collect defensible complex impedance and acoustic source data for each driver. Keep manufacturer data, independent measurements and model-derived data distinguishable.
+3. **Single-driver baffle runs:** evaluate each driver in the shared geometry separately to understand its contribution and identify numerical/model limitations.
+4. **Complex acoustic combination:** combine driver responses only after their coordinate systems, phase references, acoustic centres and normalisation are consistent.
+5. **Crossover exploration:** apply candidate electrical transfer functions and assess the resulting complex acoustic sum. Do not choose passive component values from nominal impedance alone.
+6. **Bass comparison:** repeat the Alpha-15A analysis for the explicitly defined slot-loaded geometry. Compare response, phase, impedance, excursion, slot/cavity modes and radiation pattern against Case A.
+7. **Sensitivity and validation:** vary key dimensions and compare model outputs with an appropriate measurement or independently established reference.
+
+## Required outputs
+
+For each case, retain:
+- source geometry and parameter values;
+- driver data source, revision and measurement conditions;
+- solver and version;
+- mesh settings and convergence evidence;
+- boundary conditions and radiation formulation;
+- complex pressure over frequency and angle;
+- front/rear and horizontal/vertical polar results;
+- phase and group delay where meaningful;
+- electrical impedance and excursion where modelled;
+- limitations, unresolved assumptions and validation status.
+
+A plotted on-axis magnitude response alone is not sufficient to establish the model's adequacy for crossover or dipole integration.
+
+## Parameters not yet selected
+
+- Baffle width, height, outline and thickness.
+- Baffle material and structural properties.
+- Driver cut-out dimensions, coordinates, orientation and mounting details.
+- Listening-axis reference and intended listening distance.
+- Floor, wall and rear-clearance conditions for any room-related model.
+- Slot-loading topology and all slot/cavity dimensions.
+- Crossover frequencies, filter alignments, polarity and delay.
+- Whether the first model includes the passive electrical networks or initially treats each driver as an acoustic source.
+
+## Scope boundary
+
+The first objective is to obtain a traceable, internally consistent model of the continuous-baffle three-way system. The model should reveal which questions can be answered with the selected tools and which require measurements or a more capable solver. It is not a requirement to settle the final bass loading, crossover or physical construction in this first pass.
