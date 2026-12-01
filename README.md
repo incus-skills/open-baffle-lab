@@ -24,11 +24,12 @@ These are design intentions, not validated configurations. In particular, the T-
 
 Start with:
 
-1. [AGENTS.md](AGENTS.md) — working conventions for contributors and AI agents.
+1. [AGENTS.md](AGENTS.md) — working conventions for contributors and AI agents, including the adopted diagram policy.
 2. [PROJECT-STATE.md](PROJECT-STATE.md) — current project state, knowns and uncertainties.
 3. [PROGRESS.md](PROGRESS.md) — chronological continuity trace and next entry point.
 4. [docs/design/three-way-open-baffle.md](docs/design/three-way-open-baffle.md) — system concept and development stages.
 5. [docs/design/baffle-geometry.md](docs/design/baffle-geometry.md) — baffle geometry rationale and open questions.
+6. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 

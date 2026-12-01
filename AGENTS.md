@@ -25,6 +25,20 @@ The progress trace is an entry point, not an authority that overrides source doc
 - When correcting inherited material, explain what changed and why. Preserve useful historical reasoning rather than silently erasing it.
 - Separate a proposed design direction from an accepted project decision. Record decisions with scope, rationale, alternatives and conditions for revisiting them.
 
+## Diagram policy
+
+This repository adopts the [Diagram Policy, revision 2.2](https://github.com/incus-skills/skills-development/blob/29d23a136cc238362bd0951d33917c4b3f7a11fd/diagram-policy/POLICY.md) as the normative authoring and validation policy for diagrams created or maintained in this repository.
+
+- The cited policy revision is the adopted baseline. A later upstream revision does not become binding here automatically; review and record an intentional adoption update.
+- The companion [diagram-policy skill](https://github.com/incus-skills/skills-development/blob/5c1bb4516c5c02997dc13545bf6b36aadc9fcde1/diagram-policy/SKILL.md) provides operational guidance for applying the policy. The policy remains the authority if the skill and policy differ.
+- Use Mermaid as the canonical diagram source. Treat rendered images as derived artefacts, not independent sources of truth.
+- Choose notation according to the semantics being represented; do not force process, lifecycle and architecture into one diagram when separate views are clearer.
+- Preserve ambiguity and uncertainty in the source material. Syntax validity is not semantic validation.
+- Where a diagram makes a substantive structural claim, retain an independently stated intended-structure reference and report semantic validation separately from syntax/render validation.
+- If a policy conflict or an unresolved question of applicability affects the requested diagram work, identify the conflict and its impact, record it, and pause the affected operation pending an authorised resolution. Do not silently choose the more convenient interpretation.
+
+This adoption governs repository diagrams. It does not make diagrams authoritative over source evidence, measurements, design decisions or the project state.
+
 ## Changes
 
 - Prefer focused, reviewable changes.
