@@ -33,7 +33,9 @@ This file is a chronological navigation and continuity record. It is not a subst
 
 ### Resume from
 
-GitHub issue: baffle geometry and dipole-response investigation (see repository issue tracker).
+- [#1 — Investigate baffle geometry and dipole response](https://github.com/incus-skills/open-baffle-lab/issues/1)
+- [#2 — Inventory and migrate the existing research corpus](https://github.com/incus-skills/open-baffle-lab/issues/2)
+- [#3 — Characterise Beta-12LTA to FT17H integration](https://github.com/incus-skills/open-baffle-lab/issues/3)
 
 ### Relevant documents
 
