@@ -129,3 +129,25 @@ Ribbon diaphragm work originated as contingency research prompted by the anticip
 ### Resume from
 
 Continue investigating the two questions separately: the MFHIS framework for recursive ecological investigation, and the role of documentation within the OE. Establish observational discipline and reconstructive requirements before deriving repository representation.
+
+## 2026-12-01 — Resource index and diagram-policy adoption
+
+### Work undertaken
+
+- Reworked the existing `docs/resources.md` into a structured external-resource index, preserving its listed destinations while correcting Markdown, grouping references by purpose and adding provenance and executable-download cautions.
+- Added the resource index to the README navigation.
+- Adopted Diagram Policy revision 2.2 for diagrams authored or maintained in this repository, with the exact upstream policy and companion skill revisions pinned in `AGENTS.md`.
+- Clarified that the policy governs diagram authoring and validation; it does not make diagrams authoritative over evidence or design decisions.
+
+### Findings and boundaries
+
+- Resource destinations were retained from the existing notes; their current availability, integrity, version and technical suitability were not independently verified during this change.
+- The zero-byte file `docs/research/alternative-tweeter/gyroid-ribbon-press.md` remains untouched. Its intended content cannot be recovered from the repository state inspected here, so no replacement text was invented.
+- No third-party downloads were added to the repository.
+- No engineering conclusions, design parameters or system decisions were changed.
+
+### Resume from
+
+- Review the resource links and establish source/version records for any references used in active investigations.
+- Recover or recreate the intended content for `gyroid-ribbon-press.md` from the original source material.
+- Apply the adopted diagram policy when the first substantive project diagrams are authored.
