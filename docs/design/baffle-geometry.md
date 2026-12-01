@@ -6,6 +6,18 @@ The project treats baffle geometry as part of the acoustic system, not merely a 
 
 This document is an investigation record, not an accepted geometry specification. The simplified claims in the earlier note should not be used directly to select a crossover order or baffle dimensions.
 
+## Initial modelling arrangement
+
+The first complete-system model will place the Alpha-15A, Beta-12LTA and FT17H on **one continuous baffle**. This is the reference arrangement for the initial model; it does not imply that dimensions, outline or driver positions have been selected.
+
+The first bass comparison will retain that common baffle arrangement and compare:
+1. a flat open-baffle Alpha-15A mounting; and
+2. a slot-loaded Alpha-15A variant, once the slot/cavity surfaces and openings are explicitly defined.
+
+Separate baffles and an Alpha-15A H-frame are deferred alternative implementations. They should remain separate comparison branches and should not be allowed to change the definition of the initial continuous-baffle reference.
+
+The slot-loaded variant is not yet a fully specified SLOB, ripole, U-frame or other topology. Historical notes use these terms for different arrangements and make quantitative claims that require source checking and geometry-specific validation. The intended topology must be drawn and dimensioned before its model can be interpreted.
+
 ## Physical starting point
 
 An open-baffle driver radiates toward both sides. At low frequencies, the front and rear contributions can partially cancel because they travel around the baffle and arrive with frequency- and direction-dependent phase differences. The resulting response depends on more than a single width: outline, driver position, observation angle, finite baffle dimensions, folds or cavities, nearby boundaries and the radiator's own directivity all matter.
@@ -16,7 +28,7 @@ A characteristic frequency such as
 f_c \sim \frac{c}{2W}
 \]
 
-can be a useful scale estimate when (W) is a relevant effective path dimension and the geometry/definition is stated. It is not, by itself, a universal sharp cutoff, a complete transfer function, or proof of a fixed peak and null at specified multiples of that frequency.
+can be a useful scale estimate when W is a relevant effective path dimension and the geometry/definition is stated. It is not, by itself, a universal sharp cutoff, a complete transfer function, or proof of a fixed peak and null at specified multiples of that frequency.
 
 The phrase “dipole roll-off” also needs a defined reference region and geometry. The asymptotic low-frequency behaviour of a finite dipole and the detailed transition region should not be conflated.
 
@@ -24,11 +36,11 @@ The phrase “dipole roll-off” also needs a defined reference region and geome
 
 The inherited note makes the following proposals or claims:
 
-1. An 18-inch baffle implies a characteristic frequency near 375 Hz using (c/(2W)).
+1. An 18-inch baffle implies a characteristic frequency near 375 Hz using c/(2W).
 2. The Alpha-15A may be crossed to the Beta-12LTA around 200 Hz with the baffle contributing part of the low-pass behaviour.
 3. A tapered baffle may give each driver a different effective baffle width.
 4. Asymmetric driver placement may spread or alter response features.
-5. Folded, stepped, U-frame or H-frame arrangements may alter effective path length and low-frequency behaviour.
+5. Folded, stepped, U-frame or H-frame geometries may alter effective path length and low-frequency behaviour.
 6. The Beta-12LTA's cone directivity may contribute useful high-frequency attenuation near its transition to the FT17H.
 7. Baffle edge diffraction and driver directivity may affect the upper-band integration.
 
@@ -48,9 +60,10 @@ Likewise, a baffle feature cannot be assumed to “do phase work” in a way tha
 - Outline: rectangular, tapered, curved or asymmetric.
 - Driver coordinates and offsets from edges.
 - Driver orientation and spacing.
-- Flat baffle versus U-frame, H-frame, folded or stepped forms.
+- Flat baffle versus a clearly defined slot-loaded bass geometry.
 - Baffle thickness, edge treatment and structural compliance.
 - Front/rear clearance and room/floor proximity.
+- For slot loading: slot location, width, length, depth, cross-section, termination/opening geometry and driver-to-slot relationship.
 
 Change one variable at a time for initial comparisons, then examine interactions where they are likely to matter.
 
@@ -64,16 +77,18 @@ At minimum, compare:
 - Frequency and angular location of cancellation features.
 - Phase and group delay where relevant.
 - Driver excursion and electrical loading when coupled to the acoustic design.
+- Slot/cavity resonances, air velocity and compression where applicable.
 - Sensitivity to geometry and measurement/model assumptions.
 
 ## Open questions
 
-- Is the intended system one continuous baffle or multiple physically separate baffles?
-- What are the initial candidate dimensions and driver coordinates?
-- Which geometry is the relevant (W) for each proposed characteristic-frequency estimate?
-- Which modelling method can represent the actual two-sided radiators, finite baffle thickness and edge diffraction?
+- What initial baffle width, height, outline and thickness should be tested?
+- What are the driver coordinates and orientations on the continuous baffle?
+- Which geometry is the relevant W for each proposed characteristic-frequency estimate?
+- What exact slot-loading topology is intended for the comparison, and what are its surfaces, openings and dimensions?
+- Which modelling method can represent the actual two-sided radiators, finite baffle thickness, edge diffraction and slot/cavity behaviour?
 - What measurement setup will be used to validate the model?
 
 ## Related work
 
-See the repository issue tracker for the baffle geometry and dipole-response investigation. Historical notes and source references should be migrated with their provenance before being treated as project evidence.
+See [issue #1](https://github.com/incus-skills/open-baffle-lab/issues/1) for the baffle geometry and dipole-response investigation, and [the initial model baseline](initial-model-baseline.md) for the first comparison structure.

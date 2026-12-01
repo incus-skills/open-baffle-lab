@@ -9,3 +9,8 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded ribbon-tweeter fabrication as a contingency research branch originating from the anticipated Beta-12LTA/FT17H integration challenge; broader parametric motor work remains exploratory.
 - Structured `docs/resources.md` as an external-resource index with provenance, verification and redistribution cautions; linked it from the README.
 - Adopted the pinned Diagram Policy revision 2.2 for repository diagrams in `AGENTS.md`.
+- Selected one continuous baffle carrying all three drivers as the initial modelling arrangement; documented flat-baffle and slot-loaded bass comparison cases, with separate baffles and an Alpha-15A H-frame deferred.
+- Added `docs/design/initial-model-baseline.md` to define the first modelling sequence, required outputs and unresolved parameters.
+- Flagged the mismatch between historical Alpha-15A slot-loading calculations (Sd ≈ 600 cm², Xmax ≈ 5 mm) and the repository parameter note (Sd = 856 cm², Xmax = 3.8 mm); historical slot-area recommendations are not accepted as model inputs.
+- Added a documentation-based ElectroacouPy BEM suitability assessment and explicit validation gates for open-baffle two-sided radiation, finite-thickness edges, phase-coherent multi-driver summation and slot/cavity coupling.
+- Recorded Martin J. King's 20 in × 38 in Alpha-15A open-baffle geometry as a published reference case, explicitly not as the selected three-way dimensions or driver layout.
