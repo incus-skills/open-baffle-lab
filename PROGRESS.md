@@ -69,3 +69,9 @@ This file is a chronological navigation and continuity record. It is not a subst
 ### Resume from
 
 Define candidate continuous-baffle dimensions and driver coordinates, then specify the slot-loading topology sufficiently to create a second geometry. Verify solver capability before interpreting results.
+
+### Source-data discrepancy found
+
+- The historical slot-loading note bases its Alpha-15A slot-area rule on Sd ≈ 600 cm² and Xmax ≈ 5 mm.
+- The repository's Alpha-15A parameter note lists Sd = 856 cm² and one-way Xmax = 3.8 mm.
+- The historical 150–225 cm² slot-area range therefore does not represent one-quarter to one-third of the listed Sd. It is flagged in the model-baseline document and must not be reused without source reconciliation.
