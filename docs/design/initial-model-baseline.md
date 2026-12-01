@@ -96,3 +96,8 @@ The inherited [H-frame and slot-loading note](../h-frame_vs_slot-loading.md) pro
 Those inputs do not agree. In particular, 150–225 cm² is approximately 17.5–26.3% of 856 cm², not one-third; 200 cm² is approximately 23.4%. The inherited slot-area rule therefore cannot be adopted as a design target without resolving the source data and re-deriving the geometry. This is a source-consistency warning, not a replacement slot-area recommendation.
 
 The Alpha-15A parameter note itself combines manufacturer specifications and independent measurements; record the exact parameter source and measurement conditions when preparing the model. Do not treat the nominal data table as a substitute for checking the manufacturer datasheet or measuring the actual driver.
+
+
+## Candidate solver assessment
+
+See [ElectroacouPy BEM suitability assessment](../research/modelling/electroacoupy-bem-assessment.md). The published documentation makes it a promising candidate for exterior radiation and diffraction, but open-baffle two-sided diaphragm radiation, finite-thickness edge representation, phase-consistent multi-driver summation and slot/cavity coupling still require explicit validation.
