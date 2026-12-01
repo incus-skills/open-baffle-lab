@@ -1,7 +1,7 @@
 # Research corpus inventory
 
 _Last inspected: 2026-12-01_  
-_Repository revision inspected: `b875e21fa2754a75dca0f34186738efb80305cb1` (main)_
+_Repository revision inspected: `fc1ca72ee2cb08727c7756339932ee9f0b9189b9` (main)_
 
 ## Scope and limitations
 
@@ -48,9 +48,9 @@ The inventory records repository presence and apparent subject matter. It does n
 | `docs/eminence_beta-12lta_TS.md` | Beta-12LTA T/S parameter notes |
 | `docs/phase-plug.md` | Phase-plug and dust-cap modification discussion |
 | `docs/rear-driver-mounting.md` | Rear-mounting discussion |
-| `docs/research/treatments` | Damar/whizzer treatment discussion; filename has no extension |
+| `docs/research/treatments/EnABL_mod.md` | EnABL treatment notes; contains process descriptions and claims requiring provenance/technical review |\n| `docs/research/treatments/whizzer-doping.md` | Damar treatment discussion for the Beta-12LTA whizzer; claims and suggested procedure require source verification |
 | `docs/research/alternative-tweeter/ribbon-tweeter-rationale.md` | Scope and rationale for the alternative-tweeter contingency |
-| `docs/research/alternative-tweeter/gyroid-ribbon-press.md` | Present as a zero-byte file; no text content |
+| `docs/research/alternative-tweeter/gyroid-ribbon-press.md` | Ribbon diaphragm pressing and die concept; substantial AI-assisted discussion includes quantitative claims that are not independently validated in the note |
 | `docs/research/alternative-tweeter/gyroid-ribbon-press.png` | Image associated by filename with the ribbon-press investigation |
 | `docs/research/alternative-tweeter/parametric-ribbon-motor.md` | Exploratory parametric ribbon-motor concept |
 
@@ -63,7 +63,7 @@ The inventory records repository presence and apparent subject matter. It does n
 ## Relationships and review flags
 
 1. **Two baffle-geometry documents are present.** `docs/baffle-geometry.md` preserves the inherited working note. `docs/design/baffle-geometry.md` is the more cautious investigation record. They should not be silently merged or treated as equivalent: the former contains specific claims about fixed dipole peaks/nulls and automatic crossover-slope contribution that the latter explicitly leaves unvalidated.
-2. **The ribbon-press Markdown file is empty.** The PNG exists, but it does not recover the missing written rationale, dimensions, process or test observations. No replacement text has been inferred.
+2. **The ribbon-press note is now populated.** Its contents describe a proposed silicone/PETG embossing arrangement and patterned diaphragm concepts. Quantitative assertions about isotropy, resonance, stress, mass and forming pressure are not accompanied by adequate traceable evidence in the note; treat them as hypotheses, not established material or acoustic properties.
 3. **Some notes are conversational in form and have no explicit provenance record.** This applies in particular to the treatment, phase-plug and rear-mounting discussions. They should be treated as historical working material, not as validated technical references.
 4. **The parametric ribbon-motor note contains quantitative design assertions without traceable supporting references in the note itself.** Keep it exploratory until the underlying claims are sourced or tested.
 5. **The treatment note is named `treatments` without a file extension.** Confirm the intended filename and provenance before renaming it.
@@ -129,4 +129,4 @@ The current `docs/resources.md` index carries forward several external destinati
 
 ## Completion status
 
-**Preliminary repository inventory only.** The completion condition in [issue #2](https://github.com/incus-skills/open-baffle-lab/issues/2) is not yet met because the original local corpus has not been directly inspected and the missing/empty items have not been reconciled with their source files.
+**Preliminary repository inventory only.** The user-reported missing text notes are now present in the repository, but the original local directory has not been directly inspected and the remaining PDFs, software and archived assets have not been reconciled. The completion condition in [issue #2](https://github.com/incus-skills/open-baffle-lab/issues/2) is therefore not yet met.
