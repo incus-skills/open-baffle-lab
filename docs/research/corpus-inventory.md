@@ -108,7 +108,7 @@ These are third-party or manufacturer documents. Prefer stable source links and 
 - `resources/VituixCAD_Measurement_REW.pdf`
 - `resources/VituixCAD_Measurement_SoundEasy.pdf`
 - `resources/OBL-15.html` and associated archived assets
-- `resources/hornresp_setup.exe` and other installers/binaries
+- Other installers and binaries reported in the local inventory
 
 The current `docs/resources.md` index carries forward several external destinations, but a link is not a substitute for identifying the exact version previously used. Verify publisher, integrity, current distribution and redistribution terms before downloading, running or committing software.
 
@@ -121,7 +121,7 @@ The current `docs/resources.md` index carries forward several external destinati
 ## Next reconciliation steps
 
 1. Compare this repository inventory with the original local directory while that directory is available.
-2. Recover the missing note contents, especially `gyroid-ribbon-press.md`, `EnABL_mod.md` and `whizzer-doping.md), preserving original wording before any editorial review.
+2. Recover the missing note contents, especially `gyroid-ribbon-press.md`, `EnABL_mod.md` and `whizzer-doping.md`, preserving original wording before any editorial review.
 3. Decide whether the conversational notes are to be retained as historical records, rewritten as sourced investigations, or both (with clear lineage).
 4. Add bibliographic records for datasheets and publications; do not commit third-party files until redistribution rights are known.
 5. Record software names, exact versions, source URLs and integrity information for tools that are actually used.
