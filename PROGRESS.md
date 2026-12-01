@@ -43,3 +43,29 @@ This file is a chronological navigation and continuity record. It is not a subst
 - `PROJECT-STATE.md`
 - `docs/design/three-way-open-baffle.md`
 - `docs/design/baffle-geometry.md`
+
+
+## 2026-12-01 — Initial continuous-baffle modelling baseline
+
+### New project definition
+
+- The initial complete-system model uses one continuous baffle carrying the Alpha-15A, Beta-12LTA and FT17H.
+- The first bass comparison is a flat open-baffle Alpha-15A against a slot-loaded bass variant integrated with the continuous-baffle arrangement.
+- The slot-loading topology and geometry remain undefined; no SLOB/ripole/U-frame/H-frame assumptions or dimensions are imported by default.
+- Separate baffles and an Alpha-15A H-frame are deferred alternative implementations.
+
+### Work undertaken
+
+- Updated the project-state and three-way system documents to reflect the selected modelling baseline.
+- Added a model-baseline document defining comparison cases, modelling sequence, required outputs and unresolved parameters.
+- Reframed issue #1 around the continuous-baffle reference and controlled bass-loading comparison.
+
+### Boundaries
+
+- No dimensions, driver coordinates, slot geometry, crossover targets or component values have been selected.
+- The historical H-frame/SLOB and T-Bass notes remain research material; their quantitative claims require source and model review before use.
+- No simulation or measurement has yet been performed.
+
+### Resume from
+
+Define candidate continuous-baffle dimensions and driver coordinates, then specify the slot-loading topology sufficiently to create a second geometry. Verify solver capability before interpreting results.
