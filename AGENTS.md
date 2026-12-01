@@ -1,0 +1,57 @@
+# Working conventions
+
+These conventions apply to human contributors and AI agents working in this repository.
+
+## Ingress
+
+Before substantive work:
+
+1. Read `PROJECT-STATE.md`.
+2. Read the latest entry in `PROGRESS.md`.
+3. Inspect the issues and documents relevant to the task.
+4. Check the current Git state and recent history when repository access permits.
+5. Establish which statements are source data, measurements, calculations, model outputs, hypotheses, decisions or open questions.
+
+The progress trace is an entry point, not an authority that overrides source documents, issue history or Git history.
+
+## Evidence and reasoning
+
+- Preserve provenance: identify the source, revision/date where available, measurement conditions and assumptions.
+- Distinguish manufacturer specifications from independent measurements. Do not silently combine different revisions or measurement conditions.
+- Label calculations with equations, inputs, units and assumptions.
+- Identify the model and its limitations when recording simulation results.
+- Do not present a hypothesis, AI-generated suggestion or plausible engineering interpretation as a validated result.
+- Preserve uncertainty. In particular, an absence of evidence is not evidence that an effect is absent.
+- When correcting inherited material, explain what changed and why. Preserve useful historical reasoning rather than silently erasing it.
+- Separate a proposed design direction from an accepted project decision. Record decisions with scope, rationale, alternatives and conditions for revisiting them.
+
+## Changes
+
+- Prefer focused, reviewable changes.
+- Do not reorganise or rewrite the existing research corpus wholesale as an initialisation exercise.
+- Do not add installers, executables, copied websites or third-party reference documents without considering provenance, licensing and redistribution.
+- Prefer bibliographic records and source links where redistribution is not clearly permitted.
+- Keep generated simulation output distinct from inputs, scripts and measured data.
+- Record enough information to reproduce a calculation or experiment.
+
+## Issues and continuity
+
+- Use GitHub issues for investigations, questions, defects and bounded work.
+- An issue should state the question or objective, why it matters, known context, evidence needed and a useful completion condition. Do not force a premature answer.
+- Link relevant issues from technical documents and progress entries.
+- Update `PROJECT-STATE.md` when the current understanding, decisions or active work materially changes.
+- Append to `PROGRESS.md` at the end of a meaningful work unit. Record findings, changes, unresolved questions and a concrete resume point.
+- Keep `CHANGELOG.md` for durable changes to repository contents or project artefacts, not as a duplicate session diary.
+
+## Engineering caution
+
+- Check electrical and acoustic assumptions before deriving component values or design constraints.
+- Treat driver impedance as frequency-dependent unless a stated approximation is being used.
+- Do not assume a baffle characteristic frequency is a sharp cutoff or a complete description of the angular and frequency-dependent radiation.
+- Do not assume that a mechanical/acoustic slope can be substituted directly for an electrical filter order without examining complex acoustic transfer functions, phase, directivity and driver integration.
+- Verify amplifier output topology and grounding before proposing shared connections between amplifier channels.
+- Treat safety, power handling, excursion and thermal limits as engineering constraints, not informal caveats.
+
+## Communication
+
+Be explicit about what was inspected and what was not. If a local file, measurement, repository state or external source is inaccessible, say so rather than implying it was reviewed.
