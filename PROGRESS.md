@@ -1,0 +1,43 @@
+# Project progress trace
+
+This file is a chronological navigation and continuity record. It is not a substitute for technical documents, issue history or Git history. Append new entries; do not rewrite earlier entries to make the history appear more conclusive.
+
+## 2026-12-01 — Repository initialisation
+
+### Work undertaken
+
+- Established the `incus-skills/open-baffle-lab` repository.
+- Added the initial project overview and continuity conventions.
+- Recorded the three-way driver concept and staged amplification direction.
+- Preserved the origin and scope of the ribbon-tweeter contingency investigation.
+
+### Findings and boundaries
+
+- The local working directory reported by the user, `/var/tmp/open-baffle-lab`, was not mounted or accessible in this session. Its contents have therefore not been migrated or independently inventoried.
+- The supplied baffle-geometry note contains a mixture of physical principles, simplified estimates, attributed claims and design recommendations. These need to be separated and tested before they become design constraints.
+- The actual physical baffle arrangement and driver layout remain unspecified.
+
+### State changes
+
+- Repository continuity files and initial design-context documents created.
+- No acoustic, electrical or mechanical design parameters accepted or changed.
+- No simulation or measurement result claimed.
+
+### Outstanding work
+
+- Inventory and migrate the user's existing notes and reference material.
+- Review the dipole response and finite-baffle claims in the inherited baffle note.
+- Establish whether the drivers share one baffle or occupy separate baffles.
+- Define candidate geometry and measurement/simulation conditions.
+- Characterise the Beta-12LTA/FT17H transition before deciding whether an alternative tweeter is needed.
+
+### Resume from
+
+GitHub issue: baffle geometry and dipole-response investigation (see repository issue tracker).
+
+### Relevant documents
+
+- `AGENTS.md`
+- `PROJECT-STATE.md`
+- `docs/design/three-way-open-baffle.md`
+- `docs/design/baffle-geometry.md`
