@@ -81,3 +81,8 @@ Define candidate continuous-baffle dimensions and driver coordinates, then speci
 - Reviewed the published ElectroacouPy handbook. Its LEM/BEM split, exterior-radiation focus, diffraction evaluation, multi-radiator surface grouping and polar/pressure-field outputs make it a plausible candidate for the flat-baffle model.
 - The handbook does not establish correct two-sided open-baffle diaphragm radiation or coupled slot/cavity behaviour for this project. Structural analysis and acoustic interfaces between domains are documented limitations.
 - Added a validation-gate assessment. No software was installed and no simulation was run.
+
+### Published geometry reference located
+
+- Martin J. King's revised Part 1 paper documents a 20 in × 38 in baffle with the Alpha-15A centre 10 in above the bottom edge and a Fostex FE103E at 32 in, offset 2 in from centre.
+- Recorded this as a reproducible reference geometry only. It is a two-way FE103E/Alpha-15A design and is not adopted as the three-way layout; the Beta-12LTA and FT17H require a new driver-position study.
