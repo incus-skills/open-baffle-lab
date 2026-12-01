@@ -43,3 +43,89 @@ This file is a chronological navigation and continuity record. It is not a subst
 - `PROJECT-STATE.md`
 - `docs/design/three-way-open-baffle.md`
 - `docs/design/baffle-geometry.md`
+
+
+## 2026-12-01 — MFHIS investigation framework and OE documentation orientation
+
+### Framework questions kept distinct
+
+The investigation now explicitly separates two questions:
+
+1. What is the MFHIS investigation framework that allows `open-baffle-lab` to be investigated as a recursive design ecology?
+2. What is the role of documentation within the observational ecology (OE) that supports that investigation?
+
+They are connected but must not be collapsed. Neither question currently authorises a repository structure, schemas, templates or fixed document taxonomy. Earlier proposed layers and record types remain provisional interpretations, not established architecture.
+
+### Object of investigation
+
+The object is the evolving ecology of possible open-baffle loudspeaker configurations, the conditions under which they become viable, and the relationships through which they are constituted—not a particular loudspeaker.
+
+Distinguish:
+- **Investigation ecology:** evolving field of components, contextual affordances, roles, interfaces, contracts, environment, design parameters, evidence, constraints, uncertainty and possibilities.
+- **Design projection:** bounded, provisional reconstruction of that field at a particular time, from a particular observer position and evidential basis.
+- **Physical implementation:** material configuration selected from a projection for construction, evaluation or use.
+
+An implementation does not define the ecology. Its measured and practical behaviour supplies further observations and can perturb subsequent investigation.
+
+### Ecological state space and traversal
+
+The domains above are observational distinctions, not fixed subsystems or mandatory document categories. Component affordances acquire design significance contextually through role, interfaces, other components, environment and configuration requirements; suitability is relational rather than an isolated component property.
+
+The initial MFHIS reconstruction gait is:
+
+1. Observer Position
+2. Observation
+3. Distinction
+4. Relation
+5. Gradient
+6. Topology
+7. Pressure
+8. Reconstruction
+9. Reorientation
+
+This is an investigative discipline, not a project-management sequence or monotonic lifecycle. Traversal may revisit and challenge earlier distinctions and relationships.
+
+Perturbations—such as component discontinuation, alternative drivers, changed room/placement, new measurements, revised acoustic targets or manufacturing constraints—are instruments for exposing dependencies and possibilities. Reconstruction should trace which relationships remain stable, which contracts require reconsideration, and what new configurations become viable.
+
+### Documentation within the OE
+
+Documentation's primary purpose is **reconstructive sufficiency**: preserve enough provenance, distinctions, relationships and traversal lineage to support future re-entry, inspection and challenge.
+
+It should preserve conditions of observation, epistemic status, provenance, materially consequential assumptions, relationships, alternatives, unresolved questions and decision rationale. It should not impose acceptance of prior conclusions.
+
+Provisionally distinguish:
+- **Descriptive** records: what was observed or exists.
+- **Analytical** records: how observations and relationships were interpreted.
+- **Normative** records: conditions explicitly adopted as requirements or contracts.
+
+These functions must not silently collapse. A descriptive record does not become a requirement merely by being documented; an analytical conclusion is not automatically validated; a proposed contract is not an established constraint. Normative authority comes from explicit decision and supporting basis, not document existence.
+
+The OE is not the repository. A Git repository is one possible means of preserving and exposing artifacts and references, and is only a partial representation of the wider ecology.
+
+### Initial investigation principles
+
+- Observation precedes interpretation; distinction precedes classification.
+- Relationships are primary investigative objects; affordances are contextual.
+- Perturbation exposes dependencies and possibilities.
+- Projections remain provisional.
+- Lineage and uncertainty remain visible and reconstructable.
+- Documentation supports re-entry rather than enforcing prior conclusions.
+- Implementation returns observations to the ecology.
+- Do not accept. Do not reject. Reconstruct.
+
+### Application to current research
+
+The Alpha-15A/Beta-12LTA/FT17H set is an initial experimental component set for establishing the investigation and modelling process, not the identity of the project or a predetermined production configuration.
+
+Ribbon diaphragm work originated as contingency research prompted by the anticipated Beta-12LTA/FT17H integration challenge. Its subsequent expansion toward a parameterised transducer motor for microphones, headphones and tweeters is exploratory scope expansion, not an adopted open-baffle requirement. Preserve this lineage without treating the extension as settled project scope.
+
+### State changes and boundaries
+
+- Updated `PROJECT-STATE.md` to record this framework-level orientation and current resume point.
+- No repository structure, schema, template, component model or fixed record taxonomy was selected.
+- No engineering geometry, crossover, component choice or physical implementation decision was changed.
+- No simulation or measurement result is claimed.
+
+### Resume from
+
+Continue investigating the two questions separately: the MFHIS framework for recursive ecological investigation, and the role of documentation within the OE. Establish observational discipline and reconstructive requirements before deriving repository representation.
