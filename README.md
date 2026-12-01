@@ -1,0 +1,51 @@
+# Open Baffle Lab
+
+An engineering workspace for the design, modelling, measurement and fabrication of an open-baffle loudspeaker system.
+
+The project brings together driver characterisation, baffle geometry, electroacoustic modelling, acoustic simulation, crossover development and prototype evaluation. It also preserves the reasoning and provenance behind design decisions so that work can be continued across sessions and by different contributors or AI agents.
+
+## Current system concept
+
+The initial system concept is a three-way open-baffle loudspeaker using:
+
+- **Bass:** Eminence Alpha-15A
+- **Midrange:** Eminence Beta-12LTA
+- **Treble:** Fostex FT17H horn tweeter
+
+The intended development is staged:
+
+1. A passive three-way system driven by an EL34 push-pull amplifier.
+2. A hybrid arrangement in which the Alpha-15A receives a dedicated T-Bass/network and TPA3255 amplifier, while the EL34 continues to drive the midrange and tweeter.
+3. A fully active system with independently amplified drivers and an active crossover, potentially DSP-based.
+
+These are design intentions, not validated configurations. In particular, the T-Bass topology, electrical loading, crossover alignments, amplifier interfaces and acoustic integration remain subjects for engineering work.
+
+## How to navigate the project
+
+Start with:
+
+1. [AGENTS.md](AGENTS.md) — working conventions for contributors and AI agents.
+2. [PROJECT-STATE.md](PROJECT-STATE.md) — current project state, knowns and uncertainties.
+3. [PROGRESS.md](PROGRESS.md) — chronological continuity trace and next entry point.
+4. [docs/design/three-way-open-baffle.md](docs/design/three-way-open-baffle.md) — system concept and development stages.
+5. [docs/design/baffle-geometry.md](docs/design/baffle-geometry.md) — baffle geometry rationale and open questions.
+
+The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
+
+## Evidence and design status
+
+The project distinguishes:
+
+- **Source data:** manufacturer documentation, published measurements and other traceable references.
+- **Measured:** results obtained from an identified physical measurement setup.
+- **Calculated:** results derived from stated inputs and assumptions.
+- **Modelled:** outputs from a specified simulation or model.
+- **Hypothesis:** a proposed explanation or design expectation awaiting verification.
+- **Decision:** an explicitly adopted project choice, with scope and rationale.
+- **Open question:** an unresolved matter that may affect the design.
+
+A calculation or simulation is not automatically a measurement, and a plausible design recommendation is not an accepted project decision.
+
+## Contributing
+
+Before changing technical conclusions, read [AGENTS.md](AGENTS.md) and the relevant source documents. Preserve earlier reasoning where it remains useful, identify corrections explicitly, and record unresolved issues rather than silently converting uncertainty into certainty.
