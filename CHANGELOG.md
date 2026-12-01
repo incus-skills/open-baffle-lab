@@ -10,3 +10,4 @@ Durable changes to project artefacts and technical state. Session-by-session act
 
 - Selected one continuous baffle carrying all three drivers as the initial modelling arrangement; documented flat-baffle and slot-loaded bass comparison cases, with separate baffles and an Alpha-15A H-frame deferred.
 - Added `docs/design/initial-model-baseline.md` to define the first modelling sequence, required outputs and unresolved parameters.
+- Flagged the mismatch between historical Alpha-15A slot-loading calculations (Sd ≈ 600 cm², Xmax ≈ 5 mm) and the repository parameter note (Sd = 856 cm², Xmax = 3.8 mm); historical slot-area recommendations are not accepted as model inputs.
