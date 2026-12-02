@@ -676,3 +676,25 @@ The sampled field shows weak sensitivity to this one mesh-resolution change for 
 ### Resume from
 
 Treat the two-resolution result as sensitivity evidence, not convergence. Consider whether a third mesh resolution or deliberately paired front/rear diaphragm triangulation would add materially useful evidence before moving toward broader finite-baffle frequency/angle behaviour. Keep the physical Alpha-15A electromechanical model, room/floor, slot loading, crossover and design optimisation outside this gate.
+
+
+## 2026-12-02 — OB-1 third mesh-resolution sensitivity prepared
+
+### Observation prompting the next gate
+
+The merged two-resolution comparison showed a maximum sampled complex-field difference of approximately 0.1623% between the 25 mm and 20 mm fixtures. This is weak sensitivity evidence for one interval, but it does not show how the observed change behaves under a further refinement. The 20 mm mesh also has 520 front-diaphragm and 522 rear-diaphragm triangles, so its two source surfaces are not exactly count-matched.
+
+### Work prepared
+
+- Added a third geometry fixture with a 16 mm target mesh size, retaining the 25 mm and 20 mm cases.
+- Extended the hosted workflow to audit topology/normals, import the BEM source spaces and execute the same 200 Hz prescribed-velocity pressure solve on the third mesh.
+- Added comparisons from 25 mm to 16 mm and from 20 mm to 16 mm, with the same controlled geometry, source, medium, solver settings and observation points.
+- Kept the comparison threshold-free and retained the triangle-count/triangulation caveat.
+
+### Evidence boundary
+
+The third resolution is intended to reveal whether the observed sampled-field change reduces, remains similar or increases over the next refinement interval. It cannot by itself establish asymptotic convergence, a discretisation-error bound, absolute acoustic accuracy or finite-edge model validity. The 16 mm value is a test resolution only.
+
+### Resume from
+
+Run the hosted workflow and inspect the third geometry audit, BEM import, both source-solve GMRES statuses, complex pressure outputs and the two mesh comparisons. Compare the adjacent 25-to-20 and 20-to-16 changes without imposing a threshold or presuming a convergence rate. Retain all front/rear mesh correspondence caveats. Do not expand to driver electromechanics, room/floor, slot loading or crossover until the result has been interpreted.
