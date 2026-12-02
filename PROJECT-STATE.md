@@ -335,3 +335,12 @@ For this reflection-symmetric geometry/source/free-field configuration, mirrored
 The analytical basis and proposed quantities are recorded in [OB-1 calibration observables](docs/design/ob-1-calibration-observables.md). The proposed observation domain is recorded separately in [OB-1 observation domain](docs/design/ob-1-observation-domain.md). Both distinguish existing fixture behaviour from proposed calibration conditions.
 
 Issue [#29](https://github.com/incus-skills/open-baffle-lab/issues/29) tracks the next bounded investigation: implement a frequency sweep, introduce a candidate 10% baffle-height reduction (965.2 mm to 868.68 mm) while holding the other physical inputs fixed, and establish numerical variation separately for reference and perturbed geometries. This candidate is an investigative probe, not a design selection. The 50–500 Hz band, 1/12-octave initial grid and 3:1 numerical-discrimination criterion remain proposed, not accepted calibration thresholds. No acoustic calibration pass or geometry-effect conclusion has yet been established.
+
+
+## Active OB-1 frequency-domain solver-tolerance sensitivity gate
+
+PR [#33](https://github.com/incus-skills/open-baffle-lab/pull/33) adds a full-frequency solver-tolerance comparison to the existing OB-1 frequency-domain workflow. Each geometry is generated once; its exact MSH file is then reused for both requested tolerances (1e-5 and 1e-6). The pressure runner records a SHA-256 digest of the mesh, and the new comparator requires identical mesh content, geometry, physical groups, frequency grid, source, medium and observation coordinates before comparing results.
+
+The comparison retains every frequency/angle complex difference for total front pressure, rear pressure and individual face contributions. Its primary total-front-field difference uses the same global maximum baseline front-pressure normalisation as the geometry comparison, with per-frequency and per-angle summaries. All source solves must report GMRES info == 0. The tolerance experiment is performed separately for the 965.2 mm reference and 868.68 mm reduced-height fixture.
+
+The implementation and documentation are in PR #33. A hosted run for the updated workflow has not yet been observed; no tolerance-sensitivity result is available. The 1e-5 versus 1e-6 comparison remains an investigative contrast, not an accepted tolerance or numerical pass threshold. This gate concerns iterative solver sensitivity on fixed meshes only; mesh-resolution variation must still be assessed separately for each geometry.
