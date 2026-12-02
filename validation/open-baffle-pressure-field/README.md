@@ -95,3 +95,21 @@ The workflow independently audits the finer mesh for closed two-manifold topolog
 `compare_meshes.py` checks the two geometry audits, physical groups, source-space convention, solver convergence status (`info == 0` for both source solves in each run), and equality of the controlled conditions. It reports absolute and relative complex-field differences for total pressure and each face contribution, along with changes in the antisymmetry residual. It does not impose a numerical difference threshold.
 
 A two-resolution comparison is sensitivity evidence only. It does not establish an asymptotic convergence rate, bound discretisation error, validate the finite-baffle model against an analytical or measured reference, or establish absolute acoustic accuracy. A further mesh resolution and an appropriate reference would be needed for stronger claims.
+
+
+### Observed two-resolution result — workflow #39
+
+The hosted mesh-sensitivity run completed successfully in [workflow #39](https://github.com/incus-skills/open-baffle-lab/actions/runs/46829797546). Both meshes passed the closed two-manifold and consistent-orientation audits. Both imported through ElectroAcouPy 2025.7.1 / Bempp-cl 0.4.2 with the same five physical groups and front/rear source-normal convention. Both source solves at the requested GMRES tolerance of 1e-5 returned info == 0.
+
+| Fixture target | Triangles | Unique edges | Open / non-manifold / inconsistently oriented edges |
+|---|---:|---:|---:|
+| 25 mm baseline | 4,368 | 6,552 | 0 / 0 / 0 |
+| 20 mm comparison | 6,586 | 9,879 | 0 / 0 / 0 |
+
+The finer mesh increased the triangle count by approximately 50.8%. Its imported physical-group counts were 2,472 front-baffle, 2,472 rear-baffle, 520 front-diaphragm, 522 rear-diaphragm and 600 perimeter triangles. The baseline counts were 1,596, 1,596, 348, 348 and 480 respectively. The two finer diaphragm faces therefore have slightly different triangulation counts (520 versus 522), although their computed mesh areas agree to the reported precision and the normal audit retains exact opposite global-Z orientation. This is retained as a discretisation detail, not silently treated as a perfectly paired face mesh.
+
+Both meshes required 23 GMRES iterations for each source solve. The baseline final callback residuals were approximately 7.60e-6 and 7.65e-6; the finer-mesh values were approximately 6.62e-6 and 6.67e-6. These are Bempp IterationCounter callback values, not independently normalised residuals. All four solves reported info == 0.
+
+Across the five mirrored observation pairs, the maximum relative complex-field difference across total pressure and individual face contributions was approximately 1.623e-3 (0.1623%), and the maximum absolute complex-field difference was approximately 0.03414 Pa. For total front-side pressure, the finer mesh produced magnitude increases of approximately 0.158–0.162% and phase changes of approximately −0.0063° to −0.0162° across 0–80°. The maximum reflection-antisymmetry residual decreased from approximately 2.14e-7 to 8.15e-8; source-summation discrepancy was zero in both runs.
+
+This is a small observed change for this specific two-resolution, one-frequency, prescribed-velocity case. It is not a pass against a numerical threshold, proof of convergence, an error bound or absolute acoustic validation. The finer mesh's front/rear diaphragm triangle-count mismatch also means the two source surfaces are not identically triangulated. A third resolution and/or a deliberately paired front/rear surface mesh would provide additional evidence, but neither is assumed to be required or sufficient in advance.
