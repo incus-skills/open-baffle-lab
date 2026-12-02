@@ -39,6 +39,39 @@ The default radius is 50 mm, observation radius 150 mm, and target mesh size app
 
 This closed-radiator case does not validate the open-baffle two-sided source convention, finite-edge diffraction or the complete loudspeaker model. Those remain separate questions.
 
+### PS-1 observed mesh sensitivity
+
+The four-resolution workflow series has now executed successfully. Geometry,
+medium, prescribed velocity, frequencies, observation points and solver
+tolerance were held fixed while the target mesh size changed:
+
+| Target size | Triangles | Maximum complex error, 200–1200 Hz |
+|---|---:|---:|
+| 12.5 mm | 534 | 0.889–1.139% |
+| 8.333 mm | 1,142 | 0.413–0.530% |
+| 6.25 mm | 2,106 | 0.223–0.287% |
+| 5 mm | 3,154 | 0.149–0.191% |
+
+The maximum complex error decreases at every tested frequency and every
+refinement step. The observed interval-wise error-scaling exponents are
+approximately 1.82–2.13, consistent with a roughly second-order trend over
+these meshes. This is an empirical description of this sequence, not proof
+that an asymptotic regime has been reached.
+
+At the finest mesh, the BEM magnitude remains slightly below the analytical
+magnitude (approximately 0.13–0.19%); phase disagreement is small. The
+relative pressure spread among the three orthogonal field points is
+approximately 0.0003–0.0018%. These observations support rotational
+consistency and a small, steadily reducing discretization error for this
+closed-sphere case.
+
+PS-1 is therefore sufficiently characterised to proceed to the next bounded
+solver question, OB-1, without treating the sphere result as universal solver
+acceptance. Preserve the residual magnitude bias and the tested frequency,
+geometry, mesh and solver range as limitations. OB-1 must independently test
+the two-sided diaphragm convention, finite baffle boundary and edge radiation;
+PS-1 does not validate those capabilities.
+
 ## Case OB-1 — finite rectangular open-baffle dipole
 
 ### Geometry projection

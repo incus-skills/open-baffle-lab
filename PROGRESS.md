@@ -429,3 +429,39 @@ Run the PR workflow and inspect the image build and unchanged smoke test. Treat 
 - Updated the environment documentation to distinguish Gmsh's headless packaging from ElectroacouPy's Tk import-time requirement.
 - Hosted workflow run 16 passed the image build, primary imports, Gmsh MSH 2.2 mesh generation/readback, environment manifest capture and artifact upload.
 - This is an environment smoke-test result only. No BEM solve, solver calibration or acoustic validation is claimed.
+
+
+## 2026-12-02 — PS-1 mesh refinement completed; OB-1 re-entry
+
+### Work undertaken
+
+- Merged PR #10, extending PS-1 to coarse (12.5 mm), medium (8.333 mm) and fine (6.25 mm) target mesh sizes.
+- Inspected successful workflow run [#4](https://github.com/incus-skills/open-baffle-lab/actions/runs/46804921448) and its retained artifact.
+- Merged PR #11, adding the very-fine 5 mm mesh.
+- Inspected successful workflow run [#6](https://github.com/incus-skills/open-baffle-lab/actions/runs/46805523381) and its retained artifact.
+- Recorded the four-resolution results and interpretation in [the solver-validation case](docs/design/solver-validation-case.md), proposed in PR #12.
+
+### Observations
+
+| Target size | Triangles | Maximum complex error, 200–1200 Hz |
+|---|---:|---:|
+| 12.5 mm | 534 | 0.889–1.139% |
+| 8.333 mm | 1,142 | 0.413–0.530% |
+| 6.25 mm | 2,106 | 0.223–0.287% |
+| 5 mm | 3,154 | 0.149–0.191% |
+
+- Error decreased at every frequency and every refinement step.
+- Interval-wise observed error-scaling exponents were approximately 1.82–2.13. This is consistent with a roughly second-order trend over the tested meshes, but does not establish asymptotic convergence.
+- At 5 mm, BEM magnitude remains approximately 0.13–0.19% below the analytical value; phase error is small.
+- Three-point spherical symmetry spread at 5 mm is approximately 0.0003–0.0018%.
+- The result supports progression to the finite-dipole case within a bounded validation sequence. It does not validate front/rear diaphragm sign, finite-edge diffraction, the Alpha-15A electromechanical model or the complete loudspeaker.
+
+### Boundaries
+
+- No numerical pass threshold was preselected or introduced.
+- No physical baffle thickness, material, final dimensions or driver construction decision has been made.
+- The four-mesh trend is evidence of mesh sensitivity reduction, not a universal solver certification.
+
+### Resume from
+
+Proceed to OB-1 in [the bounded solver-validation case](docs/design/solver-validation-case.md): establish a finite rectangular baffle and two-sided diaphragm mesh with separately identifiable physical surface groups; audit face normals and the global-velocity-to-normal-sign mapping before interpreting any acoustic result. Any trial thickness or geometric clearance is a mesh/API fixture only, not a design selection. Keep the free-field, rigid-baffle, single-source scope and retain complex pressure and mesh-refinement evidence. Do not add Alpha-15A electromechanics, crossover, room/floor, slot loading or the full three-way system at this stage.
