@@ -14,6 +14,7 @@ RUN apt-get update \
        libgomp1 \
        libsm6 \
        libxext6 \
+       libxcursor1 \
        libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
