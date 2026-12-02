@@ -32,3 +32,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Corrected the no-X Gmsh pin after the first hosted build showed that the previously selected 25 November snapshot was no longer listed; updated to the 2 December snapshot.
 - The next hosted smoke test showed that Gmsh's no-X package was loading, but importing ElectroacouPy failed because its top-level initialisation imports `tkinter` and the image lacked `libtk8.6.so`. This is an ElectroacouPy import-time dependency, not a Gmsh dependency.
 - Restored Debian's minimal `libtk8.6` runtime package to satisfy that import path and its apt-managed shared-library dependencies. The Gmsh no-X wheel remains in use; no display server, OpenGL stack or FLTK runtime is intentionally added.
+
+
+## 2026-12-02 — OB-1 geometry fixture
+
+- Added an executable finite-baffle mesh/API fixture with distinct front/rear diaphragm and stationary baffle physical groups, perimeter and aperture-wall closure.
+- Added a generated-mesh normal-sign audit for common global diaphragm motion. The fixture is explicitly not an acoustic validation or a selected construction geometry.
