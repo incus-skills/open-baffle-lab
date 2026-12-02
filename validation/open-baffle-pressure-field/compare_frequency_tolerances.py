@@ -47,6 +47,11 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--baseline-dir", type=Path, required=True)
     parser.add_argument("--comparison-dir", type=Path, required=True)
+    parser.add_argument(
+        "--normalization-reference-dir",
+        type=Path,
+        help="Optional common reference pressure sweep used to set the global normalization scale",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
 
@@ -105,8 +110,39 @@ def main() -> None:
     tight = index_rows(tighter_rows, "tighter-tolerance")
     require(base.keys() == tight.keys(), "Frequency/angle sample coordinates differ")
 
-    reference_scale = max(abs(as_complex(row["front_pressure_pa"])) for row in baseline_rows)
-    require(np.isfinite(reference_scale) and reference_scale > 0.0, "Invalid global baseline pressure scale")
+    normalization_reference = (
+        load_result(args.normalization_reference_dir)
+        if args.normalization_reference_dir is not None
+        else baseline
+    )
+    if args.normalization_reference_dir is not None:
+        require(
+            normalization_reference["solver"]["frequencies_hz"] == baseline["solver"]["frequencies_hz"],
+            "Normalization reference frequency grid differs",
+        )
+        require(
+            normalization_reference["evaluation"]["observation_points_m"] == baseline["evaluation"]["observation_points_m"],
+            "Normalization reference observation coordinates differ",
+        )
+        require(
+            normalization_reference["evaluation"]["polar_angles_deg_from_positive_z"]
+            == baseline["evaluation"]["polar_angles_deg_from_positive_z"],
+            "Normalization reference observation angles differ",
+        )
+        for section, key, label in (
+            ("solver", "sound_speed_m_s", "sound speed"),
+            ("solver", "density_kg_m3", "density"),
+            ("convention", "global_diaphragm_velocity_direction", "source direction"),
+            ("convention", "global_diaphragm_velocity_m_s", "source velocity"),
+        ):
+            require(
+                normalization_reference[section][key] == baseline[section][key],
+                f"Normalization reference {label} differs",
+            )
+
+    normalization_rows = normalization_reference["evaluation"]["front_rear_symmetry_diagnostics"]
+    reference_scale = max(abs(as_complex(row["front_pressure_pa"])) for row in normalization_rows)
+    require(np.isfinite(reference_scale) and reference_scale > 0.0, "Invalid global reference pressure scale")
 
     complex_fields = (
         "front_pressure_pa",
@@ -188,8 +224,13 @@ def main() -> None:
             "density_kg_m3": baseline["solver"]["density_kg_m3"],
         },
         "normalization": {
-            "baseline_global_maximum_front_pressure_pa": float(reference_scale),
-            "definition": "absolute complex pressure difference divided by the baseline global maximum |P_front| over all sampled frequencies and angles",
+            "reference_global_maximum_front_pressure_pa": float(reference_scale),
+            "reference_geometry": {
+                "baffle_width_m": normalization_reference["geometry"]["baffle_width_m"],
+                "baffle_height_m": normalization_reference["geometry"]["baffle_height_m"],
+            },
+            "reference_mesh_sha256": normalization_reference["mesh"]["sha256"],
+            "definition": "absolute complex pressure difference divided by the common reference geometry's global maximum |P_front| over all sampled frequencies and angles",
             "primary_quantity": "total complex front-side pressure",
         },
         "comparison_summary": {
