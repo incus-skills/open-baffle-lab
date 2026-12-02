@@ -37,3 +37,6 @@ The geometry remains an idealised area-equivalent flush piston. The 18 mm plate 
 ## Follow-on pressure-field diagnostic
 
 The next bounded stage now exercises a one-frequency prescribed-velocity pressure solve and reports complex front/rear mirrored-point symmetry. See [OB-1 pressure-field symmetry diagnostic](../open-baffle-pressure-field/README.md). It remains a separate gate and does not alter the interpretation boundary of this import-only test.
+
+
+The subsequent pressure-field stage now also captures the GMRES convergence status that ElectroAcouPy's `solve()` wrapper otherwise discards. See the [GMRES tolerance sensitivity gate](../open-baffle-pressure-field/README.md).
