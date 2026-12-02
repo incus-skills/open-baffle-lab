@@ -17,6 +17,7 @@ RUN apt-get update \
        libxcursor1 \
        libxft2 \
        libxinerama1 \
+       libtk8.6 \
        libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
