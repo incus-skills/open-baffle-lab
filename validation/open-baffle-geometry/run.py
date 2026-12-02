@@ -39,7 +39,9 @@ GROUPS = {
 def classify_surfaces(thickness: float) -> dict[str, list[int]]:
     """Classify fragmented OCC faces into stable physical surface groups."""
     grouped = {name: [] for name in GROUPS}
-    tol = max(1e-7, thickness * 1e-5)
+    # OCC bounding boxes include geometric tolerances on both sides of an
+    # exactly planar face. Use a tolerance comfortably above that expansion.
+    tol = max(1e-5, thickness * 1e-4)
     diaphragm_area = DIAPHRAGM_AREA_M2
     for _, tag in gmsh.model.getEntities(2):
         bounds = gmsh.model.getBoundingBox(2, tag)
@@ -67,7 +69,19 @@ def classify_surfaces(thickness: float) -> dict[str, list[int]]:
 
     missing = [name for name, tags in grouped.items() if not tags]
     if missing:
-        raise RuntimeError(f"Could not identify expected surface groups: {missing}")
+        diagnostics = []
+        for _, tag in gmsh.model.getEntities(2):
+            bounds = gmsh.model.getBoundingBox(2, tag)
+            area = gmsh.model.occ.getMass(2, tag)
+            diagnostics.append({
+                "tag": tag,
+                "bounds": [round(value, 9) for value in bounds],
+                "area_m2": area,
+            })
+        raise RuntimeError(
+            f"Could not identify expected surface groups: {missing}; "
+            f"surface diagnostics: {diagnostics}"
+        )
     return grouped
 
 
