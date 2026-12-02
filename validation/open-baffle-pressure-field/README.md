@@ -66,3 +66,21 @@ The follow-on runner temporarily wraps the installed module's GMRES reference so
 CI repeats the same mesh, geometry, frequency, velocity, medium and observation points at a tighter requested tolerance of `1e-6`, compared with the baseline `1e-5`. `compare_tolerances.py` checks those controlled conditions and both GMRES convergence statuses, then reports the maximum absolute and relative complex-field differences, source-contribution differences and changes in antisymmetry diagnostics. It does not impose a numerical field-difference threshold.
 
 This is solver-tolerance sensitivity on one mesh, not mesh convergence or absolute acoustic validation. The final callback residual is reported as supplied by Bempp's iteration counter; it is not independently normalised by this runner.
+
+
+## First GMRES sensitivity result
+
+The first hosted tolerance comparison passed in [workflow run #33](https://github.com/incus-skills/open-baffle-lab/actions/runs/46816600967).
+
+Both diaphragm source solves reported `info == 0` at both requested tolerances:
+
+| Requested tolerance | Front source | Rear source |
+|---|---:|---:|
+| `1e-5` | 23 iterations; callback residual 7.60e-6 | 23 iterations; callback residual 7.65e-6 |
+| `1e-6` | 28 iterations; callback residual 9.44e-7 | 28 iterations; callback residual 9.46e-7 |
+
+The callback residuals are the values emitted by Bempp's iteration counter and are not independently normalised by this runner.
+
+Tightening the requested tolerance from `1e-5` to `1e-6` changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across total and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7. Both runs reported zero source-summation discrepancy.
+
+This indicates low sensitivity of the sampled complex field to this tolerance change on the current mesh and case. It is not mesh convergence, absolute acoustic validation or evidence that the discretisation error is similarly small.
