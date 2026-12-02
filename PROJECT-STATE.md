@@ -243,3 +243,10 @@ The one-frequency pressure-field diagnostic in `validation/open-baffle-pressure-
 This is positive evidence for the tested source-sign mapping and reflection symmetry of the pinned solver path on this fixture. No acceptance threshold was adopted, and this is not absolute acoustic validation: there is no analytical finite-baffle reference, mesh refinement, tolerance study or physical measurement. The angular samples are not a converged polar.
 
 The stage remains separate from Alpha-15A electromechanics, crossover, room/floor, slot loading and physical construction. The 18 mm thickness and 25 mm target mesh remain fixture parameters.
+
+
+## Active OB-1 GMRES convergence/sensitivity gate
+
+The first pressure-field solve and its merge-triggered repeat both completed successfully, and the mirrored complex field showed a maximum antisymmetry residual of approximately 2.14e-7. However, the initial runner did not capture the GMRES `info` return value because ElectroAcouPy's `solve()` wrapper discards it. The finite field and symmetry result therefore do not independently establish that both source solves met the requested GMRES tolerance.
+
+The follow-on branch `validation/ob-1-gmres-tolerance-sensitivity-v2` adds instrumentation around the installed module's GMRES reference to record the `info` result, iteration count and final callback residual for each of the two source solves. It then compares the baseline tolerance `1e-5` with `1e-6` while holding the same 4,368-triangle mesh, 200 Hz frequency, source velocity, medium and mirrored observation coordinates fixed. The comparison reports complex pressure differences without adopting a pass threshold. No new acoustic accuracy or mesh-convergence claim is made.
