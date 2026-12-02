@@ -1,0 +1,35 @@
+# OB-1 ElectroAcouPy import and source-convention audit
+
+This case follows the closed, consistently oriented MSH 2.2 geometry fixture. It checks whether the pinned ElectroAcouPy/Bempp environment imports that mesh with the physical surface groups and orientation intact, and whether its lower-level BEM wrapper constructs the expected two diaphragm source spaces from one global motion vector.
+
+## Run
+
+The repository's CPU-first acoustic image contains the pinned dependencies:
+
+```bash
+python validation/open-baffle-geometry/run.py \
+  --output-dir artifacts/open-baffle-geometry
+
+python validation/open-baffle-bem-import/run.py \
+  --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+  --output-dir artifacts/open-baffle-bem-import
+```
+
+The runner requires `electroacPy==2025.7.1`, imports the MSH through `bempp_cl.api.import_grid`, then instantiates `electroacPy.acousticSim.bem.bem` with the front and rear diaphragm groups only. Both receive a 1 m/s complex velocity input at 200 Hz and the same global +Z direction vector.
+
+## Checks
+
+- All five MSH physical groups survive import with their expected triangle counts.
+- The imported front and rear diaphragm normals retain opposite +Z projections.
+- The two radiating velocity spaces contain only their respective diaphragm group elements.
+- ElectroAcouPy's per-triangle direction-correction coefficients match the imported normal projections: positive on the front face and negative on the rear.
+- The prescribed complex velocity input remains 1 + 0j m/s in both source arrays.
+- The complete mesh remains the pressure-boundary grid; only the diaphragm faces are selected as radiating source groups. The stationary front/rear baffle and perimeter groups are not assigned a non-zero source velocity in this setup.
+
+The wrapper applies an additional leading minus sign when it constructs its internal Bempp velocity GridFunction. The audit records those resulting algebraic coefficients separately; it does not interpret that implementation detail alone as a physical phase result.
+
+## Boundary
+
+This is an import and source-space construction audit only. It deliberately does **not** call `solve()` or `getMicPressure()`. It therefore establishes no acoustic pressure, dipole polar, phase-coherence, edge-diffraction, mesh-convergence or solver-accuracy result. It also does not validate the physical Alpha-15A cone/baffle junction, surround, rim, clearance gap or leakage.
+
+The geometry remains an idealised area-equivalent flush piston. The 18 mm plate thickness is still an API/mesh fixture parameter, not a construction choice.
