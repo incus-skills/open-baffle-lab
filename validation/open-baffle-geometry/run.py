@@ -40,17 +40,20 @@ def classify_surfaces(thickness: float) -> dict[str, list[int]]:
     """Classify fragmented OCC faces into stable physical surface groups."""
     grouped = {name: [] for name in GROUPS}
     tol = max(1e-7, thickness * 1e-5)
+    diaphragm_area = DIAPHRAGM_AREA_M2
     for _, tag in gmsh.model.getEntities(2):
         bounds = gmsh.model.getBoundingBox(2, tag)
         xmin, ymin, zmin, xmax, ymax, zmax = bounds
         cx, cy, cz = gmsh.model.occ.getCenterOfMass(2, tag)
         radial = math.hypot(cx - DIAPHRAGM_X_M, cy - DIAPHRAGM_Y_M)
         planar = abs(zmax - zmin) <= tol
+        face_area = gmsh.model.occ.getMass(2, tag)
+        is_diaphragm_sized = face_area <= diaphragm_area * 1.01
 
         if planar and abs(cz - thickness) <= tol:
-            name = "diaphragm_front" if radial < DIAPHRAGM_RADIUS_M * 0.98 else "front_baffle"
+            name = "diaphragm_front" if is_diaphragm_sized else "front_baffle"
         elif planar and abs(cz) <= tol:
-            name = "diaphragm_rear" if radial < DIAPHRAGM_RADIUS_M * 0.98 else "rear_baffle"
+            name = "diaphragm_rear" if is_diaphragm_sized else "rear_baffle"
         else:
             # The cylindrical aperture wall closes the cut-out in this first
             # mesh/API fixture. It is not asserted to be the final diaphragm
