@@ -465,3 +465,27 @@ Run the PR workflow and inspect the image build and unchanged smoke test. Treat 
 ### Resume from
 
 Proceed to OB-1 in [the bounded solver-validation case](docs/design/solver-validation-case.md): establish a finite rectangular baffle and two-sided diaphragm mesh with separately identifiable physical surface groups; audit face normals and the global-velocity-to-normal-sign mapping before interpreting any acoustic result. Any trial thickness or geometric clearance is a mesh/API fixture only, not a design selection. Keep the free-field, rigid-baffle, single-source scope and retain complex pressure and mesh-refinement evidence. Do not add Alpha-15A electromechanics, crossover, room/floor, slot loading or the full three-way system at this stage.
+
+
+## 2026-12-02 — OB-1 geometry implementation
+
+### Work undertaken
+
+- Added a Gmsh OCC geometry runner for the published 20 × 38 in baffle reference and the Alpha-15A reference centre.
+- Used the repository's 856 cm² area as an area-equivalent circular piston surrogate; frame and cut-out dimensions are not used as radiating dimensions.
+- Kept the 40 mm baffle thickness as an exposed mesh/API fixture only, not a construction choice.
+- Fragmented the baffle and piston volumes into a conformal, zero-gap assembly and assigned physical groups to the exposed diaphragm faces, baffle faces and outer perimeter.
+- Added a CI workflow to build the acoustic image, generate MSH 2.2 and retain the mesh and normal-audit JSON.
+- Inspected the initial hosted run [#3](https://github.com/incus-skills/open-baffle-lab/actions/runs/46808690390). Image build passed; geometry generation reached the exterior-surface classification and correctly exposed that the flush diaphragm rim is an internal interface, not an exterior surface. Removed the erroneous rim group rather than introducing a non-physical gap.
+
+### Current evidence and boundaries
+
+- The initial run did not pass the geometry audit; it did not execute a BEM solve.
+- The corrected run [#5](https://github.com/incus-skills/open-baffle-lab/actions/runs/46808863035) is in progress at the time of this entry.
+- The intended global +z diaphragm motion should project with opposite signs onto the front and rear outward normals. The corrected hosted audit must establish the actual exported triangle winding.
+- No complex pressure, dipole far-field response, polar response or mesh-convergence result exists for OB-1.
+- The baffle thickness remains a temporary numerical fixture. The circular piston remains an area-equivalent surrogate, not a claim about the physical cone contour.
+
+### Resume from
+
+Inspect the result of OB-1 geometry workflow run #5. If the mesh and normal audit passes, record its mesh counts and group-wise normal projections, then inspect the pinned ElectroacouPy BEM path before running a deliberately small complex-pressure case. If it fails, preserve the failure as evidence and correct the geometry/API representation without relaxing the physical boundary conditions.
