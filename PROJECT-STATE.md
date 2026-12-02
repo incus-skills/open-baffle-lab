@@ -324,3 +324,14 @@ This establishes feasibility and weak sampled-field sensitivity for this
 specific fixture, not accuracy or superiority of paired triangulation.
 No threshold or general mesh requirement is adopted. The next step is to
 decide whether a second paired resolution would add useful evidence.
+
+
+## OB-1 calibration observables — 2026-12-02
+
+The current one-frequency OB-1 pressure diagnostic has been inspected directly. It uses a 508 × 965.2 mm reference plate, an 856 cm² area-equivalent flush piston centred at (254, 254) mm in the baffle plane, an 18 mm trial thickness, prescribed global +Z velocity of 1 m/s, and mirrored observations 1 m from the diaphragm centre at 0°, 20°, 40°, 60° and 80° in the x-z plane. It evaluates one frequency (default 200 Hz); it does not yet implement a frequency sweep or peak-frequency calculation.
+
+For this reflection-symmetric geometry/source/free-field configuration, mirrored front/rear pressure antisymmetry is an integrity property. The front/rear ratio is therefore not a useful discriminator for in-plane geometry changes that preserve the symmetry. Absolute complex front-side pressure over a declared frequency and observation domain is the working primary discriminator; rear pressure and the antisymmetry residual remain available for integrity monitoring. A peak-frequency readout is conditional on an identifiable and numerically reproducible local maximum; c/(2D) is only a characteristic frequency scale.
+
+The analytical basis and proposed quantities are recorded in [OB-1 calibration observables](docs/design/ob-1-calibration-observables.md). The proposed observation domain is recorded separately in [OB-1 observation domain](docs/design/ob-1-observation-domain.md). Both distinguish existing fixture behaviour from proposed calibration conditions.
+
+Issue [#29](https://github.com/incus-skills/open-baffle-lab/issues/29) tracks the next bounded investigation: implement a frequency sweep, introduce a candidate 10% baffle-height reduction (965.2 mm to 868.68 mm) while holding the other physical inputs fixed, and establish numerical variation separately for reference and perturbed geometries. This candidate is an investigative probe, not a design selection. The 50–500 Hz band, 1/12-octave initial grid and 3:1 numerical-discrimination criterion remain proposed, not accepted calibration thresholds. No acoustic calibration pass or geometry-effect conclusion has yet been established.
