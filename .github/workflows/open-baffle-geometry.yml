@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: open-baffle-geometry-\${{ github.ref }}
+  group: open-baffle-geometry-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -37,7 +37,6 @@ jobs:
           tags: open-baffle-acoustic:ob-1
           load: true
           cache-from: type=gha,scope=acoustic-main
-          cache-to: \${{ github.event_name != 'pull_request' && 'type=gha,scope=acoustic-main,mode=max' || '' }}
       - name: Generate geometry and audit diaphragm normals
         run: |
           mkdir -p artifacts/open-baffle-geometry
@@ -53,7 +52,7 @@ jobs:
       - name: Upload geometry inputs and audit
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
-          name: ob-1-geometry-\${{ github.sha }}
+          name: ob-1-geometry-${{ github.sha }}
           path: |
             validation/open-baffle-geometry/run.py
             validation/open-baffle-geometry/README.md
