@@ -218,7 +218,7 @@ jobs:
             --env NUMBA_CACHE_DIR=/tmp/numba-cache \
             open-baffle-acoustic:ob-1 \
             python validation/open-baffle-pressure-field/compare_meshes.py \
-              --baseline-dir artifacts/open-baffle-pressure-field \
+              --baseline-dir artifacts/open-baffle-pressure-field-fine \
               --comparison-dir artifacts/open-baffle-pressure-field-paired-fine \
               --baseline-geometry-audit artifacts/open-baffle-geometry-fine/normal-audit.json \
               --comparison-geometry-audit artifacts/open-baffle-geometry-paired-fine/normal-audit.json \
