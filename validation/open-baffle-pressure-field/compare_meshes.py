@@ -95,7 +95,7 @@ def main() -> None:
         ("solver", "tolerance"), ("solver", "sound_speed_m_s"),
         ("solver", "density_kg_m3"), ("solver", "electroacPy_version"),
         ("solver", "bempp_cl_version"), ("mesh", "physical_group_ids"),
-        ("mesh", "physical_group_triangle_counts"), ("geometry", "plate_thickness_m"),
+        ("geometry", "plate_thickness_m"),
         ("geometry", "midplane_z_m"), ("geometry", "diaphragm_centre_m"),
         ("geometry", "source_model"), ("evaluation", "observation_radius_m"),
         ("evaluation", "polar_angles_deg_from_positive_z"),
@@ -110,6 +110,18 @@ def main() -> None:
             f"Runs differ in {section}.{key}: {baseline[section][key]} vs {comparison[section][key]}",
         )
 
+    require(
+        set(baseline["mesh"]["physical_group_triangle_counts"]) == set(comparison["mesh"]["physical_group_triangle_counts"]),
+        "Physical-group identities differ between mesh resolutions",
+    )
+    require(
+        sum(baseline["mesh"]["physical_group_triangle_counts"].values()) == int(baseline["mesh"]["triangle_count"]),
+        "Baseline physical-group triangle counts do not sum to the mesh total",
+    )
+    require(
+        sum(comparison["mesh"]["physical_group_triangle_counts"].values()) == int(comparison["mesh"]["triangle_count"]),
+        "Comparison physical-group triangle counts do not sum to the mesh total",
+    )
     require(int(baseline["mesh"]["triangle_count"]) == int(baseline_mesh["triangle_count"]),
             "Baseline pressure result and geometry audit triangle counts differ")
     require(int(comparison["mesh"]["triangle_count"]) == int(comparison_mesh["triangle_count"]),
