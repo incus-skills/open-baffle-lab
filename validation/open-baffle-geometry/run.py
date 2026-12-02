@@ -42,7 +42,7 @@ def generate_mesh(mesh_path, width, height, thickness, driver_x, driver_y, pisto
             )
         plate_volume, piston_volume = plate_volumes[0], piston_volumes[0]
         surface_tags = {name: [] for name in GROUPS}
-        tolerance = max(thickness * 1e-6, 1e-9)
+        tolerance = max(thickness * 1e-5, 1e-7)
         for _, surface in gmsh.model.getEntities(2):
             upward, _ = gmsh.model.getAdjacencies(2, surface)
             if len(upward) != 1:
