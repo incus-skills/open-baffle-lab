@@ -32,7 +32,8 @@ Start with:
 6. [docs/interface-contracts-and-subsidiarity.md](docs/interface-contracts-and-subsidiarity.md) — provisional cross-terrain methodology, acoustic interface contracts and subsidiarity of compensation.
 7. [docs/investigation-sufficiency.md](docs/investigation-sufficiency.md) — provisional guidance on bounded investigation, comparison and reconstructive sufficiency.
 8. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
-9. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
+9. [docs/simulation-environment.md](docs/simulation-environment.md) — CPU-first acoustic environment, container image and workflow.
+10. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 

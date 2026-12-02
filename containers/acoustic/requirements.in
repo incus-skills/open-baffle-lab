@@ -1,0 +1,10 @@
+# Direct runtime dependencies for the CPU-first acoustic environment.
+# Add optional tools only when an investigation demonstrates that they are needed.
+electroacPy
+bempp-cl
+numpy
+scipy
+numba
+meshio
+# Linux headless Gmsh snapshot, pinned from the official Gmsh no-X index.
+gmsh==5.0.0.dev20261202+nox

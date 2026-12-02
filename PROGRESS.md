@@ -334,3 +334,98 @@ This makes the proposed controlled acoustic validation directly expressible thro
 ### Mesh interchange constraint
 
 Inspection of ElectroacouPy's geometry loader found that BEM input meshes must be Gmsh MSH v2 ASCII or MED; MSH files are checked for version 2. The proposed mesh-generation path will export MSH 2.2 and retain the physical surface-group identifiers used by the direct BEM constructor. This is an implementation constraint recorded before mesh generation, not a design choice.
+
+## 2026-12-02 — CPU-first acoustic simulation environment
+
+### Work undertaken
+
+- Added the initial Python 3.12 CPU-first environment definition in `containers/acoustic/`.
+- Added a Docker image that keeps project geometry, simulation inputs and results outside the image.
+- Added a smoke test for the principal package imports and a Gmsh MSH 2.2 sphere mesh round-trip through meshio.
+- Added a GitHub Actions workflow that builds and checks the image for relevant pull requests, uses BuildKit caching, uploads the resolved package manifest, and publishes commit-specific and `latest` Docker Hub tags on pushes to `main`.
+- Added `docs/simulation-environment.md` and linked it from the README.
+
+### Boundaries and unresolved points
+
+- The direct package versions are pinned, but the current requirements file is not yet a hash-complete transitive lock. Pip resolves transitive dependencies at build time; the resolved package manifest is retained in the image and workflow artifact. The immutable image digest, rather than a mutable tag, is the runtime reproducibility reference.
+- The smoke test checks imports and mesh generation/readback only. It does not execute a BEM solve, instantiate the ElectroacouPy model, or validate the acoustic formulation.
+- No pulsating-sphere calibration, open-baffle simulation, measurement or design decision has been made.
+- The workflow expects repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+
+### Resume from
+
+Run the environment workflow and resolve any package/API compatibility issues it exposes. Once the image passes, implement the pulsating-sphere calibration as a separate, traceable solver-validation case. After the calibration is accepted, add simulation execution and numerical-result artifact retention without coupling case inputs or results to the container image.
+
+
+## 2026-12-02 — Registry role clarification
+
+### Work undertaken
+
+- Changed routine publication from Docker Hub to GHCR at `ghcr.io/incus-skills/open-baffle-acoustic`, using the repository workflow's `GITHUB_TOKEN` and `packages: write` permission.
+- Retained Docker Hub as an optional distribution mirror, manually triggered from `main` only when a concrete need exists. The manual action is opt-in and continues to use the Docker Hub credentials already configured as repository secrets.
+- Documented that GHCR remains canonical if the registries diverge, and that periodic mirroring should be introduced only if an actual cadence or retention requirement emerges.
+
+### Boundaries
+
+- No scheduled Docker Hub publication has been introduced.
+- No Docker Hub secrets have been removed; they remain available for an intentional mirror and can be removed later if that route is no longer wanted.
+- The revised workflow has not yet been verified by a hosted Actions run. GHCR package publication and permissions therefore remain to be confirmed by CI.
+- No solver, calibration or acoustic validation work was added.
+
+### Resume from
+
+Run the revised workflow on this pull request. Confirm that the PR build and smoke test pass, then confirm that a push to `main` can publish to GHCR. Only after successful GHCR publication should the Docker Hub credentials be reconsidered for removal or retained as the optional mirror credentials.
+
+
+### Container runtime dependency follow-up — 2026-12-02
+
+- Hosted smoke testing exposed a further native dependency: Gmsh's Python package could not load `libtk8.6.so`.
+- Added Debian's `libtk8.6` runtime package to the image in commit `f95fe88`.
+- This is a dependency repair only. It does not change the CPU-first scope or claim acoustic solver validation.
+- Re-run the hosted build and smoke test to establish whether this completes the native runtime dependency set. The repeated GUI-library requirements remain a reason to inspect whether the selected Gmsh distribution is unnecessarily coupling headless meshing to Tcl/Tk and X11.
+
+
+## 2026-12-02 — Headless Gmsh environment revision
+
+### Work undertaken
+
+- Replaced the standard PyPI Gmsh wheel with the Linux no-X wheel from the Gmsh team's official `python-packages-dev-nox` index.
+- Pinned the exact currently available no-X wheel version, `5.0.0.dev20261125+nox`, in the direct dependency list and lock.
+- Removed the X11, OpenGL and Tcl/Tk runtime package additions from the Dockerfile; retained only the native OpenMP runtime package in the OS layer.
+- Kept the existing Gmsh-to-meshio MSH 2.2 smoke-test path unchanged so the environment change is tested against the same mesh operation.
+- Documented the version trade-off: the no-X index does not currently offer a 4.15.2 wheel, so this change adopts a pinned Gmsh 5 development snapshot rather than claiming stable-version equivalence.
+
+### Boundaries and verification status
+
+- The Gmsh project recommends the `python-packages-dev-nox` index for Linux systems without X Windows. Its currently listed wheel is a 5.0.0 development snapshot.
+- The Dockerfile and dependency files now request that exact version. No hosted image build or smoke-test result has yet been observed for this revision.
+- This changes only the environment distribution and version selection. It does not add solver validation, calibration or acoustic claims.
+- If the Gmsh 5 snapshot proves incompatible, the next alternative is to integrate the official stable 4.15.2 no-X SDK as a separately versioned native dependency, not to restore GUI libraries by default.
+
+### Resume from
+
+Run the PR workflow and inspect the image build and unchanged smoke test. Treat successful import and mesh generation as evidence for the headless environment path only; keep acoustic solver validation separate.
+
+
+### Headless Gmsh pin correction — 2026-12-02
+
+- Inspected the full GitHub Actions build log for run 12. The failure occurred during pip dependency resolution, before the image smoke test.
+- The no-X package index did not list the pinned `5.0.0.dev20261125+nox`; pip reported available snapshots `5.0.0.dev20261201+nox` and `5.0.0.dev20261202+nox`.
+- Updated both the direct dependency list and lock to `gmsh==5.0.0.dev20261202+nox`, the newest snapshot listed by that build.
+- This was a stale exact pin, not an X11/native-library failure. The no-X installation approach remains unvalidated until the next build passes package installation and the unchanged mesh smoke test.
+
+## 2026-12-02 — ElectroacouPy Tk runtime dependency
+
+### Hosted failure diagnosis
+
+- Inspected the complete log for workflow run 15. The image build and Python package installation completed, including installation of `gmsh==5.0.0.dev20261202+nox`.
+- The smoke test then failed while importing `electroacPy.acousticSim.bem`. Python first executed ElectroacouPy's top-level `__init__.py`, which imported `loudspeakerSystem.py` and then `electroAcousticDriver.py`; the latter imports `tkinter` unconditionally.
+- The missing `libtk8.6.so` therefore belongs to ElectroacouPy's current package initialisation path. It is not evidence that the Gmsh no-X wheel requires Tk.
+
+### Change and boundary
+
+- Restored Debian's `libtk8.6` runtime package in the Docker image, allowing apt to resolve its native shared-library dependencies.
+- Kept Gmsh on the official no-X package. No display server, OpenGL stack or FLTK runtime is intentionally installed.
+- Updated the environment documentation to distinguish Gmsh's headless packaging from ElectroacouPy's Tk import-time requirement.
+- Hosted workflow run 16 passed the image build, primary imports, Gmsh MSH 2.2 mesh generation/readback, environment manifest capture and artifact upload.
+- This is an environment smoke-test result only. No BEM solve, solver calibration or acoustic validation is claimed.
