@@ -205,60 +205,71 @@ def main() -> None:
 
     rows = []
     symmetry = []
-    for pair in point_pairs:
-        fi = pair["front_index"]
-        ri = pair["rear_index"]
-        p_front = complex(pressure_total[0, fi])
-        p_rear = complex(pressure_total[0, ri])
-        scale = max(abs(p_front), abs(p_rear), np.finfo(float).tiny)
-        anti_residual = abs(p_front + p_rear) / scale
-        magnitude_ratio = abs(p_front) / max(abs(p_rear), np.finfo(float).tiny)
-        phase_residual = float(np.angle(p_front / (-p_rear), deg=True)) if abs(p_rear) > 0 else None
+    front_indices = [pair["front_index"] for pair in point_pairs]
+    pressure_reference_scale = float(np.max(np.abs(pressure_total[:, front_indices])))
+    require(
+        np.isfinite(pressure_reference_scale) and pressure_reference_scale > 0.0,
+        "Front-side pressure reference scale must be finite and positive",
+    )
+    for frequency_index, frequency_hz in enumerate(frequencies):
+        for pair in point_pairs:
+            fi = pair["front_index"]
+            ri = pair["rear_index"]
+            p_front = complex(pressure_total[frequency_index, fi])
+            p_rear = complex(pressure_total[frequency_index, ri])
+            local_scale = max(abs(p_front), abs(p_rear), np.finfo(float).tiny)
+            anti_residual = abs(p_front + p_rear) / local_scale
+            anti_global_scale_residual = abs(p_front + p_rear) / pressure_reference_scale
+            magnitude_ratio = abs(p_front) / max(abs(p_rear), np.finfo(float).tiny)
+            phase_residual = float(np.angle(p_front / (-p_rear), deg=True)) if abs(p_rear) > 0 else None
 
-        front_source_front = complex(pressure_by_source[0, fi, 0])
-        rear_source_front = complex(pressure_by_source[0, fi, 1])
-        front_source_rear = complex(pressure_by_source[0, ri, 0])
-        rear_source_rear = complex(pressure_by_source[0, ri, 1])
+            front_source_front = complex(pressure_by_source[frequency_index, fi, 0])
+            rear_source_front = complex(pressure_by_source[frequency_index, fi, 1])
+            front_source_rear = complex(pressure_by_source[frequency_index, ri, 0])
+            rear_source_rear = complex(pressure_by_source[frequency_index, ri, 1])
 
-        row = {
-            "frequency_hz": float(args.frequency),
-            "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
-            "observation_radius_m": float(args.radius),
-            "front_x_m": float(observation_points[fi, 0]),
-            "front_y_m": float(observation_points[fi, 1]),
-            "front_z_m": float(observation_points[fi, 2]),
-            "rear_x_m": float(observation_points[ri, 0]),
-            "rear_y_m": float(observation_points[ri, 1]),
-            "rear_z_m": float(observation_points[ri, 2]),
-            "front_pressure_real_pa": p_front.real,
-            "front_pressure_imag_pa": p_front.imag,
-            "rear_pressure_real_pa": p_rear.real,
-            "rear_pressure_imag_pa": p_rear.imag,
-            "front_face_source_at_front_real_pa": front_source_front.real,
-            "front_face_source_at_front_imag_pa": front_source_front.imag,
-            "rear_face_source_at_front_real_pa": rear_source_front.real,
-            "rear_face_source_at_front_imag_pa": rear_source_front.imag,
-            "front_face_source_at_rear_real_pa": front_source_rear.real,
-            "front_face_source_at_rear_imag_pa": front_source_rear.imag,
-            "rear_face_source_at_rear_real_pa": rear_source_rear.real,
-            "rear_face_source_at_rear_imag_pa": rear_source_rear.imag,
-            "front_rear_antisymmetry_relative_residual": float(anti_residual),
-            "front_to_rear_magnitude_ratio": float(magnitude_ratio),
-            "phase_residual_from_180_deg": phase_residual,
-        }
-        rows.append(row)
-        symmetry.append({
-            "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
-            "front_pressure_pa": complex_pair(p_front),
-            "rear_pressure_pa": complex_pair(p_rear),
-            "front_face_contribution_at_front_pa": complex_pair(front_source_front),
-            "rear_face_contribution_at_front_pa": complex_pair(rear_source_front),
-            "front_face_contribution_at_rear_pa": complex_pair(front_source_rear),
-            "rear_face_contribution_at_rear_pa": complex_pair(rear_source_rear),
-            "antisymmetry_relative_residual": float(anti_residual),
-            "front_to_rear_magnitude_ratio": float(magnitude_ratio),
-            "phase_residual_from_180_deg": phase_residual,
-        })
+            row = {
+                "frequency_hz": float(frequency_hz),
+                "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
+                "observation_radius_m": float(args.radius),
+                "front_x_m": float(observation_points[fi, 0]),
+                "front_y_m": float(observation_points[fi, 1]),
+                "front_z_m": float(observation_points[fi, 2]),
+                "rear_x_m": float(observation_points[ri, 0]),
+                "rear_y_m": float(observation_points[ri, 1]),
+                "rear_z_m": float(observation_points[ri, 2]),
+                "front_pressure_real_pa": p_front.real,
+                "front_pressure_imag_pa": p_front.imag,
+                "rear_pressure_real_pa": p_rear.real,
+                "rear_pressure_imag_pa": p_rear.imag,
+                "front_face_source_at_front_real_pa": front_source_front.real,
+                "front_face_source_at_front_imag_pa": front_source_front.imag,
+                "rear_face_source_at_front_real_pa": rear_source_front.real,
+                "rear_face_source_at_front_imag_pa": rear_source_front.imag,
+                "front_face_source_at_rear_real_pa": front_source_rear.real,
+                "front_face_source_at_rear_imag_pa": front_source_rear.imag,
+                "rear_face_source_at_rear_real_pa": rear_source_rear.real,
+                "rear_face_source_at_rear_imag_pa": rear_source_rear.imag,
+                "front_rear_antisymmetry_relative_residual": float(anti_residual),
+                "front_rear_antisymmetry_global_scale_residual": float(anti_global_scale_residual),
+                "front_to_rear_magnitude_ratio": float(magnitude_ratio),
+                "phase_residual_from_180_deg": phase_residual,
+            }
+            rows.append(row)
+            symmetry.append({
+                "frequency_hz": float(frequency_hz),
+                "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
+                "front_pressure_pa": complex_pair(p_front),
+                "rear_pressure_pa": complex_pair(p_rear),
+                "front_face_contribution_at_front_pa": complex_pair(front_source_front),
+                "rear_face_contribution_at_front_pa": complex_pair(rear_source_front),
+                "front_face_contribution_at_rear_pa": complex_pair(front_source_rear),
+                "rear_face_contribution_at_rear_pa": complex_pair(rear_source_rear),
+                "antisymmetry_relative_residual": float(anti_residual),
+                "antisymmetry_global_scale_residual": float(anti_global_scale_residual),
+                "front_to_rear_magnitude_ratio": float(magnitude_ratio),
+                "phase_residual_from_180_deg": phase_residual,
+            })
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = args.output_dir / "complex-pressure-symmetry.csv"
