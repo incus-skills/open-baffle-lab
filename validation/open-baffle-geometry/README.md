@@ -17,7 +17,6 @@ global +Z diaphragm-motion vector. It preserves separate physical groups for:
 | `diaphragm_front` | 3 | Front area-equivalent piston face |
 | `diaphragm_rear` | 4 | Rear area-equivalent piston face |
 | `perimeter` | 5 | Finite outer baffle perimeter |
-| `aperture_wall_fixture` | 6 | Cylindrical closure of the aperture in this mesh/API fixture |
 
 The reference projection is 20 × 38 in (508 × 965.2 mm), with the source centre
 254 mm from the bottom and on the horizontal centreline. The piston radius is
@@ -29,12 +28,15 @@ piston surrogate, not the actual cone contour or frame opening.
 
 - The default 18 mm plate thickness is a trial geometry/API parameter only. It
   is not a construction recommendation or a selected design dimension.
-- The aperture-wall group closes the cut-out for this initial mesh fixture. It
-  is not claimed to represent the real diaphragm surround, cone edge, or an
-  acoustically correct annular gap.
-- The two diaphragm faces are kept separate so their mesh normals can be
-  inspected. This stage does not yet establish a physically complete moving
-  piston rim or the correct acoustic treatment of the diaphragm/baffle junction.
+- The cylindrical wall created by the CAD cut is an internal interface in
+  this idealised flush-piston projection, not an exposed surface of the
+  acoustic domain. It is deliberately omitted from the exported physical
+  surface groups; no surround, cone rim, clearance gap or leakage path is
+  represented.
+- The front and rear diaphragm faces remain distinct source groups, but their
+  circular boundaries are welded to the adjacent stationary baffle faces.
+  The exported surface mesh is checked for closed two-manifold edge incidence
+  and consistent triangle orientation before the normal-sign audit.
 - No BEM solve is run. There are no pressure, polar, edge-diffraction or
   convergence results in this stage.
 
@@ -58,17 +60,19 @@ Optional fixture parameters:
 The run writes:
 
 - `ob-1-reference-fixture.msh`: Gmsh MSH 2.2 ASCII mesh.
-- `normal-audit.json`: geometry inputs, physical-group counts, aggregate
-  normals where a directional average is meaningful, per-triangle projection
-  bounds, and the audit outcome. A group-level mean normal is `null` when
-  differently oriented faces or a symmetric curved surface cancel in the
-  vector average; the per-triangle projections remain available.
+- `normal-audit.json`: geometry inputs, physical-group counts, closed-surface
+  topology audit, aggregate normals where a directional average is meaningful,
+  per-triangle projection bounds, and the audit outcome. A group-level mean
+  normal is `null` when differently oriented faces cancel in the vector
+  average; the per-triangle projections remain available.
 
 For a global motion vector (\mathbf{v}=(0,0,1)), the expected normal
 projections are positive on the front diaphragm and negative on the rear
 diaphragm. The script checks these signs from the generated triangle winding;
 it does not infer them from the intended CAD orientation.
 
-A passing result establishes only the mesh orientation and physical-group
-audit for this fixture. It does not establish BEM boundary-condition correctness
-or open-baffle acoustic validity.
+A passing result establishes a closed, consistently oriented exported surface
+mesh, physical-group preservation and the front/rear normal-sign convention
+for this idealised fixture. It does not establish BEM boundary-condition
+correctness, physical fidelity of the piston/baffle junction, or open-baffle
+acoustic validity.
