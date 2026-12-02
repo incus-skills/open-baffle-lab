@@ -1,0 +1,47 @@
+# OB-1 two-sided pressure-field symmetry diagnostic
+
+## Question
+
+When the idealised flush piston is prescribed to translate in one global direction, does the pinned ElectroAcouPy exterior BEM path produce a finite complex pressure field whose front/rear relationship is consistent with the reflection symmetry of the geometry and source?
+
+This is the first actual OB-1 pressure solve. It is deliberately one-frequency and uses the existing area-equivalent piston/finite-plate fixture. It does not attempt to predict the Alpha-15A response or establish a full dipole polar.
+
+## Run
+
+Run after the geometry and BEM import stages, inside the repository's pinned acoustic image:
+
+```bash
+python validation/open-baffle-pressure-field/run.py \
+  --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+  --geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
+  --output-dir artifacts/open-baffle-pressure-field
+```
+
+Defaults are 200 Hz, 1 m/s prescribed global +Z diaphragm velocity, 1 m observation radius and GMRES tolerance (10^{-5}). The plate thickness and diaphragm centre are read from the geometry audit rather than duplicated as hidden constants.
+
+## Source convention
+
+The same global +Z velocity vector is applied to the front and rear diaphragm source groups. Their imported normals project as +1 and −1 respectively. ElectroAcouPy applies a leading minus sign when constructing its internal Bempp velocity GridFunction, giving internal coefficients −1 on the front and +1 on the rear. The preceding pulsating-sphere calibration used the same wrapper sign convention for a positive outward radial velocity and matched its analytical complex pressure to the reported refinement accuracy.
+
+The pressure solve retains the contribution from each radiating face as well as their sum. It checks that the reported total equals the sum of the individual source contributions.
+
+## Reflection-symmetry diagnostic
+
+The finite plate is symmetric about its thickness mid-plane. The two diaphragm faces are prescribed as one translating piston, so the source configuration is invariant under reflection in the plate plane apart from the sign of the normal component. In a symmetric free field, the total pressure should therefore be antisymmetric for mirrored observation points:
+
+`p(x,y,z_{mid}+d) = -p(x,y,z_{mid}-d)`.
+
+The runner samples five directions in the x-z plane (0°, 20°, 40°, 60° and 80° from +Z), at a common radius of 1 m. It records complex pressure on both sides, the separate face contributions, magnitude ratio, phase residual from 180° and a normalised antisymmetry residual.
+
+The residual is reported as an observation, not judged against a preselected threshold. Mesh correspondence, finite discretisation, solver behaviour and the actual complex field must be inspected before deciding what level of mismatch is meaningful. This is not an analytic pressure reference for a finite rectangular baffle.
+
+## Boundary
+
+- One frequency only; no frequency sweep.
+- One mesh only; no mesh or solver-tolerance convergence claim.
+- Idealised area-equivalent flush piston; no cone, surround, rim, clearance or leakage.
+- Rigid finite rectangular baffle; no floor, room, slot or cavity.
+- Prescribed velocity; no driver electromechanics, amplifier or crossover.
+- Five angular samples are not a converged polar response.
+
+A successful execution establishes that this specific pressure solve completed and returned finite complex samples with internally consistent source summation. It does not by itself validate the acoustic model or design.
