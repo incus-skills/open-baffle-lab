@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Generate the OB-1 finite-baffle mesh fixture and audit source-face normals.
+
+This stage deliberately stops before a BEM solve. The trial plate thickness and
+the aperture-wall closure are geometry/API fixtures, not construction decisions
+or a claim that the diaphragm/edge representation is acoustically adequate.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from pathlib import Path
+
+import gmsh
+import meshio
+import numpy as np
+
+WIDTH_M = 20.0 * 0.0254
+HEIGHT_M = 38.0 * 0.0254
+DIAPHRAGM_AREA_M2 = 856.0e-4
+DIAPHRAGM_RADIUS_M = math.sqrt(DIAPHRAGM_AREA_M2 / math.pi)
+DIAPHRAGM_X_M = WIDTH_M / 2.0
+DIAPHRAGM_Y_M = 10.0 * 0.0254
+TRIAL_THICKNESS_M = 0.018
+TRIAL_MESH_SIZE_M = 0.025
+GLOBAL_MOTION = np.array([0.0, 0.0, 1.0])
+
+GROUPS = {
+    "front_baffle": 1,
+    "rear_baffle": 2,
+    "diaphragm_front": 3,
+    "diaphragm_rear": 4,
+    "perimeter": 5,
+    "aperture_wall_fixture": 6,
+}
+
+
+def classify_surfaces(thickness: float) -> dict[str, list[int]]:
+    """Classify fragmented OCC faces into stable physical surface groups."""
+    grouped = {name: [] for name in GROUPS}
+    tol = max(1e-7, thickness * 1e-5)
+    for _, tag in gmsh.model.getEntities(2):
+        bounds = gmsh.model.getBoundingBox(2, tag)
+        xmin, ymin, zmin, xmax, ymax, zmax = bounds
+        cx, cy, cz = gmsh.model.occ.getCenterOfMass(2, tag)
+        radial = math.hypot(cx - DIAPHRAGM_X_M, cy - DIAPHRAGM_Y_M)
+        planar = abs(zmax - zmin) <= tol
+
+        if planar and abs(cz - thickness) <= tol:
+            name = "diaphragm_front" if radial < DIAPHRAGM_RADIUS_M * 0.98 else "front_baffle"
+        elif planar and abs(cz) <= tol:
+            name = "diaphragm_rear" if radial < DIAPHRAGM_RADIUS_M * 0.98 else "rear_baffle"
+        else:
+            # The cylindrical aperture wall closes the cut-out in this first
+            # mesh/API fixture. It is not asserted to be the final diaphragm
+            # rim or an acoustically correct representation of the cone edge.
+            name = (
+                "aperture_wall_fixture"
+                if radial < DIAPHRAGM_RADIUS_M * 1.5
+                else "perimeter"
+            )
+        grouped[name].append(tag)
+
+    missing = [name for name, tags in grouped.items() if not tags]
+    if missing:
+        raise RuntimeError(f"Could not identify expected surface groups: {missing}")
+    return grouped
+
+
+def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float) -> dict:
+    gmsh.initialize()
+    try:
+        gmsh.option.setNumber("General.Terminal", 0)
+        gmsh.option.setNumber("Mesh.MshFileVersion", 2.2)
+        gmsh.option.setNumber("Mesh.Binary", 0)
+        gmsh.option.setNumber("Mesh.MeshSizeMin", mesh_size)
+        gmsh.option.setNumber("Mesh.MeshSizeMax", mesh_size)
+        gmsh.option.setNumber("Mesh.Algorithm", 6)
+        gmsh.model.add("ob-1-finite-baffle-normal-audit")
+
+        occ = gmsh.model.occ
+        plate = occ.addBox(0.0, 0.0, 0.0, WIDTH_M, HEIGHT_M, thickness)
+        aperture = occ.addCylinder(
+            DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0,
+            0.0, 0.0, thickness, DIAPHRAGM_RADIUS_M,
+        )
+        cut, _ = occ.cut([(3, plate)], [(3, aperture)], removeObject=True, removeTool=True)
+        occ.synchronize()
+        plate_surfaces = gmsh.model.getBoundary(cut, oriented=False, recursive=False)
+        plate_surface_tags = [tag for dim, tag in plate_surfaces if dim == 2]
+
+        # Add the two planar diaphragm faces as separate surfaces. The rear
+        # face is rotated so its normal points out of the rear half-space.
+        front_disk = occ.addDisk(
+            DIAPHRAGM_X_M, DIAPHRAGM_Y_M, thickness,
+            DIAPHRAGM_RADIUS_M, DIAPHRAGM_RADIUS_M,
+        )
+        rear_disk = occ.addDisk(
+            DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0,
+            DIAPHRAGM_RADIUS_M, DIAPHRAGM_RADIUS_M,
+        )
+        occ.rotate([(2, rear_disk)], DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0, 1.0, 0.0, 0.0, math.pi)
+
+        # Fragment the coplanar faces at the circular boundary so the
+        # diaphragm and stationary baffle retain distinct physical groups.
+        occ.fragment(
+            [(2, tag) for tag in plate_surface_tags],
+            [(2, front_disk), (2, rear_disk)],
+            removeObject=True,
+            removeTool=True,
+        )
+        occ.synchronize()
+
+        grouped = classify_surfaces(thickness)
+        for name, physical_tag in GROUPS.items():
+            gmsh.model.addPhysicalGroup(2, grouped[name], physical_tag)
+            gmsh.model.setPhysicalName(2, physical_tag, name)
+
+        gmsh.model.mesh.generate(2)
+        gmsh.write(str(mesh_path))
+        surface_counts = {name: len(tags) for name, tags in grouped.items()}
+    finally:
+        gmsh.finalize()
+
+    mesh = meshio.read(mesh_path)
+    triangles = mesh.cells_dict.get("triangle")
+    physical = mesh.cell_data_dict.get("gmsh:physical", {}).get("triangle")
+    if triangles is None or physical is None or len(triangles) != len(physical):
+        raise RuntimeError("MSH readback did not expose aligned triangle and physical-tag arrays")
+    return {
+        "triangle_count": int(len(triangles)),
+        "surface_entity_count": surface_counts,
+        "points": np.asarray(mesh.points[:, :3], dtype=float),
+        "triangles": np.asarray(triangles, dtype=int),
+        "physical_tags": np.asarray(physical, dtype=int),
+    }
+
+
+def audit_normals(mesh_data: dict) -> dict:
+    points = mesh_data["points"]
+    triangles = mesh_data["triangles"]
+    tags = mesh_data["physical_tags"]
+    vertices = points[triangles]
+    cross = np.cross(vertices[:, 1] - vertices[:, 0], vertices[:, 2] - vertices[:, 0])
+    lengths = np.linalg.norm(cross, axis=1)
+    if np.any(lengths <= np.finfo(float).eps):
+        raise RuntimeError("Mesh contains degenerate triangles")
+    normals = cross / lengths[:, None]
+
+    audit = {}
+    for name, tag in GROUPS.items():
+        selected = normals[tags == tag]
+        if len(selected) == 0:
+            raise RuntimeError(f"Physical group {name} ({tag}) has no triangles")
+        mean = np.mean(selected, axis=0)
+        mean /= np.linalg.norm(mean)
+        audit[name] = {
+            "triangle_count": int(len(selected)),
+            "mean_oriented_normal": mean.tolist(),
+            "mean_global_motion_projection": float(np.mean(selected @ GLOBAL_MOTION)),
+            "minimum_global_motion_projection": float(np.min(selected @ GLOBAL_MOTION)),
+            "maximum_global_motion_projection": float(np.max(selected @ GLOBAL_MOTION)),
+        }
+
+    front = audit["diaphragm_front"]["mean_global_motion_projection"]
+    rear = audit["diaphragm_rear"]["mean_global_motion_projection"]
+    if front <= 0.99 or rear >= -0.99:
+        raise RuntimeError(
+            "Diaphragm face normals do not produce opposite signs for the same +Z motion: "
+            f"front={front:.6f}, rear={rear:.6f}"
+        )
+    return {
+        "global_motion_vector": GLOBAL_MOTION.tolist(),
+        "expected_normal_velocity_sign": {
+            "diaphragm_front": "positive",
+            "diaphragm_rear": "negative",
+        },
+        "groups": audit,
+        "result": "normal orientation audit passed",
+        "scope": "mesh orientation and global-vector projection only; no BEM solve",
+    }
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", type=Path, default=Path("artifacts/open-baffle-geometry"))
+    parser.add_argument("--thickness", type=float, default=TRIAL_THICKNESS_M)
+    parser.add_argument("--mesh-size", type=float, default=TRIAL_MESH_SIZE_M)
+    args = parser.parse_args()
+    if args.thickness <= 0 or args.mesh_size <= 0:
+        parser.error("thickness and mesh-size must be positive")
+
+    output = args.output_dir.resolve()
+    output.mkdir(parents=True, exist_ok=True)
+    mesh_path = output / "ob-1-reference-fixture.msh"
+    mesh_data = generate_mesh(mesh_path, args.thickness, args.mesh_size)
+    audit = audit_normals(mesh_data)
+    result = {
+        "case": "OB-1 geometry and normal audit",
+        "status": "mesh generated; no acoustic solve performed",
+        "geometry": {
+            "baffle_width_m": WIDTH_M,
+            "baffle_height_m": HEIGHT_M,
+            "trial_thickness_m": args.thickness,
+            "trial_thickness_status": "mesh/API fixture only; not a construction selection",
+            "diaphragm_area_m2": DIAPHRAGM_AREA_M2,
+            "equivalent_piston_radius_m": DIAPHRAGM_RADIUS_M,
+            "diaphragm_centre_m": [DIAPHRAGM_X_M, DIAPHRAGM_Y_M],
+            "source_model": "area-equivalent flat circular piston surrogate",
+        },
+        "mesh": {
+            "file": mesh_path.name,
+            "format": "Gmsh MSH 2.2 ASCII",
+            "target_size_m": args.mesh_size,
+            "triangle_count": mesh_data["triangle_count"],
+            "physical_groups": GROUPS,
+            "surface_entity_count": mesh_data["surface_entity_count"],
+        },
+        "normal_audit": audit,
+        "interpretation_boundary": (
+            "This fixture tests physical-group separation and the front/rear "
+            "normal-sign convention only. The cylindrical aperture-wall group "
+            "is a geometric closure for this mesh/API test, not a validated "
+            "diaphragm-rim or cone-edge model. No pressure, dipole polar, edge "
+            "diffraction or mesh-convergence result is claimed."
+        ),
+    }
+    (output / "normal-audit.json").write_text(
+        json.dumps(result, indent=2) + "\n", encoding="utf-8"
+    )
+    print(f"Mesh: {mesh_data['triangle_count']} triangles")
+    print("Diaphragm normal projection (+Z global motion):")
+    for face in ("diaphragm_front", "diaphragm_rear"):
+        row = audit["groups"][face]
+        print(f"  {face}: mean projection {row['mean_global_motion_projection']:+.6f}")
+    print("Normal orientation audit passed; no BEM solve performed.")
+
+
+if __name__ == "__main__":
+    main()
