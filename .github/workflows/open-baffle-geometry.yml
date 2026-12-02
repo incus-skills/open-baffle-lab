@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "validation/open-baffle-geometry/**"
+      - "validation/open-baffle-bem-import/**"
       - "containers/acoustic/**"
   push:
     branches: [main]
     paths:
       - "validation/open-baffle-geometry/**"
+      - "validation/open-baffle-bem-import/**"
       - "containers/acoustic/**"
       - ".github/workflows/open-baffle-geometry.yml"
   workflow_dispatch:
