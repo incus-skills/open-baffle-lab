@@ -298,3 +298,11 @@ Run the environment workflow and resolve any package/API compatibility issues it
 ### Resume from
 
 Run the revised workflow on this pull request. Confirm that the PR build and smoke test pass, then confirm that a push to `main` can publish to GHCR. Only after successful GHCR publication should the Docker Hub credentials be reconsidered for removal or retained as the optional mirror credentials.
+
+
+### Container runtime dependency follow-up — 2026-12-02
+
+- Hosted smoke testing exposed a further native dependency: Gmsh's Python package could not load `libtk8.6.so`.
+- Added Debian's `libtk8.6` runtime package to the image in commit `f95fe88`.
+- This is a dependency repair only. It does not change the CPU-first scope or claim acoustic solver validation.
+- Re-run the hosted build and smoke test to establish whether this completes the native runtime dependency set. The repeated GUI-library requirements remain a reason to inspect whether the selected Gmsh distribution is unnecessarily coupling headless meshing to Tcl/Tk and X11.
