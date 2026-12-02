@@ -307,6 +307,8 @@ def main() -> None:
             ),
         },
         "geometry": {
+            "baffle_width_m": float(geometry["baffle_width_m"]),
+            "baffle_height_m": float(geometry["baffle_height_m"]),
             "plate_thickness_m": thickness,
             "midplane_z_m": midplane_z,
             "diaphragm_centre_m": [centre_x, centre_y],
@@ -353,7 +355,7 @@ def main() -> None:
             "maximum_antisymmetry_global_scale_residual": float(max(x["antisymmetry_global_scale_residual"] for x in symmetry)),
         },
         "interpretation_boundary": (
-            "This is one prescribed-velocity pressure solve and a finite set of "
+            "This is a prescribed-velocity pressure solve at one or more frequencies and a finite set of "
             "complex field samples. Front/rear antisymmetry is a diagnostic implied "
             "by reflection symmetry of the idealised geometry and source. No "
             "acceptance threshold has been adopted, and this is not a converged "
