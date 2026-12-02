@@ -4,9 +4,9 @@ _Status: provisional investigative synthesis, 2026-12-01_
 
 ## Purpose and epistemic position
 
-This note records a set of observations developed while considering the loudspeaker investigation alongside an orthogonal MFHIS-aligned LLM pipeline terrain. The comparison is methodological. It does not assert that the two terrains share an intrinsic architecture, ontology or causal structure.
+This note records a set of observations developed while using the loudspeaker investigation alongside an orthogonal MFHIS-aligned LLM pipeline terrain to examine the application of a common observational discipline. The comparison is methodological. It does not assert that the two terrains share an intrinsic architecture, ontology or causal structure. The loudspeaker example is not primarily a search for a replacement for an unavailable driver; that availability change was a perturbation used to expose relationships and test the segmentation strategy.
 
-The current finding is that a common observational discipline has made both terrains tractable to a broadly similar compartmentalisation strategy. That strategy exposes constituent elements, contextual affordances, relationships, interfaces, contracts, mechanisms, system behaviour, observation and recursive re-entry. These are useful observational distinctions, not an established universal template or mandatory repository taxonomy.
+The current finding is that a common observational discipline has made both terrains tractable to a broadly similar segmentation or compartmentalisation strategy. The purpose of the segmentation is analytical: to make the terrain's elements, relationships, interfaces, contracts, mechanisms, system behaviour and transformations visible enough to investigate. It is not a claim that these segments are naturally separate subsystems, nor an established universal template or mandatory repository taxonomy. A structured environment should allow successive design models and their differences to remain visible, rather than collapse them into one current design or one linear replacement story.
 
 The compartments remain provisional. A terrain may expose relationships that cross them, require different distinctions, or show that a current partition obscures something important. The observational framework and its projections remain open to challenge by observations from the terrain.
 
@@ -72,6 +72,16 @@ The principle is about allocating responsibility, not privileging a technology. 
 
 The levels also interact recursively. A physical change alters electrical requirements; electrical implementation alters combined acoustic output; observation of that output may expose a physical or architectural limitation. The ordering is therefore a useful investigative direction, not a one-way pipeline.
 
+## Segmentation as an investigative instrument
+
+The segmentation strategy is being applied to make the design ecology analytically tractable and to make the design at its interfaces active and inspectable. It is not a way to decompose the speaker once and then optimise isolated pieces. The elements (including drivers) are nodes with capabilities and constraints; the design emerges substantially in the relationships and interfaces between them, and in the contracts those interfaces must satisfy in the context of the whole system.
+
+The unavailable Beta-12LTA was one perturbation that made dependencies visible. It was not the central problem to solve. Other perturbations can serve the same investigative purpose: choosing more capable drivers, changing to an H-frame, splitting drivers across separate baffles, changing the number of sources, altering their relative geometry, or changing passive/active implementation. The point is to observe how each perturbation changes the segmentation, the node affordances, the interfaces, the parameterisations and the resulting system behaviour.
+
+The goal is to establish a structured environment in which successive models become visible as related projections of the same evolving investigation. A model should retain its own assumptions, geometry, component set, interface definitions, parameterisations, evidence and unresolved questions. Later models should be comparable with earlier ones, so that continuities, discontinuities, newly visible relationships and deliberate divergences can be reconstructed. The environment should not force a single prescribed sequence of models or assume that every model is a successor to the previous one.
+
+This makes the investigation reusable across examples. A driver substitution, a more capable driver set, an H-frame, and a split-baffle arrangement are not necessarily separate investigations. They can be different model projections and perturbations through which the same system-level objective and interface requirements are examined. Whether they retain a particular lineage, revise it or diverge is an analytical question, not something settled by the name of the configuration.
+
 ## TLR and RSR: terrain-specific questions
 
 This terrain offers a concrete setting in which to investigate TLR and RSR. The following are provisional applications, not final definitions.
@@ -89,7 +99,7 @@ Relevant lineage may include:
 - parameterisations and the evidence that motivated them;
 - observed behaviour, unresolved limitations and deliberate departures.
 
-Lineage is not component identity. Replacing a driver or changing the number of drivers may preserve important objectives and relationships. Conversely, retaining the same drivers does not guarantee that the design's relevant relationships or behaviour have been preserved.
+Lineage is not component identity or a succession of part numbers. A change of driver, driver count, baffle topology or crossover mechanism may preserve some objectives and interface contracts while changing their realisation. Conversely, retaining the same drivers does not guarantee that the relevant relationships or behaviour have been preserved. TLR therefore concerns the traceable conditions and transformations connecting successive model projections: what was carried forward, what changed, why it changed, and which relationships were preserved, reparameterised, abandoned or newly introduced.
 
 ### RSR — reconstructive sufficiency
 
@@ -97,7 +107,7 @@ Investigate whether the available provenance, observations, parameterisations, r
 
 A crossover schematic alone may not be sufficient. Reconstruction may also require driver data and its provenance, mounting geometry, acoustic measurements, phase references, listening or measurement conditions, assumptions, alternatives and the rationale for allocating correction to particular levels.
 
-Sufficiency is question- and purpose-dependent. A record may be sufficient to reconstruct the original intended architecture but insufficient to evaluate a proposed replacement driver. An explicit finding of insufficiency is itself useful and should not be filled by unsupported assumptions.
+Sufficiency is question- and purpose-dependent. A record may be sufficient to reconstruct one model projection but insufficient to compare it with another, explain a change in interface behaviour, or evaluate a proposed architecture. RSR therefore concerns not only whether an individual model can be reconstructed, but whether the structured environment preserves enough evidence and relational context to reconstruct the transitions and comparisons between models. An explicit finding of insufficiency is itself useful and should not be filled by unsupported assumptions.
 
 The orthogonal LLM terrain may help expose common methodological questions, but it does not determine the answers for the physical terrain.
 
@@ -116,6 +126,6 @@ These questions do not select a replacement driver, crossover frequency, filter 
 
 ## Re-entry
 
-The next loudspeaker investigation should clarify the system-level acoustic objective and the behaviour required at its interfaces before treating the original three-way component set as fixed. The unavailable Beta-12LTA can then be examined as a concrete perturbation: which node capabilities and interface parameterisations depended on it, which requirements remain, and what alternative configurations can satisfy them.
+Continue developing the segmentation strategy as an analytical instrument for the loudspeaker terrain. The next work is to make the relevant nodes, affordances, interface contracts, physical and electrical mechanisms, system-level observations and model-to-model relationships sufficiently explicit that alternative projections can be investigated and compared. The immediate output is not a replacement-driver decision; it is a structured environment in which successive models and the transformations between them remain visible and reconstructable.
 
-Keep the original three-way arrangement available as a historical and modelling reference. Do not silently rewrite its lineage when considering a successor.
+Use the current Alpha-15A / Beta-12LTA / FT17H arrangement as one available model projection. The fact that these drivers are available to the user means a physical pair remains a worthwhile possible outcome, but construction is not the organising goal of the investigation. Driver upgrades, H-frame loading, split-baffle arrangements, changes in driver count and crossover implementation can all be introduced as perturbations when they help expose the ecology. Preserve their distinct model states and do not silently rewrite one model's lineage as another's.

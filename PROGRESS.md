@@ -223,3 +223,36 @@ Define candidate continuous-baffle dimensions and driver coordinates, then speci
 Clarify the system-level acoustic objective and the behaviour required at driver interfaces before fixing the driver count or selecting a replacement for the unavailable Beta-12LTA. Examine the original three-way arrangement as a historical and modelling reference, then investigate which node capabilities, interface parameterisations and compensation responsibilities change under alternative configurations.
 
 For engineering model work, retain the separate re-entry through [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md) and [issue #1](https://github.com/incus-skills/open-baffle-lab/issues/1).
+
+
+## 2026-12-02 — Clarification: segmentation strategy and successive model environment
+
+### Correction to the previous continuation framing
+
+The Beta-12LTA's unavailability was not the point or destination of the example. It was a perturbation selected to prompt the application of the segmentation strategy and expose relationships that had not yet been made sufficiently explicit. The previous re-entry wording, which foregrounded selecting a replacement for the Beta-12LTA, over-narrowed the investigation and is superseded by this clarification.
+
+### Investigative purpose
+
+- Apply the common observational discipline to the loudspeaker terrain in order to make its segmentation analytically useful and its design interfaces active and inspectable.
+- Treat drivers and other constituent elements as nodes with contextual capabilities and constraints; treat the design as substantially residing in the relationships and contracts at their interfaces and in the behaviour of the assembled system.
+- Establish a structured environment in which successive model projections can be preserved, compared and reconstructed, including the transformations between them.
+- Use perturbations to expose dependencies and test the segmentation, not to turn each perturbation into a separate replacement task.
+
+### Perturbations in scope
+
+The Beta-12LTA availability change is one example among several. Others include moving to more capable drivers, H-frame loading, splitting drivers across separate baffles, changing driver count, changing relative geometry, or changing passive/active crossover and amplification mechanisms. These can be examined as related projections of the same evolving investigation; their lineage or divergence should be reconstructed rather than assumed.
+
+### Clarification of practical intent
+
+The user has the original Alpha-15A, Beta-12LTA and FT17H drivers. Building a pair is worthwhile, but it is not the organising goal. The larger goal is to create a structured environment in which successive models become visible and the design relationships and interface contracts can be investigated across them.
+
+### State changes
+
+- Revised the interface/subsidiarity synthesis to describe segmentation as an analytical instrument and successive models as related but independently reconstructable projections.
+- Reframed TLR around traceable lineage across model transformations, and RSR around the sufficiency of evidence to reconstruct individual models and the transitions/comparisons between them.
+- Corrected the project-state resume point and appended this clarification to the chronological continuation trace.
+- No driver, baffle, crossover, amplifier, geometry or physical construction decision was made. No simulation or measurement result is claimed.
+
+### Resume from
+
+Develop the analytical segmentation and the structured model environment. Identify what must remain visible to reconstruct and compare successive projections, without prematurely fixing a repository schema, model sequence or final loudspeaker architecture.

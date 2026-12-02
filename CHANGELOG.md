@@ -16,3 +16,4 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded Martin J. King's 20 in × 38 in Alpha-15A open-baffle geometry as a published reference case, explicitly not as the selected three-way dimensions or driver layout.
 - Added `docs/interface-contracts-and-subsidiarity.md` to preserve the provisional cross-terrain methodological finding, relational acoustic interface abstraction, subsidiarity of compensation and TLR/RSR questions.
 - Updated `PROJECT-STATE.md`, `PROGRESS.md` and README navigation to make the new synthesis and re-entry point discoverable.
+- Clarified that the Beta-12LTA availability change is an illustrative perturbation for exposing the segmentation strategy, not the organising replacement-driver task; recorded the broader goal of a structured environment for successive, comparable model projections and interface investigation.
