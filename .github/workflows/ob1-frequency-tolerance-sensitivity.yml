@@ -1,6 +1,9 @@
 name: OB-1 frequency-domain solver-tolerance sensitivity
 
 on:
+  push:
+    branches:
+      - "investigation/ob1-frequency-tolerance-sweep"
   pull_request:
     paths:
       - "validation/open-baffle-geometry/**"
