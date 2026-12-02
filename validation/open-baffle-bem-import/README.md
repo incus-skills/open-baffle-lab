@@ -33,3 +33,7 @@ The wrapper applies an additional leading minus sign when it constructs its inte
 This is an import and source-space construction audit only. It deliberately does **not** call `solve()` or `getMicPressure()`. It therefore establishes no acoustic pressure, dipole polar, phase-coherence, edge-diffraction, mesh-convergence or solver-accuracy result. It also does not validate the physical Alpha-15A cone/baffle junction, surround, rim, clearance gap or leakage.
 
 The geometry remains an idealised area-equivalent flush piston. The 18 mm plate thickness is still an API/mesh fixture parameter, not a construction choice.
+
+## Follow-on pressure-field diagnostic
+
+The next bounded stage now exercises a one-frequency prescribed-velocity pressure solve and reports complex front/rear mirrored-point symmetry. See [OB-1 pressure-field symmetry diagnostic](../open-baffle-pressure-field/README.md). It remains a separate gate and does not alter the interpretation boundary of this import-only test.
