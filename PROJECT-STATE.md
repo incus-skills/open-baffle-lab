@@ -254,3 +254,12 @@ The GMRES convergence/tolerance gate passed in [workflow run #33](https://github
 With the same 4,368-triangle mesh, 200 Hz frequency, source velocity, medium and mirrored observation coordinates, tightening the requested tolerance changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across total and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7; source-summation discrepancy remained zero in both runs.
 
 This establishes that both source solves reported convergence and that the sampled field is weakly sensitive to this tolerance change on the current mesh. It does not establish mesh convergence or absolute acoustic accuracy. The next bounded step is a second mesh resolution at the same frequency, source and observation points.
+
+
+## OB-1 mesh-resolution sensitivity — active
+
+The GMRES convergence/tolerance gate has passed and is merged. The next bounded comparison uses the existing 25 mm target mesh and a second 20 mm target mesh. Both are fixture resolutions, not design choices.
+
+The comparison is intended to change only mesh resolution: retain the idealised geometry and trial thickness, piston surrogate, global +Z prescribed velocity, 200 Hz frequency, medium, GMRES method and `1e-5` tolerance, and mirrored observation points. The finer mesh must independently pass the closed-surface/orientation audit and the pinned BEM import/source-space audit. Both source solves must report GMRES `info == 0`.
+
+The result will report complex total-field and per-face differences and changes in antisymmetry residual without a predetermined threshold. Two resolutions provide sensitivity evidence only; they do not establish asymptotic convergence, discretisation error bounds or absolute acoustic accuracy. No Alpha-15A electromechanical model, room/floor, slot loading, crossover or design optimisation is introduced.
