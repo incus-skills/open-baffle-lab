@@ -860,3 +860,22 @@ Artifact: workflow #55, artifact ID 15615916342 (`ob-1-mesh-sensitivity-538b4792
 ### Resume from
 
 The bounded paired-versus-independent comparison at 25 mm and 20 mm is complete. Return to the wider OB-1 validation sequence; do not treat paired triangulation as a selected general requirement. The next investigation should be chosen from the remaining validation uncertainties rather than extending this comparison solely to accumulate resolutions.
+
+## 2026-12-02 — OB-1 frequency-response implementation prepared
+
+### Scope prepared
+
+- Added an explicit comma-separated frequency-list input to the OB-1 pressure runner while retaining the existing single-frequency default.
+- Generalised pressure extraction and output records to retain complex front/rear pressure at every supplied frequency and observation angle.
+- Retained the original local-normalised antisymmetry residual and added a global-reference-scale residual for integrity monitoring near pressure nulls.
+- Parameterised baffle height in the geometry generator and recorded the selected value in the geometry audit, holding the diaphragm centre fixed.
+- Added a geometry-comparison utility using the global maximum reference front pressure as its normaliser. It checks matched frequency/observation/source/medium/solver conditions and records actual mesh element counts.
+- Added a separate CI smoke workflow for the reference height and candidate 868.68 mm height at 200 and 250 Hz.
+
+### Evidence boundary
+
+This is an implementation candidate pending hosted CI. No frequency sweep has yet completed, no geometry-effect result is available, and no mesh-resolution or solver-tolerance envelope has been established for the candidate geometry. The smoke frequencies do not constitute the proposed 50–500 Hz calibration sweep. The 3:1 criterion remains proposed.
+
+### Resume from
+
+Inspect the existing single-frequency workflow for compatibility and run the new two-frequency reference/height-perturbation smoke workflow. Correct any API, output-shape, convergence or comparison defects before interpreting the field difference.
