@@ -278,3 +278,23 @@ Develop the analytical segmentation and the structured model environment. Identi
 ### Resume from
 
 Run the environment workflow and resolve any package/API compatibility issues it exposes. Once the image passes, implement the pulsating-sphere calibration as a separate, traceable solver-validation case. After the calibration is accepted, add simulation execution and numerical-result artifact retention without coupling case inputs or results to the container image.
+
+
+## 2026-12-02 — Registry role clarification
+
+### Work undertaken
+
+- Changed routine publication from Docker Hub to GHCR at `ghcr.io/incus-skills/open-baffle-acoustic`, using the repository workflow's `GITHUB_TOKEN` and `packages: write` permission.
+- Retained Docker Hub as an optional distribution mirror, manually triggered from `main` only when a concrete need exists. The manual action is opt-in and continues to use the Docker Hub credentials already configured as repository secrets.
+- Documented that GHCR remains canonical if the registries diverge, and that periodic mirroring should be introduced only if an actual cadence or retention requirement emerges.
+
+### Boundaries
+
+- No scheduled Docker Hub publication has been introduced.
+- No Docker Hub secrets have been removed; they remain available for an intentional mirror and can be removed later if that route is no longer wanted.
+- The revised workflow has not yet been verified by a hosted Actions run. GHCR package publication and permissions therefore remain to be confirmed by CI.
+- No solver, calibration or acoustic validation work was added.
+
+### Resume from
+
+Run the revised workflow on this pull request. Confirm that the PR build and smoke test pass, then confirm that a push to `main` can publish to GHCR. Only after successful GHCR publication should the Docker Hub credentials be reconsidered for removal or retained as the optional mirror credentials.
