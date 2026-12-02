@@ -1,0 +1,9 @@
+# Direct runtime dependencies for the CPU-first acoustic environment.
+# Add optional tools only when an investigation demonstrates that they are needed.
+electroacPy
+bempp-cl
+numpy
+scipy
+numba
+meshio
+gmsh
