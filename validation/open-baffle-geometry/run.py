@@ -215,10 +215,9 @@ def audit_normals(mesh_data: dict) -> dict:
             raise RuntimeError(f"Physical group {name} ({tag}) has no triangles")
         mean = np.mean(selected, axis=0)
         mean_length = float(np.linalg.norm(mean))
-        # A whole group can contain differently oriented faces (the outer
-        # perimeter) or a rotationally symmetric curved surface (the aperture
-        # wall). Their vector-average normal can cancel, so do not normalise a
-        # near-zero vector into meaningless values or emit NaN in the JSON.
+        # The perimeter contains differently oriented faces, so its vector
+        # average can cancel. Do not normalise a near-zero vector into
+        # meaningless values or emit NaN in the JSON.
         mean_oriented_normal = (
             (mean / mean_length).tolist() if mean_length > 1e-12 else None
         )
@@ -288,10 +287,10 @@ def main() -> None:
         "surface_topology_audit": topology,
         "normal_audit": audit,
         "interpretation_boundary": (
-            "This fixture tests physical-group separation and the front/rear "
-            "normal-sign convention only. The cylindrical aperture-wall group "
-            "is a geometric closure for this mesh/API test, not a validated "
-            "diaphragm-rim or cone-edge model. No pressure, dipole polar, edge "
+            "This fixture tests a closed exterior surface mesh, physical-group "
+            "separation and the front/rear normal-sign convention only. It is "
+            "an idealised flush piston and does not model the surround, cone rim, "
+            "clearance gap or leakage. No pressure, dipole polar, edge "
             "diffraction or mesh-convergence result is claimed."
         ),
     }
