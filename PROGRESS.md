@@ -906,3 +906,35 @@ This establishes that the multi-frequency execution and geometry-comparison path
 ### Resume from
 
 Extend the smoke to the declared candidate frequency domain, inspect whether the response contains an identifiable peak, and then establish solver-tolerance and mesh-resolution variation independently for both geometries before interpreting geometry discrimination.
+
+
+## 2026-12-02 — OB-1 full frequency-domain height-perturbation probe completed
+
+### Execution and retained evidence
+
+PR #31 merged as `62c05a385c4d8f3e37293d2cb79215e17982c0a0`. The full frequency-domain workflow [#1](https://github.com/incus-skills/open-baffle-lab/actions/runs/46923544241) completed successfully. Retained artifact: `15631960431`, `ob-1-frequency-domain-probe-eb5e61288b96b83c48da544b6e1d7daceb3f7a70`.
+
+The run used 41 frequencies from 50 to 500 Hz at the initial 1/12-octave spacing, including the 500 Hz endpoint, and five mirrored front/rear observation pairs at 0°, 20°, 40°, 60° and 80°. Each geometry therefore has 205 complex pressure samples.
+
+### Geometry, import and solver observations
+
+- Reference fixture: 508 × 965.2 mm, 4,368 triangles.
+- Candidate fixture: 508 × 868.68 mm, 3,980 triangles.
+- Both retain the (254, 254) mm diaphragm centre, 856 cm² area-equivalent piston, 18 mm trial thickness, 25 mm target mesh size, global +Z velocity 1 m/s, 1 m observation radius, rho=1.22 kg/m³, c=343 m/s and exterior BEM.
+- Both meshes passed closed two-manifold, consistent-orientation and BEM import/source-space checks. Five physical groups were retained; diaphragm normal projections were +1 / −1.
+- All 164 GMRES source solves returned `info == 0` (82 per geometry). Reference iterations ranged 21–33; candidate iterations ranged 20–31. Maximum Bempp callback residuals were 9.948e-6 and 9.905e-6 respectively; these callback values are not independently normalised.
+- Source-summation discrepancy was zero. Maximum global-scale mirrored antisymmetry residuals were 5.472e-7 (reference) and 8.122e-8 (candidate).
+
+### Frequency response and geometry comparison
+
+The on-axis pressure magnitude rose at every sampled frequency for both fixtures. Neither sampled response contains an interior local maximum in the 50–500 Hz band. The largest sampled values occur at the 500 Hz endpoint: 85.542 Pa (reference) and 79.420 Pa (candidate). No `f_peak` is identified; the endpoint maximum is not a peak.
+
+Using the global maximum reference pressure (85.542 Pa) as the common normaliser, the maximum sampled complex front-pressure difference is 6.155 Pa, or 7.1948%, at 500 Hz on-axis. The maximum normalised difference by frequency increases from 0.0166% at 50 Hz to 7.1948% at 500 Hz. Maximum normalised differences by angle are 7.1948% (0°), 6.4887% (20°), 4.7505% (40°), 2.7925% (60°) and 0.9124% (80°).
+
+### Interpretation boundary
+
+This is evidence that the two generated fixtures produce different sampled complex pressure fields over the tested frequency/angle domain. It does not isolate geometry effect from mesh presentation: the meshes have different element counts and independently generated triangulations despite sharing the same nominal target size. It does not establish a numerical uncertainty bound, mesh convergence, absolute acoustic accuracy or the proposed 3:1 discrimination criterion. The frequency band and sampling grid remain proposed test conditions. No design or construction selection follows.
+
+### Resume from
+
+Establish frequency-dependent solver-tolerance variation separately for the reference and reduced-height fixtures on their existing meshes and identical observation coordinates. Then assess mesh-resolution variation separately for each geometry. Retain per-frequency/per-angle complex differences and their spatial pattern; do not rely only on one global scalar. Revisit the proposed 3:1 comparison only after these numerical observations are available. The absence of an interior on-axis maximum means no peak-frequency readout should be forced from this band.
