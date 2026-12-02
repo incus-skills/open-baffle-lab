@@ -6,7 +6,7 @@ from pathlib import Path
 import electroacPy, gmsh, meshio, numpy as np
 
 GROUPS = {
-    "diaphragm_front": 1, "diaphragm_rear": 2, "diaphragm_rim": 3,
+    "diaphragm_front": 1, "diaphragm_rear": 2,
     "baffle_front": 4, "baffle_rear": 5, "baffle_perimeter": 6,
 }
 
@@ -55,7 +55,10 @@ def generate_mesh(mesh_path, width, height, thickness, driver_x, driver_y, pisto
                 elif abs(zmin + thickness / 2) < tolerance and abs(zmax + thickness / 2) < tolerance:
                     name = "diaphragm_rear"
                 else:
-                    name = "diaphragm_rim"
+                    raise RuntimeError(
+                        f"Unexpected exposed diaphragm surface {surface}; "
+                        "the zero-gap piston should expose only its front and rear faces"
+                    )
             elif owner == plate_volume:
                 if abs(zmin - thickness / 2) < tolerance and abs(zmax - thickness / 2) < tolerance:
                     name = "baffle_front"
