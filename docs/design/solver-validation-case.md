@@ -214,3 +214,22 @@ The 20 × 38 in geometry remains a reference branch. A different width, height, 
 - [ElectroacouPy source repository](https://github.com/TomMunoz3772/electroacPy).
 - [Initial continuous-baffle model baseline](initial-model-baseline.md).
 - [ElectroacouPy BEM suitability assessment](../research/modelling/electroacoupy-bem-assessment.md).
+
+
+### OB-1 pressure-field symmetry diagnostic
+
+The next stage is implemented in [validation/open-baffle-pressure-field](../../validation/open-baffle-pressure-field/README.md). It performs one prescribed-velocity exterior BEM solve at 200 Hz using the same global +Z piston motion on diaphragm groups 3 and 4. The observation points are mirrored about the plate thickness mid-plane, at a common 1 m radius and five angles in the x-z plane.
+
+The runner retains complex pressure from each face separately and their sum. It checks finite values and verifies that the total field equals the sum of the individual source contributions. It then reports the front/rear pressure relationship for each mirrored pair: normalised antisymmetry residual, magnitude ratio and phase residual from 180 degrees.
+
+For an exactly reflection-symmetric geometry and source, the expected relationship is (p(x,y,z_{mid}+d)=-p(x,y,z_{mid}-d)). This provides a dipole-sign sanity diagnostic without requiring an analytical finite-rectangular-baffle solution. The residual is reported, not judged against a predetermined threshold. Discretisation symmetry, solver behaviour and complex values must be inspected before deciding what mismatch is meaningful.
+
+This is one frequency, one mesh and five angular samples. It is not a frequency response, converged polar, mesh-refinement study, finite-edge validation or Alpha-15A model. A successful run establishes execution and finite complex field evaluation for this fixture only; it does not by itself validate the acoustic model.
+
+#### First hosted pressure-field result
+
+The first OB-1 pressure-field workflow [run #24](https://github.com/incus-skills/open-baffle-lab/actions/runs/46815474418) completed successfully. The 200 Hz exterior solve ran on the 4,368-triangle MSH 2.2 fixture using `electroacPy==2025.7.1`, `bempp-cl==0.4.2`, 1 m/s prescribed global +Z motion and GMRES tolerance `1e-5`. The geometry and import/source-space steps passed before the pressure solve.
+
+The retained result has zero reported discrepancy between the total pressure and the sum of the two individual face contributions. For the five mirrored pairs, the maximum normalised antisymmetry residual was approximately 2.14e-7; front/rear magnitude ratios were within approximately 1.5e-7 of unity, and the maximum phase residual from 180 degrees was approximately 8.9e-6 degrees. Front-side pressure magnitude decreased from approximately 21.286 Pa on-axis to 3.641 Pa at 80 degrees at the 1 m observation radius.
+
+This is positive evidence that the tested global-motion source convention and pinned solver path produce the expected reflection-antisymmetric complex field for this symmetric idealised geometry. It does not establish absolute pressure accuracy, a physically accurate finite-edge response or a validated dipole polar. The angular samples are one frequency and one mesh; no analytic finite-baffle reference, mesh refinement, tolerance study or physical measurement is available. The symmetry residual remains an observed diagnostic, not a predeclared acceptance criterion.

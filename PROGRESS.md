@@ -549,3 +549,42 @@ Run the new OB-1 BEM import workflow. Inspect its JSON artifact and confirm that
 ### Resume from
 
 PR #16 is open for review. After it is reviewed and merged, the next bounded investigation can exercise a deliberately simple pressure solve and inspect the front/rear complex field and phase relationship before attempting to interpret a dipole polar. Keep that solve separate from any Alpha-15A electromechanical model or design optimisation.
+
+
+## 2026-12-02 — OB-1 pressure-field symmetry diagnostic prepared
+
+### Work undertaken
+
+- Confirmed PR #16 merged as `ceda697f932a7d761d5e75e7d70bd146c40a86cf`.
+- Confirmed merge-triggered workflow [#21](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814940327) passed, including image build, geometry generation, mesh import and source-space construction.
+- Added `validation/open-baffle-pressure-field/run.py` and its README.
+- Extended the existing OB-1 workflow to run one 200 Hz prescribed-velocity exterior BEM solve after geometry and source-space checks.
+- The runner uses the same global +Z velocity vector for the front and rear diaphragm groups; it records the wrapper's internal source coefficients, the per-face complex pressure contributions and their sum.
+- Five observation pairs are mirrored about the plate thickness mid-plane at a common 1 m radius and sampled at 0°, 20°, 40°, 60° and 80° from +Z in the x-z plane.
+- The runner checks finite complex pressures and source-summation consistency. It reports the front/rear antisymmetry residual, magnitude ratio and phase residual from 180° without imposing an acceptance threshold.
+
+### Evidence boundary
+
+- The pressure solve passed in hosted workflow [#24](https://github.com/incus-skills/open-baffle-lab/actions/runs/46815474418). The BEM solve completed in approximately 100 seconds; the retained JSON/CSV records finite complex pressures, zero reported source-summation discrepancy and a maximum mirrored-pair antisymmetry residual of approximately 2.14e-7.
+- A passing execution would establish that this one prescribed-velocity solve completed and returned finite complex samples for the current fixture. It would not establish solver accuracy, finite-edge validation, dipole polar convergence, frequency response, mesh convergence or physical Alpha-15A behaviour.
+- Reflection antisymmetry is an expected symmetry diagnostic for the mirrored geometry/source, not a substitute for an analytical finite-baffle reference.
+- The 18 mm thickness, 25 mm mesh target, 200 Hz frequency and 1 m observation radius are test parameters, not adopted design values.
+
+### Resume from
+
+Review the pressure runner and inspect the hosted result. Check that both face contributions are finite, the total pressure is their sum, and the complex front/rear mirrored-pair relationship is physically consistent. Inspect the size and angular variation of the antisymmetry residual rather than treating mere execution as validation. If the solve fails, isolate the solver/API or numerical issue before expanding frequency, geometry or driver scope.
+
+
+### Observed pressure-field result
+
+- The run used `electroacPy==2025.7.1`, `bempp-cl==0.4.2`, 200 Hz, 1 m/s global +Z prescribed velocity, GMRES tolerance `1e-5`, and the 4,368-triangle MSH 2.2 fixture.
+- Total complex pressure equalled the sum of the front-face and rear-face source contributions; reported maximum relative summation error was 0.
+- Across mirrored observation pairs at 0°, 20°, 40°, 60° and 80°, the maximum normalised antisymmetry residual was approximately 2.14e-7.
+- Front/rear magnitude ratios ranged from approximately 0.99999985 to 1.00000001. Maximum phase residual from 180° was approximately 8.9e-6 degrees.
+- Front-side pressure magnitudes at 1 m were approximately 21.286, 19.965, 16.200, 10.518 and 3.641 Pa at the five angles.
+- Independently re-parsed the retained MSH 2.2 artifact: 4,368 triangles, 6,552 edges, every edge incident to exactly two triangles, no same-direction shared-edge use, no unreferenced nodes, and physical-group counts 1,596 / 1,596 / 348 / 348 / 480.
+- These results support the expected reflection-antisymmetric complex field for this idealised symmetric geometry and tested source-sign convention. They do not establish absolute acoustic accuracy, a finite-edge reference, mesh convergence, a frequency response, a converged polar or physical loudspeaker behaviour.
+
+### Resume from
+
+The first pressure-field gate has executed. Review the retained complex field and its symmetry diagnostics. The next useful bounded investigation is to establish numerical sensitivity: compare a second mesh resolution and/or solver tolerance at the same 200 Hz mirrored observation points before interpreting the angular samples as a stable radiation pattern. Keep the idealised geometry and prescribed velocity fixed during that comparison. Do not introduce the Alpha-15A electromechanical model until this acoustic source/mesh sensitivity is better understood.

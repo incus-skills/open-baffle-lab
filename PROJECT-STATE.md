@@ -232,3 +232,14 @@ PR #15 merged this topology correction as `868de13c4e103237d19ac7b1cfa1bd34fd443
 The OB-1 ElectroAcouPy/Bempp import and source-space gate has now passed on the current PR head in [workflow run #20](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814389450). The pinned runtime reported `electroacPy==2025.7.1` and `bempp-cl==0.4.2`. All five physical groups and their expected triangle counts survived import; the front/rear diaphragm normal projections remained +1/−1 for global +Z. The lower-level wrapper constructed exactly two 348-element source spaces for groups 3 and 4, with direction-correction coefficients +1/−1. The full 4,368-element mesh remained the pressure-boundary grid; stationary baffle/perimeter groups 1, 2 and 5 were not selected as radiators. The wrapper's internal GridFunction coefficients were −1/+1 after its additional leading minus sign.
 
 This confirms mesh import and source-space construction for the pinned package and this fixture. No `solve()` or `getMicPressure()` call was made; no pressure, dipole phase, polar response, edge diffraction, convergence or acoustic-validation result is claimed. PR #16 contains the implementation and is open for review. The next bounded step, after review/merge, is a controlled pressure solve with explicit interpretation of the package's source-sign convention.
+
+
+## Active OB-1 pressure-field gate
+
+PR #16 has merged as `ceda697f932a7d761d5e75e7d70bd146c40a86cf`. Its merge-triggered geometry/import workflow [run #21](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814940327) passed, confirming that the import/source-space audit remains green on `main`.
+
+The one-frequency pressure-field diagnostic in `validation/open-baffle-pressure-field/` has now executed successfully in [workflow run #24](https://github.com/incus-skills/open-baffle-lab/actions/runs/46815474418). It used the 4,368-triangle idealised flush-piston mesh, 1 m/s prescribed global +Z motion on both diaphragm faces, 200 Hz, and five mirrored observation pairs about the plate mid-plane. The total complex pressure exactly matched the sum of the two face contributions in the retained result. The maximum normalised front/rear antisymmetry residual was approximately 2.14e-7, with magnitude ratios within approximately 1.5e-7 of unity and a maximum phase residual from 180 degrees of approximately 8.9e-6 degrees.
+
+This is positive evidence for the tested source-sign mapping and reflection symmetry of the pinned solver path on this fixture. No acceptance threshold was adopted, and this is not absolute acoustic validation: there is no analytical finite-baffle reference, mesh refinement, tolerance study or physical measurement. The angular samples are not a converged polar.
+
+The stage remains separate from Alpha-15A electromechanics, crossover, room/floor, slot loading and physical construction. The 18 mm thickness and 25 mm target mesh remain fixture parameters.
