@@ -214,3 +214,14 @@ The 20 × 38 in geometry remains a reference branch. A different width, height, 
 - [ElectroacouPy source repository](https://github.com/TomMunoz3772/electroacPy).
 - [Initial continuous-baffle model baseline](initial-model-baseline.md).
 - [ElectroacouPy BEM suitability assessment](../research/modelling/electroacoupy-bem-assessment.md).
+
+
+### OB-1 pressure-field symmetry diagnostic
+
+The next stage is implemented in [validation/open-baffle-pressure-field](../../validation/open-baffle-pressure-field/README.md). It performs one prescribed-velocity exterior BEM solve at 200 Hz using the same global +Z piston motion on diaphragm groups 3 and 4. The observation points are mirrored about the plate thickness mid-plane, at a common 1 m radius and five angles in the x-z plane.
+
+The runner retains complex pressure from each face separately and their sum. It checks finite values and verifies that the total field equals the sum of the individual source contributions. It then reports the front/rear pressure relationship for each mirrored pair: normalised antisymmetry residual, magnitude ratio and phase residual from 180 degrees.
+
+For an exactly reflection-symmetric geometry and source, the expected relationship is (p(x,y,z_{mid}+d)=-p(x,y,z_{mid}-d)). This provides a dipole-sign sanity diagnostic without requiring an analytical finite-rectangular-baffle solution. The residual is reported, not judged against a predetermined threshold. Discretisation symmetry, solver behaviour and complex values must be inspected before deciding what mismatch is meaningful.
+
+This is one frequency, one mesh and five angular samples. It is not a frequency response, converged polar, mesh-refinement study, finite-edge validation or Alpha-15A model. A successful run establishes execution and finite complex field evaluation for this fixture only; it does not by itself validate the acoustic model.
