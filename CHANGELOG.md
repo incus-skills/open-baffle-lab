@@ -44,4 +44,4 @@ Durable changes to project artefacts and technical state. Session-by-session act
 ## 2026-12-02 — OB-1 BEM import fixture
 
 - Added a controlled ElectroAcouPy/Bempp import and source-space audit for the closed OB-1 MSH 2.2 fixture. It checks physical-group preservation, imported normal orientation, diaphragm source-space membership and direction-projection coefficients without executing a BEM solve.
-- Added a dedicated CI workflow and retained-artifact path. This is an API/source-convention gate only; it does not claim pressure-field or acoustic validation.
+- Extended the existing OB-1 CI workflow to run the import audit and retain its JSON artifact. This is an API/source-convention gate only; it does not claim pressure-field or acoustic validation.
