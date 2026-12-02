@@ -85,7 +85,7 @@ def classify_surfaces(thickness: float) -> dict[str, list[int]]:
     return grouped
 
 
-def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float) -> dict:
+def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float, paired_diaphragm_mesh: bool = False) -> dict:
     gmsh.initialize()
     try:
         gmsh.option.setNumber("General.Terminal", 0)
@@ -113,11 +113,19 @@ def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float) -> dict:
             DIAPHRAGM_X_M, DIAPHRAGM_Y_M, thickness,
             DIAPHRAGM_RADIUS_M, DIAPHRAGM_RADIUS_M,
         )
-        rear_disk = occ.addDisk(
-            DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0,
-            DIAPHRAGM_RADIUS_M, DIAPHRAGM_RADIUS_M,
-        )
-        occ.rotate([(2, rear_disk)], DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0, 1.0, 0.0, 0.0, math.pi)
+        if paired_diaphragm_mesh:
+            # Copy the front CAD surface and translate it without changing its
+            # in-plane parameterisation. The rear mesh can then be generated
+            # from the same planar triangulation; its element winding is
+            # reversed after meshing to recover the outward -Z orientation.
+            rear_disk = occ.copy([(2, front_disk)])[0][1]
+            occ.translate([(2, rear_disk)], 0.0, 0.0, -thickness)
+        else:
+            rear_disk = occ.addDisk(
+                DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0,
+                DIAPHRAGM_RADIUS_M, DIAPHRAGM_RADIUS_M,
+            )
+            occ.rotate([(2, rear_disk)], DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0, 1.0, 0.0, 0.0, math.pi)
 
         # Fragment the coplanar faces at the circular boundary so the
         # diaphragm and stationary baffle retain distinct physical groups.
@@ -135,6 +143,16 @@ def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float) -> dict:
             gmsh.model.setPhysicalName(2, physical_tag, name)
 
         gmsh.model.mesh.generate(2)
+        if paired_diaphragm_mesh:
+            rear_elements = []
+            for surface_tag in grouped["diaphragm_rear"]:
+                element_types, element_tags, _ = gmsh.model.mesh.getElements(2, surface_tag)
+                for element_type, tags in zip(element_types, element_tags):
+                    if element_type == 2:
+                        rear_elements.extend(int(tag) for tag in tags)
+            if not rear_elements:
+                raise RuntimeError("Paired diaphragm fixture produced no rear linear triangles")
+            gmsh.model.mesh.reverseElements(rear_elements)
         # OCC fragmentation leaves coincident but separately numbered nodes
         # along the diaphragm/baffle seams. Weld those nodes so the exported
         # physical surfaces form one conformal boundary mesh.
@@ -253,6 +271,11 @@ def main() -> None:
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/open-baffle-geometry"))
     parser.add_argument("--thickness", type=float, default=TRIAL_THICKNESS_M)
     parser.add_argument("--mesh-size", type=float, default=TRIAL_MESH_SIZE_M)
+    parser.add_argument(
+        "--paired-diaphragm-mesh",
+        action="store_true",
+        help="copy the front diaphragm CAD surface to the rear plane and reverse rear triangle winding",
+    )
     args = parser.parse_args()
     if args.thickness <= 0 or args.mesh_size <= 0:
         parser.error("thickness and mesh-size must be positive")
@@ -260,7 +283,7 @@ def main() -> None:
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     mesh_path = output / "ob-1-reference-fixture.msh"
-    mesh_data = generate_mesh(mesh_path, args.thickness, args.mesh_size)
+    mesh_data = generate_mesh(mesh_path, args.thickness, args.mesh_size, args.paired_diaphragm_mesh)
     topology = audit_surface_topology(mesh_data)
     audit = audit_normals(mesh_data)
     result = {
@@ -275,6 +298,10 @@ def main() -> None:
             "equivalent_piston_radius_m": DIAPHRAGM_RADIUS_M,
             "diaphragm_centre_m": [DIAPHRAGM_X_M, DIAPHRAGM_Y_M],
             "source_model": "area-equivalent flat circular piston surrogate",
+            "diaphragm_mesh_mode": (
+                "paired copied planar surface" if args.paired_diaphragm_mesh
+                else "independently generated front/rear surfaces"
+            ),
         },
         "mesh": {
             "file": mesh_path.name,
