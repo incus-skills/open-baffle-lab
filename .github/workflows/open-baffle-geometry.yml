@@ -75,7 +75,7 @@ jobs:
               --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
               --geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
               --output-dir artifacts/open-baffle-pressure-field
-      - name: Upload geometry inputs and BEM import audit
+      - name: Upload OB-1 geometry, import and pressure artifacts
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ob-1-bem-import-${{ github.sha }}
@@ -83,7 +83,9 @@ jobs:
             validation/open-baffle-geometry/run.py
             validation/open-baffle-geometry/README.md
             validation/open-baffle-bem-import/
+            validation/open-baffle-pressure-field/
             artifacts/open-baffle-geometry/
             artifacts/open-baffle-bem-import/
+            artifacts/open-baffle-pressure-field/
           if-no-files-found: error
           retention-days: 90
