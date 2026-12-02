@@ -860,3 +860,27 @@ Artifact: workflow #55, artifact ID 15615916342 (`ob-1-mesh-sensitivity-538b4792
 ### Resume from
 
 The bounded paired-versus-independent comparison at 25 mm and 20 mm is complete. Return to the wider OB-1 validation sequence; do not treat paired triangulation as a selected general requirement. The next investigation should be chosen from the remaining validation uncertainties rather than extending this comparison solely to accumulate resolutions.
+
+
+## 2026-12-02 — OB-1 calibration observables and observation domain
+
+### Analytical correction
+
+Inspection of the existing pressure-field runner confirmed that it executes one frequency per run (default 200 Hz), at a 1 m radius, with five x-z-plane observation pairs at 0°, 20°, 40°, 60° and 80°. The rear point for each pair is reflected through the plate thickness mid-plane. The driver centre is (254, 254) mm: horizontally centred on the 508 mm plate, but vertically offset on the 965.2 mm plate. The runner has no frequency sweep, sampling grid or peak detector.
+
+The reflection symmetry of the current plate/source/free-field configuration makes front/rear antisymmetry an integrity relationship, not a useful discriminator for in-plane geometry changes that preserve the symmetry. The primary working discriminator is therefore absolute complex front-side pressure over frequency and angle. Rear pressure and the antisymmetry residual remain as integrity observations. The simple c/(2D) estimate is retained only as a characteristic frequency scale; it does not establish a unique on-axis pressure peak or a predictable 10% peak shift.
+
+### Documentation added
+
+- Added [OB-1 calibration observables](docs/design/ob-1-calibration-observables.md), distinguishing the geometry discriminator, derived readouts, symmetry integrity monitor, conditional peak-frequency readout and proposed complex-pressure norm.
+- Added [OB-1 observation domain](docs/design/ob-1-observation-domain.md), recording the exact existing mirrored-point construction and separating it from a proposed 50–500 Hz, 1/12-octave frequency-domain calibration grid.
+- The proposed global-reference normalisation avoids division by local pressure near nulls; full frequency/angle difference fields remain necessary because a global maximum norm can under-emphasise local structure.
+- The 3:1 discrimination factor remains proposed. Numerical variation must be established independently for both reference and perturbed geometries.
+
+### Follow-on investigation
+
+Opened [issue #29](https://github.com/incus-skills/open-baffle-lab/issues/29) for the frequency-sweep implementation and a candidate 10% baffle-height reduction from 965.2 mm to 868.68 mm, holding the remaining physical inputs fixed. This is a controlled investigative probe, not a design selection. No solver, mesh generator, geometry fixture or numerical acceptance threshold was changed in this documentation stage.
+
+### Resume from
+
+Review the documentation PR. The next implementation stage is issue #29: add a reproducible frequency sweep, parameterise the single height perturbation, and establish numerical variation separately for each geometry before evaluating geometry discrimination. Do not assume a stable f_peak exists; determine whether the computed response supports that readout.
