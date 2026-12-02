@@ -1,6 +1,6 @@
 # Project state
 
-_Last updated: 2026-12-01_
+_Last updated: 2026-12-02_
 
 ## Purpose
 
@@ -192,3 +192,32 @@ For the loudspeaker terrain, develop the segmentation strategy and the structure
 ### Engineering model re-entry
 
 Start with [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md) and [issue #1](https://github.com/incus-skills/open-baffle-lab/issues/1). Establish geometry and model capability before selecting dimensions or crossover order.
+
+
+## Sufficiency and bounded continuation
+
+The investigation itself requires a sufficiency constraint. Openness to observation is not an obligation to pursue an exhaustive account of everything that may become observable. Sufficiency is relative to observer position and purpose: enough must remain visible or available for the current traversal to proceed meaningfully, while unexamined terrain remains unclaimed rather than declared irrelevant.
+
+Keep three questions provisionally distinct without treating them as a fixed hierarchy:
+
+- **Comparison sufficiency:** what is required to make a particular comparison meaningful and to bound the claims it supports.
+- **Reconstructive sufficiency (RSR):** what must remain available to reconstruct a relevant projection or transition.
+- **Investigative sufficiency:** what is enough for the current traversal to proceed meaningfully.
+
+TLR and RSR remain complementary preservation pressures: lineage records how a projection became possible; RSR preserves what is needed to reconstruct it. Neither means preserving everything. Their relationship to the three sufficiency questions remains open to examination in operation.
+
+The current engineering application should likewise be bounded. The immediate aim is to identify a smallest physically meaningful simulation/solver-validation case, not to model every possible architecture or to declare the full three-way system ready. See [the investigative sufficiency note](docs/investigation-sufficiency.md) and [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md).
+
+
+### Engineering validation re-entry
+
+The next bounded engineering case is [the open-baffle solver validation case](docs/design/solver-validation-case.md). It first validates an analytically tractable radiator, then tests a finite rectangular dipole with explicit front/rear source faces. The 20 × 38 in / Alpha-15A position is retained as a published reference projection, not a final design. Prescribed diaphragm velocity isolates the acoustic solver from driver electromechanics; the actual Alpha-15A T/S model and full three-way system come later.
+
+The critical open question is whether the BEM representation produces the correct two-sided diaphragm phase/sign and converges for the finite baffle geometry. No simulation has yet been run.
+
+Source inspection of ElectroacouPy's current implementation found that the lower-level `bem` constructor accepts explicit complex velocity arrays for each radiating surface group. Its `direction` option projects a common global motion vector onto each triangle normal, so oppositely oriented front/rear groups should receive opposite normal-velocity signs. This gives a concrete implementation route; it is not yet numerically validated. The next executable step is the analytical closed-radiator calibration, followed by the finite-dipole mesh test.
+
+The broader items under **Active work** are candidate investigative directions, not a requirement to resolve all of them before this bounded case can proceed. For the present traversal, the immediate sufficiency boundary is the analytical-radiator check and finite-dipole solver validation. Driver integration, slot loading, room interaction and the complete three-way system remain available as later pressure-driven investigations, not prerequisites for this test.
+
+
+The BEM mesh interchange requirement is now known: ElectroacouPy's mesh loader accepts MSH v2 ASCII or MED and checks the MSH version header. The finite-baffle mesh should be exported as MSH 2.2 with physical surface groups retained.

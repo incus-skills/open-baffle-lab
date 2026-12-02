@@ -124,6 +124,22 @@ The orthogonal LLM terrain may help expose common methodological questions, but 
 
 These questions do not select a replacement driver, crossover frequency, filter topology, baffle geometry or final driver count.
 
+## Sufficiency and bounded investigation
+
+The investigation itself is subject to a sufficiency constraint. Openness to observation does not require an exhaustive account of everything that might become observable. A comparison protocol establishes what is sufficient for a particular comparison; it does not define the full boundary of the investigation. The investigation has its own purpose- and observer-position-dependent sufficiency condition, which remains revisable through pressure, emergence and reconstruction.
+
+Keep distinct, without assuming a fixed hierarchy:
+
+- comparison sufficiency: what makes a particular comparison meaningful and bounds the claims it supports;
+- reconstructive sufficiency (RSR): what must remain available to reconstruct a relevant projection or transition;
+- investigative sufficiency: what is enough for the current traversal to proceed meaningfully without claiming completeness.
+
+TLR and RSR remain complementary: lineage preserves how a projection became possible; reconstructive sufficiency preserves what must remain available to reconstruct it. Neither requires exhaustive preservation. The exact relationship between these sufficiency questions remains open to examination in application.
+
+A comparison's interface invariants are local to that comparison, not necessarily permanent across the investigation. If a perturbation exposes a relationship outside the comparison's sufficiency boundary, it may motivate another traversal. The earlier comparison remains valid within its declared scope. A newly visible relationship may become a candidate explicit distinction when treating it as implicit conceals a material difference; it does not automatically need to become a separate segment.
+
+See [Investigative sufficiency: bounded comparison and reconstructability](investigation-sufficiency.md) for the fuller working orientation.
+
 ## Re-entry
 
 Continue developing the segmentation strategy as an analytical instrument for the loudspeaker terrain. The next work is to make the relevant nodes, affordances, interface contracts, physical and electrical mechanisms, system-level observations and model-to-model relationships sufficiently explicit that alternative projections can be investigated and compared. The immediate output is not a replacement-driver decision; it is a structured environment in which successive models and the transformations between them remain visible and reconstructable.
