@@ -1,4 +1,341 @@
-null
+# Project progress trace
+
+This file is a chronological navigation and continuity record. It is not a substitute for technical documents, issue history or Git history. Append new entries; do not rewrite earlier entries to make the history appear more conclusive.
+
+## 2026-12-01 — Repository initialisation
+
+### Work undertaken
+
+- Established the `incus-skills/open-baffle-lab` repository.
+- Added the initial project overview and continuity conventions.
+- Recorded the three-way driver concept and staged amplification direction.
+- Preserved the origin and scope of the ribbon-tweeter contingency investigation.
+
+### Findings and boundaries
+
+- The local working directory reported by the user, `/var/tmp/open-baffle-lab`, was not mounted or accessible in this session. Its contents have therefore not been migrated or independently inventoried.
+- The supplied baffle-geometry note contains a mixture of physical principles, simplified estimates, attributed claims and design recommendations. These need to be separated and tested before they become design constraints.
+- The actual physical baffle arrangement and driver layout remain unspecified.
+
+### State changes
+
+- Repository continuity files and initial design-context documents created.
+- No acoustic, electrical or mechanical design parameters accepted or changed.
+- No simulation or measurement result claimed.
+
+### Outstanding work
+
+- Inventory and migrate the user's existing notes and reference material.
+- Review the dipole response and finite-baffle claims in the inherited baffle note.
+- Establish whether the drivers share one baffle or occupy separate baffles.
+- Define candidate geometry and measurement/simulation conditions.
+- Characterise the Beta-12LTA/FT17H transition before deciding whether an alternative tweeter is needed.
+
+### Resume from
+
+- [#1 — Investigate baffle geometry and dipole response](https://github.com/incus-skills/open-baffle-lab/issues/1)
+- [#2 — Inventory and migrate the existing research corpus](https://github.com/incus-skills/open-baffle-lab/issues/2)
+- [#3 — Characterise Beta-12LTA to FT17H integration](https://github.com/incus-skills/open-baffle-lab/issues/3)
+
+### Relevant documents
+
+- `AGENTS.md`
+- `PROJECT-STATE.md`
+- `docs/design/three-way-open-baffle.md`
+- `docs/design/baffle-geometry.md`
+
+
+## 2026-12-01 — MFHIS investigation framework and OE documentation orientation
+
+### Framework questions kept distinct
+
+The investigation now explicitly separates two questions:
+
+1. What is the MFHIS investigation framework that allows `open-baffle-lab` to be investigated as a recursive design ecology?
+2. What is the role of documentation within the observational ecology (OE) that supports that investigation?
+
+They are connected but must not be collapsed. Neither question currently authorises a repository structure, schemas, templates or fixed document taxonomy. Earlier proposed layers and record types remain provisional interpretations, not established architecture.
+
+### Object of investigation
+
+The object is the evolving ecology of possible open-baffle loudspeaker configurations, the conditions under which they become viable, and the relationships through which they are constituted—not a particular loudspeaker.
+
+Distinguish:
+- **Investigation ecology:** evolving field of components, contextual affordances, roles, interfaces, contracts, environment, design parameters, evidence, constraints, uncertainty and possibilities.
+- **Design projection:** bounded, provisional reconstruction of that field at a particular time, from a particular observer position and evidential basis.
+- **Physical implementation:** material configuration selected from a projection for construction, evaluation or use.
+
+An implementation does not define the ecology. Its measured and practical behaviour supplies further observations and can perturb subsequent investigation.
+
+### Ecological state space and traversal
+
+The domains above are observational distinctions, not fixed subsystems or mandatory document categories. Component affordances acquire design significance contextually through role, interfaces, other components, environment and configuration requirements; suitability is relational rather than an isolated component property.
+
+The initial MFHIS reconstruction gait is:
+
+1. Observer Position
+2. Observation
+3. Distinction
+4. Relation
+5. Gradient
+6. Topology
+7. Pressure
+8. Reconstruction
+9. Reorientation
+
+This is an investigative discipline, not a project-management sequence or monotonic lifecycle. Traversal may revisit and challenge earlier distinctions and relationships.
+
+Perturbations—such as component discontinuation, alternative drivers, changed room/placement, new measurements, revised acoustic targets or manufacturing constraints—are instruments for exposing dependencies and possibilities. Reconstruction should trace which relationships remain stable, which contracts require reconsideration, and what new configurations become viable.
+
+### Documentation within the OE
+
+Documentation's primary purpose is **reconstructive sufficiency**: preserve enough provenance, distinctions, relationships and traversal lineage to support future re-entry, inspection and challenge.
+
+It should preserve conditions of observation, epistemic status, provenance, materially consequential assumptions, relationships, alternatives, unresolved questions and decision rationale. It should not impose acceptance of prior conclusions.
+
+Provisionally distinguish:
+- **Descriptive** records: what was observed or exists.
+- **Analytical** records: how observations and relationships were interpreted.
+- **Normative** records: conditions explicitly adopted as requirements or contracts.
+
+These functions must not silently collapse. A descriptive record does not become a requirement merely by being documented; an analytical conclusion is not automatically validated; a proposed contract is not an established constraint. Normative authority comes from explicit decision and supporting basis, not document existence.
+
+The OE is not the repository. A Git repository is one possible means of preserving and exposing artifacts and references, and is only a partial representation of the wider ecology.
+
+### Initial investigation principles
+
+- Observation precedes interpretation; distinction precedes classification.
+- Relationships are primary investigative objects; affordances are contextual.
+- Perturbation exposes dependencies and possibilities.
+- Projections remain provisional.
+- Lineage and uncertainty remain visible and reconstructable.
+- Documentation supports re-entry rather than enforcing prior conclusions.
+- Implementation returns observations to the ecology.
+- Do not accept. Do not reject. Reconstruct.
+
+### Application to current research
+
+The Alpha-15A/Beta-12LTA/FT17H set is an initial experimental component set for establishing the investigation and modelling process, not the identity of the project or a predetermined production configuration.
+
+Ribbon diaphragm work originated as contingency research prompted by the anticipated Beta-12LTA/FT17H integration challenge. Its subsequent expansion toward a parameterised transducer motor for microphones, headphones and tweeters is exploratory scope expansion, not an adopted open-baffle requirement. Preserve this lineage without treating the extension as settled project scope.
+
+### State changes and boundaries
+
+- Updated `PROJECT-STATE.md` to record this framework-level orientation and current resume point.
+- No repository structure, schema, template, component model or fixed record taxonomy was selected.
+- No engineering geometry, crossover, component choice or physical implementation decision was changed.
+- No simulation or measurement result is claimed.
+
+### Resume from
+
+Continue investigating the two questions separately: the MFHIS framework for recursive ecological investigation, and the role of documentation within the OE. Establish observational discipline and reconstructive requirements before deriving repository representation.
+
+## 2026-12-01 — Resource index and diagram-policy adoption
+
+### Work undertaken
+
+- Reworked the existing `docs/resources.md` into a structured external-resource index, preserving its listed destinations while correcting Markdown, grouping references by purpose and adding provenance and executable-download cautions.
+- Added the resource index to the README navigation.
+- Adopted Diagram Policy revision 2.2 for diagrams authored or maintained in this repository, with the exact upstream policy and companion skill revisions pinned in `AGENTS.md`.
+- Clarified that the policy governs diagram authoring and validation; it does not make diagrams authoritative over evidence or design decisions.
+
+### Findings and boundaries
+
+- Resource destinations were retained from the existing notes; their current availability, integrity, version and technical suitability were not independently verified during this change.
+- The zero-byte file `docs/research/alternative-tweeter/gyroid-ribbon-press.md` remains untouched. Its intended content cannot be recovered from the repository state inspected here, so no replacement text was invented.
+- No third-party downloads were added to the repository.
+- No engineering conclusions, design parameters or system decisions were changed.
+
+### Resume from
+
+- Review the resource links and establish source/version records for any references used in active investigations.
+- Recover or recreate the intended content for `gyroid-ribbon-press.md` from the original source material.
+- Apply the adopted diagram policy when the first substantive project diagrams are authored.
+
+## 2026-12-01 — Initial continuous-baffle modelling baseline
+
+### New project definition
+
+- The initial complete-system model uses one continuous baffle carrying the Alpha-15A, Beta-12LTA and FT17H.
+- The first bass comparison is a flat open-baffle Alpha-15A against a slot-loaded bass variant integrated with the continuous-baffle arrangement.
+- The slot-loading topology and geometry remain undefined; no SLOB/ripole/U-frame/H-frame assumptions or dimensions are imported by default.
+- Separate baffles and an Alpha-15A H-frame are deferred alternative implementations.
+
+### Work undertaken
+
+- Updated the project-state and three-way system documents to reflect the selected modelling baseline.
+- Added a model-baseline document defining comparison cases, modelling sequence, required outputs and unresolved parameters.
+- Reframed issue #1 around the continuous-baffle reference and controlled bass-loading comparison.
+
+### Boundaries
+
+- No dimensions, driver coordinates, slot geometry, crossover targets or component values have been selected.
+- The historical H-frame/SLOB and T-Bass notes remain research material; their quantitative claims require source and model review before use.
+- No simulation or measurement has yet been performed.
+
+### Resume from
+
+Define candidate continuous-baffle dimensions and driver coordinates, then specify the slot-loading topology sufficiently to create a second geometry. Verify solver capability before interpreting results.
+
+### Source-data discrepancy found
+
+- The historical slot-loading note bases its Alpha-15A slot-area rule on Sd ≈ 600 cm² and Xmax ≈ 5 mm.
+- The repository's Alpha-15A parameter note lists Sd = 856 cm² and one-way Xmax = 3.8 mm.
+- The historical 150–225 cm² slot-area range therefore does not represent one-quarter to one-third of the listed Sd. It is flagged in the model-baseline document and must not be reused without source reconciliation.
+
+### Modelling tool review
+
+- Reviewed the published ElectroacouPy handbook. Its LEM/BEM split, exterior-radiation focus, diffraction evaluation, multi-radiator surface grouping and polar/pressure-field outputs make it a plausible candidate for the flat-baffle model.
+- The handbook does not establish correct two-sided open-baffle diaphragm radiation or coupled slot/cavity behaviour for this project. Structural analysis and acoustic interfaces between domains are documented limitations.
+- Added a validation-gate assessment. No software was installed and no simulation was run.
+
+### Published geometry reference located
+
+- Martin J. King's revised Part 1 paper documents a 20 in × 38 in baffle with the Alpha-15A centre 10 in above the bottom edge and a Fostex FE103E at 32 in, offset 2 in from centre.
+- Recorded this as a reproducible reference geometry only. It is a two-way FE103E/Alpha-15A design and is not adopted as the three-way layout; the Beta-12LTA and FT17H require a new driver-position study.
+
+## 2026-12-01 — Cross-terrain methodology and acoustic interface synthesis
+
+### Work undertaken
+
+- Recorded the comparison between the loudspeaker investigation and an orthogonal MFHIS-aligned LLM pipeline terrain in `docs/interface-contracts-and-subsidiarity.md`.
+- Captured the commonality as a shared observational methodology and provisional compartmentalisation strategy, not as evidence that the terrains share an underlying architecture.
+- Recorded the relational and bidirectional character of acoustic interfaces, the distinction between a high-level contract and its changing interface state and parameterisation, and the provisional principle of subsidiarity of compensation.
+- Added the current implications for investigating TLR and RSR without treating them as settled definitions.
+
+### Findings and boundaries
+
+- The general interface statement is: **the two sources must combine to provide continuous, coherent acoustic reproduction across their shared operating region.** It is independent of a particular passive or active crossover implementation.
+- The interface depends on both participating sources and their arrangement. A contract may remain invariant at one abstraction level while the parameterisation changes as either side changes.
+- Subsidiarity of compensation proposes addressing requirements at the earliest appropriate physical or architectural level, leaving subsequent levels to handle residual conditions. It is an allocation principle, not an absolute rule that physical intervention is always preferable to electrical compensation.
+- The full-range objective (approximately 20 Hz–20 kHz, including relevant harmonic/overtone content and a supertweeter) does not prescribe a fixed driver count. A wide useful midrange bandwidth is a hypothesis to investigate, not an adopted selection rule.
+- The cross-terrain compartmentalisation remains provisional and challengeable. No MFHIS definition, repository taxonomy or mandatory workflow was established.
+- No driver, crossover, baffle, geometry, electrical parameter or physical implementation was selected or changed. No measurement or simulation result is claimed.
+
+### State changes
+
+- Updated `PROJECT-STATE.md` to preserve the cross-terrain methodological finding and current loudspeaker re-entry point.
+- Added the synthesis note and linked it from the project state and README.
+- Updated this chronological trace and the changelog.
+
+### Resume from
+
+Clarify the system-level acoustic objective and the behaviour required at driver interfaces before fixing the driver count or selecting a replacement for the unavailable Beta-12LTA. Examine the original three-way arrangement as a historical and modelling reference, then investigate which node capabilities, interface parameterisations and compensation responsibilities change under alternative configurations.
+
+For engineering model work, retain the separate re-entry through [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md) and [issue #1](https://github.com/incus-skills/open-baffle-lab/issues/1).
+
+
+## 2026-12-02 — Clarification: segmentation strategy and successive model environment
+
+### Correction to the previous continuation framing
+
+The Beta-12LTA's unavailability was not the point or destination of the example. It was a perturbation selected to prompt the application of the segmentation strategy and expose relationships that had not yet been made sufficiently explicit. The previous re-entry wording, which foregrounded selecting a replacement for the Beta-12LTA, over-narrowed the investigation and is superseded by this clarification.
+
+### Investigative purpose
+
+- Apply the common observational discipline to the loudspeaker terrain in order to make its segmentation analytically useful and its design interfaces active and inspectable.
+- Treat drivers and other constituent elements as nodes with contextual capabilities and constraints; treat the design as substantially residing in the relationships and contracts at their interfaces and in the behaviour of the assembled system.
+- Establish a structured environment in which successive model projections can be preserved, compared and reconstructed, including the transformations between them.
+- Use perturbations to expose dependencies and test the segmentation, not to turn each perturbation into a separate replacement task.
+
+### Perturbations in scope
+
+The Beta-12LTA availability change is one example among several. Others include moving to more capable drivers, H-frame loading, splitting drivers across separate baffles, changing driver count, changing relative geometry, or changing passive/active crossover and amplification mechanisms. These can be examined as related projections of the same evolving investigation; their lineage or divergence should be reconstructed rather than assumed.
+
+### Clarification of practical intent
+
+The user has the original Alpha-15A, Beta-12LTA and FT17H drivers. Building a pair is worthwhile, but it is not the organising goal. The larger goal is to create a structured environment in which successive models become visible and the design relationships and interface contracts can be investigated across them.
+
+### State changes
+
+- Revised the interface/subsidiarity synthesis to describe segmentation as an analytical instrument and successive models as related but independently reconstructable projections.
+- Reframed TLR around traceable lineage across model transformations, and RSR around the sufficiency of evidence to reconstruct individual models and the transitions/comparisons between them.
+- Corrected the project-state resume point and appended this clarification to the chronological continuation trace.
+- No driver, baffle, crossover, amplifier, geometry or physical construction decision was made. No simulation or measurement result is claimed.
+
+### Resume from
+
+Develop the analytical segmentation and the structured model environment. Identify what must remain visible to reconstruct and compare successive projections, without prematurely fixing a repository schema, model sequence or final loudspeaker architecture.
+
+
+## 2026-12-02 — CPU-first acoustic simulation environment
+
+### Work undertaken
+
+- Added the initial Python 3.12 CPU-first environment definition in `containers/acoustic/`.
+- Added a Docker image that keeps project geometry, simulation inputs and results outside the image.
+- Added a smoke test for the principal package imports and a Gmsh MSH 2.2 sphere mesh round-trip through meshio.
+- Added a GitHub Actions workflow that builds and checks the image for relevant pull requests, uses BuildKit caching, uploads the resolved package manifest, and publishes commit-specific and `latest` Docker Hub tags on pushes to `main`.
+- Added `docs/simulation-environment.md` and linked it from the README.
+
+### Boundaries and unresolved points
+
+- The direct package versions are pinned, but the current requirements file is not yet a hash-complete transitive lock. Pip resolves transitive dependencies at build time; the resolved package manifest is retained in the image and workflow artifact. The immutable image digest, rather than a mutable tag, is the runtime reproducibility reference.
+- The smoke test checks imports and mesh generation/readback only. It does not execute a BEM solve, instantiate the ElectroacouPy model, or validate the acoustic formulation.
+- No pulsating-sphere calibration, open-baffle simulation, measurement or design decision has been made.
+- The workflow expects repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+
+### Resume from
+
+Run the environment workflow and resolve any package/API compatibility issues it exposes. Once the image passes, implement the pulsating-sphere calibration as a separate, traceable solver-validation case. After the calibration is accepted, add simulation execution and numerical-result artifact retention without coupling case inputs or results to the container image.
+
+
+## 2026-12-02 — Registry role clarification
+
+### Work undertaken
+
+- Changed routine publication from Docker Hub to GHCR at `ghcr.io/incus-skills/open-baffle-acoustic`, using the repository workflow's `GITHUB_TOKEN` and `packages: write` permission.
+- Retained Docker Hub as an optional distribution mirror, manually triggered from `main` only when a concrete need exists. The manual action is opt-in and continues to use the Docker Hub credentials already configured as repository secrets.
+- Documented that GHCR remains canonical if the registries diverge, and that periodic mirroring should be introduced only if an actual cadence or retention requirement emerges.
+
+### Boundaries
+
+- No scheduled Docker Hub publication has been introduced.
+- No Docker Hub secrets have been removed; they remain available for an intentional mirror and can be removed later if that route is no longer wanted.
+- The revised workflow has not yet been verified by a hosted Actions run. GHCR package publication and permissions therefore remain to be confirmed by CI.
+- No solver, calibration or acoustic validation work was added.
+
+### Resume from
+
+Run the revised workflow on this pull request. Confirm that the PR build and smoke test pass, then confirm that a push to `main` can publish to GHCR. Only after successful GHCR publication should the Docker Hub credentials be reconsidered for removal or retained as the optional mirror credentials.
+
+
+### Container runtime dependency follow-up — 2026-12-02
+
+- Hosted smoke testing exposed a further native dependency: Gmsh's Python package could not load `libtk8.6.so`.
+- Added Debian's `libtk8.6` runtime package to the image in commit `f95fe88`.
+- This is a dependency repair only. It does not change the CPU-first scope or claim acoustic solver validation.
+- Re-run the hosted build and smoke test to establish whether this completes the native runtime dependency set. The repeated GUI-library requirements remain a reason to inspect whether the selected Gmsh distribution is unnecessarily coupling headless meshing to Tcl/Tk and X11.
+
+
+## 2026-12-02 — Headless Gmsh environment revision
+
+### Work undertaken
+
+- Replaced the standard PyPI Gmsh wheel with the Linux no-X wheel from the Gmsh team's official `python-packages-dev-nox` index.
+- Pinned the exact currently available no-X wheel version, `5.0.0.dev20261125+nox`, in the direct dependency list and lock.
+- Removed the X11, OpenGL and Tcl/Tk runtime package additions from the Dockerfile; retained only the native OpenMP runtime package in the OS layer.
+- Kept the existing Gmsh-to-meshio MSH 2.2 smoke-test path unchanged so the environment change is tested against the same mesh operation.
+- Documented the version trade-off: the no-X index does not currently offer a 4.15.2 wheel, so this change adopts a pinned Gmsh 5 development snapshot rather than claiming stable-version equivalence.
+
+### Boundaries and verification status
+
+- The Gmsh project recommends the `python-packages-dev-nox` index for Linux systems without X Windows. Its currently listed wheel is a 5.0.0 development snapshot.
+- The Dockerfile and dependency files now request that exact version. No hosted image build or smoke-test result has yet been observed for this revision.
+- This changes only the environment distribution and version selection. It does not add solver validation, calibration or acoustic claims.
+- If the Gmsh 5 snapshot proves incompatible, the next alternative is to integrate the official stable 4.15.2 no-X SDK as a separately versioned native dependency, not to restore GUI libraries by default.
+
+### Resume from
+
+Run the PR workflow and inspect the image build and unchanged smoke test. Treat successful import and mesh generation as evidence for the headless environment path only; keep acoustic solver validation separate.
+
+
+### Headless Gmsh pin correction — 2026-12-02
+
+- Inspected the full GitHub Actions build log for run 12. The failure occurred during pip dependency resolution, before the image smoke test.
+- The no-X package index did not list the pinned `5.0.0.dev20261125+nox`; pip reported available snapshots `5.0.0.dev20261201+nox` and `5.0.0.dev20261202+nox`.
+- Updated both the direct dependency list and lock to `gmsh==5.0.0.dev20261202+nox`, the newest snapshot listed by that build.
+- This was a stale exact pin, not an X11/native-library failure. The no-X installation approach remains unvalidated until the next build passes package installation and the unchanged mesh smoke test.
 
 ## 2026-12-02 — ElectroacouPy Tk runtime dependency
 
@@ -13,4 +350,5 @@ null
 - Restored Debian's `libtk8.6` runtime package in the Docker image, allowing apt to resolve its native shared-library dependencies.
 - Kept Gmsh on the official no-X package. No display server, OpenGL stack or FLTK runtime is intentionally installed.
 - Updated the environment documentation to distinguish Gmsh's headless packaging from ElectroacouPy's Tk import-time requirement.
-- This is a dependency correction only. The next hosted run must establish whether the minimal Tk runtime closure is sufficient; no solver or acoustic validation is claimed.
+- Hosted workflow run 16 passed the image build, primary imports, Gmsh MSH 2.2 mesh generation/readback, environment manifest capture and artifact upload.
+- This is an environment smoke-test result only. No BEM solve, solver calibration or acoustic validation is claimed.
