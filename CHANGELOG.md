@@ -29,3 +29,5 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added Debian's `libtk8.6` runtime to the acoustic image after the hosted smoke test exposed Gmsh's missing Tcl/Tk shared library dependency (`libtk8.6.so`).
 
 - Replaced the graphics-enabled PyPI Gmsh wheel and accumulated X11/Tk runtime packages with the pinned Linux no-X wheel from Gmsh's official development package index. The selected no-X index currently supplies a Gmsh 5.0.0 development snapshot; hosted smoke-test verification remains pending.
+
+- Corrected the headless Gmsh snapshot pin after the first hosted build showed that the previously selected 25 November snapshot was no longer present in the no-X index; updated to the 2 December snapshot listed by the build's index query.
