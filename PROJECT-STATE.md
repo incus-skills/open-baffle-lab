@@ -301,3 +301,26 @@ feasibility and any field effect remain unobserved until CI completes. Do not
 infer that paired triangulation is necessary or more accurate, and do not
 expand this gate into driver electromechanics, room/floor, slot loading or
 crossover.
+
+
+## OB-1 paired diaphragm triangulation — current result
+
+PR #24 merged as `e233018e82ba68fbcbfb61c1be9bc1ee5fadde4a`; workflow #48
+passed. The copied-surface construction produced identical front/rear
+coordinate sets: 348 triangles, 196 vertices and 543 edges per face. The
+4,368-triangle exterior mesh was closed and consistently oriented. BEM import
+preserved all five physical groups and the expected opposite diaphragm normal
+signs.
+
+At 200 Hz, the independent and paired meshes both used 4,368 triangles and
+the same nominal 25 mm target size, source, medium, solver settings and
+observation points. Both source solves in each run returned GMRES `info == 0`
+in 23 iterations. The maximum sampled complex-field difference was
+0.005621 Pa; maximum relative difference was 0.00028464 (~0.0285%). Source
+summation discrepancy was zero. Maximum mirrored antisymmetry residuals
+were 2.14e-7 (independent) and 1.56e-8 (paired).
+
+This establishes feasibility and weak sampled-field sensitivity for this
+specific fixture, not accuracy or superiority of paired triangulation.
+No threshold or general mesh requirement is adopted. The next step is to
+decide whether a second paired resolution would add useful evidence.

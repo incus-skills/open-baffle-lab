@@ -95,3 +95,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added an optional strict correspondence requirement and a same-target-size complex-field comparison mode.
 - Extended the hosted workflow to audit, import and solve the paired fixture before comparing it with the independent-face baseline.
 - No paired-mesh requirement, accuracy claim, numerical threshold or design selection is introduced.
+
+
+## 2026-12-02 — OB-1 paired diaphragm triangulation result
+
+- Confirmed that copying/translating the front diaphragm CAD surface and reversing rear element winding produces exactly corresponding front/rear vertex, edge and triangle sets for the 25 mm fixture.
+- Confirmed the resulting exterior mesh remains closed and consistently oriented and imports with the expected physical groups and source-space normal signs.
+- Compared independent-face and paired meshes at the same nominal resolution and controlled 200 Hz source/medium/solver/observation conditions. Maximum sampled relative complex-field difference was approximately 0.0285%.
+- Recorded this as feasibility and weak sampled-field sensitivity only; no accuracy, convergence, superiority, threshold or general requirement is inferred.

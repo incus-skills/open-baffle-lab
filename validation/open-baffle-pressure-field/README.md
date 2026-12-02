@@ -139,3 +139,40 @@ The 25→16 mm baseline comparison gives a maximum relative complex-field differ
 All three exported meshes were closed two-manifolds with consistent shared-edge orientation. Their diaphragm normals retained the expected +1 / −1 global-motion projections. The 16 mm face groups have equal triangle counts, but an independent coordinate-based correspondence audit found that only 1 of 801 front triangles matches a rear triangle under the reflected planar-coordinate comparison. Its front/rear vertex sets also differ substantially. The 25 mm faces likewise have 348 triangles each but only 1 matching triangle; the 20 mm faces have 520 / 522 triangles and no matching triangles. Equal counts are therefore not evidence of paired triangulation.
 
 These observations support a modest reduction in the sampled complex-field change across the adjacent refinement intervals. They do not establish an asymptotic convergence rate, discretisation-error bound, absolute acoustic accuracy or finite-edge model validity. The three meshes use independently generated, non-corresponding front/rear triangulations; that is a remaining discretisation variable rather than a controlled paired-mesh comparison. No numerical acceptance threshold is adopted.
+
+
+## Paired front/rear diaphragm triangulation observation
+
+PR #24's copied-surface fixture passed the strict coordinate correspondence
+audit at the 25 mm target size. Front and rear each contain 348 triangles,
+196 unique vertices and 543 unique edges; all three coordinate sets match
+exactly under the 1e-9 m XY-coordinate quantisation audit. The paired
+exterior mesh has 4,368 triangles and 6,552 unique edges, with zero open,
+non-manifold or inconsistently oriented shared edges. BEM import retained the
+five physical groups, 348-element source spaces on each diaphragm face and
+the expected +1 / -1 normal projections.
+
+The paired and independent-face fixtures were compared at the same nominal
+geometry, 25 mm target size, 200 Hz, 1 m observation radius, prescribed global
++Z velocity of 1 m/s, medium, solver method/tolerance and observation points.
+Both meshes contain 4,368 triangles and have the same reported group counts.
+Both source solves in each run returned GMRES `info == 0` in 23 iterations.
+Bempp callback residuals were approximately 7.60e-6 / 7.65e-6 for the
+independent-face fixture and 7.6113e-6 / 7.6112e-6 for the paired fixture;
+these are IterationCounter values, not independently normalised residuals.
+
+The maximum sampled complex-field difference was 0.005621 Pa and the maximum
+relative complex-field difference was 0.00028464 (about 0.0285%). Source
+summation discrepancy was zero in both runs. The maximum mirrored
+front/rear antisymmetry residual was 2.14e-7 for the independent-face mesh and
+1.56e-8 for the paired mesh.
+
+This is a controlled comparison of the sampled field for one 200 Hz,
+prescribed-velocity fixture. The observed difference is small in this sample,
+but no numerical threshold was defined and neither mesh is an absolute
+reference. The comparison does not establish which triangulation is more
+accurate, an error bound, asymptotic convergence, or a general benefit from
+pairing. The result establishes that the copied-surface construction is
+feasible and that this sampled field is weakly sensitive to this particular
+triangulation change under the stated conditions. The 18 mm plate thickness
+and 25 mm target size remain fixture parameters, not design choices.

@@ -135,3 +135,25 @@ audit would establish geometric matching of the two diaphragm triangulations
 for this fixture, not that pairing is required or more accurate. If the
 copied-surface construction fails correspondence, conformity, topology,
 normal or BEM-import checks, no pressure comparison should be interpreted.
+
+
+### Observed paired-fixture result (workflow #48)
+
+The copied-surface construction produced exact front/rear coordinate
+correspondence at the 25 mm target size:
+
+| Measure | Front | Rear | Correspondence |
+|---|---:|---:|---:|
+| Triangles | 348 | 348 | 348 / 348 |
+| Unique vertices | 196 | 196 | 196 / 196 |
+| Unique edges | 543 | 543 | 543 / 543 |
+
+The paired fixture contains 4,368 triangles and 6,552 unique edges. Its
+exterior surface is a closed two-manifold, with no open, non-manifold or
+inconsistently oriented shared edges. Front and rear diaphragm normal
+projections are +1 and -1 for the global +Z motion vector. The BEM import
+retained all five physical groups and the expected source-space direction
+corrections.
+
+This establishes feasibility for this fixture and pinned Gmsh/ElectroAcouPy
+path. It does not establish that pairing is generally required.
