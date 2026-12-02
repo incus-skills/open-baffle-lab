@@ -85,7 +85,7 @@ def classify_surfaces(thickness: float) -> dict[str, list[int]]:
     return grouped
 
 
-def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float, paired_diaphragm_mesh: bool = False) -> dict:
+def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float, paired_diaphragm_mesh: bool = False, height: float = HEIGHT_M) -> dict:
     gmsh.initialize()
     try:
         gmsh.option.setNumber("General.Terminal", 0)
@@ -97,7 +97,7 @@ def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float, paired_di
         gmsh.model.add("ob-1-finite-baffle-normal-audit")
 
         occ = gmsh.model.occ
-        plate = occ.addBox(0.0, 0.0, 0.0, WIDTH_M, HEIGHT_M, thickness)
+        plate = occ.addBox(0.0, 0.0, 0.0, WIDTH_M, height, thickness)
         aperture = occ.addCylinder(
             DIAPHRAGM_X_M, DIAPHRAGM_Y_M, 0.0,
             0.0, 0.0, thickness, DIAPHRAGM_RADIUS_M,
@@ -270,6 +270,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/open-baffle-geometry"))
     parser.add_argument("--thickness", type=float, default=TRIAL_THICKNESS_M)
+    parser.add_argument("--height", type=float, default=HEIGHT_M, help="baffle height in metres; diaphragm centre remains fixed")
     parser.add_argument("--mesh-size", type=float, default=TRIAL_MESH_SIZE_M)
     parser.add_argument(
         "--paired-diaphragm-mesh",
@@ -277,13 +278,15 @@ def main() -> None:
         help="copy the front diaphragm CAD surface to the rear plane and reverse rear triangle winding",
     )
     args = parser.parse_args()
-    if args.thickness <= 0 or args.mesh_size <= 0:
-        parser.error("thickness and mesh-size must be positive")
+    if args.thickness <= 0 or args.mesh_size <= 0 or args.height <= 0:
+        parser.error("thickness, height and mesh-size must be positive")
+    if args.height <= DIAPHRAGM_Y_M + DIAPHRAGM_RADIUS_M:
+        parser.error("height must contain the complete area-equivalent diaphragm aperture")
 
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
     mesh_path = output / "ob-1-reference-fixture.msh"
-    mesh_data = generate_mesh(mesh_path, args.thickness, args.mesh_size, args.paired_diaphragm_mesh)
+    mesh_data = generate_mesh(mesh_path, args.thickness, args.mesh_size, args.paired_diaphragm_mesh, args.height)
     topology = audit_surface_topology(mesh_data)
     audit = audit_normals(mesh_data)
     result = {
@@ -291,7 +294,7 @@ def main() -> None:
         "status": "mesh generated; no acoustic solve performed",
         "geometry": {
             "baffle_width_m": WIDTH_M,
-            "baffle_height_m": HEIGHT_M,
+            "baffle_height_m": args.height,
             "trial_thickness_m": args.thickness,
             "trial_thickness_status": "mesh/API fixture only; not a construction selection",
             "diaphragm_area_m2": DIAPHRAGM_AREA_M2,
@@ -324,6 +327,7 @@ def main() -> None:
     (output / "normal-audit.json").write_text(
         json.dumps(result, indent=2) + "\n", encoding="utf-8"
     )
+    print(f"Baffle height: {args.height:.4f} m")
     print(f"Mesh: {mesh_data['triangle_count']} triangles")
     print("Diaphragm normal projection (+Z global motion):")
     for face in ("diaphragm_front", "diaphragm_rear"):

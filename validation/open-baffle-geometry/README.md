@@ -181,3 +181,8 @@ The paired exterior mesh contains 6,584 triangles and 9,876 unique edges. It has
 Both source solves for both meshes returned GMRES info=0 in 23 iterations at tolerance 1e-5. The callback residuals were approximately 6.60e-6 to 6.67e-6; these are Bempp IterationCounter values and are not independently normalised. Source-summation discrepancy was zero. Maximum mirrored antisymmetry residual was 8.15e-8 for the independent mesh and 2.10e-8 for the paired mesh.
 
 The maximum sampled complex-field difference was 0.000744 Pa absolute and 3.7643e-5 relative (approximately 0.003764%). This is smaller than the 25 mm comparison's approximately 0.0285% relative difference. The two observations do not establish a resolution trend: the meshes differ in actual element counts and triangulations, and the finite set of samples is not an accuracy reference. They do not show that paired triangulation is more accurate, necessary or generally preferable. No numerical threshold or design choice is adopted.
+
+
+## Controlled baffle-height input
+
+The geometry runner accepts `--height` in metres. The default remains the 965.2 mm reference height. The diaphragm centre remains fixed at (254, 254) mm when height changes; the selected height is written to `normal-audit.json`. This parameter supports controlled geometry probes and does not select a construction dimension. The candidate 868.68 mm height is tracked in [issue #29](https://github.com/incus-skills/open-baffle-lab/issues/29).

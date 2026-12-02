@@ -133,3 +133,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Documented the exact existing 1 m mirrored observation-point construction and distinguished the current one-frequency diagnostic from a proposed frequency-domain observation grid.
 - Recorded peak frequency as a conditional derived readout rather than assuming a unique maximum from c/(2D).
 - Opened issue #29 for frequency-sweep implementation and a controlled candidate baffle-height perturbation. No solver, geometry, mesh or acceptance-threshold change was made.
+
+## 2026-12-02 — OB-1 frequency-response implementation
+
+- Added multi-frequency pressure extraction and per-frequency complex front/rear observations while preserving the single-frequency default.
+- Added global-reference-scale antisymmetry monitoring alongside the existing local-normalised residual.
+- Parameterised baffle height as an explicit geometry fixture input and added a controlled reference-versus-height-perturbation comparison utility.
+- Added a separate CI smoke workflow for two frequencies on the reference and candidate reduced-height geometries. This is an implementation smoke test, not the full calibration sweep or a numerical discrimination result.
