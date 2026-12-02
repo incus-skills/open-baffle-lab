@@ -588,3 +588,30 @@ Review the pressure runner and inspect the hosted result. Check that both face c
 ### Resume from
 
 The first pressure-field gate has executed. Review the retained complex field and its symmetry diagnostics. The next useful bounded investigation is to establish numerical sensitivity: compare a second mesh resolution and/or solver tolerance at the same 200 Hz mirrored observation points before interpreting the angular samples as a stable radiation pattern. Keep the idealised geometry and prescribed velocity fixed during that comparison. Do not introduce the Alpha-15A electromechanical model until this acoustic source/mesh sensitivity is better understood.
+
+
+## 2026-12-02 — OB-1 GMRES convergence and tolerance sensitivity prepared
+
+### Observation prompting the next gate
+
+- The first pressure-field run and its merge-triggered repeat produced finite complex pressure and a maximum mirrored-pair antisymmetry residual of approximately 2.14e-7.
+- Inspection of the ElectroAcouPy wrapper showed that its `solve()` method discards the GMRES `info` return value. The initial run therefore did not establish independently that both source solves met the requested tolerance.
+- The final callback residual was also not retained by the original runner.
+
+### Work undertaken
+
+- Added temporary instrumentation around the installed ElectroAcouPy BEM module's GMRES reference. It records `info`, iteration count and final callback residual for each source solve, then restores the original function.
+- The runner requires `info == 0` for both source solves and retains diagnostics in its JSON output.
+- Added a second run at tolerance `1e-6`, compared with the baseline `1e-5`, with geometry, mesh, frequency, medium, velocity and observation points held fixed.
+- Added a comparison script to verify those controlled conditions and report absolute/relative complex-field differences and changes in symmetry diagnostics without a predetermined threshold.
+- Extended the OB-1 workflow to retain both runs and the comparison output, including on failure.
+
+### Evidence boundary
+
+- The tolerance comparison has not yet run in hosted CI.
+- Bempp's callback residual is retained as emitted by its iteration counter; this runner does not independently normalise it.
+- A successful comparison with `info == 0` for both source solves would establish solver convergence status and sensitivity to the requested tolerance for this one mesh/frequency/source case. It would not establish mesh convergence or absolute acoustic accuracy.
+
+### Resume from
+
+Review and run the tolerance-sensitivity PR. Confirm both source solves report `info == 0` at both tolerances, inspect iteration counts and callback residuals, and compare complex pressure changes across all mirrored points and per-face contributions. Only after this should a mesh-resolution perturbation be introduced.
