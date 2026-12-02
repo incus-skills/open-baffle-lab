@@ -54,6 +54,7 @@ def main() -> None:
         (("solver", "frequencies_hz"), "frequency grid"),
         (("solver", "domain"), "BEM domain"),
         (("solver", "method"), "solver method"),
+        (("solver", "tolerance"), "requested solver tolerance"),
         (("solver", "sound_speed_m_s"), "sound speed"),
         (("solver", "density_kg_m3"), "density"),
         (("solver", "electroacPy_version"), "ElectroAcouPy version"),
@@ -137,6 +138,10 @@ def main() -> None:
         "controlled_conditions": {
             "frequencies_hz": reference["solver"]["frequencies_hz"],
             "target_mesh_size_m": reference["mesh"]["target_size_m"],
+            "reference_triangle_count": reference["mesh"]["triangle_count"],
+            "comparison_triangle_count": comparison["mesh"]["triangle_count"],
+            "reference_physical_group_triangle_counts": reference["mesh"]["physical_group_triangle_counts"],
+            "comparison_physical_group_triangle_counts": comparison["mesh"]["physical_group_triangle_counts"],
             "observation_radius_m": reference["evaluation"]["observation_radius_m"],
             "angles_deg": reference["evaluation"]["polar_angles_deg_from_positive_z"],
             "source_velocity_m_s": reference["convention"]["global_diaphragm_velocity_m_s"],
