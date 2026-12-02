@@ -608,10 +608,24 @@ The first pressure-field gate has executed. Review the retained complex field an
 
 ### Evidence boundary
 
-- The tolerance comparison has not yet run in hosted CI.
+- The tolerance comparison passed in hosted workflow [#33](https://github.com/incus-skills/open-baffle-lab/actions/runs/46816600967). Both source solves returned `info == 0` at both requested tolerances.
 - Bempp's callback residual is retained as emitted by its iteration counter; this runner does not independently normalise it.
 - A successful comparison with `info == 0` for both source solves would establish solver convergence status and sensitivity to the requested tolerance for this one mesh/frequency/source case. It would not establish mesh convergence or absolute acoustic accuracy.
 
 ### Resume from
 
 Review and run the tolerance-sensitivity PR. Confirm both source solves report `info == 0` at both tolerances, inspect iteration counts and callback residuals, and compare complex pressure changes across all mirrored points and per-face contributions. Only after this should a mesh-resolution perturbation be introduced.
+
+
+### Observed GMRES tolerance result
+
+- At tolerance `1e-5`, both source solves converged with `info == 0` in 23 iterations; final Bempp callback residuals were 7.60e-6 and 7.65e-6.
+- At tolerance `1e-6`, both source solves converged with `info == 0` in 28 iterations; final callback residuals were 9.44e-7 and 9.46e-7.
+- Callback residuals are reported as supplied by Bempp's iteration counter and are not independently normalised by this runner.
+- Tightening the requested tolerance changed sampled complex pressure by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across total and individual face contributions.
+- Maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7. Both runs reported zero source-summation discrepancy.
+- This supports low sensitivity of the sampled field to the requested tolerance change on the current mesh. It does not bound mesh discretisation error or establish absolute acoustic accuracy.
+
+### Resume from
+
+The GMRES convergence/tolerance gate has passed. The next bounded perturbation is a second mesh resolution at the same 200 Hz frequency, prescribed global +Z velocity, medium and mirrored observation points. Keep the mesh change isolated; do not infer convergence from the solver-tolerance comparison.
