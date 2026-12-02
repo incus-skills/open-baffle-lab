@@ -328,3 +328,11 @@ Run the revised workflow on this pull request. Confirm that the PR build and smo
 ### Resume from
 
 Run the PR workflow and inspect the image build and unchanged smoke test. Treat successful import and mesh generation as evidence for the headless environment path only; keep acoustic solver validation separate.
+
+
+### Headless Gmsh pin correction — 2026-12-02
+
+- Inspected the full GitHub Actions build log for run 12. The failure occurred during pip dependency resolution, before the image smoke test.
+- The no-X package index did not list the pinned `5.0.0.dev20261125+nox`; pip reported available snapshots `5.0.0.dev20261201+nox` and `5.0.0.dev20261202+nox`.
+- Updated both the direct dependency list and lock to `gmsh==5.0.0.dev20261202+nox`, the newest snapshot listed by that build.
+- This was a stale exact pin, not an X11/native-library failure. The no-X installation approach remains unvalidated until the next build passes package installation and the unchanged mesh smoke test.
