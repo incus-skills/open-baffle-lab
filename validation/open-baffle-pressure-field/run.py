@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Run a bounded OB-1 two-sided pressure-field symmetry diagnostic.
+"""Run a bounded OB-1 two-sided pressure-field diagnostic.
 
-This executes one prescribed-velocity exterior BEM solve. It checks finite
-complex pressure and linear source summation, then reports front/rear
-antisymmetry under reflection about the plate mid-plane. No acoustic
-acceptance threshold or design interpretation is imposed.
+This executes prescribed-velocity exterior BEM solves at one or more explicit
+frequencies. It checks finite complex pressure and linear source summation,
+then reports front/rear antisymmetry under reflection about the plate
+mid-plane. No acoustic acceptance threshold or design interpretation is
+imposed.
 """
 from __future__ import annotations
 
