@@ -79,6 +79,8 @@ def main() -> None:
         ("solver", "bempp_cl_version"),
         ("mesh", "triangle_count"),
         ("mesh", "physical_group_ids"),
+        ("geometry", "baffle_width_m"),
+        ("geometry", "baffle_height_m"),
         ("geometry", "plate_thickness_m"),
         ("geometry", "midplane_z_m"),
         ("geometry", "diaphragm_centre_m"),
