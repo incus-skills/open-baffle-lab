@@ -57,12 +57,22 @@ def main() -> None:
         type=Path,
         default=Path("artifacts/open-baffle-pressure-field"),
     )
-    parser.add_argument("--frequency", type=float, default=FREQUENCY_HZ)
+    parser.add_argument("--frequency", type=float, default=FREQUENCY_HZ, help="single-frequency mode; retained for existing diagnostics")
+    parser.add_argument("--frequencies", type=str, default=None, help="comma-separated, strictly increasing frequency list for a sweep")
     parser.add_argument("--radius", type=float, default=OBSERVATION_RADIUS_M)
     parser.add_argument("--tolerance", type=float, default=1e-5)
     args = parser.parse_args()
 
-    require(args.frequency > 0.0, "Frequency must be positive")
+    if args.frequencies is None:
+        frequencies = np.asarray([args.frequency], dtype=float)
+    else:
+        try:
+            frequencies = np.asarray([float(value.strip()) for value in args.frequencies.split(",")], dtype=float)
+        except ValueError as exc:
+            parser.error(f"Could not parse --frequencies: {exc}")
+    require(frequencies.ndim == 1 and len(frequencies) > 0, "At least one frequency is required")
+    require(np.all(np.isfinite(frequencies)) and np.all(frequencies > 0.0), "Frequencies must be finite and positive")
+    require(np.all(np.diff(frequencies) > 0.0), "Frequencies must be strictly increasing")
     require(args.radius > 0.0, "Observation radius must be positive")
     require(args.tolerance > 0.0, "Solver tolerance must be positive")
 
@@ -104,13 +114,12 @@ def main() -> None:
         })
     observation_points = np.asarray(points, dtype=float)
 
-    frequency = np.asarray([args.frequency], dtype=float)
-    velocity = np.asarray([VELOCITY_M_S], dtype=complex)
+    velocity = np.full(len(frequencies), VELOCITY_M_S, dtype=complex)
     study = bem(
         str(mesh_path),
         [FRONT_GROUP, REAR_GROUP],
         [velocity.copy(), velocity.copy()],
-        frequency,
+        frequencies,
         domain="exterior",
         c_0=C0,
         rho_0=RHO0,
@@ -148,6 +157,7 @@ def main() -> None:
         solution, info, residuals = original_gmres(*gmres_args, **gmres_kwargs)
         residual_values = np.asarray(residuals, dtype=float).reshape(-1)
         gmres_diagnostics.append({
+            "solve_call_index": len(gmres_diagnostics),
             "info": int(info),
             "iteration_count": int(len(residual_values)),
             "final_callback_residual": (
@@ -174,11 +184,11 @@ def main() -> None:
     pressure_total = np.asarray(pressure_total, dtype=complex)
     pressure_by_source = np.asarray(pressure_by_source, dtype=complex)
     require(
-        pressure_total.shape == (1, len(observation_points)),
+        pressure_total.shape == (len(frequencies), len(observation_points)),
         f"Unexpected total pressure shape: {pressure_total.shape}",
     )
     require(
-        pressure_by_source.shape == (1, len(observation_points), 2),
+        pressure_by_source.shape == (len(frequencies), len(observation_points), 2),
         f"Unexpected per-source pressure shape: {pressure_by_source.shape}",
     )
     require(np.all(np.isfinite(pressure_total)), "Total pressure contains non-finite values")
@@ -268,7 +278,7 @@ def main() -> None:
         "Geometry audit and imported BEM mesh triangle counts differ",
     )
     result = {
-        "case": "OB-1 two-sided finite-baffle pressure-field symmetry diagnostic",
+        "case": "OB-1 two-sided finite-baffle pressure-field diagnostic",
         "status": "BEM solve executed; GMRES status and callback residuals captured; finite complex pressure and source summation checked; symmetry diagnostics reported without a pass threshold",
         "convention": {
             "time_dependence": "exp(+j omega t)",
@@ -316,7 +326,8 @@ def main() -> None:
             "method": "gmres",
             "tolerance": float(args.tolerance),
             "gmres_source_solve_diagnostics": gmres_diagnostics,
-            "frequency_hz": float(args.frequency),
+            "frequency_hz": float(frequencies[0]) if len(frequencies) == 1 else None,
+            "frequencies_hz": frequencies.tolist(),
             "sound_speed_m_s": C0,
             "density_kg_m3": RHO0,
         },
@@ -324,9 +335,11 @@ def main() -> None:
             "observation_radius_m": float(args.radius),
             "polar_angles_deg_from_positive_z": POLAR_ANGLES_DEG.tolist(),
             "observation_points_m": observation_points.tolist(),
+            "pressure_reference_scale_pa": pressure_reference_scale,
             "maximum_relative_source_summation_error": max_relative_summation_error,
             "front_rear_symmetry_diagnostics": symmetry,
             "maximum_antisymmetry_relative_residual": float(max(x["antisymmetry_relative_residual"] for x in symmetry)),
+            "maximum_antisymmetry_global_scale_residual": float(max(x["antisymmetry_global_scale_residual"] for x in symmetry)),
         },
         "interpretation_boundary": (
             "This is one prescribed-velocity pressure solve and a finite set of "
@@ -344,7 +357,7 @@ def main() -> None:
 
     print(f"ElectroAcouPy {electroacpy_version}; Bempp {bempp_version}")
     print(f"Mesh: {mesh_grid.elements.shape[1]} triangles")
-    print(f"Frequency: {args.frequency:.3f} Hz; GMRES tolerance: {args.tolerance:g}")
+    print(f"Frequencies: {frequencies[0]:.3f}–{frequencies[-1]:.3f} Hz ({len(frequencies)} samples); GMRES tolerance: {args.tolerance:g}")
     for index, diagnostic in enumerate(gmres_diagnostics):
         print("  source {}: GMRES info={}, iterations={}, final callback residual={}".format(
             index,
@@ -364,8 +377,8 @@ def main() -> None:
     print("Pressure solve and finite-output checks completed; symmetry remains diagnostic.")
     print(f"Results written to {args.output_dir}")
     require(
-        len(gmres_diagnostics) == 2,
-        f"Expected two GMRES source solves, captured {len(gmres_diagnostics)}",
+        len(gmres_diagnostics) == 2 * len(frequencies),
+        f"Expected {2 * len(frequencies)} GMRES source solves, captured {len(gmres_diagnostics)}",
     )
     require(
         all(item["info"] == 0 for item in gmres_diagnostics),
