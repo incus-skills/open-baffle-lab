@@ -25,13 +25,13 @@ The first analytical case should be a pulsating sphere with prescribed radial ve
 
 The first executable case is implemented in [validation/pulsating-sphere](../../validation/pulsating-sphere/README.md). It uses a closed sphere with prescribed uniform outward radial velocity, avoiding any dependency on the loudspeaker drivers or baffle geometry.
 
-For sphere radius \\(a\\), outward radial velocity \\(U\\), observation radius \\(r\\), angular frequency \\(\\omega\\), and \\(k=\\omega/c\\), the reference pressure is
+For sphere radius \(a\), outward radial velocity \(U\), observation radius \(r\), angular frequency \(\omega\), and \(k=\omega/c\), the reference pressure is
 
-\\[
-p(r,\\omega)=\\frac{j\\omega\\rho U a^2}{r(1+jka)}\\exp[-jk(r-a)].
-\\]
+\[
+p(r,\omega)=\frac{j\omega\rho U a^2}{r(1+jka)}\exp[-jk(r-a)].
+\]
 
-The convention is \\(e^{+j\\omega t}\\) time dependence and \\(e^{-jkr}\\) outgoing waves, matching the sign convention used by the inspected ElectroacouPy BEM implementation. The implementation evaluates complex pressure, not SPL alone.
+The convention is \(e^{+j\omega t}\) time dependence and \(e^{-jkr}\) outgoing waves, matching the sign convention used by the inspected ElectroacouPy BEM implementation. The implementation evaluates complex pressure, not SPL alone.
 
 The initial runner generates a Gmsh MSH 2.2 sphere, assigns its surface to physical group 1, prescribes 1 m/s outward normal velocity, solves at 200, 400, 800 and 1200 Hz, and samples three orthogonal points at equal radius. It records the complex BEM and analytical pressures, relative complex error and spherical-symmetry spread.
 
