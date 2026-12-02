@@ -26,3 +26,4 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Documented the distinction between direct dependency pins and the still-pending hash-complete transitive lock; each built image records its resolved package set and should be referenced by immutable digest for subsequent simulation runs.
 
 - Revised the registry arrangement: GHCR is now the canonical registry, published from `main` using the workflow's `GITHUB_TOKEN`; Docker Hub is an optional manually triggered mirror for a concrete distribution need.
+- Added Debian's `libtk8.6` runtime to the acoustic image after the hosted smoke test exposed Gmsh's missing Tcl/Tk shared library dependency (`libtk8.6.so`).
