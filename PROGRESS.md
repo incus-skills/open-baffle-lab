@@ -306,3 +306,25 @@ Run the revised workflow on this pull request. Confirm that the PR build and smo
 - Added Debian's `libtk8.6` runtime package to the image in commit `f95fe88`.
 - This is a dependency repair only. It does not change the CPU-first scope or claim acoustic solver validation.
 - Re-run the hosted build and smoke test to establish whether this completes the native runtime dependency set. The repeated GUI-library requirements remain a reason to inspect whether the selected Gmsh distribution is unnecessarily coupling headless meshing to Tcl/Tk and X11.
+
+
+## 2026-12-02 — Headless Gmsh environment revision
+
+### Work undertaken
+
+- Replaced the standard PyPI Gmsh wheel with the Linux no-X wheel from the Gmsh team's official `python-packages-dev-nox` index.
+- Pinned the exact currently available no-X wheel version, `5.0.0.dev20261125+nox`, in the direct dependency list and lock.
+- Removed the X11, OpenGL and Tcl/Tk runtime package additions from the Dockerfile; retained only the native OpenMP runtime package in the OS layer.
+- Kept the existing Gmsh-to-meshio MSH 2.2 smoke-test path unchanged so the environment change is tested against the same mesh operation.
+- Documented the version trade-off: the no-X index does not currently offer a 4.15.2 wheel, so this change adopts a pinned Gmsh 5 development snapshot rather than claiming stable-version equivalence.
+
+### Boundaries and verification status
+
+- The Gmsh project recommends the `python-packages-dev-nox` index for Linux systems without X Windows. Its currently listed wheel is a 5.0.0 development snapshot.
+- The Dockerfile and dependency files now request that exact version. No hosted image build or smoke-test result has yet been observed for this revision.
+- This changes only the environment distribution and version selection. It does not add solver validation, calibration or acoustic claims.
+- If the Gmsh 5 snapshot proves incompatible, the next alternative is to integrate the official stable 4.15.2 no-X SDK as a separately versioned native dependency, not to restore GUI libraries by default.
+
+### Resume from
+
+Run the PR workflow and inspect the image build and unchanged smoke test. Treat successful import and mesh generation as evidence for the headless environment path only; keep acoustic solver validation separate.
