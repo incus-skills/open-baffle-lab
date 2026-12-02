@@ -843,3 +843,20 @@ Run the hosted workflow. Inspect the paired 20 mm correspondence and topology re
 ### Workflow sequencing correction — 2026-12-02
 
 The first PR #27 workflow attempt reached the paired 20 mm comparison before the independent-face 20 mm pressure result had been generated. The comparison therefore failed with a missing `artifacts/open-baffle-pressure-field-fine/pressure-field-results.json`. This was an ordering defect: the baseline-producing stage already existed later in the workflow. The paired 20 mm generation/audit/import/solve/compare block has been moved to immediately after the independent 20 mm pressure solve. No baseline substitution or solver change was made. The corrected workflow must run before the comparison can be interpreted.
+
+
+## 2026-12-02 — OB-1 paired 20 mm comparison completed
+
+PR #27 merged as `bfa00f43b0056997cec306dd1dae940c56be474f`. Corrected workflow #55 passed all geometry, correspondence, topology, BEM-import, pressure, GMRES and comparison stages. The first attempt's missing-baseline failure was a workflow-ordering defect; the paired block was moved after the independent 20 mm pressure solve, preserving the intended same-resolution baseline.
+
+The paired 20 mm diaphragm faces correspond exactly: 520 triangles, 287 unique vertices and 806 unique edges per face. The paired exterior mesh has 6,584 triangles and 9,876 unique edges, with no open, non-manifold or inconsistently oriented shared edges. The independent 20 mm mesh has 6,586 triangles and 9,879 edges; its front/rear diaphragm groups contain 520/522 triangles, compared with 520/520 for the paired fixture. Both passed topology checks. The paired BEM import retained all five physical groups and 520 source-space elements on each face, with expected opposite normal projections.
+
+Both source solves for both meshes returned GMRES info=0 in 23 iterations at tolerance 1e-5. Callback residuals were Bempp IterationCounter values, not independently normalised. Maximum source-summation discrepancy was zero. Maximum mirrored antisymmetry residual was 8.15e-8 for the independent mesh and 2.10e-8 for the paired mesh.
+
+Maximum sampled complex-field difference: 0.000744 Pa absolute and 3.7643e-5 relative (~0.003764%). This is below the 25 mm observation (~0.0285%), but two observations do not establish a resolution trend or accuracy. Actual mesh element counts differ, and neither mesh is a reference solution. No threshold, asymptotic convergence claim, superiority or general pairing requirement is inferred.
+
+Artifact: workflow #55, artifact ID 15615916342 (`ob-1-mesh-sensitivity-538b479293c786920cbb9065b49b61ce36a48bfe`). The retained archive includes the paired geometry, correspondence, topology, BEM-import, pressure and comparison outputs.
+
+### Resume from
+
+The bounded paired-versus-independent comparison at 25 mm and 20 mm is complete. Return to the wider OB-1 validation sequence; do not treat paired triangulation as a selected general requirement. The next investigation should be chosen from the remaining validation uncertainties rather than extending this comparison solely to accumulate resolutions.
