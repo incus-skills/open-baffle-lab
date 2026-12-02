@@ -6,4 +6,5 @@ numpy
 scipy
 numba
 meshio
-gmsh
+# Linux headless Gmsh snapshot, pinned from the official Gmsh no-X index.
+gmsh==5.0.0.dev20261125+nox
