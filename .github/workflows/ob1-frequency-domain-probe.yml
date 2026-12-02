@@ -217,6 +217,7 @@ jobs:
             python validation/open-baffle-pressure-field/compare_frequency_tolerances.py \
               --baseline-dir artifacts/ob1-frequency-height-perturbed/pressure \
               --comparison-dir artifacts/ob1-frequency-height-perturbed/pressure-tol-1e-6 \
+              --normalization-reference-dir artifacts/ob1-frequency-reference/pressure \
               --output artifacts/ob1-frequency-height-perturbed/tolerance-comparison.json
 
       - name: Upload OB-1 frequency-domain probe artifacts
