@@ -40,3 +40,8 @@ The next bounded stage now exercises a one-frequency prescribed-velocity pressur
 
 
 The subsequent pressure-field stage now also captures the GMRES convergence status that ElectroAcouPy's `solve()` wrapper otherwise discards. See the [GMRES tolerance sensitivity gate](../open-baffle-pressure-field/README.md).
+
+
+## Mesh-resolution use
+
+The import audit checks the stable physical-group IDs and source-space membership, not fixed triangle counts. Triangle counts are expected to vary with target mesh size; each run records its observed per-group counts. This allows the same source-convention audit to be reused for a mesh-refinement comparison without treating the baseline discretisation as a required topology.
