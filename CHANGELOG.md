@@ -87,3 +87,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a coordinate-based audit of front/rear diaphragm vertex, edge and triangle correspondence, independent of Gmsh node IDs and triangle winding.
 - Extended the hosted OB-1 workflow to retain correspondence reports for all three mesh resolutions.
 - Recorded that equal front/rear triangle counts at 25 mm and 16 mm do not imply paired triangulations; no paired-mesh requirement or accuracy claim is introduced.
+
+
+## 2026-12-02 — OB-1 paired diaphragm mesh experiment
+
+- Added an experimental copied-surface geometry mode intended to produce corresponding front/rear diaphragm triangulations while retaining the existing independent-face fixture.
+- Added an optional strict correspondence requirement and a same-target-size complex-field comparison mode.
+- Extended the hosted workflow to audit, import and solve the paired fixture before comparing it with the independent-face baseline.
+- No paired-mesh requirement, accuracy claim, numerical threshold or design selection is introduced.
