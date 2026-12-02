@@ -1,6 +1,9 @@
 name: OB-1 frequency-domain geometry probe
 
 on:
+  push:
+    branches:
+      - "investigation/ob1-frequency-tolerance-sweep"
   pull_request:
     paths:
       - "validation/open-baffle-geometry/**"
