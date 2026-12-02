@@ -93,6 +93,12 @@ A dimensional sanity check is possible before CAD: the reference baffle is 508 �
 
 The baffle must be represented as a finite-thickness rigid body if the chosen BEM formulation requires a closed exterior boundary. Thickness remains a model parameter, not a design decision. Do not invent a material or construction thickness: use a clearly labelled trial value only if needed to test the mesh/API, and retain it as a sensitivity variable. The model should make the front face, rear face, perimeter edges and diaphragm surfaces separately identifiable.
 
+### Geometry fixture implementation
+
+The first OB-1 geometry/API fixture is implemented in `validation/open-baffle-geometry/`. It uses the 20 × 38 in reference plate, the 856 cm² area-equivalent circular piston, and a trial 18 mm plate thickness. The thickness is exposed as a parameter and is not a construction selection. Gmsh exports MSH 2.2 with separate physical groups for front/rear stationary baffle faces, front/rear diaphragm faces, the outer perimeter and a cylindrical aperture-wall closure.
+
+The script audits the generated triangle winding against one global +Z diaphragm-motion vector. The intended projections are positive on the front diaphragm and negative on the rear. The aperture-wall group is explicitly a geometric closure for the initial mesh/API fixture; it is not yet a validated representation of the actual cone edge, surround or diaphragm/baffle junction. This stage deliberately stops before a BEM solve. The generated mesh and audit must first be inspected in CI; a passing normal audit would establish group separation and orientation only, not acoustic adequacy.
+
 ### Source boundary condition
 
 The physical boundary condition for this isolated acoustic case is a prescribed harmonic diaphragm velocity, with a stated reference amplitude (for example, 1 m/s) and retained complex phase. This describes the validation target, not an assertion that ElectroacouPy's high-level API exposes a direct setter. If the high-level workflow requires LEM-derived velocity, use a clearly identified synthetic source or a documented measured-acceleration input path; keep that source-generation step separately inspectable.
