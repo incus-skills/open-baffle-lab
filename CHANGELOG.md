@@ -125,6 +125,15 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded maximum sampled complex-field difference of 0.000744 Pa and 0.003764% relative, compared with approximately 0.0285% at 25 mm.
 - Preserved the interpretation boundary: two observations do not establish a resolution trend, accuracy, superiority or a general paired-mesh requirement. No numerical threshold or design choice was introduced.
 
+
+## 2026-12-02 — OB-1 calibration observables and observation domain
+
+- Added an analytical note identifying front/rear antisymmetry as an integrity property of the current reflection-symmetric free-field fixture, not a discriminator for symmetry-preserving in-plane baffle changes.
+- Established absolute complex front-side pressure over frequency and angle as the working primary geometry-discrimination quantity; retained rear pressure and antisymmetry as integrity observations.
+- Documented the exact existing 1 m mirrored observation-point construction and distinguished the current one-frequency diagnostic from a proposed frequency-domain observation grid.
+- Recorded peak frequency as a conditional derived readout rather than assuming a unique maximum from c/(2D).
+- Opened issue #29 for frequency-sweep implementation and a controlled candidate baffle-height perturbation. No solver, geometry, mesh or acceptance-threshold change was made.
+
 ## 2026-12-02 — OB-1 frequency-response implementation
 
 - Added multi-frequency pressure extraction and per-frequency complex front/rear observations while preserving the single-frequency default.
