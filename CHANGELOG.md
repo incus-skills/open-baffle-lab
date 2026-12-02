@@ -103,3 +103,16 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Confirmed the resulting exterior mesh remains closed and consistently oriented and imports with the expected physical groups and source-space normal signs.
 - Compared independent-face and paired meshes at the same nominal resolution and controlled 200 Hz source/medium/solver/observation conditions. Maximum sampled relative complex-field difference was approximately 0.0285%.
 - Recorded this as feasibility and weak sampled-field sensitivity only; no accuracy, convergence, superiority, threshold or general requirement is inferred.
+
+
+## 2026-12-02 — OB-1 paired 20 mm comparison workflow
+
+- Extended the OB-1 hosted workflow to generate and audit a paired diaphragm mesh at the existing 20 mm target size, import its BEM source spaces, run the prescribed-velocity pressure case and compare it with the independent-face 20 mm baseline.
+- Retained the paired 20 mm geometry, import and pressure outputs in the workflow artifact.
+- No solver model, physical geometry, numerical threshold or design selection changed.
+
+
+### 2026-12-02 — OB-1 paired 20 mm workflow ordering correction
+
+- Moved the paired 20 mm comparison sequence after generation of its independent-face 20 mm baseline, preventing a premature missing-result-file failure.
+- Preserved the intended same-resolution comparison; no solver or physical-model changes.

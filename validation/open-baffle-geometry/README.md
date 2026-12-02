@@ -157,3 +157,8 @@ corrections.
 
 This establishes feasibility for this fixture and pinned Gmsh/ElectroAcouPy
 path. It does not establish that pairing is generally required.
+
+
+## Second paired-resolution comparison
+
+Issue [#26](https://github.com/incus-skills/open-baffle-lab/issues/26) tracks a second paired fixture at a 20 mm target mesh size. It is compared with the existing independent-face 20 mm fixture, not with the 25 mm paired fixture. The comparison holds the nominal geometry, prescribed source, medium, 200 Hz frequency, solver settings and observation points fixed. Exact correspondence, closed topology, orientation, BEM source-space import and both GMRES convergence statuses remain prerequisites. Actual element counts are recorded rather than assumed equal. This is a second-resolution sensitivity observation only; neither mesh is an accuracy reference and no numerical threshold or general preference for paired triangulation is implied.
