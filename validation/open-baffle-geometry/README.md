@@ -58,8 +58,11 @@ Optional fixture parameters:
 The run writes:
 
 - `ob-1-reference-fixture.msh`: Gmsh MSH 2.2 ASCII mesh.
-- `normal-audit.json`: geometry inputs, physical-group counts, mean normals,
-  per-triangle projection bounds, and the audit outcome.
+- `normal-audit.json`: geometry inputs, physical-group counts, aggregate
+  normals where a directional average is meaningful, per-triangle projection
+  bounds, and the audit outcome. A group-level mean normal is `null` when
+  differently oriented faces or a symmetric curved surface cancel in the
+  vector average; the per-triangle projections remain available.
 
 For a global motion vector (\mathbf{v}=(0,0,1)), the expected normal
 projections are positive on the front diaphragm and negative on the rear
