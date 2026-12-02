@@ -5,7 +5,6 @@ on:
     paths:
       - "validation/open-baffle-geometry/**"
       - "containers/acoustic/**"
-      - ".github/workflows/open-baffle-geometry.yml"
   push:
     branches: [main]
     paths:
