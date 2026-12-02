@@ -549,3 +549,27 @@ Run the new OB-1 BEM import workflow. Inspect its JSON artifact and confirm that
 ### Resume from
 
 PR #16 is open for review. After it is reviewed and merged, the next bounded investigation can exercise a deliberately simple pressure solve and inspect the front/rear complex field and phase relationship before attempting to interpret a dipole polar. Keep that solve separate from any Alpha-15A electromechanical model or design optimisation.
+
+
+## 2026-12-02 — OB-1 pressure-field symmetry diagnostic prepared
+
+### Work undertaken
+
+- Confirmed PR #16 merged as `ceda697f932a7d761d5e75e7d70bd146c40a86cf`.
+- Confirmed merge-triggered workflow [#21](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814940327) passed, including image build, geometry generation, mesh import and source-space construction.
+- Added `validation/open-baffle-pressure-field/run.py` and its README.
+- Extended the existing OB-1 workflow to run one 200 Hz prescribed-velocity exterior BEM solve after geometry and source-space checks.
+- The runner uses the same global +Z velocity vector for the front and rear diaphragm groups; it records the wrapper's internal source coefficients, the per-face complex pressure contributions and their sum.
+- Five observation pairs are mirrored about the plate thickness mid-plane at a common 1 m radius and sampled at 0°, 20°, 40°, 60° and 80° from +Z in the x-z plane.
+- The runner checks finite complex pressures and source-summation consistency. It reports the front/rear antisymmetry residual, magnitude ratio and phase residual from 180° without imposing an acceptance threshold.
+
+### Evidence boundary
+
+- The pressure solve has not yet run in hosted CI on this branch.
+- A passing execution would establish that this one prescribed-velocity solve completed and returned finite complex samples for the current fixture. It would not establish solver accuracy, finite-edge validation, dipole polar convergence, frequency response, mesh convergence or physical Alpha-15A behaviour.
+- Reflection antisymmetry is an expected symmetry diagnostic for the mirrored geometry/source, not a substitute for an analytical finite-baffle reference.
+- The 18 mm thickness, 25 mm mesh target, 200 Hz frequency and 1 m observation radius are test parameters, not adopted design values.
+
+### Resume from
+
+Review the pressure runner and inspect the hosted result. Check that both face contributions are finite, the total pressure is their sum, and the complex front/rear mirrored-pair relationship is physically consistent. Inspect the size and angular variation of the antisymmetry residual rather than treating mere execution as validation. If the solve fails, isolate the solver/API or numerical issue before expanding frequency, geometry or driver scope.
