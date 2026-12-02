@@ -275,3 +275,12 @@ The 25 mm baseline and 20 mm comparison completed in [hosted workflow #39](https
 - Maximum mirrored antisymmetry residual decreased from approximately 2.14e-7 to 8.15e-8. Source-summation discrepancy was zero in both runs.
 
 The sampled field is therefore weakly sensitive to this one mesh-resolution change under the stated conditions. This does not establish asymptotic convergence, discretisation-error bounds, absolute acoustic accuracy, finite-edge model validity or physical Alpha-15A behaviour. No numerical pass threshold has been adopted. The unequal fine-mesh diaphragm triangle counts are retained as a discretisation caveat; they should not be hidden by the small antisymmetry residual.
+
+
+### OB-1 calibration observables and proposed observation domain
+
+The first pressure-field run exposed an important distinction for subsequent geometry comparisons. For the current reflection-symmetric finite plate, prescribed translating piston and mirrored free-field observation points, front/rear pressure is expected to be antisymmetric. The front/rear ratio is therefore an integrity diagnostic, not a useful discriminator for in-plane baffle changes that preserve this symmetry. The primary geometry discriminator is the absolute complex front-side pressure over a declared frequency/observation domain. The antisymmetry residual remains a separate integrity monitor.
+
+The analytical reasoning and working QoI roles are recorded in [OB-1 calibration observables](ob-1-calibration-observables.md). The existing 200 Hz runner has been inspected: it samples 1 m from the diaphragm centre at 0°, 20°, 40°, 60° and 80° in the x-z plane, with rear points reflected through the 18 mm fixture's thickness mid-plane. It does not perform a frequency sweep or calculate a peak frequency. A proposed 50–500 Hz, logarithmic 1/12-octave observation grid is recorded separately in [OB-1 observation domain](ob-1-observation-domain.md); it remains a proposal pending execution.
+
+A characteristic scale such as c/(2D) is not treated as a guaranteed pressure maximum. The derived on-axis f_peak readout is conditional on a resolved, interior and numerically reproducible local maximum being present. The candidate 10% baffle-height perturbation and the frequency-domain implementation are tracked in [issue #29](https://github.com/incus-skills/open-baffle-lab/issues/29). No geometry, solver, mesh, acceptance threshold or construction decision is made by these documents.
