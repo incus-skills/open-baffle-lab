@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import importlib
 import importlib.metadata
 import json
@@ -326,6 +327,7 @@ def main() -> None:
             "file": mesh_path.name,
             "format": "Gmsh MSH 2.2 ASCII",
             "triangle_count": int(mesh_grid.elements.shape[1]),
+            "sha256": hashlib.sha256(mesh_path.read_bytes()).hexdigest(),
             "target_size_m": float(mesh_audit["target_size_m"]),
             "physical_group_ids": actual_group_ids,
             "physical_group_triangle_counts": {

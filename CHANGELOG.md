@@ -140,3 +140,5 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added global-reference-scale antisymmetry monitoring alongside the existing local-normalised residual.
 - Parameterised baffle height as an explicit geometry fixture input and added a controlled reference-versus-height-perturbation comparison utility.
 - Added a separate CI smoke workflow for two frequencies on the reference and candidate reduced-height geometries. This is an implementation smoke test, not the full calibration sweep or a numerical discrimination result.
+
+- Added full frequency-domain GMRES tolerance-sensitivity comparison for OB-1, retaining per-frequency/per-angle complex field differences, matching the geometry-comparison global normalisation, and verifying identical mesh content separately for both geometries.
