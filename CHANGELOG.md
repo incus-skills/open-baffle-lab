@@ -116,3 +116,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 
 - Moved the paired 20 mm comparison sequence after generation of its independent-face 20 mm baseline, preventing a premature missing-result-file failure.
 - Preserved the intended same-resolution comparison; no solver or physical-model changes.
+
+
+## 2026-12-02 — OB-1 paired 20 mm triangulation comparison result
+
+- Recorded the second same-target-size independent-versus-paired diaphragm comparison, including exact 520-triangle/287-vertex/806-edge correspondence per paired face, closed topology, physical-group/source-space import and successful GMRES statuses.
+- Recorded actual total mesh counts (6,586 independent; 6,584 paired) and the independent fixture's 520/522 front/rear diaphragm element mismatch.
+- Recorded maximum sampled complex-field difference of 0.000744 Pa and 0.003764% relative, compared with approximately 0.0285% at 25 mm.
+- Preserved the interpretation boundary: two observations do not establish a resolution trend, accuracy, superiority or a general paired-mesh requirement. No numerical threshold or design choice was introduced.
