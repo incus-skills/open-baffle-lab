@@ -256,3 +256,25 @@ The user has the original Alpha-15A, Beta-12LTA and FT17H drivers. Building a pa
 ### Resume from
 
 Develop the analytical segmentation and the structured model environment. Identify what must remain visible to reconstruct and compare successive projections, without prematurely fixing a repository schema, model sequence or final loudspeaker architecture.
+
+
+## 2026-12-02 — CPU-first acoustic simulation environment
+
+### Work undertaken
+
+- Added the initial Python 3.12 CPU-first environment definition in `containers/acoustic/`.
+- Added a Docker image that keeps project geometry, simulation inputs and results outside the image.
+- Added a smoke test for the principal package imports and a Gmsh MSH 2.2 sphere mesh round-trip through meshio.
+- Added a GitHub Actions workflow that builds and checks the image for relevant pull requests, uses BuildKit caching, uploads the resolved package manifest, and publishes commit-specific and `latest` Docker Hub tags on pushes to `main`.
+- Added `docs/simulation-environment.md` and linked it from the README.
+
+### Boundaries and unresolved points
+
+- The direct package versions are pinned, but the current requirements file is not yet a hash-complete transitive lock. Pip resolves transitive dependencies at build time; the resolved package manifest is retained in the image and workflow artifact. The immutable image digest, rather than a mutable tag, is the runtime reproducibility reference.
+- The smoke test checks imports and mesh generation/readback only. It does not execute a BEM solve, instantiate the ElectroacouPy model, or validate the acoustic formulation.
+- No pulsating-sphere calibration, open-baffle simulation, measurement or design decision has been made.
+- The workflow expects repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`.
+
+### Resume from
+
+Run the environment workflow and resolve any package/API compatibility issues it exposes. Once the image passes, implement the pulsating-sphere calibration as a separate, traceable solver-validation case. After the calibration is accepted, add simulation execution and numerical-result artifact retention without coupling case inputs or results to the container image.
