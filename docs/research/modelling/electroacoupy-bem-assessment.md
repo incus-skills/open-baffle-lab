@@ -1,6 +1,6 @@
 # ElectroacouPy BEM suitability assessment
 
-_Last checked: 2026-12-01_
+_Last checked: 2026-12-02_
 
 ## Purpose
 
@@ -82,3 +82,25 @@ The initial project should therefore keep the flat-baffle acoustic model, driver
 
 - [Initial continuous-baffle model baseline](../../design/initial-model-baseline.md)
 - [Issue #1 — Baffle geometry and dipole response](https://github.com/incus-skills/open-baffle-lab/issues/1)
+
+
+## Follow-up documentation review — 2026-12-02
+
+The current online handbook confirms that the BEM interface supports exterior studies, radiating-element velocity assignment, per-radiator direction vectors, and polar/field-point evaluation. The geometry guide demonstrates simplification to flat radiating surfaces, grouping of independently driven surfaces, and wavelength-based mesh sizing. It also notes a limitation in the mesh wrapper where local refinement may propagate to other grouped surfaces.
+
+These documented capabilities strengthen the case for a bounded prototype, but they do not close the open-baffle validation question. In particular, the documentation does not demonstrate the correct normal-velocity sign and phase for both faces of one finite-baffle diaphragm. The exact geometry and boundary-condition representation must be tested.
+
+The proposed test is specified in [Bounded open-baffle solver validation case](../../design/solver-validation-case.md). No package installation, code execution, mesh generation or simulation was performed as part of this documentation review.
+
+Current references:
+- [BEM modeler](https://electroacpy.readthedocs.io/en/latest/ad-bem/)
+- [Geometry import and meshing](https://electroacpy.readthedocs.io/en/latest/ab-system-and-mesh/)
+- [ElectroacouPy source repository](https://github.com/TomMunoz3772/electroacPy)
+
+
+The current LEM handbook clarifies that the high-level BEM workflow receives velocities computed by the LEM driver/enclosure model and maps them to radiating surfaces through `ref2bem`. Source inspection resolves the direct-input question: the lower-level `electroacPy.acousticSim.bem.bem` constructor accepts explicit velocity arrays for each radiating surface group. Its `direction` option projects a supplied global direction onto each triangle normal. For front/rear diaphragm groups with opposite normals, a common global direction vector should therefore generate opposite normal-velocity signs. This is a promising route for a controlled acoustic validation, but the mesh orientation and resulting complex phase still require numerical verification.
+
+Reference: [ElectroacouPy Lumped Element Modeler](https://electroacpy.readthedocs.io/en/latest/ac-lem/).
+
+
+The inspected mesh loader adds a concrete interchange constraint: `electroacPy.general.geometry.check_mesh()` accepts MSH v2 ASCII or MED input; an `.msh` file is rejected unless its version header indicates v2. Validation meshes should therefore be exported as Gmsh MSH 2.2 with physical surface groups retained. This is now part of the reproducible test setup.
