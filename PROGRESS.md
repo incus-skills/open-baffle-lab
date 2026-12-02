@@ -816,3 +816,25 @@ front/rear correspondence. Preserve the independent-face series as the
 existing baseline; do not assume pairing is superior. If no useful next
 comparison is identified, close issue #23 with this bounded feasibility and
 field-sensitivity result and return to the wider OB-1 validation sequence.
+
+
+## 2026-12-02 — OB-1 second paired-resolution comparison prepared
+
+### Scope
+
+Opened [issue #26](https://github.com/incus-skills/open-baffle-lab/issues/26) to repeat the independent-versus-paired diaphragm triangulation comparison at the existing 20 mm target size. Closed issue #23 as completed after PR #24 established the copied-surface construction and PR #25 recorded the 25 mm comparison.
+
+### Work prepared
+
+- Extended the hosted OB-1 workflow to generate a paired 20 mm fixture using the existing copied-surface option.
+- Added strict front/rear vertex, edge and triangle correspondence checking, BEM import/source-space audit, and the same prescribed-velocity pressure solve.
+- Compared the paired 20 mm result with the existing independent-face 20 mm result, keeping the original 20 mm geometry/pressure artifacts as the baseline.
+- Added paired-20 mm outputs to the retained workflow artifact and documented the experiment boundary in the geometry README.
+
+### Evidence boundary
+
+The workflow has been prepared but has not yet established that the paired 20 mm mesh passes correspondence, topology, source import or solver gates. No pressure comparison result is available yet. Actual mesh element counts may differ even with the same nominal target size. No accuracy reference, numerical threshold or preference for paired triangulation is introduced.
+
+### Resume from
+
+Run the hosted workflow. Inspect the paired 20 mm correspondence and topology reports, physical-group counts, BEM source-space audit, both GMRES source-solve statuses and the same-resolution complex-field comparison. If an upstream gate fails, retain the diagnostic artifact and do not interpret the field comparison. Compare with the 25 mm paired-versus-independent observation only after the 20 mm result is complete; do not infer an asymptotic trend from two triangulation comparisons.
