@@ -113,3 +113,12 @@ Both meshes required 23 GMRES iterations for each source solve. The baseline fin
 Across the five mirrored observation pairs, the maximum relative complex-field difference across total pressure and individual face contributions was approximately 1.623e-3 (0.1623%), and the maximum absolute complex-field difference was approximately 0.03414 Pa. For total front-side pressure, the finer mesh produced magnitude increases of approximately 0.158–0.162% and phase changes of approximately −0.0063° to −0.0162° across 0–80°. The maximum reflection-antisymmetry residual decreased from approximately 2.14e-7 to 8.15e-8; source-summation discrepancy was zero in both runs.
 
 This is a small observed change for this specific two-resolution, one-frequency, prescribed-velocity case. It is not a pass against a numerical threshold, proof of convergence, an error bound or absolute acoustic validation. The finer mesh's front/rear diaphragm triangle-count mismatch also means the two source surfaces are not identically triangulated. A third resolution and/or a deliberately paired front/rear surface mesh would provide additional evidence, but neither is assumed to be required or sufficient in advance.
+
+
+## OB-1 third mesh-resolution observation
+
+A third fixture at a 16 mm target size is added as a further sensitivity observation after the 25 mm and 20 mm cases. The 16 mm value is a test resolution only. Geometry, prescribed velocity, medium, frequency, solver method/tolerance and observation coordinates remain unchanged.
+
+The workflow audits and imports the third mesh, executes the same pressure solve, and compares it independently with both the 25 mm baseline and the adjacent 20 mm mesh. The adjacent comparison makes the change over the 25-to-20 mm interval distinguishable from the 20-to-16 mm interval; the baseline comparison retains a common reference across the sequence.
+
+The purpose is to observe whether the sampled complex-field changes reduce, remain similar or increase over a third discretisation. No expected convergence rate or pass threshold is prescribed. Three meshes may support a more informative empirical trend, but do not by themselves prove an asymptotic regime, bound discretisation error, validate the finite-edge formulation or establish absolute acoustic accuracy. Preserve the front/rear diaphragm triangulation-count differences as a discretisation caveat.

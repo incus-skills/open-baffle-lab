@@ -157,6 +157,74 @@ jobs:
               --baseline-geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
               --comparison-geometry-audit artifacts/open-baffle-geometry-fine/normal-audit.json \
               --output artifacts/open-baffle-pressure-field/mesh-comparison.json
+      - name: Generate third OB-1 geometry resolution and audit topology/normals
+        run: |
+          mkdir -p artifacts/open-baffle-geometry-very-fine
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-geometry/run.py \
+              --mesh-size 0.016 \
+              --output-dir artifacts/open-baffle-geometry-very-fine
+      - name: Import third-resolution mesh and audit BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh artifacts/open-baffle-geometry-very-fine/ob-1-reference-fixture.msh \
+              --output-dir artifacts/open-baffle-bem-import-very-fine
+      - name: Run third-resolution OB-1 pressure-field diagnostic
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/open-baffle-geometry-very-fine/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/open-baffle-geometry-very-fine/normal-audit.json \
+              --output-dir artifacts/open-baffle-pressure-field-very-fine
+      - name: Compare baseline and third-resolution OB-1 fields
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-pressure-field/compare_meshes.py \
+              --baseline-dir artifacts/open-baffle-pressure-field \
+              --comparison-dir artifacts/open-baffle-pressure-field-very-fine \
+              --baseline-geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
+              --comparison-geometry-audit artifacts/open-baffle-geometry-very-fine/normal-audit.json \
+              --output artifacts/open-baffle-pressure-field/mesh-comparison-25-to-16.json
+      - name: Compare adjacent finer OB-1 mesh fields
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-pressure-field/compare_meshes.py \
+              --baseline-dir artifacts/open-baffle-pressure-field-fine \
+              --comparison-dir artifacts/open-baffle-pressure-field-very-fine \
+              --baseline-geometry-audit artifacts/open-baffle-geometry-fine/normal-audit.json \
+              --comparison-geometry-audit artifacts/open-baffle-geometry-very-fine/normal-audit.json \
+              --output artifacts/open-baffle-pressure-field-fine/mesh-comparison-20-to-16.json
       - name: Upload OB-1 geometry, import and pressure artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -169,10 +237,13 @@ jobs:
             validation/open-baffle-pressure-field/
             artifacts/open-baffle-geometry/
             artifacts/open-baffle-geometry-fine/
+            artifacts/open-baffle-geometry-very-fine/
             artifacts/open-baffle-bem-import/
             artifacts/open-baffle-pressure-field/
             artifacts/open-baffle-pressure-field-tol-1e-6/
             artifacts/open-baffle-bem-import-fine/
             artifacts/open-baffle-pressure-field-fine/
+            artifacts/open-baffle-bem-import-very-fine/
+            artifacts/open-baffle-pressure-field-very-fine/
           if-no-files-found: error
           retention-days: 90

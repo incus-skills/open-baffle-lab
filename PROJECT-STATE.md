@@ -265,3 +265,12 @@ The baseline contained 4,368 triangles and 6,552 unique edges. The finer fixture
 The maximum relative complex-field difference across total pressure and individual face contributions was approximately 0.001623 (0.1623%); the maximum absolute difference was approximately 0.03414 Pa. Total front-side pressure magnitude increased approximately 0.158–0.162%, with phase changes approximately −0.0063° to −0.0162° across the five sampled angles. Maximum mirrored antisymmetry residual decreased from approximately 2.14e-7 to 8.15e-8; source-summation discrepancy remained zero. All four source solves took 23 GMRES iterations; finer-mesh callback residuals were approximately 6.62e-6 and 6.67e-6 (Bempp callback values, not independently normalised).
 
 This supports weak sensitivity of these sampled complex fields to this one mesh-resolution change under the stated conditions. It is not a convergence proof, discretisation-error bound, absolute acoustic validation or finite-edge validation. No numerical pass threshold is adopted. The mesh-resolution question remains open to further observation; a third resolution or paired front/rear triangulation may be considered if it materially improves the next inference. No Alpha-15A electromechanical model, room/floor, slot loading, crossover or design optimisation is introduced.
+
+
+## OB-1 active numerical-sensitivity checkpoint
+
+The 25 mm and 20 mm fixtures have completed geometry, topology, BEM-import and pressure-field checks. Their sampled complex fields differed by at most approximately 0.1623% relative for the tested 200 Hz prescribed-velocity case. This is evidence of weak sensitivity to that one resolution change, not mesh convergence.
+
+A third 16 mm target mesh is now being tested as a further observation. It is compared both with the common 25 mm baseline and with the adjacent 20 mm mesh. The 16 mm value remains a fixture parameter, not a design selection. The comparison is intended to expose the behaviour of the observed change across two refinement intervals; it does not predefine an acceptable trend or threshold. Front/rear diaphragm triangulation is not exactly paired in the 20 mm mesh and remains an explicit caveat.
+
+Until the third result is inspected, do not promote the OB-1 pressure field to a validated finite-baffle response. Physical driver electromechanics, floor/room effects, slot loading, crossover and design optimisation remain outside this gate.

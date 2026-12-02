@@ -73,3 +73,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded the successful 25 mm / 20 mm mesh comparison, topology/import audits and GMRES convergence diagnostics in the OB-1 validation documentation.
 - Recorded the observed complex-field difference (maximum 0.1623% relative; 0.03414 Pa absolute) and the front/rear diaphragm triangle-count mismatch in the finer fixture.
 - Preserved the boundary that two resolutions provide sensitivity evidence only, not asymptotic convergence or absolute acoustic validation.
+
+
+## 2026-12-02 — OB-1 third mesh-resolution sensitivity
+
+- Added a 16 mm test-resolution fixture to the OB-1 hosted workflow, with geometry/topology, BEM import and pressure-field checks.
+- Added comparisons against both the 25 mm baseline and adjacent 20 mm fixture to expose the observed field change over a third resolution.
+- No convergence claim, numerical acceptance threshold or design selection is introduced.
