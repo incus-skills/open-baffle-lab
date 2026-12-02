@@ -14,13 +14,19 @@ The first environment is deliberately CPU-first. It is intended to establish a r
 - ElectroacouPy and Bempp-cl.
 - NumPy, SciPy and Numba.
 - meshio for mesh interchange.
-- Gmsh for geometry generation and meshing.
+- Gmsh for geometry generation and meshing, installed from the official Linux no-X package index to avoid pulling GUI/X11 runtime dependencies into the headless image.
 
-The direct package versions are recorded in `containers/acoustic/requirements.lock`; the human-maintained direct dependency list is `containers/acoustic/requirements.in`.
+The direct package versions are recorded in `containers/acoustic/requirements.lock`; the human-maintained direct dependency list is `containers/acoustic/requirements.in`. Gmsh is resolved through the official `https://gmsh.info/python-packages-dev-nox` index, with the exact wheel version pinned in the lock file.
 
 The current lock file pins the direct dependencies, but is not yet a hash-complete transitive lock. Pip resolves transitive dependencies during the image build. The build records the complete resolved package set in `/opt/acoustic-environment.txt`, and the workflow retains that manifest as an artifact. The published image digest is the authoritative executable environment for subsequent runs. A fully resolved, hash-pinned dependency lock remains a follow-up hardening task after the first successful build exposes the actual dependency graph and any compatibility adjustments.
 
 Python 3.12 is selected because ElectroacouPy documents verification on Linux and Windows for Python 3.9–3.12. ElectroacouPy's published installation route is PyPI. Bempp-cl documents NumPy, SciPy, Numba and meshio as its required base dependencies; OpenCL is optional and is intentionally excluded from this CPU-first baseline. Gmsh is included for our own geometry-generation and meshing work, not because every ElectroacouPy operation requires it.
+
+### Headless Gmsh package choice
+
+The standard PyPI Gmsh wheel includes graphics-related native dependencies. The container instead uses the Gmsh team's Linux no-X package index (`python-packages-dev-nox`), as recommended by the official Gmsh download page for Linux systems without X Windows. The Dockerfile supplies this as an additional package index while the other dependencies continue to resolve from PyPI.
+
+The no-X index currently exposes a Gmsh 5.0.0 development snapshot rather than a no-X wheel matching the project's previous stable 4.15.2 pin. The environment therefore pins `gmsh==5.0.0.dev20261125+nox` explicitly. This is a deliberate trade: avoid GUI/X11 runtime dependencies while accepting a development-version Gmsh API in the environment baseline. The existing import and MSH 2.2 mesh-generation smoke test must pass before this change is treated as validated. If Gmsh 5 introduces compatibility issues, the alternative is to package the official stable 4.15.2 no-X SDK separately rather than silently reinstalling the graphics-enabled PyPI wheel.
 
 Optional plotting, notebook, IDE and OpenCL packages are not included. Add them only when a specific investigation needs them.
 
@@ -51,7 +57,7 @@ BuildKit's GitHub Actions cache is used to reuse unchanged Docker layers. A chan
 
 Pull requests build and smoke-test locally without publishing. A successful push to `main` publishes the canonical image to GHCR. Manual dispatch normally performs a build and smoke test only; the optional Docker Hub mirror is available only when manually requested from `main`. The workflow also uploads an environment manifest containing the resolved Python package versions, local image ID and source commit.
 
-The smoke test checks that the primary Python interfaces import, creates a small sphere surface mesh through the Gmsh Python API using MSH 2.2, and reads the resulting triangles through meshio. It does not solve a BEM problem, instantiate an ElectroacouPy model, or validate acoustic output.
+The smoke test checks that the primary Python interfaces import, creates a small sphere surface mesh through the Gmsh Python API using MSH 2.2, and reads the resulting triangles through meshio. It does not solve a BEM problem, instantiate an ElectroacouPy model, or validate acoustic output. The image no longer installs X11, OpenGL, FLTK or Tcl/Tk runtime packages to support Gmsh; successful CI execution will establish whether the no-X wheel is sufficient for this API path.
 
 ## Repeated simulation and result retention
 
