@@ -56,6 +56,7 @@ jobs:
               python validation/pulsating-sphere/run.py --mesh-size 0.0125 --output-dir artifacts/pulsating-sphere/coarse
               python validation/pulsating-sphere/run.py --mesh-size 0.008333333333333333 --output-dir artifacts/pulsating-sphere/medium
               python validation/pulsating-sphere/run.py --mesh-size 0.00625 --output-dir artifacts/pulsating-sphere/fine
+              python validation/pulsating-sphere/run.py --mesh-size 0.005 --output-dir artifacts/pulsating-sphere/very-fine
             '
 
       - name: Upload calibration inputs and results
