@@ -57,14 +57,16 @@ def main() -> None:
         type=Path,
         default=Path("artifacts/open-baffle-pressure-field"),
     )
-    parser.add_argument("--frequency", type=float, default=FREQUENCY_HZ, help="single-frequency mode; retained for existing diagnostics")
-    parser.add_argument("--frequencies", type=str, default=None, help="comma-separated, strictly increasing frequency list for a sweep")
+    frequency_group = parser.add_mutually_exclusive_group()
+    frequency_group.add_argument("--frequency", type=float, default=None, help="single-frequency mode; defaults to 200 Hz")
+    frequency_group.add_argument("--frequencies", type=str, default=None, help="comma-separated, strictly increasing frequency list for a sweep")
     parser.add_argument("--radius", type=float, default=OBSERVATION_RADIUS_M)
     parser.add_argument("--tolerance", type=float, default=1e-5)
     args = parser.parse_args()
 
     if args.frequencies is None:
-        frequencies = np.asarray([args.frequency], dtype=float)
+        single_frequency = FREQUENCY_HZ if args.frequency is None else args.frequency
+        frequencies = np.asarray([single_frequency], dtype=float)
     else:
         try:
             frequencies = np.asarray([float(value.strip()) for value in args.frequencies.split(",")], dtype=float)
