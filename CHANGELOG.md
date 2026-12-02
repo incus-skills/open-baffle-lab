@@ -66,3 +66,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Extended the pressure result record with mesh target size and physical-group triangle counts.
 - Added a controlled complex-field comparison across mesh resolutions and extended CI to audit/import both meshes, solve the same pressure case and retain the comparison artifacts.
 - No numerical acceptance threshold, convergence claim or design selection is introduced.
+
+
+## 2026-12-02 — Record OB-1 two-resolution mesh-sensitivity observation
+
+- Recorded the successful 25 mm / 20 mm mesh comparison, topology/import audits and GMRES convergence diagnostics in the OB-1 validation documentation.
+- Recorded the observed complex-field difference (maximum 0.1623% relative; 0.03414 Pa absolute) and the front/rear diaphragm triangle-count mismatch in the finer fixture.
+- Preserved the boundary that two resolutions provide sensitivity evidence only, not asymptotic convergence or absolute acoustic validation.

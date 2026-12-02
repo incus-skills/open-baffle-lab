@@ -260,3 +260,18 @@ The next OB-1 perturbation generates a second mesh from the same geometry fixtur
 The comparison holds the geometry, 18 mm trial thickness, area-equivalent piston, prescribed global +Z velocity, 200 Hz frequency, medium, GMRES method and `10^{-5}` tolerance, and mirrored observation points fixed. Both meshes must pass the closed-surface/orientation audit, preserve the same five physical groups, and import through the pinned BEM source-space path. Both pressure solves must report GMRES `info == 0` for both source faces.
 
 The retained comparison reports complex differences for the total field and each face contribution, plus changes in reflection-antisymmetry residual. It adopts no numerical threshold. With only two resolutions, the result is mesh-sensitivity evidence, not an asymptotic convergence study, an error bound or absolute acoustic validation.
+
+
+### Observed OB-1 mesh-resolution result
+
+The 25 mm baseline and 20 mm comparison completed in [hosted workflow #39](https://github.com/incus-skills/open-baffle-lab/actions/runs/46829797546). Both meshes passed the closed two-manifold and consistent-orientation audits, and both BEM runs reported info == 0 for both source solves at 1e-5 requested tolerance.
+
+- Baseline: 4,368 triangles / 6,552 unique edges; no open, non-manifold or inconsistently oriented edges.
+- Finer fixture: 6,586 triangles / 9,879 unique edges; no open, non-manifold or inconsistently oriented edges. This is approximately 50.8% more triangles.
+- Finer-mesh physical-group counts: 2,472 / 2,472 / 520 / 522 / 600 for front baffle, rear baffle, front diaphragm, rear diaphragm and perimeter. The diaphragm source meshes are not exactly count-matched (520 versus 522), although their computed areas agree to reported precision and their imported normal projections remain +1 / −1.
+- Each source solve took 23 GMRES iterations on both meshes. The finer-mesh callback residuals were approximately 6.62e-6 and 6.67e-6; these are Bempp IterationCounter values and are not independently normalised.
+- Maximum relative complex-field difference across total pressure and individual face contributions: approximately 0.001623 (0.1623%). Maximum absolute difference: approximately 0.03414 Pa.
+- Across 0–80°, total front-side pressure magnitude increased approximately 0.158–0.162%, with phase changes approximately −0.0063° to −0.0162°.
+- Maximum mirrored antisymmetry residual decreased from approximately 2.14e-7 to 8.15e-8. Source-summation discrepancy was zero in both runs.
+
+The sampled field is therefore weakly sensitive to this one mesh-resolution change under the stated conditions. This does not establish asymptotic convergence, discretisation-error bounds, absolute acoustic accuracy, finite-edge model validity or physical Alpha-15A behaviour. No numerical pass threshold has been adopted. The unequal fine-mesh diaphragm triangle counts are retained as a discretisation caveat; they should not be hidden by the small antisymmetry residual.
