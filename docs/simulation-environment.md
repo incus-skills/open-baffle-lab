@@ -24,18 +24,20 @@ Python 3.12 is selected because ElectroacouPy documents verification on Linux an
 
 Optional plotting, notebook, IDE and OpenCL packages are not included. Add them only when a specific investigation needs them.
 
-## Container image
+## Container image and registry roles
 
 The image definition is `containers/acoustic/Dockerfile`.
 
 - The image contains the runtime and installed packages only.
 - It does not copy project geometry, simulation cases or results into the image.
 - The workflow builds the image once per environment validation run and tests that same local image.
-- Successful pushes to `main` publish two Docker Hub tags: the source commit SHA and `latest`.
+- **GHCR is the canonical operational registry:** `ghcr.io/incus-skills/open-baffle-acoustic`.
+- Successful pushes to `main` publish commit-specific and `latest` tags to GHCR using the workflow's `GITHUB_TOKEN`; no separate registry credential is required.
 - Use the commit-specific tag or, preferably, the registry digest for scientific runs. Treat `latest` as a convenience pointer, not a reproducibility identifier.
-- The Docker Hub repository is expected to be `<DOCKERHUB_USERNAME>/open-baffle-acoustic`.
 
-The workflow expects repository Actions secrets named `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`. The token should be a Docker Hub access token with the minimum permissions required to push this repository. Pulling a public image for later simulation runs does not require credentials.
+Docker Hub is an optional distribution mirror, not a second source of truth and not part of routine publication. An intentional mirror can be published by manually dispatching the environment workflow on `main` and selecting `publish_dockerhub`. That operation requires repository Actions secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`, and publishes the same source-commit-tagged image plus `latest` to `<DOCKERHUB_USERNAME>/open-baffle-acoustic`.
+
+A Docker Hub mirror should be made only when there is a concrete distribution or operational reason—for example, a consumer environment that relies on Docker Hub, a planned external release, or a registry-access contingency. Periodic mirroring may be introduced if an actual cadence or retention requirement emerges; it is not scheduled by default. A mirror must correspond to an already validated main-branch image and retain the source commit identity. GHCR remains canonical if the registries diverge.
 
 BuildKit's GitHub Actions cache is used to reuse unchanged Docker layers. A change to the Python requirements invalidates the package-install layer; a change to simulation code or geometry will not, because those inputs are not copied into the image.
 
@@ -47,7 +49,7 @@ BuildKit's GitHub Actions cache is used to reuse unchanged Docker layers. A chan
 - pushes to `main` that change those paths;
 - manual dispatch.
 
-Pull requests build and smoke-test locally without Docker Hub credentials or publishing. A successful push to `main` publishes the image. The workflow also uploads an environment manifest containing the resolved Python package versions, local image ID and source commit.
+Pull requests build and smoke-test locally without publishing. A successful push to `main` publishes the canonical image to GHCR. Manual dispatch normally performs a build and smoke test only; the optional Docker Hub mirror is available only when manually requested from `main`. The workflow also uploads an environment manifest containing the resolved Python package versions, local image ID and source commit.
 
 The smoke test checks that the primary Python interfaces import, creates a small sphere surface mesh through the Gmsh Python API using MSH 2.2, and reads the resulting triangles through meshio. It does not solve a BEM problem, instantiate an ElectroacouPy model, or validate acoustic output.
 
