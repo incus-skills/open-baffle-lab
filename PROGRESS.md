@@ -651,3 +651,28 @@ This is one mesh-resolution perturbation. The comparison reports the observed ch
 ### Resume from
 
 Run the hosted workflow and inspect both geometry audits, source-space import, GMRES diagnostics, mesh counts, physical-group counts and complex-field comparison. Treat the result as mesh-sensitivity evidence. Do not call it mesh convergence or use it to infer the physical Alpha-15A response.
+
+
+## 2026-12-02 — OB-1 two-resolution mesh-sensitivity result observed
+
+### Execution
+
+PR #19, “Measure OB-1 pressure-field sensitivity to mesh resolution”, was merged as b50d401210c18c9aa277e25122ff777ffcffebe1. Its hosted workflow [#39](https://github.com/incus-skills/open-baffle-lab/actions/runs/46829797546) completed successfully. The run retained the geometry meshes/audits, both BEM imports, baseline and finer pressure results, GMRES diagnostics, and the mesh-comparison JSON in artifact ob-1-mesh-sensitivity-99f653207e73f295fd8263d787eccf4b63fbc4f7.
+
+### Observations
+
+- Baseline 25 mm fixture: 4,368 triangles, 6,552 unique edges. Finer 20 mm fixture: 6,586 triangles, 9,879 unique edges (+50.8% triangles).
+- Both meshes had zero open, non-manifold or inconsistently oriented edges. Both retained the same five physical groups and imported normal/source convention.
+- Finer-mesh group counts: front baffle 2,472; rear baffle 2,472; front diaphragm 520; rear diaphragm 522; perimeter 600. The diaphragm face meshes are not exactly count-matched, although computed surface areas agree to reported precision and normal projections are +1/−1. Preserve this as a discretisation caveat.
+- All four source solves (two per mesh) returned GMRES info == 0 at 1e-5. Each took 23 iterations. Finer-mesh callback residuals were 6.62e-6 and 6.67e-6, as emitted by Bempp's IterationCounter; they are not independently normalised.
+- Maximum relative complex-field difference across total pressure and individual face contributions was 0.001623 (0.1623%); maximum absolute difference was 0.03414 Pa.
+- Total front-side pressure magnitude increased 0.158–0.162% across the sampled 0–80° angles; corresponding phase changes were approximately −0.0063° to −0.0162°.
+- Maximum mirrored antisymmetry residual decreased from 2.14e-7 to 8.15e-8. Source-summation discrepancy was zero in both runs.
+
+### Interpretation boundary
+
+The sampled field shows weak sensitivity to this one mesh-resolution change for the idealised 200 Hz, prescribed-velocity case. Two resolutions do not establish asymptotic convergence, discretisation-error bounds, absolute acoustic accuracy or finite-edge model validity. No pass threshold is adopted. The 20 mm mesh has slightly different front/rear diaphragm triangle counts, so it is not an exactly paired face triangulation despite the low antisymmetry residual.
+
+### Resume from
+
+Treat the two-resolution result as sensitivity evidence, not convergence. Consider whether a third mesh resolution or deliberately paired front/rear diaphragm triangulation would add materially useful evidence before moving toward broader finite-baffle frequency/angle behaviour. Keep the physical Alpha-15A electromechanical model, room/floor, slot loading, crossover and design optimisation outside this gate.
