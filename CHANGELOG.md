@@ -17,3 +17,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added `docs/interface-contracts-and-subsidiarity.md` to preserve the provisional cross-terrain methodological finding, relational acoustic interface abstraction, subsidiarity of compensation and TLR/RSR questions.
 - Updated `PROJECT-STATE.md`, `PROGRESS.md` and README navigation to make the new synthesis and re-entry point discoverable.
 - Clarified that the Beta-12LTA availability change is an illustrative perturbation for exposing the segmentation strategy, not the organising replacement-driver task; recorded the broader goal of a structured environment for successive, comparable model projections and interface investigation.
+
+## 2026-12-02
+
+- Added a CPU-first Python 3.12 acoustic simulation container definition with ElectroacouPy, Bempp-cl, NumPy, SciPy, Numba, meshio and Gmsh.
+- Added an environment smoke test covering package imports and Gmsh MSH 2.2 mesh generation/readback through meshio; this is not a BEM calibration or open-baffle validation.
+- Added a GitHub Actions workflow that builds and tests the image on relevant pull requests, uses BuildKit layer caching, retains the resolved package manifest, and publishes commit-tagged and `latest` Docker Hub images from pushes to `main`.
+- Documented the distinction between direct dependency pins and the still-pending hash-complete transitive lock; each built image records its resolved package set and should be referenced by immutable digest for subsequent simulation runs.
