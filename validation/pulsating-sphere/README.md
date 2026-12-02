@@ -88,3 +88,21 @@ Those remain separate tests.
 
 The outputs are workflow artefacts, not committed source data. Retain the
 workflow run and source commit with them.
+
+## Mesh-refinement series
+
+The CI workflow runs the same physical case at three target mesh sizes while
+holding the sphere radius, medium, velocity, frequencies, observation points
+and solver tolerance fixed:
+
+| Resolution | Target element size |
+|---|---:|
+| Coarse | 12.5 mm |
+| Medium | 8.333 mm |
+| Fine | 6.25 mm |
+
+Each run writes its own mesh, complex-pressure CSV and JSON diagnostics under
+`artifacts/pulsating-sphere/{coarse,medium,fine}/`. Compare triangle counts,
+complex error and symmetry across the series. The sequence is a first
+sensitivity check, not a claim of asymptotic convergence: element quality,
+curvature representation and the observed error trend still need inspection.
