@@ -258,6 +258,83 @@ The user has the original Alpha-15A, Beta-12LTA and FT17H drivers. Building a pa
 Develop the analytical segmentation and the structured model environment. Identify what must remain visible to reconstruct and compare successive projections, without prematurely fixing a repository schema, model sequence or final loudspeaker architecture.
 
 
+## 2026-12-02 — Investigative sufficiency correction and engineering re-entry
+
+### Methodological correction
+
+The earlier formulation that an investigation should remain open to an exhaustive account of what may be observed was too broad. The investigation itself has an observer position, purpose and scope, and therefore requires a sufficiency constraint. Openness does not impose an obligation to pursue exhaustiveness.
+
+Three useful questions are now distinguished provisionally, without asserting a fixed hierarchy:
+
+- comparison sufficiency: what is required for a particular comparison to be meaningful and what claims it can support;
+- reconstructive sufficiency (RSR): what must remain available to reconstruct a relevant projection or transition;
+- investigative sufficiency: what is enough for the current traversal to proceed meaningfully.
+
+TLR and RSR remain complementary: lineage and reconstructive availability are different preservation requirements. Neither implies completeness. A bounded comparison may expose a new relationship outside its scope and prompt another traversal without invalidating conclusions that remained within the original boundary.
+
+### Application to engineering work
+
+The investigation should now test this sufficiency discipline in operation rather than expand its methodological specification indefinitely. The engineering direction is to identify the smallest physically meaningful case that can test a solver's representation of open-baffle radiation and finite-baffle effects. A single-driver flat-baffle case may be sufficient for an initial solver validation question; it would not establish complete-system model adequacy or settle the final design.
+
+### State changes and boundaries
+
+- Added [docs/investigation-sufficiency.md](docs/investigation-sufficiency.md) as a provisional working orientation.
+- Linked the sufficiency correction from the interface synthesis and project state.
+- No sufficiency taxonomy, mandatory checklist or exhaustive preservation requirement was adopted.
+- No driver, baffle dimensions, crossover, electrical values or physical architecture were selected.
+- No simulation or measurement result is claimed.
+
+### Resume from
+
+Define a bounded solver-validation case using the existing continuous-baffle reference context. Establish what source data, geometry, boundary conditions and solver behaviour are minimally necessary to test the chosen question. Preserve the limits of that test and use its results to decide what must be made explicit next.
+
+
+## 2026-12-02 — Bounded acoustic solver-validation case
+
+### Work undertaken
+
+- Reviewed the current ElectroacouPy BEM and geometry/meshing documentation against the existing suitability assessment.
+- Confirmed documented support for exterior radiation, LEM-derived radiating-element velocities, direction vectors, polar/field evaluation, simplified radiating surfaces and grouped mesh surfaces. The high-level workflow does not document a direct arbitrary surface-velocity setter; resolving whether calibration uses low-level bempp-cl, a synthetic LEM source or measured-acceleration input is now an explicit implementation gate.
+- Preserved the key unresolved validation question: whether a single finite-baffle diaphragm can be represented on both faces with the correct normal-velocity sign and phase.
+- Added [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) to define an analytical-radiator check followed by a finite rectangular open-baffle dipole case.
+- Linked the bounded case from the model baseline, project state and README.
+
+### Current engineering projection
+
+The published 20 × 38 in MJK geometry and Alpha-15A position 10 in above the bottom edge provide a reproducible reference projection, not an adopted construction geometry. The first open-baffle source is an area-equivalent flat piston surrogate using the repository's recorded Sd value, with prescribed velocity to isolate acoustic radiation from electromechanical modelling.
+
+Baffle thickness remains a parameter requiring an explicit trial value or physical basis. No material or construction thickness has been selected. The actual driver's measured T/S data are not required for the prescribed-velocity solver test; they will be needed for a later voltage-driven driver model.
+
+A geometry sanity calculation gives a 508 × 965.2 mm baffle and driver centre at (254, 254) mm. Using the repository's nominal 385 mm driver outside diameter and 352 mm cut-out gives approximately 61.5 mm basket clearance and 78 mm cut-out land to the left/right/bottom edges. This does not verify mounting-hole or frame interference; actual driver dimensions still need confirmation.
+
+### Boundaries
+
+- No ElectroacouPy installation or execution was performed.
+- No CAD geometry or mesh was generated.
+- No simulation or measurement result is claimed.
+- No crossover, driver coordinate set for the full three-way system, baffle construction or final architecture was selected.
+
+### Resume from
+
+Implement the analytical-radiator validation case in an isolated environment, then test the finite open-baffle source representation. Resolve the two-sided normal-velocity convention before interpreting the dipole polar response. If the BEM interface cannot represent this faithfully, identify the smallest alternative formulation or tool rather than tuning the loudspeaker around the limitation.
+
+
+### Source inspection correction — ElectroacouPy direct velocity input
+
+Inspection of the current ElectroacouPy source resolved the API uncertainty left by the handbook-only review:
+
+- The lower-level `electroacPy.acousticSim.bem.bem` constructor accepts explicit one-dimensional complex velocity arrays, one per radiating physical surface group.
+- The `direction` option is applied by projecting a supplied global direction vector onto each triangle's mesh normal.
+- Therefore, if the front and rear diaphragm surface groups have opposite normals, the same global diaphragm-motion vector should create opposite normal-velocity signs. If no direction vectors are supplied, the implementation uses the same normal coefficient on both surfaces.
+- The BEM class exposes `solve()` and `getMicPressure()`, allowing complex field-point pressure to be compared with an analytical radiator.
+
+This makes the proposed controlled acoustic validation directly expressible through ElectroacouPy's lower-level API. It remains unexecuted: mesh orientation, sign convention, numerical phase and convergence still require an actual run. Source revisions inspected: `bem.py` blob `92086c1937805126f9da33514a8e0da28f56ce1f`; `loudspeakerSystem.py` blob `10b2a46cd7c7880194c902f244a2132d15b104f2`.
+
+
+### Mesh interchange constraint
+
+Inspection of ElectroacouPy's geometry loader found that BEM input meshes must be Gmsh MSH v2 ASCII or MED; MSH files are checked for version 2. The proposed mesh-generation path will export MSH 2.2 and retain the physical surface-group identifiers used by the direct BEM constructor. This is an implementation constraint recorded before mesh generation, not a design choice.
+
 ## 2026-12-02 — CPU-first acoustic simulation environment
 
 ### Work undertaken
