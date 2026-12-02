@@ -131,6 +131,16 @@ pressure = study.getMicPressure(microphone_positions)
 
 This snippet records the inspected constructor contract; it has not yet been executed. Do not yet use the Alpha-15A T/S model to derive voltage-to-velocity response. That is a later coupling question and requires source data for the actual drivers or an explicitly selected manufacturer-data projection.
 
+### ElectroAcouPy import and source-space construction audit
+
+The next bounded stage is implemented in [validation/open-baffle-bem-import](../../validation/open-baffle-bem-import/README.md). It imports the generated MSH 2.2 fixture through Bempp and instantiates the pinned ElectroAcouPy lower-level `bem` wrapper with only physical groups 3 and 4 as radiating elements. Both receive the same global +Z direction and a prescribed 1 m/s complex velocity at one diagnostic frequency.
+
+The audit checks that all five physical groups and their triangle counts survive import, the imported front/rear normals retain opposite projections, each source space contains only its intended diaphragm group, and the wrapper's direction-correction arrays match the imported triangle-normal projections. The full mesh remains the pressure-boundary grid; the stationary baffle and perimeter groups are not selected as radiating sources and receive no non-zero prescribed source velocity in this setup.
+
+ElectroAcouPy applies an additional leading minus sign when constructing its internal Bempp velocity GridFunction. The audit records those algebraic coefficients separately from the direction-correction projections; it does not infer physical phase from that implementation detail alone.
+
+The workflow deliberately stops after construction and inspection. It does not call `solve()` or `getMicPressure()`. A passing import/source-space audit would establish package/API compatibility and the source-space mapping for this fixture, not a dipole pressure field, phase coherence, edge diffraction or acoustic validity. The subsequent pressure solve remains a separate gate.
+
 ### Boundary and environment conditions
 
 - Free field; no floor, wall or room boundary in this case.
