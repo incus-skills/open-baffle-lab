@@ -15,6 +15,7 @@ RUN apt-get update \
        libsm6 \
        libxext6 \
        libxcursor1 \
+       libxft2 \
        libxrender1 \
     && rm -rf /var/lib/apt/lists/*
 
