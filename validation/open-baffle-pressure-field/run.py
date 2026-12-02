@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Run a bounded OB-1 two-sided pressure-field symmetry diagnostic.
+"""Run a bounded OB-1 two-sided pressure-field diagnostic.
 
-This executes one prescribed-velocity exterior BEM solve. It checks finite
-complex pressure and linear source summation, then reports front/rear
-antisymmetry under reflection about the plate mid-plane. No acoustic
-acceptance threshold or design interpretation is imposed.
+This executes prescribed-velocity exterior BEM solves at one or more explicit
+frequencies. It checks finite complex pressure and linear source summation,
+then reports front/rear antisymmetry under reflection about the plate
+mid-plane. No acoustic acceptance threshold or design interpretation is
+imposed.
 """
 from __future__ import annotations
 
@@ -57,12 +58,24 @@ def main() -> None:
         type=Path,
         default=Path("artifacts/open-baffle-pressure-field"),
     )
-    parser.add_argument("--frequency", type=float, default=FREQUENCY_HZ)
+    frequency_group = parser.add_mutually_exclusive_group()
+    frequency_group.add_argument("--frequency", type=float, default=None, help="single-frequency mode; defaults to 200 Hz")
+    frequency_group.add_argument("--frequencies", type=str, default=None, help="comma-separated, strictly increasing frequency list for a sweep")
     parser.add_argument("--radius", type=float, default=OBSERVATION_RADIUS_M)
     parser.add_argument("--tolerance", type=float, default=1e-5)
     args = parser.parse_args()
 
-    require(args.frequency > 0.0, "Frequency must be positive")
+    if args.frequencies is None:
+        single_frequency = FREQUENCY_HZ if args.frequency is None else args.frequency
+        frequencies = np.asarray([single_frequency], dtype=float)
+    else:
+        try:
+            frequencies = np.asarray([float(value.strip()) for value in args.frequencies.split(",")], dtype=float)
+        except ValueError as exc:
+            parser.error(f"Could not parse --frequencies: {exc}")
+    require(frequencies.ndim == 1 and len(frequencies) > 0, "At least one frequency is required")
+    require(np.all(np.isfinite(frequencies)) and np.all(frequencies > 0.0), "Frequencies must be finite and positive")
+    require(np.all(np.diff(frequencies) > 0.0), "Frequencies must be strictly increasing")
     require(args.radius > 0.0, "Observation radius must be positive")
     require(args.tolerance > 0.0, "Solver tolerance must be positive")
 
@@ -104,13 +117,12 @@ def main() -> None:
         })
     observation_points = np.asarray(points, dtype=float)
 
-    frequency = np.asarray([args.frequency], dtype=float)
-    velocity = np.asarray([VELOCITY_M_S], dtype=complex)
+    velocity = np.full(len(frequencies), VELOCITY_M_S, dtype=complex)
     study = bem(
         str(mesh_path),
         [FRONT_GROUP, REAR_GROUP],
         [velocity.copy(), velocity.copy()],
-        frequency,
+        frequencies,
         domain="exterior",
         c_0=C0,
         rho_0=RHO0,
@@ -148,6 +160,7 @@ def main() -> None:
         solution, info, residuals = original_gmres(*gmres_args, **gmres_kwargs)
         residual_values = np.asarray(residuals, dtype=float).reshape(-1)
         gmres_diagnostics.append({
+            "solve_call_index": len(gmres_diagnostics),
             "info": int(info),
             "iteration_count": int(len(residual_values)),
             "final_callback_residual": (
@@ -174,11 +187,11 @@ def main() -> None:
     pressure_total = np.asarray(pressure_total, dtype=complex)
     pressure_by_source = np.asarray(pressure_by_source, dtype=complex)
     require(
-        pressure_total.shape == (1, len(observation_points)),
+        pressure_total.shape == (len(frequencies), len(observation_points)),
         f"Unexpected total pressure shape: {pressure_total.shape}",
     )
     require(
-        pressure_by_source.shape == (1, len(observation_points), 2),
+        pressure_by_source.shape == (len(frequencies), len(observation_points), 2),
         f"Unexpected per-source pressure shape: {pressure_by_source.shape}",
     )
     require(np.all(np.isfinite(pressure_total)), "Total pressure contains non-finite values")
@@ -195,60 +208,71 @@ def main() -> None:
 
     rows = []
     symmetry = []
-    for pair in point_pairs:
-        fi = pair["front_index"]
-        ri = pair["rear_index"]
-        p_front = complex(pressure_total[0, fi])
-        p_rear = complex(pressure_total[0, ri])
-        scale = max(abs(p_front), abs(p_rear), np.finfo(float).tiny)
-        anti_residual = abs(p_front + p_rear) / scale
-        magnitude_ratio = abs(p_front) / max(abs(p_rear), np.finfo(float).tiny)
-        phase_residual = float(np.angle(p_front / (-p_rear), deg=True)) if abs(p_rear) > 0 else None
+    front_indices = [pair["front_index"] for pair in point_pairs]
+    pressure_reference_scale = float(np.max(np.abs(pressure_total[:, front_indices])))
+    require(
+        np.isfinite(pressure_reference_scale) and pressure_reference_scale > 0.0,
+        "Front-side pressure reference scale must be finite and positive",
+    )
+    for frequency_index, frequency_hz in enumerate(frequencies):
+        for pair in point_pairs:
+            fi = pair["front_index"]
+            ri = pair["rear_index"]
+            p_front = complex(pressure_total[frequency_index, fi])
+            p_rear = complex(pressure_total[frequency_index, ri])
+            local_scale = max(abs(p_front), abs(p_rear), np.finfo(float).tiny)
+            anti_residual = abs(p_front + p_rear) / local_scale
+            anti_global_scale_residual = abs(p_front + p_rear) / pressure_reference_scale
+            magnitude_ratio = abs(p_front) / max(abs(p_rear), np.finfo(float).tiny)
+            phase_residual = float(np.angle(p_front / (-p_rear), deg=True)) if abs(p_rear) > 0 else None
 
-        front_source_front = complex(pressure_by_source[0, fi, 0])
-        rear_source_front = complex(pressure_by_source[0, fi, 1])
-        front_source_rear = complex(pressure_by_source[0, ri, 0])
-        rear_source_rear = complex(pressure_by_source[0, ri, 1])
+            front_source_front = complex(pressure_by_source[frequency_index, fi, 0])
+            rear_source_front = complex(pressure_by_source[frequency_index, fi, 1])
+            front_source_rear = complex(pressure_by_source[frequency_index, ri, 0])
+            rear_source_rear = complex(pressure_by_source[frequency_index, ri, 1])
 
-        row = {
-            "frequency_hz": float(args.frequency),
-            "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
-            "observation_radius_m": float(args.radius),
-            "front_x_m": float(observation_points[fi, 0]),
-            "front_y_m": float(observation_points[fi, 1]),
-            "front_z_m": float(observation_points[fi, 2]),
-            "rear_x_m": float(observation_points[ri, 0]),
-            "rear_y_m": float(observation_points[ri, 1]),
-            "rear_z_m": float(observation_points[ri, 2]),
-            "front_pressure_real_pa": p_front.real,
-            "front_pressure_imag_pa": p_front.imag,
-            "rear_pressure_real_pa": p_rear.real,
-            "rear_pressure_imag_pa": p_rear.imag,
-            "front_face_source_at_front_real_pa": front_source_front.real,
-            "front_face_source_at_front_imag_pa": front_source_front.imag,
-            "rear_face_source_at_front_real_pa": rear_source_front.real,
-            "rear_face_source_at_front_imag_pa": rear_source_front.imag,
-            "front_face_source_at_rear_real_pa": front_source_rear.real,
-            "front_face_source_at_rear_imag_pa": front_source_rear.imag,
-            "rear_face_source_at_rear_real_pa": rear_source_rear.real,
-            "rear_face_source_at_rear_imag_pa": rear_source_rear.imag,
-            "front_rear_antisymmetry_relative_residual": float(anti_residual),
-            "front_to_rear_magnitude_ratio": float(magnitude_ratio),
-            "phase_residual_from_180_deg": phase_residual,
-        }
-        rows.append(row)
-        symmetry.append({
-            "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
-            "front_pressure_pa": complex_pair(p_front),
-            "rear_pressure_pa": complex_pair(p_rear),
-            "front_face_contribution_at_front_pa": complex_pair(front_source_front),
-            "rear_face_contribution_at_front_pa": complex_pair(rear_source_front),
-            "front_face_contribution_at_rear_pa": complex_pair(front_source_rear),
-            "rear_face_contribution_at_rear_pa": complex_pair(rear_source_rear),
-            "antisymmetry_relative_residual": float(anti_residual),
-            "front_to_rear_magnitude_ratio": float(magnitude_ratio),
-            "phase_residual_from_180_deg": phase_residual,
-        })
+            row = {
+                "frequency_hz": float(frequency_hz),
+                "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
+                "observation_radius_m": float(args.radius),
+                "front_x_m": float(observation_points[fi, 0]),
+                "front_y_m": float(observation_points[fi, 1]),
+                "front_z_m": float(observation_points[fi, 2]),
+                "rear_x_m": float(observation_points[ri, 0]),
+                "rear_y_m": float(observation_points[ri, 1]),
+                "rear_z_m": float(observation_points[ri, 2]),
+                "front_pressure_real_pa": p_front.real,
+                "front_pressure_imag_pa": p_front.imag,
+                "rear_pressure_real_pa": p_rear.real,
+                "rear_pressure_imag_pa": p_rear.imag,
+                "front_face_source_at_front_real_pa": front_source_front.real,
+                "front_face_source_at_front_imag_pa": front_source_front.imag,
+                "rear_face_source_at_front_real_pa": rear_source_front.real,
+                "rear_face_source_at_front_imag_pa": rear_source_front.imag,
+                "front_face_source_at_rear_real_pa": front_source_rear.real,
+                "front_face_source_at_rear_imag_pa": front_source_rear.imag,
+                "rear_face_source_at_rear_real_pa": rear_source_rear.real,
+                "rear_face_source_at_rear_imag_pa": rear_source_rear.imag,
+                "front_rear_antisymmetry_relative_residual": float(anti_residual),
+                "front_rear_antisymmetry_global_scale_residual": float(anti_global_scale_residual),
+                "front_to_rear_magnitude_ratio": float(magnitude_ratio),
+                "phase_residual_from_180_deg": phase_residual,
+            }
+            rows.append(row)
+            symmetry.append({
+                "frequency_hz": float(frequency_hz),
+                "angle_deg_from_positive_z": pair["angle_deg_from_positive_z"],
+                "front_pressure_pa": complex_pair(p_front),
+                "rear_pressure_pa": complex_pair(p_rear),
+                "front_face_contribution_at_front_pa": complex_pair(front_source_front),
+                "rear_face_contribution_at_front_pa": complex_pair(rear_source_front),
+                "front_face_contribution_at_rear_pa": complex_pair(front_source_rear),
+                "rear_face_contribution_at_rear_pa": complex_pair(rear_source_rear),
+                "antisymmetry_relative_residual": float(anti_residual),
+                "antisymmetry_global_scale_residual": float(anti_global_scale_residual),
+                "front_to_rear_magnitude_ratio": float(magnitude_ratio),
+                "phase_residual_from_180_deg": phase_residual,
+            })
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     csv_path = args.output_dir / "complex-pressure-symmetry.csv"
@@ -268,7 +292,7 @@ def main() -> None:
         "Geometry audit and imported BEM mesh triangle counts differ",
     )
     result = {
-        "case": "OB-1 two-sided finite-baffle pressure-field symmetry diagnostic",
+        "case": "OB-1 two-sided finite-baffle pressure-field diagnostic",
         "status": "BEM solve executed; GMRES status and callback residuals captured; finite complex pressure and source summation checked; symmetry diagnostics reported without a pass threshold",
         "convention": {
             "time_dependence": "exp(+j omega t)",
@@ -286,6 +310,8 @@ def main() -> None:
             ),
         },
         "geometry": {
+            "baffle_width_m": float(geometry["baffle_width_m"]),
+            "baffle_height_m": float(geometry["baffle_height_m"]),
             "plate_thickness_m": thickness,
             "midplane_z_m": midplane_z,
             "diaphragm_centre_m": [centre_x, centre_y],
@@ -316,7 +342,8 @@ def main() -> None:
             "method": "gmres",
             "tolerance": float(args.tolerance),
             "gmres_source_solve_diagnostics": gmres_diagnostics,
-            "frequency_hz": float(args.frequency),
+            "frequency_hz": float(frequencies[0]) if len(frequencies) == 1 else None,
+            "frequencies_hz": frequencies.tolist(),
             "sound_speed_m_s": C0,
             "density_kg_m3": RHO0,
         },
@@ -324,12 +351,14 @@ def main() -> None:
             "observation_radius_m": float(args.radius),
             "polar_angles_deg_from_positive_z": POLAR_ANGLES_DEG.tolist(),
             "observation_points_m": observation_points.tolist(),
+            "pressure_reference_scale_pa": pressure_reference_scale,
             "maximum_relative_source_summation_error": max_relative_summation_error,
             "front_rear_symmetry_diagnostics": symmetry,
             "maximum_antisymmetry_relative_residual": float(max(x["antisymmetry_relative_residual"] for x in symmetry)),
+            "maximum_antisymmetry_global_scale_residual": float(max(x["antisymmetry_global_scale_residual"] for x in symmetry)),
         },
         "interpretation_boundary": (
-            "This is one prescribed-velocity pressure solve and a finite set of "
+            "This is a prescribed-velocity pressure solve at one or more frequencies and a finite set of "
             "complex field samples. Front/rear antisymmetry is a diagnostic implied "
             "by reflection symmetry of the idealised geometry and source. No "
             "acceptance threshold has been adopted, and this is not a converged "
@@ -344,7 +373,7 @@ def main() -> None:
 
     print(f"ElectroAcouPy {electroacpy_version}; Bempp {bempp_version}")
     print(f"Mesh: {mesh_grid.elements.shape[1]} triangles")
-    print(f"Frequency: {args.frequency:.3f} Hz; GMRES tolerance: {args.tolerance:g}")
+    print(f"Frequencies: {frequencies[0]:.3f}–{frequencies[-1]:.3f} Hz ({len(frequencies)} samples); GMRES tolerance: {args.tolerance:g}")
     for index, diagnostic in enumerate(gmres_diagnostics):
         print("  source {}: GMRES info={}, iterations={}, final callback residual={}".format(
             index,
@@ -352,10 +381,10 @@ def main() -> None:
             diagnostic["iteration_count"],
             diagnostic["final_callback_residual"],
         ))
-    print("Angle | |p(front)| Pa | |p(rear)| Pa | anti-symmetry residual")
+    print("Freq (Hz) | Angle | |p(front)| Pa | |p(rear)| Pa | anti-symmetry residual")
     for row in rows:
         print(
-            f"{row['angle_deg_from_positive_z']:5.1f} | "
+            f"{row['frequency_hz']:8.2f} | {row['angle_deg_from_positive_z']:5.1f} | "
             f"{abs(complex(row['front_pressure_real_pa'], row['front_pressure_imag_pa'])):13.6e} | "
             f"{abs(complex(row['rear_pressure_real_pa'], row['rear_pressure_imag_pa'])):13.6e} | "
             f"{row['front_rear_antisymmetry_relative_residual']:22.6e}"
@@ -364,8 +393,8 @@ def main() -> None:
     print("Pressure solve and finite-output checks completed; symmetry remains diagnostic.")
     print(f"Results written to {args.output_dir}")
     require(
-        len(gmres_diagnostics) == 2,
-        f"Expected two GMRES source solves, captured {len(gmres_diagnostics)}",
+        len(gmres_diagnostics) == 2 * len(frequencies),
+        f"Expected {2 * len(frequencies)} GMRES source solves, captured {len(gmres_diagnostics)}",
     )
     require(
         all(item["info"] == 0 for item in gmres_diagnostics),

@@ -176,3 +176,24 @@ pairing. The result establishes that the copied-surface construction is
 feasible and that this sampled field is weakly sensitive to this particular
 triangulation change under the stated conditions. The 18 mm plate thickness
 and 25 mm target size remain fixture parameters, not design choices.
+
+
+## Frequency-resolved pressure output
+
+The existing single-frequency invocation remains available through `--frequency` (default 200 Hz). The runner also accepts an explicit, comma-separated, strictly increasing list using `--frequencies`, for example:
+
+```bash
+python validation/open-baffle-pressure-field/run.py \
+  --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+  --geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
+  --frequencies 200,250,315,400 \
+  --output-dir artifacts/open-baffle-pressure-field-sweep
+```
+
+The pinned BEM interface receives the frequency array and returns complex pressure for each frequency and observation point. The CSV and JSON retain one row/record per frequency and angle; GMRES diagnostics are retained for each source solve and all solves must report `info == 0`. A single-frequency run retains the existing `frequency_hz` metadata for compatibility and additionally records `frequencies_hz`.
+
+The original local-normalised antisymmetry residual is retained for continuity. A second residual uses the maximum front-side pressure across the complete run as its global scale, avoiding local division by pressure near a null. Neither residual is a geometry-discrimination quantity.
+
+`compare_geometries.py` compares two runs with matched frequency and observation grids, source, medium, mesh target size and solver method. It reports the complex front-side pressure difference using the global maximum reference front pressure as its normaliser, plus per-frequency and per-angle summaries. It does not estimate numerical uncertainty or apply the proposed 3:1 criterion.
+
+The multi-frequency and geometry-comparison path is first smoke-tested at 200 and 250 Hz for the reference fixture and the candidate reduced-height fixture in [issue #29](https://github.com/incus-skills/open-baffle-lab/issues/29). This smoke test is not the proposed full 50–500 Hz calibration sweep.
