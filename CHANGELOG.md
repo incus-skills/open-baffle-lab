@@ -124,3 +124,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded actual total mesh counts (6,586 independent; 6,584 paired) and the independent fixture's 520/522 front/rear diaphragm element mismatch.
 - Recorded maximum sampled complex-field difference of 0.000744 Pa and 0.003764% relative, compared with approximately 0.0285% at 25 mm.
 - Preserved the interpretation boundary: two observations do not establish a resolution trend, accuracy, superiority or a general paired-mesh requirement. No numerical threshold or design choice was introduced.
+
+## 2026-12-02 — OB-1 frequency-response implementation
+
+- Added multi-frequency pressure extraction and per-frequency complex front/rear observations while preserving the single-frequency default.
+- Added global-reference-scale antisymmetry monitoring alongside the existing local-normalised residual.
+- Parameterised baffle height as an explicit geometry fixture input and added a controlled reference-versus-height-perturbation comparison utility.
+- Added a separate CI smoke workflow for two frequencies on the reference and candidate reduced-height geometries. This is an implementation smoke test, not the full calibration sweep or a numerical discrimination result.
