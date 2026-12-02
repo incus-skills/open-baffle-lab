@@ -276,3 +276,28 @@ All meshes are closed and consistently oriented, and all source solves returned 
 The front/rear correspondence diagnostic is now part of the hosted workflow. A useful next bounded investigation is to determine whether deliberately paired front/rear diaphragm triangulation changes the sampled field or its refinement sensitivity, while preserving the current meshes as the independent-mesh comparison. Do not assume pairing is required or inherently more accurate; first establish the topology change and its effect under otherwise controlled conditions.
 
 The 16 mm value remains a fixture parameter, not a design selection. Do not promote the OB-1 pressure field to a validated finite-baffle response. Physical driver electromechanics, floor/room effects, slot loading, crossover and design optimisation remain outside this gate.
+
+
+## Active OB-1 paired diaphragm triangulation investigation
+
+PR #22, “Audit OB-1 front/rear diaphragm mesh correspondence”, has merged.
+Its workflow #46 passed the correspondence audit for all three existing mesh
+resolutions. The observed result remains that equal front/rear triangle counts
+do not imply matching triangulations: the 25 mm and 16 mm fixtures each had
+only one matching triangle, while the 20 mm fixture had none.
+
+Issue [#23](https://github.com/incus-skills/open-baffle-lab/issues/23) now tracks
+a bounded investigation of whether corresponding front/rear diaphragm
+triangulations can be produced without changing the idealised flush-piston
+boundary geometry or breaking conformity at the diaphragm/baffle seams. An
+experimental generator mode copies the front diaphragm CAD surface to the
+rear plane and reverses rear triangle winding after meshing. The hosted
+workflow is being extended to require matching vertex, edge and triangle
+coordinate sets, then check topology, normals, BEM import and the same
+200 Hz pressure case against the independent-face 25 mm fixture.
+
+This is an experimental construction, not an adopted mesh requirement. Its
+feasibility and any field effect remain unobserved until CI completes. Do not
+infer that paired triangulation is necessary or more accurate, and do not
+expand this gate into driver electromechanics, room/floor, slot loading or
+crossover.

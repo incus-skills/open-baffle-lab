@@ -153,11 +153,25 @@ def main() -> None:
     parser.add_argument("--mesh", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--tolerance", type=float, default=1e-9)
+    parser.add_argument(
+        "--require-paired",
+        action="store_true",
+        help="fail unless front/rear vertex, edge and triangle coordinate sets are identical",
+    )
     args = parser.parse_args()
     if args.tolerance <= 0:
         parser.error("tolerance must be positive")
 
     result = audit(args.mesh, args.tolerance)
+    if args.require_paired:
+        correspondence = result["correspondence"]
+        required = ("triangle_sets_identical", "vertex_sets_identical", "edge_sets_identical")
+        failed = [key for key in required if not correspondence[key]]
+        if failed:
+            raise RuntimeError(
+                "Paired diaphragm mesh requirement not met: "
+                f"{failed}; correspondence={correspondence}"
+            )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     correspondence = result["correspondence"]

@@ -89,6 +89,73 @@ jobs:
               --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
               --geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
               --output-dir artifacts/open-baffle-pressure-field
+      - name: Generate paired OB-1 diaphragm mesh
+        run: |
+          mkdir -p artifacts/open-baffle-geometry-paired
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-geometry/run.py \
+              --paired-diaphragm-mesh \
+              --output-dir artifacts/open-baffle-geometry-paired
+      - name: Require paired front/rear diaphragm correspondence
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
+              --mesh artifacts/open-baffle-geometry-paired/ob-1-reference-fixture.msh \
+              --output artifacts/open-baffle-geometry-paired/front-rear-correspondence.json \
+              --require-paired
+      - name: Import paired mesh and audit BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh artifacts/open-baffle-geometry-paired/ob-1-reference-fixture.msh \
+              --output-dir artifacts/open-baffle-bem-import-paired
+      - name: Run paired-mesh OB-1 pressure-field diagnostic
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/open-baffle-geometry-paired/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/open-baffle-geometry-paired/normal-audit.json \
+              --output-dir artifacts/open-baffle-pressure-field-paired
+      - name: Compare independent and paired diaphragm triangulations
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-pressure-field/compare_meshes.py \
+              --baseline-dir artifacts/open-baffle-pressure-field \
+              --comparison-dir artifacts/open-baffle-pressure-field-paired \
+              --baseline-geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
+              --comparison-geometry-audit artifacts/open-baffle-geometry-paired/normal-audit.json \
+              --comparison-kind triangulation \
+              --output artifacts/open-baffle-pressure-field-paired/triangulation-comparison.json
       - name: Run OB-1 tighter GMRES tolerance diagnostic
         run: |
           docker run --rm \
@@ -275,6 +342,7 @@ jobs:
             artifacts/open-baffle-geometry/
             artifacts/open-baffle-geometry-fine/
             artifacts/open-baffle-geometry-very-fine/
+            artifacts/open-baffle-geometry-paired/
             artifacts/open-baffle-bem-import/
             artifacts/open-baffle-pressure-field/
             artifacts/open-baffle-pressure-field-tol-1e-6/
@@ -282,5 +350,7 @@ jobs:
             artifacts/open-baffle-pressure-field-fine/
             artifacts/open-baffle-bem-import-very-fine/
             artifacts/open-baffle-pressure-field-very-fine/
+            artifacts/open-baffle-bem-import-paired/
+            artifacts/open-baffle-pressure-field-paired/
           if-no-files-found: error
           retention-days: 90

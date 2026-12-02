@@ -54,6 +54,12 @@ def main() -> None:
     parser.add_argument("--baseline-geometry-audit", type=Path, default=Path("artifacts/open-baffle-geometry/normal-audit.json"))
     parser.add_argument("--comparison-geometry-audit", type=Path, default=Path("artifacts/open-baffle-geometry-fine/normal-audit.json"))
     parser.add_argument("--output", type=Path, default=Path("artifacts/open-baffle-pressure-field/mesh-comparison.json"))
+    parser.add_argument(
+        "--comparison-kind",
+        choices=("resolution", "triangulation"),
+        default="resolution",
+        help="resolution requires a finer mesh; triangulation compares fixtures at the same target size",
+    )
     args = parser.parse_args()
 
     baseline = read_json(args.baseline_dir / "pressure-field-results.json")
@@ -85,10 +91,14 @@ def main() -> None:
     comparison_mesh = comparison_geometry["mesh"]
     require(baseline_mesh["format"] == comparison_mesh["format"], "Mesh formats differ")
     require(baseline_mesh["physical_groups"] == comparison_mesh["physical_groups"], "Physical group definitions differ")
-    require(float(comparison_mesh["target_size_m"]) < float(baseline_mesh["target_size_m"]),
-            "Comparison mesh target size must be finer than baseline")
-    require(int(comparison_mesh["triangle_count"]) > int(baseline_mesh["triangle_count"]),
-            "Comparison mesh has no increase in triangle count")
+    if args.comparison_kind == "resolution":
+        require(float(comparison_mesh["target_size_m"]) < float(baseline_mesh["target_size_m"]),
+                "Comparison mesh target size must be finer than baseline")
+        require(int(comparison_mesh["triangle_count"]) > int(baseline_mesh["triangle_count"]),
+                "Comparison mesh has no increase in triangle count")
+    else:
+        require(float(comparison_mesh["target_size_m"]) == float(baseline_mesh["target_size_m"]),
+                "Triangulation comparison requires equal target mesh sizes")
 
     controlled_fields = (
         ("solver", "frequency_hz"), ("solver", "domain"), ("solver", "method"),
@@ -162,7 +172,12 @@ def main() -> None:
         })
 
     result = {
-        "case": "OB-1 finite-baffle mesh-resolution sensitivity comparison",
+        "case": (
+            "OB-1 finite-baffle mesh-resolution sensitivity comparison"
+            if args.comparison_kind == "resolution"
+            else "OB-1 front/rear triangulation sensitivity comparison"
+        ),
+        "comparison_kind": args.comparison_kind,
         "status": "both meshes passed topology and normal audits; both BEM runs reported GMRES convergence; complex field differences reported without a pass threshold",
         "baseline": {
             "target_size_m": float(baseline_mesh["target_size_m"]),
@@ -206,12 +221,24 @@ def main() -> None:
         },
         "per_angle": rows,
         "interpretation_boundary": (
-            "This comparison isolates one mesh-resolution change while holding "
-            "geometry, source, medium, frequency, solver method/tolerance and "
-            "observation points fixed. It reports sensitivity of this finite set "
-            "of complex samples; it is not an absolute reference, an error bound, "
-            "or proof of asymptotic mesh convergence. No numerical difference "
-            "threshold has been adopted."
+            (
+                "This comparison isolates one mesh-resolution change while holding "
+                "geometry, source, medium, frequency, solver method/tolerance and "
+                "observation points fixed. It reports sensitivity of this finite set "
+                "of complex samples; it is not an absolute reference, an error bound, "
+                "or proof of asymptotic mesh convergence. No numerical difference "
+                "threshold has been adopted."
+            )
+            if args.comparison_kind == "resolution"
+            else (
+                "This comparison holds nominal geometry, target mesh size, source, "
+                "medium, frequency, solver method/tolerance and observation points "
+                "fixed while comparing independently generated and paired diaphragm "
+                "triangulations. Actual element counts and seam conformity are reported "
+                "separately. It measures sensitivity of this finite set of complex "
+                "samples; it is not an absolute reference, an error bound, or evidence "
+                "that paired triangulation is more accurate or generally required."
+            )
         ),
     }
     args.output.parent.mkdir(parents=True, exist_ok=True)
