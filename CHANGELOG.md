@@ -80,3 +80,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a 16 mm test-resolution fixture to the OB-1 hosted workflow, with geometry/topology, BEM import and pressure-field checks.
 - Added comparisons against both the 25 mm baseline and adjacent 20 mm fixture to expose the observed field change over a third resolution.
 - No convergence claim, numerical acceptance threshold or design selection is introduced.
+
+
+## 2026-12-02 — OB-1 front/rear mesh correspondence diagnostic
+
+- Added a coordinate-based audit of front/rear diaphragm vertex, edge and triangle correspondence, independent of Gmsh node IDs and triangle winding.
+- Extended the hosted OB-1 workflow to retain correspondence reports for all three mesh resolutions.
+- Recorded that equal front/rear triangle counts at 25 mm and 16 mm do not imply paired triangulations; no paired-mesh requirement or accuracy claim is introduced.
