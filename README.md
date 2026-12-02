@@ -30,7 +30,9 @@ Start with:
 4. [docs/design/three-way-open-baffle.md](docs/design/three-way-open-baffle.md) — initial system concept and development stages.
 5. [docs/design/baffle-geometry.md](docs/design/baffle-geometry.md) — baffle geometry rationale and open questions.
 6. [docs/interface-contracts-and-subsidiarity.md](docs/interface-contracts-and-subsidiarity.md) — provisional cross-terrain methodology, acoustic interface contracts and subsidiarity of compensation.
-7. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
+7. [docs/investigation-sufficiency.md](docs/investigation-sufficiency.md) — provisional guidance on bounded investigation, comparison and reconstructive sufficiency.
+8. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
+9. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 

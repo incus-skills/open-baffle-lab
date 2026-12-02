@@ -17,3 +17,6 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added `docs/interface-contracts-and-subsidiarity.md` to preserve the provisional cross-terrain methodological finding, relational acoustic interface abstraction, subsidiarity of compensation and TLR/RSR questions.
 - Updated `PROJECT-STATE.md`, `PROGRESS.md` and README navigation to make the new synthesis and re-entry point discoverable.
 - Clarified that the Beta-12LTA availability change is an illustrative perturbation for exposing the segmentation strategy, not the organising replacement-driver task; recorded the broader goal of a structured environment for successive, comparable model projections and interface investigation.
+
+- Added a provisional investigative-sufficiency note distinguishing comparison, reconstructive and investigative sufficiency; clarified that bounded comparison is not exhaustive investigation and that sufficiency is purpose-dependent and revisable.
+- Added a bounded acoustic solver-validation case separating analytical radiator validation from finite open-baffle dipole validation; updated the ElectroacouPy assessment with current documentation findings and linked the engineering re-entry.

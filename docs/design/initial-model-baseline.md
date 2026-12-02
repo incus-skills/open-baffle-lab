@@ -100,6 +100,9 @@ The Alpha-15A parameter note itself combines manufacturer specifications and ind
 
 ## Candidate solver assessment
 
+The first bounded acoustic validation case is now described in [solver-validation-case.md](solver-validation-case.md). It separates an analytical radiator check from the finite open-baffle dipole test, and keeps prescribed diaphragm velocity separate from the later Alpha-15A electromechanical model.
+
+
 See [ElectroacouPy BEM suitability assessment](../research/modelling/electroacoupy-bem-assessment.md). The published documentation makes it a promising candidate for exterior radiation and diffraction, but open-baffle two-sided diaphragm radiation, finite-thickness edge representation, phase-consistent multi-driver summation and slot/cavity coupling still require explicit validation.
 
 
