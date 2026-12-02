@@ -906,3 +906,18 @@ This establishes that the multi-frequency execution and geometry-comparison path
 ### Resume from
 
 Extend the smoke to the declared candidate frequency domain, inspect whether the response contains an identifiable peak, and then establish solver-tolerance and mesh-resolution variation independently for both geometries before interpreting geometry discrimination.
+
+
+## 2026-12-02 — OB-1 full-frequency solver-tolerance comparison prepared
+
+PR [#33](https://github.com/incus-skills/open-baffle-lab/pull/33) adds the next numerical-sensitivity gate after the full frequency-domain geometry probe.
+
+The pressure runner now records the SHA-256 digest of the exact MSH input. The new `compare_frequency_tolerances.py` requires identical mesh content and matched geometry, physical groups, frequency grid, source, medium and observation coordinates. It retains every frequency/angle complex difference for total front pressure, rear pressure and both diaphragm-face contributions at both observation sides. The primary total-front-field difference is normalised by the baseline's global maximum front pressure, matching the geometry comparison's normalisation; per-frequency and per-angle maxima are also retained.
+
+The existing frequency-domain workflow has been extended rather than creating a second independent build path. It generates each geometry once, runs the original 1e-5 sweep, then repeats that geometry's sweep at 1e-6 on the same mesh. This is done separately for the 965.2 mm reference and 868.68 mm reduced-height fixture. The four sweeps contain 328 source solves in total; every solve must report GMRES `info == 0` for the comparison to complete.
+
+### Evidence boundary and resume point
+
+The code and workflow are in PR #33. No hosted run of the updated workflow is visible yet, so no frequency-domain tolerance result is available. PR #33 is open and mergeable; it has not been merged. PR #32, which records the previous full frequency-domain result, also remains a separate open documentation PR.
+
+When CI becomes available, inspect both tolerance comparison JSON files and the complete per-frequency/angle patterns. Compare the reference and reduced-height numerical variations separately. Do not infer mesh discretisation error, absolute acoustic accuracy, or the proposed 3:1 discrimination criterion from solver-tolerance sensitivity alone.
