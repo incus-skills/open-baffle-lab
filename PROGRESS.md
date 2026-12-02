@@ -487,3 +487,26 @@ Proceed to OB-1 in [the bounded solver-validation case](docs/design/solver-valid
 ### Resume from
 
 Run the OB-1 geometry workflow. Inspect the MSH 2.2 artifact, physical-group triangle counts and front/rear normal projections. If the geometry API or orientation audit fails, correct the fixture before introducing any acoustic solve. If it passes, assess whether the aperture-wall closure is adequate for the intended exterior-boundary representation before assigning BEM boundary velocities.
+
+
+## 2026-12-02 — OB-1 exterior-boundary topology correction
+
+### Observation
+
+- Inspected the retained MSH 2.2 artifact from successful workflow #12, not only its JSON summary.
+- The first fixture exported 4,536 triangles in six physical groups. An independent edge-incidence check found 84 open edges, all on the front/rear diaphragm disks.
+- Those disk boundary coordinates coincided with the aperture-wall ring, but their node IDs were duplicated. The generated surface collection was therefore not a conformal closed boundary mesh despite the successful normal-sign audit.
+- The aperture wall was also an internal piston/baffle interface in the idealised flush-piston projection, not an exterior surface exposed to the acoustic domain. Treating it as a stationary radiating-boundary panel would add an artificial internal surface to the BEM domain.
+
+### Change
+
+- Removed the aperture-wall fixture from the exported physical groups. The external surface now comprises the front and rear baffle planes, each split into stationary and prescribed-velocity regions, and the finite outer perimeter.
+- Welded coincident nodes after Gmsh surface meshing so the circular source/stationary seams are shared topologically.
+- Added an edge-incidence audit requiring exactly two incident triangles per edge and opposite directed edge use across each shared edge.
+- Kept the source groups and global +Z normal-sign audit; no BEM solve or acoustic result is claimed.
+
+### Interpretation boundary
+
+- This is an idealised flush, area-equivalent piston in a rigid finite plate. It does not model a surround, cone rim, clearance gap, leakage, or the physical transition between the Alpha-15A cone and baffle.
+- The 18 mm thickness remains a mesh/API fixture parameter, not a design decision.
+- The new CI run must establish whether Gmsh's duplicate-node removal and physical-group export produce the intended closed, oriented mesh. Only after that gate should the mesh be imported by ElectroacouPy and used for a controlled two-sided BEM source test.

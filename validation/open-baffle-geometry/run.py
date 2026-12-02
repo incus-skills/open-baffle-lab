@@ -32,7 +32,6 @@ GROUPS = {
     "diaphragm_front": 3,
     "diaphragm_rear": 4,
     "perimeter": 5,
-    "aperture_wall_fixture": 6,
 }
 
 
@@ -60,12 +59,13 @@ def classify_surfaces(thickness: float) -> dict[str, list[int]]:
             # The cylindrical aperture wall closes the cut-out in this first
             # mesh/API fixture. It is not asserted to be the final diaphragm
             # rim or an acoustically correct representation of the cone edge.
-            name = (
-                "aperture_wall_fixture"
-                if radial < DIAPHRAGM_RADIUS_M * 1.5
-                else "perimeter"
-            )
-        grouped[name].append(tag)
+            # The cylindrical cut wall is an internal piston/baffle interface,
+            # not an exposed surface of the idealised flush-piston assembly.
+            # Leave it ungrouped so it is excluded from the physical-group MSH
+            # export used by BEM. Only the outer plate perimeter is exposed.
+            name = "perimeter" if radial >= DIAPHRAGM_RADIUS_M * 1.5 else None
+        if name is not None:
+            grouped[name].append(tag)
 
     missing = [name for name, tags in grouped.items() if not tags]
     if missing:
@@ -135,6 +135,10 @@ def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float) -> dict:
             gmsh.model.setPhysicalName(2, physical_tag, name)
 
         gmsh.model.mesh.generate(2)
+        # OCC fragmentation leaves coincident but separately numbered nodes
+        # along the diaphragm/baffle seams. Weld those nodes so the exported
+        # physical surfaces form one conformal boundary mesh.
+        gmsh.model.mesh.removeDuplicateNodes()
         gmsh.write(str(mesh_path))
         surface_counts = {name: len(tags) for name, tags in grouped.items()}
     finally:
@@ -152,6 +156,45 @@ def generate_mesh(mesh_path: Path, thickness: float, mesh_size: float) -> dict:
         "triangles": np.asarray(triangles, dtype=int),
         "physical_tags": np.asarray(physical, dtype=int),
     }
+
+
+def audit_surface_topology(mesh_data: dict) -> dict:
+    """Check that the exported acoustic boundary is a closed, oriented mesh."""
+    triangles = mesh_data["triangles"]
+    tags = mesh_data["physical_tags"]
+    edge_uses: dict[tuple[int, int], list[tuple[int, int]]] = {}
+    for physical_tag, tri in zip(tags, triangles):
+        for a, b in ((tri[0], tri[1]), (tri[1], tri[2]), (tri[2], tri[0])):
+            key = (int(min(a, b)), int(max(a, b)))
+            direction = 1 if a < b else -1
+            edge_uses.setdefault(key, []).append((int(physical_tag), direction))
+
+    incidence = np.asarray([len(uses) for uses in edge_uses.values()], dtype=int)
+    non_manifold = int(np.count_nonzero(incidence > 2))
+    open_edges = int(np.count_nonzero(incidence < 2))
+    inconsistent = sum(
+        1 for uses in edge_uses.values()
+        if len(uses) == 2 and uses[0][1] + uses[1][1] != 0
+    )
+    adjacency: dict[str, int] = {}
+    for uses in edge_uses.values():
+        if len(uses) == 2:
+            pair = "-".join(map(str, sorted((uses[0][0], uses[1][0]))))
+            adjacency[pair] = adjacency.get(pair, 0) + 1
+
+    result = {
+        "triangle_count": int(len(triangles)),
+        "unique_edge_count": int(len(edge_uses)),
+        "open_edge_count": open_edges,
+        "non_manifold_edge_count": non_manifold,
+        "inconsistently_oriented_shared_edge_count": int(inconsistent),
+        "shared_edge_group_adjacency": adjacency,
+        "closed_two_manifold": open_edges == 0 and non_manifold == 0,
+        "consistently_oriented": inconsistent == 0,
+    }
+    if not result["closed_two_manifold"] or not result["consistently_oriented"]:
+        raise RuntimeError(f"Acoustic boundary topology audit failed: {result}")
+    return result
 
 
 def audit_normals(mesh_data: dict) -> dict:
@@ -172,10 +215,9 @@ def audit_normals(mesh_data: dict) -> dict:
             raise RuntimeError(f"Physical group {name} ({tag}) has no triangles")
         mean = np.mean(selected, axis=0)
         mean_length = float(np.linalg.norm(mean))
-        # A whole group can contain differently oriented faces (the outer
-        # perimeter) or a rotationally symmetric curved surface (the aperture
-        # wall). Their vector-average normal can cancel, so do not normalise a
-        # near-zero vector into meaningless values or emit NaN in the JSON.
+        # The perimeter contains differently oriented faces, so its vector
+        # average can cancel. Do not normalise a near-zero vector into
+        # meaningless values or emit NaN in the JSON.
         mean_oriented_normal = (
             (mean / mean_length).tolist() if mean_length > 1e-12 else None
         )
@@ -219,6 +261,7 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     mesh_path = output / "ob-1-reference-fixture.msh"
     mesh_data = generate_mesh(mesh_path, args.thickness, args.mesh_size)
+    topology = audit_surface_topology(mesh_data)
     audit = audit_normals(mesh_data)
     result = {
         "case": "OB-1 geometry and normal audit",
@@ -241,12 +284,13 @@ def main() -> None:
             "physical_groups": GROUPS,
             "surface_entity_count": mesh_data["surface_entity_count"],
         },
+        "surface_topology_audit": topology,
         "normal_audit": audit,
         "interpretation_boundary": (
-            "This fixture tests physical-group separation and the front/rear "
-            "normal-sign convention only. The cylindrical aperture-wall group "
-            "is a geometric closure for this mesh/API test, not a validated "
-            "diaphragm-rim or cone-edge model. No pressure, dipole polar, edge "
+            "This fixture tests a closed exterior surface mesh, physical-group "
+            "separation and the front/rear normal-sign convention only. It is "
+            "an idealised flush piston and does not model the surround, cone rim, "
+            "clearance gap or leakage. No pressure, dipole polar, edge "
             "diffraction or mesh-convergence result is claimed."
         ),
     }
@@ -258,6 +302,7 @@ def main() -> None:
     for face in ("diaphragm_front", "diaphragm_rear"):
         row = audit["groups"][face]
         print(f"  {face}: mean projection {row['mean_global_motion_projection']:+.6f}")
+    print("Closed, consistently oriented surface topology audit passed.")
     print("Normal orientation audit passed; no BEM solve performed.")
 
 

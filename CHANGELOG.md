@@ -36,5 +36,6 @@ Durable changes to project artefacts and technical state. Session-by-session act
 
 ## 2026-12-02 — OB-1 geometry fixture
 
-- Added an executable finite-baffle mesh/API fixture with distinct front/rear diaphragm and stationary baffle physical groups, perimeter and aperture-wall closure.
-- Added a generated-mesh normal-sign audit for common global diaphragm motion. The fixture is explicitly not an acoustic validation or a selected construction geometry.
+- Added an executable finite-baffle mesh/API fixture with distinct front/rear diaphragm and stationary baffle physical groups and finite outer perimeter.
+- Excluded the internal cylindrical piston/baffle interface from the exported exterior acoustic boundary; welded coincident diaphragm/baffle seam nodes.
+- Added closed two-manifold edge-incidence and orientation checks before the generated-mesh normal-sign audit for common global diaphragm motion. The fixture remains an idealised geometry/API case, not an acoustic validation or a selected construction geometry.
