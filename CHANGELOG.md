@@ -52,3 +52,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a one-frequency prescribed-velocity exterior BEM solve for the idealised finite-baffle piston fixture.
 - Added complex front/rear mirrored-point samples, individual source contributions, source-summation checks and reflection-antisymmetry diagnostics.
 - Extended the existing OB-1 CI workflow to execute the solve and retain its outputs. No acoustic acceptance threshold or design conclusion is introduced.
+
+
+## 2026-12-02 — OB-1 GMRES convergence diagnostics
+
+- Extended the pressure-field runner to retain the GMRES convergence status and callback residual diagnostics for each diaphragm source solve.
+- Added a controlled comparison between requested tolerances of 1e-5 and 1e-6 on the same mesh and observation set. The comparison reports complex field differences without adopting an acceptance threshold.
