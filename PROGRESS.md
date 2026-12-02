@@ -730,3 +730,48 @@ The three-resolution results support weak sensitivity of these sampled complex f
 ### Resume from
 
 Review the new front/rear correspondence audit in CI for all three meshes. Then consider a bounded paired-triangulation perturbation: keep the physical geometry, mesh density, source, medium, frequency, solver and observation points fixed as far as practicable, and compare against the existing independent-face triangulation. First determine whether a controlled paired mesh can be generated without changing the intended boundary geometry. Do not presume paired triangulation is necessary or more accurate, and do not move into driver electromechanics, room/floor, slot loading or crossover yet.
+
+
+## 2026-12-02 — OB-1 paired diaphragm triangulation experiment prepared
+
+### Observation prompting the investigation
+
+PR #22 merged after workflow #46 passed. The coordinate-based audit is now
+reproducible in CI for the 25 mm, 20 mm and 16 mm fixtures. It confirms that
+the independently generated front/rear diaphragm meshes are not corresponding
+triangulations, including where their triangle counts happen to be equal.
+
+### Work prepared
+
+- Opened [issue #23](https://github.com/incus-skills/open-baffle-lab/issues/23)
+  to investigate a paired front/rear mesh while preserving the existing
+  independent-face fixtures as the comparison baseline.
+- Added an experimental geometry-generator option that copies the front
+  diaphragm CAD surface to the rear plane, retaining its in-plane
+  parameterisation, then reverses rear triangle winding after meshing.
+- Added a strict mode to the correspondence audit so CI can require identical
+  front/rear vertex, edge and triangle coordinate sets for the paired fixture.
+- Extended the field-comparison utility to compare same-target-size meshes,
+  without requiring the comparison mesh to be finer or to contain more
+  triangles.
+- Extended the hosted workflow to generate, audit, import and solve the paired
+  fixture, then compare its sampled complex field with the independent-face
+  25 mm baseline.
+
+### Evidence boundary
+
+This is an implementation experiment only. No result yet establishes that
+Gmsh's copied-surface construction yields identical triangulations, that the
+result remains conformal and correctly oriented, or that the BEM import and
+pressure solve succeed. The CI run must establish those conditions before
+interpreting the field comparison. No accuracy threshold or preference for
+paired triangulation is adopted.
+
+### Resume from
+
+Inspect the paired-fixture CI stages in order: correspondence requirement,
+closed topology and normal audit, physical-group/BEM source import, both GMRES
+source-solve statuses, and the same-resolution complex-field comparison. If
+the copied-surface construction cannot satisfy the geometric and boundary
+checks, record the obstacle and stop before treating any pressure difference
+as evidence about triangulation correspondence.
