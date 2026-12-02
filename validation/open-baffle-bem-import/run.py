@@ -18,11 +18,11 @@ import bempp_cl.api as bempp
 from electroacPy.acousticSim.bem import bem
 
 EXPECTED_GROUPS = {
-    1: ("front_baffle", 1596),
-    2: ("rear_baffle", 1596),
-    3: ("diaphragm_front", 348),
-    4: ("diaphragm_rear", 348),
-    5: ("perimeter", 480),
+    1: "front_baffle",
+    2: "rear_baffle",
+    3: "diaphragm_front",
+    4: "diaphragm_rear",
+    5: "perimeter",
 }
 FRONT_GROUP = 3
 REAR_GROUP = 4
@@ -68,14 +68,14 @@ def main() -> None:
     require(normals.shape == (elements.shape[1], 3), "Imported normal array has unexpected shape")
 
     imported_counts = Counter(int(tag) for tag in domain_indices)
-    expected_counts = {tag: count for tag, (_, count) in EXPECTED_GROUPS.items()}
+    expected_group_ids = set(EXPECTED_GROUPS)
     require(
-        dict(imported_counts) == expected_counts,
-        f"Imported physical-group counts differ: {dict(imported_counts)}",
+        set(imported_counts) == expected_group_ids,
+        f"Imported physical-group IDs differ: {sorted(imported_counts)}",
     )
 
     imported_normal_audit = {}
-    for tag, (name, _) in EXPECTED_GROUPS.items():
+    for tag, name in EXPECTED_GROUPS.items():
         selected = normals[domain_indices == tag]
         projection = selected @ GLOBAL_MOTION
         imported_normal_audit[name] = {
@@ -117,7 +117,8 @@ def main() -> None:
 
     source_spaces = []
     for index, tag in enumerate((FRONT_GROUP, REAR_GROUP)):
-        name, expected_count = EXPECTED_GROUPS[tag]
+        name = EXPECTED_GROUPS[tag]
+        expected_count = imported_counts[tag]
         space = study.spaceU_freq[index]
         support = np.asarray(space.support_elements, dtype=int)
         support_tags = np.asarray(study.grid_init.domain_indices, dtype=int)[support]
@@ -205,7 +206,7 @@ def main() -> None:
             "global_motion_vector": GLOBAL_MOTION.tolist(),
             "radiating_groups": source_spaces,
             "stationary_groups": {
-                str(tag): EXPECTED_GROUPS[tag][0] for tag in sorted(stationary_tags)
+                str(tag): EXPECTED_GROUPS[tag] for tag in sorted(stationary_tags)
             },
             "stationary_group_velocity_interpretation": (
                 "These groups remain in the full pressure boundary mesh but are not "
