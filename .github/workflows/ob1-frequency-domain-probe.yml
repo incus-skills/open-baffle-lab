@@ -152,6 +152,70 @@ jobs:
               --comparison-dir artifacts/ob1-frequency-height-perturbed/pressure \
               --output artifacts/ob1-frequency-height-perturbed/pressure/geometry-comparison.json
 
+      - name: Run reference tighter-tolerance sweep on identical mesh
+        env:
+          FREQUENCIES: ${{ steps.frequency-grid.outputs.frequencies }}
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies "$FREQUENCIES" \
+              --tolerance 1e-6 \
+              --output-dir artifacts/ob1-frequency-reference/pressure-tol-1e-6
+
+      - name: Compare reference geometry solver tolerances
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/compare_frequency_tolerances.py \
+              --baseline-dir artifacts/ob1-frequency-reference/pressure \
+              --comparison-dir artifacts/ob1-frequency-reference/pressure-tol-1e-6 \
+              --output artifacts/ob1-frequency-reference/tolerance-comparison.json
+
+      - name: Run reduced-height tighter-tolerance sweep on identical mesh
+        env:
+          FREQUENCIES: ${{ steps.frequency-grid.outputs.frequencies }}
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/ob1-frequency-height-perturbed/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-height-perturbed/geometry/normal-audit.json \
+              --frequencies "$FREQUENCIES" \
+              --tolerance 1e-6 \
+              --output-dir artifacts/ob1-frequency-height-perturbed/pressure-tol-1e-6
+
+      - name: Compare reduced-height geometry solver tolerances
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/compare_frequency_tolerances.py \
+              --baseline-dir artifacts/ob1-frequency-height-perturbed/pressure \
+              --comparison-dir artifacts/ob1-frequency-height-perturbed/pressure-tol-1e-6 \
+              --output artifacts/ob1-frequency-height-perturbed/tolerance-comparison.json
+
       - name: Upload OB-1 frequency-domain probe artifacts
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -161,6 +225,7 @@ jobs:
             validation/open-baffle-geometry/run.py
             validation/open-baffle-pressure-field/run.py
             validation/open-baffle-pressure-field/compare_geometries.py
+            validation/open-baffle-pressure-field/compare_frequency_tolerances.py
             artifacts/ob1-frequency-reference/
             artifacts/ob1-frequency-height-perturbed/
           if-no-files-found: error
