@@ -233,3 +233,21 @@ The first OB-1 pressure-field workflow [run #24](https://github.com/incus-skills
 The retained result has zero reported discrepancy between the total pressure and the sum of the two individual face contributions. For the five mirrored pairs, the maximum normalised antisymmetry residual was approximately 2.14e-7; front/rear magnitude ratios were within approximately 1.5e-7 of unity, and the maximum phase residual from 180 degrees was approximately 8.9e-6 degrees. Front-side pressure magnitude decreased from approximately 21.286 Pa on-axis to 3.641 Pa at 80 degrees at the 1 m observation radius.
 
 This is positive evidence that the tested global-motion source convention and pinned solver path produce the expected reflection-antisymmetric complex field for this symmetric idealised geometry. It does not establish absolute pressure accuracy, a physically accurate finite-edge response or a validated dipole polar. The angular samples are one frequency and one mesh; no analytic finite-baffle reference, mesh refinement, tolerance study or physical measurement is available. The symmetry residual remains an observed diagnostic, not a predeclared acceptance criterion.
+
+
+### GMRES convergence and tolerance sensitivity
+
+The first pressure-field run retained finite complex pressure and excellent front/rear reflection symmetry, but it did not capture the GMRES `info` return value. The inspected ElectroAcouPy wrapper discards that value after calling Bempp's GMRES function. Thus the requested tolerance in that first run was not independent evidence that both source solves converged.
+
+The follow-on runner temporarily wraps the installed module's GMRES reference to retain the returned `info`, iteration count and final callback residual for each source solve, then restores the original reference. It requires `info == 0` for both sources. A second solve tightens the requested tolerance from `1e-5` to `1e-6`, with the same mesh, geometry, frequency, source, medium and observation points. The comparison reports complex field and per-face contribution differences without a preselected acceptance threshold.
+
+This isolates requested solver-tolerance sensitivity on one mesh. It does not establish mesh convergence, absolute acoustic accuracy or a validated finite-baffle polar. Bempp's final callback residual is retained as emitted by its iteration counter and is not independently normalised by this runner.
+
+
+#### First hosted GMRES tolerance result
+
+The GMRES convergence/tolerance workflow passed in [run #33](https://github.com/incus-skills/open-baffle-lab/actions/runs/46816600967). Both source solves returned `info == 0` at both requested tolerances. At `1e-5`, each source took 23 iterations with final Bempp callback residuals approximately 7.60e-6 and 7.65e-6. At `1e-6`, each took 28 iterations with final callback residuals approximately 9.44e-7 and 9.46e-7. These callback values are reported as supplied by Bempp's iteration counter and are not independently normalised.
+
+With all other conditions held fixed, tightening the requested tolerance changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across the total field and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7; both runs reported zero source-summation discrepancy.
+
+This is evidence that both source solves reported convergence and that the sampled field is weakly sensitive to this requested tolerance change on the current mesh. It does not establish that the mesh discretisation error is comparably small, and it is not a mesh-convergence or absolute-accuracy result.

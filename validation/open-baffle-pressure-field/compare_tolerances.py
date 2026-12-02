@@ -69,32 +69,32 @@ def main() -> None:
     baseline = json.loads(baseline_path.read_text(encoding="utf-8"))
     comparison = json.loads(comparison_path.read_text(encoding="utf-8"))
 
-    for section, key in (
+    controlled_fields = (
         ("solver", "frequency_hz"),
+        ("solver", "domain"),
+        ("solver", "method"),
+        ("solver", "sound_speed_m_s"),
+        ("solver", "density_kg_m3"),
+        ("solver", "electroacPy_version"),
+        ("solver", "bempp_cl_version"),
         ("mesh", "triangle_count"),
+        ("mesh", "physical_group_ids"),
         ("geometry", "plate_thickness_m"),
         ("geometry", "midplane_z_m"),
-    ):
+        ("geometry", "diaphragm_centre_m"),
+        ("geometry", "source_model"),
+        ("evaluation", "observation_radius_m"),
+        ("evaluation", "polar_angles_deg_from_positive_z"),
+        ("evaluation", "observation_points_m"),
+        ("convention", "global_diaphragm_velocity_direction"),
+        ("convention", "global_diaphragm_velocity_m_s"),
+        ("convention", "ElectroAcouPy_internal_source_coefficients"),
+    )
+    for section, key in controlled_fields:
         require(
             baseline[section][key] == comparison[section][key],
             f"Runs differ in {section}.{key}: {baseline[section][key]} vs {comparison[section][key]}",
         )
-
-    require(
-        baseline["evaluation"]["observation_points_m"] ==
-        comparison["evaluation"]["observation_points_m"],
-        "Observation coordinates differ between tolerance runs",
-    )
-    require(
-        baseline["convention"]["global_diaphragm_velocity_direction"] ==
-        comparison["convention"]["global_diaphragm_velocity_direction"],
-        "Global source direction differs between tolerance runs",
-    )
-    require(
-        baseline["convention"]["global_diaphragm_velocity_m_s"] ==
-        comparison["convention"]["global_diaphragm_velocity_m_s"],
-        "Prescribed velocity differs between tolerance runs",
-    )
 
     baseline_tol = float(baseline["solver"]["tolerance"])
     comparison_tol = float(comparison["solver"]["tolerance"])
@@ -152,6 +152,7 @@ def main() -> None:
         "controlled_conditions": {
             "frequency_hz": baseline["solver"]["frequency_hz"],
             "mesh_triangle_count": baseline["mesh"]["triangle_count"],
+            "physical_group_ids": baseline["mesh"]["physical_group_ids"],
             "plate_thickness_m": baseline["geometry"]["plate_thickness_m"],
             "observation_radius_m": baseline["evaluation"]["observation_radius_m"],
             "observation_points_m": baseline["evaluation"]["observation_points_m"],
@@ -167,6 +168,8 @@ def main() -> None:
             "maximum_antisymmetry_residual_tighter_tolerance": float(
                 comparison["evaluation"]["maximum_antisymmetry_relative_residual"]
             ),
+            "baseline_source_summation_error": float(baseline["evaluation"]["maximum_relative_source_summation_error"]),
+            "tighter_tolerance_source_summation_error": float(comparison["evaluation"]["maximum_relative_source_summation_error"]),
         },
         "per_angle": rows,
         "interpretation_boundary": (

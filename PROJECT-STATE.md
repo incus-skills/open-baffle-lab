@@ -243,3 +243,14 @@ The one-frequency pressure-field diagnostic in `validation/open-baffle-pressure-
 This is positive evidence for the tested source-sign mapping and reflection symmetry of the pinned solver path on this fixture. No acceptance threshold was adopted, and this is not absolute acoustic validation: there is no analytical finite-baffle reference, mesh refinement, tolerance study or physical measurement. The angular samples are not a converged polar.
 
 The stage remains separate from Alpha-15A electromechanics, crossover, room/floor, slot loading and physical construction. The 18 mm thickness and 25 mm target mesh remain fixture parameters.
+
+
+## Active OB-1 GMRES convergence/sensitivity gate
+
+The first pressure-field solve and its merge-triggered repeat both completed successfully, and the mirrored complex field showed a maximum antisymmetry residual of approximately 2.14e-7. However, the initial runner did not capture the GMRES `info` return value because ElectroAcouPy's `solve()` wrapper discards it. The finite field and symmetry result therefore do not independently establish that both source solves met the requested GMRES tolerance.
+
+The GMRES convergence/tolerance gate passed in [workflow run #33](https://github.com/incus-skills/open-baffle-lab/actions/runs/46816600967). Both source solves returned `info == 0` at both requested tolerances. At `1e-5`, each source took 23 iterations with final Bempp callback residuals approximately 7.60e-6 and 7.65e-6. At `1e-6`, each took 28 iterations with final callback residuals approximately 9.44e-7 and 9.46e-7. The callback residuals are reported as emitted by Bempp's iteration counter and are not independently normalised.
+
+With the same 4,368-triangle mesh, 200 Hz frequency, source velocity, medium and mirrored observation coordinates, tightening the requested tolerance changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across total and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7; source-summation discrepancy remained zero in both runs.
+
+This establishes that both source solves reported convergence and that the sampled field is weakly sensitive to this tolerance change on the current mesh. It does not establish mesh convergence or absolute acoustic accuracy. The next bounded step is a second mesh resolution at the same frequency, source and observation points.
