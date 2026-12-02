@@ -251,3 +251,12 @@ The GMRES convergence/tolerance workflow passed in [run #33](https://github.com/
 With all other conditions held fixed, tightening the requested tolerance changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across the total field and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7; both runs reported zero source-summation discrepancy.
 
 This is evidence that both source solves reported convergence and that the sampled field is weakly sensitive to this requested tolerance change on the current mesh. It does not establish that the mesh discretisation error is comparably small, and it is not a mesh-convergence or absolute-accuracy result.
+
+
+### OB-1 second mesh-resolution comparison
+
+The next OB-1 perturbation generates a second mesh from the same geometry fixture at a 20 mm target size, compared with the existing 25 mm target mesh. Both target sizes are numerical test parameters; neither is a design or convergence selection.
+
+The comparison holds the geometry, 18 mm trial thickness, area-equivalent piston, prescribed global +Z velocity, 200 Hz frequency, medium, GMRES method and `10^{-5}` tolerance, and mirrored observation points fixed. Both meshes must pass the closed-surface/orientation audit, preserve the same five physical groups, and import through the pinned BEM source-space path. Both pressure solves must report GMRES `info == 0` for both source faces.
+
+The retained comparison reports complex differences for the total field and each face contribution, plus changes in reflection-antisymmetry residual. It adopts no numerical threshold. With only two resolutions, the result is mesh-sensitivity evidence, not an asymptotic convergence study, an error bound or absolute acoustic validation.

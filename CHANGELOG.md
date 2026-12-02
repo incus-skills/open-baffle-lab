@@ -58,3 +58,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 
 - Extended the pressure-field runner to retain the GMRES convergence status and callback residual diagnostics for each diaphragm source solve.
 - Added a controlled comparison between requested tolerances of 1e-5 and 1e-6 on the same mesh and observation set. The comparison reports complex field differences without adopting an acceptance threshold.
+
+
+## 2026-12-02 — OB-1 mesh-resolution sensitivity diagnostic
+
+- Added a second geometry fixture at a 20 mm target mesh size while retaining the 25 mm target mesh as baseline.
+- Extended the pressure result record with mesh target size and physical-group triangle counts.
+- Added a controlled complex-field comparison across mesh resolutions and extended CI to audit/import both meshes, solve the same pressure case and retain the comparison artifacts.
+- No numerical acceptance threshold, convergence claim or design selection is introduced.

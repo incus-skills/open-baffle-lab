@@ -71,7 +71,9 @@ def main() -> None:
     require(mesh_path.is_file(), f"Mesh does not exist: {mesh_path}")
     require(audit_path.is_file(), f"Geometry audit does not exist: {audit_path}")
 
-    geometry = json.loads(audit_path.read_text(encoding="utf-8"))["geometry"]
+    geometry_audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    geometry = geometry_audit["geometry"]
+    mesh_audit = geometry_audit["mesh"]
     thickness = float(geometry["trial_thickness_m"])
     centre_x, centre_y = map(float, geometry["diaphragm_centre_m"])
     midplane_z = thickness / 2.0
@@ -256,6 +258,15 @@ def main() -> None:
         writer.writerows(rows)
 
     mesh_grid = study.grid_init
+    actual_group_ids, actual_group_counts = np.unique(
+        np.asarray(mesh_grid.domain_indices, dtype=int), return_counts=True
+    )
+    actual_group_ids = [int(value) for value in actual_group_ids]
+    require(actual_group_ids == sorted(EXPECTED_GROUPS), f"Unexpected imported physical groups: {actual_group_ids}")
+    require(
+        int(mesh_grid.elements.shape[1]) == int(mesh_audit["triangle_count"]),
+        "Geometry audit and imported BEM mesh triangle counts differ",
+    )
     result = {
         "case": "OB-1 two-sided finite-baffle pressure-field symmetry diagnostic",
         "status": "BEM solve executed; GMRES status and callback residuals captured; finite complex pressure and source summation checked; symmetry diagnostics reported without a pass threshold",
@@ -282,14 +293,18 @@ def main() -> None:
             "limitations": [
                 "No cone contour, surround, rim, clearance gap or leakage",
                 "No floor, room, slot, cavity, H-frame or crossover",
-                "18 mm thickness and 25 mm mesh target remain fixture parameters",
+                "Plate thickness and mesh target remain fixture parameters, not design selections",
             ],
         },
         "mesh": {
             "file": mesh_path.name,
             "format": "Gmsh MSH 2.2 ASCII",
             "triangle_count": int(mesh_grid.elements.shape[1]),
-            "physical_group_ids": sorted(int(x) for x in np.unique(mesh_grid.domain_indices)),
+            "target_size_m": float(mesh_audit["target_size_m"]),
+            "physical_group_ids": actual_group_ids,
+            "physical_group_triangle_counts": {
+                str(int(tag)): int(count) for tag, count in zip(actual_group_ids, actual_group_counts)
+            },
             "expected_physical_group_ids": sorted(EXPECTED_GROUPS),
         },
         "solver": {

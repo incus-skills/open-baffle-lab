@@ -84,3 +84,14 @@ The callback residuals are the values emitted by Bempp's iteration counter and a
 Tightening the requested tolerance from `1e-5` to `1e-6` changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across total and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7. Both runs reported zero source-summation discrepancy.
 
 This indicates low sensitivity of the sampled complex field to this tolerance change on the current mesh and case. It is not mesh convergence, absolute acoustic validation or evidence that the discretisation error is similarly small.
+
+
+## OB-1 mesh-resolution sensitivity
+
+The follow-on mesh comparison keeps the baseline case at a 25 mm target size and generates a second fixture at a 20 mm target size. The finer target is an investigative resolution, not a construction, design or convergence selection.
+
+The workflow independently audits the finer mesh for closed two-manifold topology and consistent orientation, imports it through the pinned ElectroAcouPy/Bempp source-space path, and runs the same 200 Hz prescribed-velocity pressure case at the baseline GMRES tolerance (`1e-5`). Geometry, plate thickness, piston area/centre, source convention, medium, frequency, solver method/tolerance and mirrored observation points are held fixed. Only the mesh target/resolution changes.
+
+`compare_meshes.py` checks the two geometry audits, physical groups, source-space convention, solver convergence status (`info == 0` for both source solves in each run), and equality of the controlled conditions. It reports absolute and relative complex-field differences for total pressure and each face contribution, along with changes in the antisymmetry residual. It does not impose a numerical difference threshold.
+
+A two-resolution comparison is sensitivity evidence only. It does not establish an asymptotic convergence rate, bound discretisation error, validate the finite-baffle model against an analytical or measured reference, or establish absolute acoustic accuracy. A further mesh resolution and an appropriate reference would be needed for stronger claims.

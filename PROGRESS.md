@@ -629,3 +629,25 @@ Review and run the tolerance-sensitivity PR. Confirm both source solves report `
 ### Resume from
 
 The GMRES convergence/tolerance gate has passed. The next bounded perturbation is a second mesh resolution at the same 200 Hz frequency, prescribed global +Z velocity, medium and mirrored observation points. Keep the mesh change isolated; do not infer convergence from the solver-tolerance comparison.
+
+
+## 2026-12-02 — OB-1 second mesh-resolution comparison prepared
+
+### Observation prompting the next gate
+
+The GMRES status/tolerance comparison passed and was merged as `5f243a8473dd47422a2dc7b17523622245eace30`. Both source solves returned `info == 0` at `1e-5` and `1e-6`; the maximum sampled complex-field change was approximately 3.12e-5 relative. This isolates requested-solver-tolerance sensitivity on the existing 4,368-triangle mesh, but leaves mesh discretisation sensitivity unexamined.
+
+### Work undertaken
+
+- Added a second OB-1 geometry fixture at a 20 mm target mesh size, retaining the 25 mm target mesh as baseline.
+- Extended the pressure runner to record the geometry audit's mesh target size and imported physical-group triangle counts, and to check imported group identity/count consistency.
+- Added a mesh comparison utility that verifies equal geometry, solver settings, source convention, observation coordinates, group identity and both GMRES convergence statuses.
+- Extended the hosted workflow to audit/import the finer mesh, run the same 200 Hz pressure case at the baseline `1e-5` tolerance, compare complex total and per-face fields, and retain both mesh artifacts and diagnostics.
+
+### Evidence boundary
+
+This is one mesh-resolution perturbation. The comparison reports the observed change in a finite set of complex samples; it does not impose a pass threshold and does not establish asymptotic convergence, a discretisation-error bound, finite-edge model validity or absolute acoustic accuracy. The 20 mm target is a test resolution only.
+
+### Resume from
+
+Run the hosted workflow and inspect both geometry audits, source-space import, GMRES diagnostics, mesh counts, physical-group counts and complex-field comparison. Treat the result as mesh-sensitivity evidence. Do not call it mesh convergence or use it to infer the physical Alpha-15A response.
