@@ -95,3 +95,43 @@ python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
 ```
 
 This is a diagnostic, not a requirement that the two faces be paired. Equal front/rear triangle counts do not imply equal vertex sets or triangle connectivity. The output deliberately reports correspondence without failing when the meshes differ; whether paired triangulation is useful or necessary remains an open modelling question.
+
+
+## Paired front/rear diaphragm mesh fixture
+
+The geometry generator also exposes an experimental `--paired-diaphragm-mesh`
+mode. Instead of creating a second disk independently, it copies the front
+diaphragm CAD surface and translates that copy to the rear plane, retaining the
+same in-plane parameterisation. After Gmsh generates the surface mesh, the
+rear diaphragm triangle winding is reversed so its exported normals point into
+the rear half-space. The stationary baffle and outer perimeter are still
+generated from the same plate geometry and remain part of the exported
+boundary.
+
+This is an attempt to isolate whether matching source-face triangulations can
+be obtained without changing the idealised flush-piston boundary geometry. It
+is not assumed that copied CAD surfaces necessarily produce identical meshes:
+the correspondence audit remains the check. The CI experiment uses
+`audit_front_rear_correspondence.py --require-paired`, which requires identical
+coordinate sets for diaphragm vertices, edges and triangles, in addition to
+the existing closed-surface, orientation, BEM-import and pressure checks.
+
+The paired fixture is compared with the independent-face 25 mm fixture at the
+same target mesh size using:
+
+```sh
+python validation/open-baffle-pressure-field/compare_meshes.py \
+  --baseline-dir artifacts/open-baffle-pressure-field \
+  --comparison-dir artifacts/open-baffle-pressure-field-paired \
+  --baseline-geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
+  --comparison-geometry-audit artifacts/open-baffle-geometry-paired/normal-audit.json \
+  --comparison-kind triangulation \
+  --output artifacts/open-baffle-pressure-field-paired/triangulation-comparison.json
+```
+
+The comparison reports actual element counts and sampled complex-field
+differences without a numerical threshold. A passing paired correspondence
+audit would establish geometric matching of the two diaphragm triangulations
+for this fixture, not that pairing is required or more accurate. If the
+copied-surface construction fails correspondence, conformity, topology,
+normal or BEM-import checks, no pressure comparison should be interpreted.
