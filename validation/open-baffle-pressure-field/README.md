@@ -45,3 +45,13 @@ The residual is reported as an observation, not judged against a preselected thr
 - Five angular samples are not a converged polar response.
 
 A successful execution establishes that this specific pressure solve completed and returned finite complex samples with internally consistent source summation. It does not by itself validate the acoustic model or design.
+
+## First hosted result
+
+The first hosted run completed successfully in [workflow run #24](https://github.com/incus-skills/open-baffle-lab/actions/runs/46815474418). The BEM solve took approximately 100 seconds after the geometry and source-space gates. It used the pinned `electroacPy==2025.7.1` / `bempp-cl==0.4.2` environment, the 4,368-triangle MSH 2.2 fixture, 200 Hz, 1 m/s global +Z velocity and GMRES tolerance `1e-5`.
+
+The total pressure exactly equalled the sum of the two individual face contributions in the retained output (maximum reported relative summation error 0). Across the five mirrored pairs, the maximum normalised antisymmetry residual was approximately 2.14e-7. The front/rear magnitude ratio ranged from 0.99999985 to 1.00000001, and the largest phase residual from 180 degrees was approximately 8.9e-6 degrees.
+
+The measured complex pressure magnitudes at the front-side observation points were approximately 21.286, 19.965, 16.200, 10.518 and 3.641 Pa at 0°, 20°, 40°, 60° and 80° respectively. These are outputs of this one model execution, not validated response targets or a converged polar.
+
+The small symmetry residual is strong evidence that the tested mesh/source sign mapping and solver path preserve the expected reflection antisymmetry for this idealised fixture. It is not evidence of absolute acoustic accuracy: no analytical finite-baffle reference, mesh refinement, solver-tolerance study or physical measurement was performed. No numerical acceptance threshold has been adopted.
