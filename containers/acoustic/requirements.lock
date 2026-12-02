@@ -1,0 +1,14 @@
+# Initial direct-dependency pins for the CPU-first environment.
+#
+# These pins deliberately constrain the packages selected by the project.
+# This is not yet a hash-complete transitive lock: pip resolves transitive
+# dependencies at image-build time. The exact resolved environment is captured
+# in /opt/acoustic-environment.txt inside each published image, and the
+# immutable image digest is the execution reference for subsequent runs.
+electroacPy==2025.7.1
+bempp-cl==0.4.2
+numpy==1.26.4
+scipy==1.15.3
+numba==0.61.2
+meshio==5.3.5
+gmsh==4.15.2
