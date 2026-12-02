@@ -378,10 +378,10 @@ def main() -> None:
             diagnostic["iteration_count"],
             diagnostic["final_callback_residual"],
         ))
-    print("Angle | |p(front)| Pa | |p(rear)| Pa | anti-symmetry residual")
+    print("Freq (Hz) | Angle | |p(front)| Pa | |p(rear)| Pa | anti-symmetry residual")
     for row in rows:
         print(
-            f"{row['angle_deg_from_positive_z']:5.1f} | "
+            f"{row['frequency_hz']:8.2f} | {row['angle_deg_from_positive_z']:5.1f} | "
             f"{abs(complex(row['front_pressure_real_pa'], row['front_pressure_imag_pa'])):13.6e} | "
             f"{abs(complex(row['rear_pressure_real_pa'], row['rear_pressure_imag_pa'])):13.6e} | "
             f"{row['front_rear_antisymmetry_relative_residual']:22.6e}"
