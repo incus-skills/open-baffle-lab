@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import importlib
 import importlib.metadata
 import json
 import platform
@@ -133,7 +134,35 @@ def main() -> None:
             "coefficient_max": complex_pair(complex(np.max(coefficients))),
         })
 
-    study.solve(solver="gmres")
+    # ElectroAcouPy's solve() wrapper discards the GMRES info return value.
+    # Temporarily wrap the installed module reference to retain convergence
+    # status and the callback residual sequence for each source solve.
+    bem_module = importlib.import_module("electroacPy.acousticSim.bem")
+    original_gmres = bem_module.gmres
+    gmres_diagnostics = []
+
+    def tracked_gmres(*gmres_args, **gmres_kwargs):
+        gmres_kwargs["return_residuals"] = True
+        solution, info, residuals = original_gmres(*gmres_args, **gmres_kwargs)
+        residual_values = np.asarray(residuals, dtype=float).reshape(-1)
+        gmres_diagnostics.append({
+            "info": int(info),
+            "iteration_count": int(len(residual_values)),
+            "final_callback_residual": (
+                float(residual_values[-1]) if len(residual_values) else None
+            ),
+            "callback_residual_interpretation": (
+                "Bempp IterationCounter value from the SciPy GMRES callback; "
+                "not independently normalised"
+            ),
+        })
+        return solution, info
+
+    bem_module.gmres = tracked_gmres
+    try:
+        study.solve(solver="gmres")
+    finally:
+        bem_module.gmres = original_gmres
     require(study.isComputed is True, "BEM solve did not mark the study computed")
 
     pressure_total, pressure_by_source = study.getMicPressure(
@@ -271,6 +300,7 @@ def main() -> None:
             "domain": "exterior",
             "method": "gmres",
             "tolerance": float(args.tolerance),
+            "gmres_source_solve_diagnostics": gmres_diagnostics,
             "frequency_hz": float(args.frequency),
             "sound_speed_m_s": C0,
             "density_kg_m3": RHO0,
@@ -300,6 +330,13 @@ def main() -> None:
     print(f"ElectroAcouPy {electroacpy_version}; Bempp {bempp_version}")
     print(f"Mesh: {mesh_grid.elements.shape[1]} triangles")
     print(f"Frequency: {args.frequency:.3f} Hz; GMRES tolerance: {args.tolerance:g}")
+    for index, diagnostic in enumerate(gmres_diagnostics):
+        print("  source {}: GMRES info={}, iterations={}, final callback residual={}".format(
+            index,
+            diagnostic["info"],
+            diagnostic["iteration_count"],
+            diagnostic["final_callback_residual"],
+        ))
     print("Angle | |p(front)| Pa | |p(rear)| Pa | anti-symmetry residual")
     for row in rows:
         print(
@@ -311,6 +348,14 @@ def main() -> None:
     print(f"Maximum relative source summation error: {max_relative_summation_error:.3e}")
     print("Pressure solve and finite-output checks completed; symmetry remains diagnostic.")
     print(f"Results written to {args.output_dir}")
+    require(
+        len(gmres_diagnostics) == 2,
+        f"Expected two GMRES source solves, captured {len(gmres_diagnostics)}",
+    )
+    require(
+        all(item["info"] == 0 for item in gmres_diagnostics),
+        f"At least one GMRES source solve did not report convergence: {gmres_diagnostics}",
+    )
 
 
 if __name__ == "__main__":
