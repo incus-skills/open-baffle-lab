@@ -1,0 +1,71 @@
+# OB-1 geometry and normal audit
+
+This is the first executable geometry fixture for the finite rectangular
+open-baffle case described in
+[`docs/design/solver-validation-case.md`](../../docs/design/solver-validation-case.md).
+
+## Scope
+
+The script generates a Gmsh MSH 2.2 surface mesh and checks that the front and
+rear area-equivalent diaphragm faces have opposite oriented normals for one
+global +Z diaphragm-motion vector. It preserves separate physical groups for:
+
+| Physical group | ID | Meaning in this fixture |
+|---|---:|---|
+| `front_baffle` | 1 | Stationary front baffle face |
+| `rear_baffle` | 2 | Stationary rear baffle face |
+| `diaphragm_front` | 3 | Front area-equivalent piston face |
+| `diaphragm_rear` | 4 | Rear area-equivalent piston face |
+| `perimeter` | 5 | Finite outer baffle perimeter |
+| `aperture_wall_fixture` | 6 | Cylindrical closure of the aperture in this mesh/API fixture |
+
+The reference projection is 20 × 38 in (508 × 965.2 mm), with the source centre
+254 mm from the bottom and on the horizontal centreline. The piston radius is
+derived from (S_d=856\,\mathrm{cm}^2):
+(r=\sqrt{S_d/\pi}\), approximately 165 mm. This is an area-equivalent flat
+piston surrogate, not the actual cone contour or frame opening.
+
+## Deliberate limitations
+
+- The default 18 mm plate thickness is a trial geometry/API parameter only. It
+  is not a construction recommendation or a selected design dimension.
+- The aperture-wall group closes the cut-out for this initial mesh fixture. It
+  is not claimed to represent the real diaphragm surround, cone edge, or an
+  acoustically correct annular gap.
+- The two diaphragm faces are kept separate so their mesh normals can be
+  inspected. This stage does not yet establish a physically complete moving
+  piston rim or the correct acoustic treatment of the diaphragm/baffle junction.
+- No BEM solve is run. There are no pressure, polar, edge-diffraction or
+  convergence results in this stage.
+
+These limitations are intentional: first expose and audit the geometry groups
+and source-sign convention before interpreting a computed field.
+
+## Run
+
+Inside the repository acoustic container:
+
+```sh
+python validation/open-baffle-geometry/run.py \
+  --output-dir artifacts/open-baffle-geometry
+```
+
+Optional fixture parameters:
+
+- `--thickness`: plate thickness in metres (default 0.018).
+- `--mesh-size`: target surface mesh size in metres (default 0.025).
+
+The run writes:
+
+- `ob-1-reference-fixture.msh`: Gmsh MSH 2.2 ASCII mesh.
+- `normal-audit.json`: geometry inputs, physical-group counts, mean normals,
+  per-triangle projection bounds, and the audit outcome.
+
+For a global motion vector (\mathbf{v}=(0,0,1)), the expected normal
+projections are positive on the front diaphragm and negative on the rear
+diaphragm. The script checks these signs from the generated triangle winding;
+it does not infer them from the intended CAD orientation.
+
+A passing result establishes only the mesh orientation and physical-group
+audit for this fixture. It does not establish BEM boundary-condition correctness
+or open-baffle acoustic validity.
