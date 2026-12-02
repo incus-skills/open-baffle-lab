@@ -171,10 +171,17 @@ def audit_normals(mesh_data: dict) -> dict:
         if len(selected) == 0:
             raise RuntimeError(f"Physical group {name} ({tag}) has no triangles")
         mean = np.mean(selected, axis=0)
-        mean /= np.linalg.norm(mean)
+        mean_length = float(np.linalg.norm(mean))
+        # A whole group can contain differently oriented faces (the outer
+        # perimeter) or a rotationally symmetric curved surface (the aperture
+        # wall). Their vector-average normal can cancel, so do not normalise a
+        # near-zero vector into meaningless values or emit NaN in the JSON.
+        mean_oriented_normal = (
+            (mean / mean_length).tolist() if mean_length > 1e-12 else None
+        )
         audit[name] = {
             "triangle_count": int(len(selected)),
-            "mean_oriented_normal": mean.tolist(),
+            "mean_oriented_normal": mean_oriented_normal,
             "mean_global_motion_projection": float(np.mean(selected @ GLOBAL_MOTION)),
             "minimum_global_motion_projection": float(np.min(selected @ GLOBAL_MOTION)),
             "maximum_global_motion_projection": float(np.max(selected @ GLOBAL_MOTION)),
