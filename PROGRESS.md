@@ -465,3 +465,25 @@ Run the PR workflow and inspect the image build and unchanged smoke test. Treat 
 ### Resume from
 
 Proceed to OB-1 in [the bounded solver-validation case](docs/design/solver-validation-case.md): establish a finite rectangular baffle and two-sided diaphragm mesh with separately identifiable physical surface groups; audit face normals and the global-velocity-to-normal-sign mapping before interpreting any acoustic result. Any trial thickness or geometric clearance is a mesh/API fixture only, not a design selection. Keep the free-field, rigid-baffle, single-source scope and retain complex pressure and mesh-refinement evidence. Do not add Alpha-15A electromechanics, crossover, room/floor, slot loading or the full three-way system at this stage.
+
+
+## 2026-12-02 — OB-1 geometry fixture implemented
+
+### Work undertaken
+
+- Added `validation/open-baffle-geometry/run.py` to generate a finite rectangular reference-baffle mesh with an area-equivalent diaphragm surrogate.
+- Added separate physical groups for the front/rear baffle faces, front/rear diaphragm faces, outer perimeter and cylindrical aperture-wall closure.
+- Added a triangle-winding audit for one global +Z diaphragm-motion vector; the expected front/rear normal projections are positive/negative.
+- Added a CI workflow in the preceding continuity update; this change supplies the script and README paths that workflow invokes.
+- Documented the fixture and its interpretation boundary in the solver-validation case and project state.
+
+### Boundaries and verification status
+
+- The 18 mm plate thickness and 25 mm target mesh size are exposed fixture defaults, not construction or convergence decisions.
+- The cylindrical aperture-wall group closes the initial geometry fixture; it is not a validated model of the physical cone edge, surround or diaphragm/baffle junction.
+- No BEM solve, pressure field, polar response, finite-edge diffraction result or mesh-convergence result is claimed.
+- The geometry generator has not yet been executed in this environment; the hosted geometry workflow is the first execution gate.
+
+### Resume from
+
+Run the OB-1 geometry workflow. Inspect the MSH 2.2 artifact, physical-group triangle counts and front/rear normal projections. If the geometry API or orientation audit fails, correct the fixture before introducing any acoustic solve. If it passes, assess whether the aperture-wall closure is adequate for the intended exterior-boundary representation before assigning BEM boundary velocities.
