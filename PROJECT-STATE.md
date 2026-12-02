@@ -222,3 +222,8 @@ The critical OB-1 questions remain whether the BEM representation produces the c
 The broader items under **Active work** remain candidate investigative directions, not prerequisites for this bounded case. Driver integration, slot loading, room interaction and the complete three-way system remain later pressure-driven investigations.
 
 The BEM mesh interchange requirement remains MSH v2 ASCII or MED; the intended mesh export is MSH 2.2 with physical surface groups retained.
+
+The OB-1 geometry/topology gate has now passed on the generated MSH 2.2 artifact. Independent inspection found 4,368 triangles and 6,552 unique edges, with every edge incident to exactly two triangles and no inconsistent shared-edge orientation. The five physical groups contain the expected triangle counts; the internal aperture wall is absent. The geometry remains an idealised area-equivalent flush piston, not a physical Alpha-15A cone/surround junction.
+
+PR #15 merged this topology correction as `868de13c4e103237d19ac7b1cfa1bd34fd44350b`. The next active gate is the controlled ElectroAcouPy import/source-space audit in `validation/open-baffle-bem-import/`. It checks physical-group identity, imported normals, the two diaphragm source spaces and the wrapper's direction projections without solving for pressure. No acoustic solve or OB-1 acoustic result has yet been produced.
+
