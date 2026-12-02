@@ -280,6 +280,8 @@ def main() -> None:
     args = parser.parse_args()
     if args.thickness <= 0 or args.mesh_size <= 0 or args.height <= 0:
         parser.error("thickness, height and mesh-size must be positive")
+    if args.height <= DIAPHRAGM_Y_M + DIAPHRAGM_RADIUS_M:
+        parser.error("height must contain the complete area-equivalent diaphragm aperture")
 
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
