@@ -14,13 +14,23 @@ on:
       - ".github/workflows/acoustic-environment.yml"
       - "docs/simulation-environment.md"
   workflow_dispatch:
+    inputs:
+      publish_dockerhub:
+        description: "Mirror this main-branch image to Docker Hub"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  packages: write
 
 concurrency:
   group: acoustic-environment-${{ github.ref }}
   cancel-in-progress: true
+
+env:
+  GHCR_IMAGE: ghcr.io/incus-skills/open-baffle-acoustic
 
 jobs:
   build-and-check:
@@ -32,8 +42,7 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
 
-      - name: Build acoustic image (pull request)
-        if: github.event_name == 'pull_request'
+      - name: Build acoustic image
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
         with:
           context: .
@@ -41,17 +50,7 @@ jobs:
           tags: open-baffle-acoustic:ci
           load: true
           cache-from: type=gha,scope=acoustic-main
-
-      - name: Build acoustic image (trusted repository event)
-        if: github.event_name != 'pull_request'
-        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
-        with:
-          context: .
-          file: containers/acoustic/Dockerfile
-          tags: open-baffle-acoustic:ci
-          load: true
-          cache-from: type=gha,scope=acoustic-main
-          cache-to: type=gha,scope=acoustic-main,mode=max
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,scope=acoustic-main,mode=max' || '' }}
 
       - name: Check imports and mesh generation
         run: |
@@ -80,15 +79,31 @@ jobs:
           if-no-files-found: error
           retention-days: 90
 
-      - name: Log in to Docker Hub
+      - name: Log in to GHCR
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish canonical GHCR image
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          docker tag open-baffle-acoustic:ci "$GHCR_IMAGE:$GITHUB_SHA"
+          docker tag open-baffle-acoustic:ci "$GHCR_IMAGE:latest"
+          docker push "$GHCR_IMAGE:$GITHUB_SHA"
+          docker push "$GHCR_IMAGE:latest"
+
+      - name: Log in to Docker Hub for an intentional mirror
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_dockerhub
         uses: docker/login-action@9780b0c442fbb1117ed29e0efdff1e18412f7567 # v3.3.0
         with:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Publish versioned image
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+      - name: Publish intentional Docker Hub mirror
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish_dockerhub
         env:
           DOCKERHUB_USERNAME: ${{ secrets.DOCKERHUB_USERNAME }}
         run: |
