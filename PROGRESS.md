@@ -510,3 +510,42 @@ Run the OB-1 geometry workflow. Inspect the MSH 2.2 artifact, physical-group tri
 - This is an idealised flush, area-equivalent piston in a rigid finite plate. It does not model a surround, cone rim, clearance gap, leakage, or the physical transition between the Alpha-15A cone and baffle.
 - The 18 mm thickness remains a mesh/API fixture parameter, not a design decision.
 - The new CI run must establish whether Gmsh's duplicate-node removal and physical-group export produce the intended closed, oriented mesh. Only after that gate should the mesh be imported by ElectroacouPy and used for a controlled two-sided BEM source test.
+
+
+## 2026-12-02 — OB-1 closed-mesh gate passed; BEM import audit prepared
+
+### Work undertaken
+
+- Confirmed PR #15 merged as `868de13c4e103237d19ac7b1cfa1bd34fd44350b`.
+- Confirmed workflow run [#15](https://github.com/incus-skills/open-baffle-lab/actions/runs/46813010459) completed successfully, including image build, geometry generation, topology/normal audit and artifact upload.
+- Downloaded and independently inspected the generated MSH 2.2 artifact and its JSON audit.
+- Independently parsed the MSH elements and confirmed 4,368 triangles, 6,552 unique edges, exactly two incident triangles per edge, no same-direction shared-edge use, no unreferenced nodes, and only physical groups 1–5.
+- Confirmed physical-group counts: front baffle 1,596; rear baffle 1,596; front diaphragm 348; rear diaphragm 348; perimeter 480. The imported artifact excludes the internal aperture wall.
+- Added `validation/open-baffle-bem-import/run.py`, its README and a dedicated CI workflow. The test imports the mesh through Bempp, constructs ElectroAcouPy's lower-level BEM wrapper using the two diaphragm groups, and inspects imported normal projections, physical-group identity and source-space membership. It deliberately does not call the acoustic solver.
+
+### Evidence boundary
+
+- The geometry/topology gate is passed for this generated fixture.
+- The BEM import/source-space test passed in hosted workflow [#20](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814389450) on the final PR head. The retained artifact confirms the pinned package versions, all five imported physical groups, the two diaphragm source spaces and opposite direction-correction signs. No BEM solve was performed.
+- A passing test will establish import and source-space construction for the pinned environment, not pressure, dipole phase, edge diffraction, acoustic accuracy or mesh convergence.
+- The 18 mm thickness and 25 mm target mesh size remain fixture values, not design or convergence selections.
+- The idealised flush-piston geometry still omits the actual cone contour, surround, rim, clearance gap and leakage.
+
+### Resume from
+
+Run the new OB-1 BEM import workflow. Inspect its JSON artifact and confirm that the pinned ElectroAcouPy/Bempp import preserves all five groups, that the two source spaces contain only groups 3 and 4, and that their direction-correction coefficients have opposite signs for the same global +Z motion. If it passes, review the exact source convention and decide whether the next bounded step should be a pressure solve with a deliberately simple dipole sanity comparison. Do not infer acoustic validity from successful object construction.
+
+
+### Observed import/source-space result
+
+- Pinned runtime: `electroacPy==2025.7.1`, `bempp-cl==0.4.2`.
+- Imported MSH 2.2 mesh: 4,368 triangles; group counts 1,596 / 1,596 / 348 / 348 / 480 for physical groups 1–5.
+- Imported front/rear diaphragm normal projections against global +Z: exactly +1 / −1.
+- ElectroAcouPy constructed source spaces with 348 elements each, exclusively from groups 3 and 4. Direction-correction coefficients were +1 / −1.
+- The full mesh remained the pressure-boundary grid (4,368 elements; 2,186 P1 degrees of freedom). Stationary groups 1, 2 and 5 were not selected as radiating sources.
+- The wrapper's additional leading minus sign produced internal GridFunction coefficients −1 / +1. This package-internal algebraic sign is not treated by itself as a physical acoustic phase result.
+- The run did not call `solve()` or `getMicPressure()`; no pressure or acoustic response was generated.
+
+### Resume from
+
+PR #16 is open for review. After it is reviewed and merged, the next bounded investigation can exercise a deliberately simple pressure solve and inspect the front/rear complex field and phase relationship before attempting to interpret a dipole polar. Keep that solve separate from any Alpha-15A electromechanical model or design optimisation.

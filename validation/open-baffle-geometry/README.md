@@ -76,3 +76,7 @@ mesh, physical-group preservation and the front/rear normal-sign convention
 for this idealised fixture. It does not establish BEM boundary-condition
 correctness, physical fidelity of the piston/baffle junction, or open-baffle
 acoustic validity.
+
+## Next validation stage
+
+After the geometry and normal audit, the repository workflow imports this mesh into the pinned ElectroAcouPy/Bempp environment and checks physical-group preservation and the two diaphragm source spaces. See [the OB-1 BEM import audit](../open-baffle-bem-import/README.md). That stage inspects source-space construction only; it does not run an acoustic solve.

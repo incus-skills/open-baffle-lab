@@ -1,6 +1,6 @@
 # Bounded open-baffle solver validation case
 
-_Status: proposed validation case; not yet simulated, 2026-12-02_
+_Status: PS-1 characterised; OB-1 geometry/topology and BEM import/source-space gates passed; no OB-1 pressure solve yet, 2026-12-02_
 
 ## Question
 
@@ -130,6 +130,28 @@ pressure = study.getMicPressure(microphone_positions)
 ```
 
 This snippet records the inspected constructor contract; it has not yet been executed. Do not yet use the Alpha-15A T/S model to derive voltage-to-velocity response. That is a later coupling question and requires source data for the actual drivers or an explicitly selected manufacturer-data projection.
+
+### ElectroAcouPy import and source-space construction audit
+
+The next bounded stage is implemented in [validation/open-baffle-bem-import](../../validation/open-baffle-bem-import/README.md). It imports the generated MSH 2.2 fixture through Bempp and instantiates the pinned ElectroAcouPy lower-level `bem` wrapper with only physical groups 3 and 4 as radiating elements. Both receive the same global +Z direction and a prescribed 1 m/s complex velocity at one diagnostic frequency.
+
+The audit checks that all five physical groups and their triangle counts survive import, the imported front/rear normals retain opposite projections, each source space contains only its intended diaphragm group, and the wrapper's direction-correction arrays match the imported triangle-normal projections. The full mesh remains the pressure-boundary grid; the stationary baffle and perimeter groups are not selected as radiating sources and receive no non-zero prescribed source velocity in this setup.
+
+ElectroAcouPy applies an additional leading minus sign when constructing its internal Bempp velocity GridFunction. The audit records those algebraic coefficients separately from the direction-correction projections; it does not infer physical phase from that implementation detail alone.
+
+The workflow deliberately stops after construction and inspection. It does not call `solve()` or `getMicPressure()`. A passing import/source-space audit would establish package/API compatibility and the source-space mapping for this fixture, not a dipole pressure field, phase coherence, edge diffraction or acoustic validity. The subsequent pressure solve remains a separate gate.
+
+#### Observed BEM import/source-space result
+
+The hosted OB-1 workflow passed on the current PR head in [run #20](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814389450). The retained artifact records `electroacPy==2025.7.1` and `bempp-cl==0.4.2`.
+
+Bempp and ElectroAcouPy both imported the 4,368-triangle MSH 2.2 boundary with all five physical groups and their expected counts intact: 1,596 front-baffle, 1,596 rear-baffle, 348 front-diaphragm, 348 rear-diaphragm and 480 perimeter triangles. Imported front/rear diaphragm normal projections against global +Z remained exactly +1 and −1.
+
+The ElectroAcouPy wrapper constructed two source spaces of 348 elements each, exclusively from physical groups 3 and 4. With the same global +Z direction supplied to both, its direction-correction coefficients were +1 on the front and −1 on the rear. The complete 4,368-element mesh remained the pressure-boundary grid (2,186 P1 pressure-space degrees of freedom); stationary groups 1, 2 and 5 were not selected as radiating source spaces.
+
+The wrapper's internal velocity GridFunction coefficients were −1 on the front and +1 on the rear because the implementation applies an additional leading minus sign to the direction-corrected input. This is recorded as a package-internal algebraic convention, not interpreted in isolation as a measured or solved acoustic phase relationship.
+
+This run passed import and source-space construction only. Neither `solve()` nor `getMicPressure()` was called. No pressure field, front/rear acoustic phase, dipole polar, edge diffraction, mesh convergence or OB-1 acoustic validation is established. The next pressure solve remains a separate gate.
 
 ### Boundary and environment conditions
 

@@ -39,3 +39,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added an executable finite-baffle mesh/API fixture with distinct front/rear diaphragm and stationary baffle physical groups and finite outer perimeter.
 - Excluded the internal cylindrical piston/baffle interface from the exported exterior acoustic boundary; welded coincident diaphragm/baffle seam nodes.
 - Added closed two-manifold edge-incidence and orientation checks before the generated-mesh normal-sign audit for common global diaphragm motion. The fixture remains an idealised geometry/API case, not an acoustic validation or a selected construction geometry.
+
+
+## 2026-12-02 — OB-1 BEM import fixture
+
+- Added a controlled ElectroAcouPy/Bempp import and source-space audit for the closed OB-1 MSH 2.2 fixture. It checks physical-group preservation, imported normal orientation, diaphragm source-space membership and direction-projection coefficients without executing a BEM solve.
+- Extended the existing OB-1 CI workflow to run the import audit and retain its JSON artifact. This is an API/source-convention gate only; it does not claim pressure-field or acoustic validation.

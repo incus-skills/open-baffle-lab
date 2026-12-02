@@ -222,3 +222,13 @@ The critical OB-1 questions remain whether the BEM representation produces the c
 The broader items under **Active work** remain candidate investigative directions, not prerequisites for this bounded case. Driver integration, slot loading, room interaction and the complete three-way system remain later pressure-driven investigations.
 
 The BEM mesh interchange requirement remains MSH v2 ASCII or MED; the intended mesh export is MSH 2.2 with physical surface groups retained.
+
+The OB-1 geometry/topology gate has now passed on the generated MSH 2.2 artifact. Independent inspection found 4,368 triangles and 6,552 unique edges, with every edge incident to exactly two triangles and no inconsistent shared-edge orientation. The five physical groups contain the expected triangle counts; the internal aperture wall is absent. The geometry remains an idealised area-equivalent flush piston, not a physical Alpha-15A cone/surround junction.
+
+PR #15 merged this topology correction as `868de13c4e103237d19ac7b1cfa1bd34fd44350b`. The next active gate is the controlled ElectroAcouPy import/source-space audit in `validation/open-baffle-bem-import/`. It checks physical-group identity, imported normals, the two diaphragm source spaces and the wrapper's direction projections without solving for pressure. No acoustic solve or OB-1 acoustic result has yet been produced.
+
+
+
+The OB-1 ElectroAcouPy/Bempp import and source-space gate has now passed on the current PR head in [workflow run #20](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814389450). The pinned runtime reported `electroacPy==2025.7.1` and `bempp-cl==0.4.2`. All five physical groups and their expected triangle counts survived import; the front/rear diaphragm normal projections remained +1/−1 for global +Z. The lower-level wrapper constructed exactly two 348-element source spaces for groups 3 and 4, with direction-correction coefficients +1/−1. The full 4,368-element mesh remained the pressure-boundary grid; stationary baffle/perimeter groups 1, 2 and 5 were not selected as radiators. The wrapper's internal GridFunction coefficients were −1/+1 after its additional leading minus sign.
+
+This confirms mesh import and source-space construction for the pinned package and this fixture. No `solve()` or `getMicPressure()` call was made; no pressure, dipole phase, polar response, edge diffraction, convergence or acoustic-validation result is claimed. PR #16 contains the implementation and is open for review. The next bounded step, after review/merge, is a controlled pressure solve with explicit interpretation of the package's source-sign convention.
