@@ -24,3 +24,5 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added an environment smoke test covering package imports and Gmsh MSH 2.2 mesh generation/readback through meshio; this is not a BEM calibration or open-baffle validation.
 - Added a GitHub Actions workflow that builds and tests the image on relevant pull requests, uses BuildKit layer caching, retains the resolved package manifest, and publishes commit-tagged and `latest` Docker Hub images from pushes to `main`.
 - Documented the distinction between direct dependency pins and the still-pending hash-complete transitive lock; each built image records its resolved package set and should be referenced by immutable digest for subsequent simulation runs.
+
+- Revised the registry arrangement: GHCR is now the canonical registry, published from `main` using the workflow's `GITHUB_TOKEN`; Docker Hub is an optional manually triggered mirror for a concrete distribution need.
