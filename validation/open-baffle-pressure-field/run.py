@@ -258,7 +258,7 @@ def main() -> None:
     mesh_grid = study.grid_init
     result = {
         "case": "OB-1 two-sided finite-baffle pressure-field symmetry diagnostic",
-        "status": "BEM solve executed; finite complex pressure and source summation checked; symmetry diagnostics reported without a pass threshold",
+        "status": "BEM solve executed; GMRES status and callback residuals captured; finite complex pressure and source summation checked; symmetry diagnostics reported without a pass threshold",
         "convention": {
             "time_dependence": "exp(+j omega t)",
             "outgoing_wave": "exp(-j k r)",
