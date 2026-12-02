@@ -162,3 +162,22 @@ path. It does not establish that pairing is generally required.
 ## Second paired-resolution comparison
 
 Issue [#26](https://github.com/incus-skills/open-baffle-lab/issues/26) tracks a second paired fixture at a 20 mm target mesh size. It is compared with the existing independent-face 20 mm fixture, not with the 25 mm paired fixture. The comparison holds the nominal geometry, prescribed source, medium, 200 Hz frequency, solver settings and observation points fixed. Exact correspondence, closed topology, orientation, BEM source-space import and both GMRES convergence statuses remain prerequisites. Actual element counts are recorded rather than assumed equal. This is a second-resolution sensitivity observation only; neither mesh is an accuracy reference and no numerical threshold or general preference for paired triangulation is implied.
+
+
+### Observed paired-fixture result at 20 mm (workflow #55)
+
+The second same-target-size comparison completed in [workflow #55](https://github.com/incus-skills/open-baffle-lab/actions/runs/46899882462), with the paired fixture compared against the independent-face 20 mm pressure result.
+
+The paired diaphragm correspondence audit found exact front/rear coordinate correspondence:
+
+| Measure | Front | Rear | Correspondence |
+|---|---:|---:|---:|
+| Triangles | 520 | 520 | 520 / 520 |
+| Unique vertices | 287 | 287 | 287 / 287 |
+| Unique edges | 806 | 806 | 806 / 806 |
+
+The paired exterior mesh contains 6,584 triangles and 9,876 unique edges. It has no open, non-manifold or inconsistently oriented shared edges. The independent-face baseline contains 6,586 triangles and 9,879 unique edges; it also passes the topology audit. Its diaphragm groups contain 520 front and 522 rear triangles, whereas the paired fixture contains 520 on each face. Both meshes preserve the five physical groups. BEM import produced 520 source-space elements per paired diaphragm face, with the expected +1/-1 normal projections for global +Z motion.
+
+Both source solves for both meshes returned GMRES info=0 in 23 iterations at tolerance 1e-5. The callback residuals were approximately 6.60e-6 to 6.67e-6; these are Bempp IterationCounter values and are not independently normalised. Source-summation discrepancy was zero. Maximum mirrored antisymmetry residual was 8.15e-8 for the independent mesh and 2.10e-8 for the paired mesh.
+
+The maximum sampled complex-field difference was 0.000744 Pa absolute and 3.7643e-5 relative (approximately 0.003764%). This is smaller than the 25 mm comparison's approximately 0.0285% relative difference. The two observations do not establish a resolution trend: the meshes differ in actual element counts and triangulations, and the finite set of samples is not an accuracy reference. They do not show that paired triangulation is more accurate, necessary or generally preferable. No numerical threshold or design choice is adopted.
