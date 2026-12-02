@@ -861,21 +861,48 @@ Artifact: workflow #55, artifact ID 15615916342 (`ob-1-mesh-sensitivity-538b4792
 
 The bounded paired-versus-independent comparison at 25 mm and 20 mm is complete. Return to the wider OB-1 validation sequence; do not treat paired triangulation as a selected general requirement. The next investigation should be chosen from the remaining validation uncertainties rather than extending this comparison solely to accumulate resolutions.
 
-## 2026-12-02 — OB-1 frequency-response implementation prepared
 
-### Scope prepared
+## 2026-12-02 — OB-1 calibration observables and observation domain
 
-- Added an explicit comma-separated frequency-list input to the OB-1 pressure runner while retaining the existing single-frequency default.
-- Generalised pressure extraction and output records to retain complex front/rear pressure at every supplied frequency and observation angle.
-- Retained the original local-normalised antisymmetry residual and added a global-reference-scale residual for integrity monitoring near pressure nulls.
-- Parameterised baffle height in the geometry generator and recorded the selected value in the geometry audit, holding the diaphragm centre fixed.
-- Added a geometry-comparison utility using the global maximum reference front pressure as its normaliser. It checks matched frequency/observation/source/medium/solver conditions and records actual mesh element counts.
-- Added a separate CI smoke workflow for the reference height and candidate 868.68 mm height at 200 and 250 Hz.
+### Analytical correction
 
-### Evidence boundary
+Inspection of the existing pressure-field runner confirmed that it executes one frequency per run (default 200 Hz), at a 1 m radius, with five x-z-plane observation pairs at 0°, 20°, 40°, 60° and 80°. The rear point for each pair is reflected through the plate thickness mid-plane. The driver centre is (254, 254) mm: horizontally centred on the 508 mm plate, but vertically offset on the 965.2 mm plate. The runner has no frequency sweep, sampling grid or peak detector.
 
-This is an implementation candidate pending hosted CI. No frequency sweep has yet completed, no geometry-effect result is available, and no mesh-resolution or solver-tolerance envelope has been established for the candidate geometry. The smoke frequencies do not constitute the proposed 50–500 Hz calibration sweep. The 3:1 criterion remains proposed.
+The reflection symmetry of the current plate/source/free-field configuration makes front/rear antisymmetry an integrity relationship, not a useful discriminator for in-plane geometry changes that preserve the symmetry. The primary working discriminator is therefore absolute complex front-side pressure over frequency and angle. Rear pressure and the antisymmetry residual remain as integrity observations. The simple c/(2D) estimate is retained only as a characteristic frequency scale; it does not establish a unique on-axis pressure peak or a predictable 10% peak shift.
+
+### Documentation added
+
+- Added [OB-1 calibration observables](docs/design/ob-1-calibration-observables.md), distinguishing the geometry discriminator, derived readouts, symmetry integrity monitor, conditional peak-frequency readout and proposed complex-pressure norm.
+- Added [OB-1 observation domain](docs/design/ob-1-observation-domain.md), recording the exact existing mirrored-point construction and separating it from a proposed 50–500 Hz, 1/12-octave frequency-domain calibration grid.
+- The proposed global-reference normalisation avoids division by local pressure near nulls; full frequency/angle difference fields remain necessary because a global maximum norm can under-emphasise local structure.
+- The 3:1 discrimination factor remains proposed. Numerical variation must be established independently for both reference and perturbed geometries.
+
+### Follow-on investigation
+
+Opened [issue #29](https://github.com/incus-skills/open-baffle-lab/issues/29) for the frequency-sweep implementation and a candidate 10% baffle-height reduction from 965.2 mm to 868.68 mm, holding the remaining physical inputs fixed. This is a controlled investigative probe, not a design selection. No solver, mesh generator, geometry fixture or numerical acceptance threshold was changed in this documentation stage.
 
 ### Resume from
 
-Inspect the existing single-frequency workflow for compatibility and run the new two-frequency reference/height-perturbation smoke workflow. Correct any API, output-shape, convergence or comparison defects before interpreting the field difference.
+Review the documentation PR. The next implementation stage is issue #29: add a reproducible frequency sweep, parameterise the single height perturbation, and establish numerical variation separately for each geometry before evaluating geometry discrimination. Do not assume a stable f_peak exists; determine whether the computed response supports that readout.
+
+## 2026-12-02 — OB-1 frequency-response smoke result
+
+### Executed scope
+
+The hosted smoke workflow completed successfully for the reference 965.2 mm baffle and the candidate 868.68 mm baffle at 200 and 250 Hz. Both geometries used a 508 mm width, fixed diaphragm centre (254, 254) mm, 856 cm² area-equivalent piston, 18 mm trial thickness, 25 mm target mesh size, prescribed global +Z velocity of 1 m/s, the same free-field medium, 1 m observation radius and five angles (0°, 20°, 40°, 60°, 80°).
+
+### Observed field difference
+
+- Reference mesh: 4,368 triangles; reduced-height mesh: 3,980 triangles. Both were generated by the geometry runner, which requires closed two-manifold topology and consistent orientation.
+- All BEM source spaces imported successfully. All eight source/frequency GMRES solves (four per geometry) returned info=0, with 23–24 iterations.
+- Maximum global-reference-normalised complex front-pressure difference across the ten sampled frequency/angle pairs: 0.0427125 (4.271%), at 250 Hz on-axis; maximum absolute complex difference 1.48188 Pa.
+- At 200 Hz the maximum normalised difference was 1.756%; at 250 Hz it was 4.271%. The maximum difference decreased with angle at both sampled frequencies. Magnitude-difference sign changed between the two frequencies; phase differences were approximately 1.60–2.16°.
+- Maximum global-scale antisymmetry residuals were 2.24e-8 (reference) and 2.97e-8 (reduced height). Source-summation discrepancy was zero.
+
+### Interpretation boundary
+
+This establishes that the multi-frequency execution and geometry-comparison path runs and that the two tested geometries produce different sampled complex pressure fields under matched nominal conditions. It does not establish a frequency response, a stable peak, a geometry effect independent of mesh presentation, numerical uncertainty, the proposed 3:1 criterion, or absolute acoustic accuracy. The actual element counts and triangulations differ, and numerical variation has not yet been assessed separately for either geometry. The 50–500 Hz band and 1/12-octave grid remain proposed.
+
+### Resume from
+
+Extend the smoke to the declared candidate frequency domain, inspect whether the response contains an identifiable peak, and then establish solver-tolerance and mesh-resolution variation independently for both geometries before interpreting geometry discrimination.
