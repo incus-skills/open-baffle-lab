@@ -7,11 +7,14 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     MPLBACKEND=Agg
 
-# Gmsh is installed from its official Linux no-X package index below. Keep
-# this native runtime minimal; do not add GUI/X11 libraries to support Gmsh.
+# Gmsh uses its official Linux no-X package. ElectroacouPy's package
+# initialisation imports tkinter unconditionally, so retain the minimal Tk
+# runtime and its apt-managed shared-library dependencies. No display server,
+# OpenGL stack or FLTK runtime is installed.
 RUN apt-get update \
     && apt-get install --no-install-recommends -y \
        libgomp1 \
+       libtk8.6 \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /opt/acoustic
