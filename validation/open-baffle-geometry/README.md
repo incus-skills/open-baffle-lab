@@ -33,23 +33,23 @@ command-line parameter.
 ## Geometry and physical groups
 
 The baffle and diaphragm are constructed as adjacent OCC volumes and
-fragmented into a conformal assembly. The shared interface is internal and
-excluded from the exterior boundary. There is no invented annular air gap.
+fragmented into a conformal assembly. The shared cylindrical diaphragm/baffle
+interface is internal and excluded from the exterior boundary. The diaphragm
+therefore contributes two exposed planar faces, not a separate exposed rim.
+There is no invented annular air gap.
 
 | Physical group | ID | Boundary |
 |---|---:|---|
 | diaphragm_front | 1 | Front circular piston face |
 | diaphragm_rear | 2 | Rear circular piston face |
-| diaphragm_rim | 3 | Cylindrical piston edge |
 | baffle_front | 4 | Front annular baffle face |
 | baffle_rear | 5 | Rear annular baffle face |
 | baffle_perimeter | 6 | Finite outer baffle edges |
 
 The complete exterior boundary is present in the imported mesh. The
 diaphragm front and rear groups are the intended prescribed-velocity source
-groups for a later BEM run. The stationary baffle and piston rim remain in
-the boundary mesh but are not assigned non-zero source velocity by this
-geometry audit.
+groups for a later BEM run. The stationary baffle remains in the boundary mesh but is not assigned
+non-zero source velocity by this geometry audit.
 
 ## Normal and source-direction audit
 
