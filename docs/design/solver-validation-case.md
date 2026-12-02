@@ -93,6 +93,30 @@ A dimensional sanity check is possible before CAD: the reference baffle is 508 Ã
 
 The baffle must be represented as a finite-thickness rigid body if the chosen BEM formulation requires a closed exterior boundary. Thickness remains a model parameter, not a design decision. Do not invent a material or construction thickness: use a clearly labelled trial value only if needed to test the mesh/API, and retain it as a sensitivity variable. The model should make the front face, rear face, perimeter edges and diaphragm surfaces separately identifiable.
 
+### OB-1 geometry implementation â€” normal audit pending
+
+The initial geometry runner is implemented in
+[`validation/open-baffle-geometry`](../../validation/open-baffle-geometry/README.md).
+It constructs the baffle and area-equivalent piston as adjacent OCC volumes,
+fragments them into a conformal assembly, and exports the complete exterior
+boundary as MSH 2.2. The exposed physical groups are the front and rear
+diaphragm faces, front and rear annular baffle faces, and outer baffle
+perimeter. The zero-gap cylindrical diaphragm/baffle interface is internal;
+it is not represented as an exposed acoustic surface, and no artificial
+annular clearance is introduced.
+
+The runner audits triangle winding from the exported mesh and projects one
+global +z motion vector onto the diaphragm face normals. The intended signs
+are positive on the front and negative on the rear. This is a geometric
+precondition check only; no BEM solve or acoustic dipole result is included.
+
+The first hosted geometry attempt exposed an incorrect assumption in the
+initial group list: the flush diaphragm rim is not an exterior surface. That
+group was removed rather than adding an artificial gap. The corrected audit
+is being rerun. Until it passes, the geometry and normal convention remain
+provisional; even a passing mesh audit will not establish the BEM field
+solution or dipole response.
+
 ### Source boundary condition
 
 The physical boundary condition for this isolated acoustic case is a prescribed harmonic diaphragm velocity, with a stated reference amplitude (for example, 1 m/s) and retained complex phase. This describes the validation target, not an assertion that ElectroacouPy's high-level API exposes a direct setter. If the high-level workflow requires LEM-derived velocity, use a clearly identified synthetic source or a documented measured-acceleration input path; keep that source-generation step separately inspectable.
