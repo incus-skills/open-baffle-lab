@@ -123,7 +123,7 @@ study = bem(
     [velocity.copy(), velocity.copy()],
     frequency,
     domain="exterior",
-    direction=[[1, 0, 0], [1, 0, 0]],
+    direction=[[0, 0, 1], [0, 0, 1]],
 )
 study.solve()
 pressure = study.getMicPressure(microphone_positions)
