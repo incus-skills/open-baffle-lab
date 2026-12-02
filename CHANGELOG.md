@@ -24,10 +24,8 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added an environment smoke test covering package imports and Gmsh MSH 2.2 mesh generation/readback through meshio; this is not a BEM calibration or open-baffle validation.
 - Added a GitHub Actions workflow that builds and tests the image on relevant pull requests, uses BuildKit layer caching, retains the resolved package manifest, and publishes commit-tagged and `latest` Docker Hub images from pushes to `main`.
 - Documented the distinction between direct dependency pins and the still-pending hash-complete transitive lock; each built image records its resolved package set and should be referenced by immutable digest for subsequent simulation runs.
-
 - Revised the registry arrangement: GHCR is now the canonical registry, published from `main` using the workflow's `GITHUB_TOKEN`; Docker Hub is an optional manually triggered mirror for a concrete distribution need.
-- Added Debian's `libtk8.6` runtime to the acoustic image after the hosted smoke test exposed Gmsh's missing Tcl/Tk shared library dependency (`libtk8.6.so`).
-
-- Replaced the graphics-enabled PyPI Gmsh wheel and accumulated X11/Tk runtime packages with the pinned Linux no-X wheel from Gmsh's official development package index. The selected no-X index currently supplies a Gmsh 5.0.0 development snapshot; hosted smoke-test verification remains pending.
-
-- Corrected the headless Gmsh snapshot pin after the first hosted build showed that the previously selected 25 November snapshot was no longer present in the no-X index; updated to the 2 December snapshot listed by the build's index query.
+- Replaced the graphics-enabled PyPI Gmsh wheel with the pinned Linux no-X wheel from Gmsh's official development package index. The selected no-X index currently supplies a Gmsh 5.0.0 development snapshot.
+- Corrected the no-X Gmsh pin after the first hosted build showed that the previously selected 25 November snapshot was no longer listed; updated to the 2 December snapshot.
+- The next hosted smoke test showed that Gmsh's no-X package was loading, but importing ElectroacouPy failed because its top-level initialisation imports `tkinter` and the image lacked `libtk8.6.so`. This is an ElectroacouPy import-time dependency, not a Gmsh dependency.
+- Restored Debian's minimal `libtk8.6` runtime package to satisfy that import path and its apt-managed shared-library dependencies. The Gmsh no-X wheel remains in use; no display server, OpenGL stack or FLTK runtime is intentionally added.
