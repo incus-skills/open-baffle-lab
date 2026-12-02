@@ -1,0 +1,75 @@
+name: OB-1 ElectroAcouPy import and source-convention audit
+
+on:
+  pull_request:
+    paths:
+      - "validation/open-baffle-bem-import/**"
+      - "validation/open-baffle-geometry/**"
+      - "containers/acoustic/**"
+  push:
+    branches: [main]
+    paths:
+      - "validation/open-baffle-bem-import/**"
+      - "validation/open-baffle-geometry/**"
+      - "containers/acoustic/**"
+      - ".github/workflows/open-baffle-bem-import.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: open-baffle-bem-import-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bem-import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Build acoustic image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: containers/acoustic/Dockerfile
+          tags: open-baffle-acoustic:ob-1-bem-import
+          load: true
+          cache-from: type=gha,scope=acoustic-main
+      - name: Generate geometry fixture
+        run: |
+          mkdir -p artifacts/open-baffle-geometry
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-bem-import \
+            python validation/open-baffle-geometry/run.py \
+              --output-dir artifacts/open-baffle-geometry
+      - name: Import mesh and audit BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-bem-import \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+              --output-dir artifacts/open-baffle-bem-import
+      - name: Upload geometry and BEM import audit
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ob-1-bem-import-${{ github.sha }}
+          path: |
+            validation/open-baffle-geometry/run.py
+            validation/open-baffle-bem-import/
+            artifacts/open-baffle-geometry/
+            artifacts/open-baffle-bem-import/
+          if-no-files-found: error
+          retention-days: 90
