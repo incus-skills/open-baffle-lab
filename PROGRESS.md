@@ -526,7 +526,7 @@ Run the OB-1 geometry workflow. Inspect the MSH 2.2 artifact, physical-group tri
 ### Evidence boundary
 
 - The geometry/topology gate is passed for this generated fixture.
-- The BEM import/source-space test is implemented but has not yet run in hosted CI.
+- The BEM import/source-space test passed in hosted workflow [#20](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814389450) on the final PR head. The retained artifact confirms the pinned package versions, all five imported physical groups, the two diaphragm source spaces and opposite direction-correction signs. No BEM solve was performed.
 - A passing test will establish import and source-space construction for the pinned environment, not pressure, dipole phase, edge diffraction, acoustic accuracy or mesh convergence.
 - The 18 mm thickness and 25 mm target mesh size remain fixture values, not design or convergence selections.
 - The idealised flush-piston geometry still omits the actual cone contour, surround, rim, clearance gap and leakage.
@@ -534,3 +534,18 @@ Run the OB-1 geometry workflow. Inspect the MSH 2.2 artifact, physical-group tri
 ### Resume from
 
 Run the new OB-1 BEM import workflow. Inspect its JSON artifact and confirm that the pinned ElectroAcouPy/Bempp import preserves all five groups, that the two source spaces contain only groups 3 and 4, and that their direction-correction coefficients have opposite signs for the same global +Z motion. If it passes, review the exact source convention and decide whether the next bounded step should be a pressure solve with a deliberately simple dipole sanity comparison. Do not infer acoustic validity from successful object construction.
+
+
+### Observed import/source-space result
+
+- Pinned runtime: `electroacPy==2025.7.1`, `bempp-cl==0.4.2`.
+- Imported MSH 2.2 mesh: 4,368 triangles; group counts 1,596 / 1,596 / 348 / 348 / 480 for physical groups 1–5.
+- Imported front/rear diaphragm normal projections against global +Z: exactly +1 / −1.
+- ElectroAcouPy constructed source spaces with 348 elements each, exclusively from groups 3 and 4. Direction-correction coefficients were +1 / −1.
+- The full mesh remained the pressure-boundary grid (4,368 elements; 2,186 P1 degrees of freedom). Stationary groups 1, 2 and 5 were not selected as radiating sources.
+- The wrapper's additional leading minus sign produced internal GridFunction coefficients −1 / +1. This package-internal algebraic sign is not treated by itself as a physical acoustic phase result.
+- The run did not call `solve()` or `getMicPressure()`; no pressure or acoustic response was generated.
+
+### Resume from
+
+PR #16 is open for review. After it is reviewed and merged, the next bounded investigation can exercise a deliberately simple pressure solve and inspect the front/rear complex field and phase relationship before attempting to interpret a dipole polar. Keep that solve separate from any Alpha-15A electromechanical model or design optimisation.
