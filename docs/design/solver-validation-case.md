@@ -21,6 +21,24 @@ A bounded sequence isolates those questions:
 
 The first analytical case should be a pulsating sphere with prescribed radial velocity, or another analytically tractable closed radiator. Compare complex pressure (magnitude and phase) at field points against its analytical outgoing-wave solution. Source inspection has now identified a direct velocity-input path in ElectroacouPy's lower-level BEM class. Its constructor accepts a velocity array for each radiating physical surface group, in addition to the mesh, frequency array and domain. The high-level workflow associates BEM surfaces with LEM driver/enclosure objects, but the lower-level class can be used for a controlled acoustic calibration without making the Alpha-15A LEM part of the test. This is a source-code finding, not yet an executed validation.
 
+## Case PS-1 — pulsating-sphere analytical calibration
+
+The first executable case is implemented in [validation/pulsating-sphere](../../validation/pulsating-sphere/README.md). It uses a closed sphere with prescribed uniform outward radial velocity, avoiding any dependency on the loudspeaker drivers or baffle geometry.
+
+For sphere radius \\(a\\), outward radial velocity \\(U\\), observation radius \\(r\\), angular frequency \\(\\omega\\), and \\(k=\\omega/c\\), the reference pressure is
+
+\\[
+p(r,\\omega)=\\frac{j\\omega\\rho U a^2}{r(1+jka)}\\exp[-jk(r-a)].
+\\]
+
+The convention is \\(e^{+j\\omega t}\\) time dependence and \\(e^{-jkr}\\) outgoing waves, matching the sign convention used by the inspected ElectroacouPy BEM implementation. The implementation evaluates complex pressure, not SPL alone.
+
+The initial runner generates a Gmsh MSH 2.2 sphere, assigns its surface to physical group 1, prescribes 1 m/s outward normal velocity, solves at 200, 400, 800 and 1200 Hz, and samples three orthogonal points at equal radius. It records the complex BEM and analytical pressures, relative complex error and spherical-symmetry spread.
+
+The default radius is 50 mm, observation radius 150 mm, and target mesh size approximately one sixth of the radius. These are calibration parameters, not loudspeaker dimensions. The workflow currently treats successful execution and finite complex output as an execution gate only. No numerical acceptance threshold is pre-adopted. Mesh refinement and inspection of magnitude, phase and symmetry are required before this calibration can be accepted.
+
+This closed-radiator case does not validate the open-baffle two-sided source convention, finite-edge diffraction or the complete loudspeaker model. Those remain separate questions.
+
 ## Case OB-1 — finite rectangular open-baffle dipole
 
 ### Geometry projection
