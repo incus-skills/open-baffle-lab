@@ -42,7 +42,7 @@ jobs:
           cache-from: type=gha,scope=acoustic-main
           cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,scope=acoustic-main,mode=max' || '' }}
 
-      - name: Run pulsating-sphere calibration
+      - name: Run pulsating-sphere mesh refinement series
         run: |
           mkdir -p artifacts/pulsating-sphere
           docker run --rm \
@@ -52,7 +52,11 @@ jobs:
             --env HOME=/tmp \
             --env NUMBA_CACHE_DIR=/tmp/numba-cache \
             open-baffle-acoustic:calibration \
-            python validation/pulsating-sphere/run.py
+            sh -eu -c '
+              python validation/pulsating-sphere/run.py --mesh-size 0.0125 --output-dir artifacts/pulsating-sphere/coarse
+              python validation/pulsating-sphere/run.py --mesh-size 0.008333333333333333 --output-dir artifacts/pulsating-sphere/medium
+              python validation/pulsating-sphere/run.py --mesh-size 0.00625 --output-dir artifacts/pulsating-sphere/fine
+            '
 
       - name: Upload calibration inputs and results
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
