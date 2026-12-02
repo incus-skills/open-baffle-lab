@@ -62,6 +62,19 @@ jobs:
             python validation/open-baffle-bem-import/run.py \
               --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
               --output-dir artifacts/open-baffle-bem-import
+      - name: Run OB-1 pressure-field symmetry diagnostic
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/open-baffle-geometry/normal-audit.json \
+              --output-dir artifacts/open-baffle-pressure-field
       - name: Upload geometry inputs and BEM import audit
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
