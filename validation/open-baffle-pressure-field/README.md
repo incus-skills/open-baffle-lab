@@ -197,3 +197,14 @@ The original local-normalised antisymmetry residual is retained for continuity. 
 `compare_geometries.py` compares two runs with matched frequency and observation grids, source, medium, mesh target size and solver method. It reports the complex front-side pressure difference using the global maximum reference front pressure as its normaliser, plus per-frequency and per-angle summaries. It does not estimate numerical uncertainty or apply the proposed 3:1 criterion.
 
 The multi-frequency and geometry-comparison path is first smoke-tested at 200 and 250 Hz for the reference fixture and the candidate reduced-height fixture in [issue #29](https://github.com/incus-skills/open-baffle-lab/issues/29). This smoke test is not the proposed full 50–500 Hz calibration sweep.
+
+
+## Frequency-domain solver-tolerance sensitivity
+
+The earlier `compare_tolerances.py` is retained for the original one-frequency observation. For the multi-frequency case, `compare_frequency_tolerances.py` compares the complete complex field at each matched frequency and angle.
+
+The hosted workflow `.github/workflows/ob1-frequency-tolerance-sensitivity.yml` generates each geometry once, then runs the 41-frequency 50–500 Hz sweep at requested GMRES tolerances `1e-5` and `1e-6` against that exact same mesh. It repeats this independently for the reference-height and reduced-height fixtures. The mesh SHA-256, triangle count, physical groups, geometry, source, medium, frequency list and observation coordinates are checked before comparison. All source solves in both runs must report GMRES `info == 0`.
+
+The primary tolerance-sensitivity quantity is the absolute complex difference in total front-side pressure, normalised by the baseline run's global maximum front pressure across all frequencies and angles. This matches the normalisation used by `compare_geometries.py`, so numerical variation and geometry variation can be compared on the same scale. Per-frequency and per-angle maxima are retained, as are every frequency/angle complex difference and supporting differences for rear pressure and the individual face contributions. The global maximum does not replace inspection of those structured fields.
+
+This is requested-solver-tolerance sensitivity on each fixed mesh. It does not estimate mesh discretisation error, establish an error bound, validate absolute pressure accuracy or set an acceptance threshold. The same exercise must be interpreted separately for each geometry; it does not justify transferring one geometry's numerical variation envelope to the other.
