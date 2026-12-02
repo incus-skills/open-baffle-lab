@@ -1,0 +1,167 @@
+name: OB-1 frequency-domain geometry probe
+
+on:
+  pull_request:
+    paths:
+      - "validation/open-baffle-geometry/**"
+      - "validation/open-baffle-pressure-field/**"
+      - "containers/acoustic/**"
+      - ".github/workflows/ob1-frequency-domain-probe.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ob1-frequency-domain-probe-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Build acoustic image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: containers/acoustic/Dockerfile
+          tags: open-baffle-acoustic:ob-1-frequency-domain
+          load: true
+          cache-from: type=gha,scope=acoustic-main
+
+      - name: Generate initial 1/12-octave frequency grid
+        id: frequency-grid
+        shell: bash
+        run: |
+          FREQUENCIES="$(python - <<'PY'
+          import math
+          values = [50.0 * 2.0 ** (n / 12.0) for n in range(40)]
+          values = [value for value in values if value < 500.0]
+          values.append(500.0)
+          print(",".join(f"{value:.9g}" for value in values))
+          PY
+          )"
+          echo "frequencies=$FREQUENCIES" >> "$GITHUB_OUTPUT"
+          echo "Frequency samples: $(awk -F, '{print NF}' <<< "$FREQUENCIES")"
+          echo "$FREQUENCIES"
+
+      - name: Generate reference geometry
+        run: |
+          mkdir -p artifacts/ob1-frequency-reference
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-geometry/run.py \
+              --mesh-size 0.025 \
+              --output-dir artifacts/ob1-frequency-reference/geometry
+
+      - name: Generate 10-percent reduced-height geometry
+        run: |
+          mkdir -p artifacts/ob1-frequency-height-perturbed
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-geometry/run.py \
+              --height 0.86868 \
+              --mesh-size 0.025 \
+              --output-dir artifacts/ob1-frequency-height-perturbed/geometry
+
+      - name: Import and audit reference BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --output-dir artifacts/ob1-frequency-reference/import
+
+      - name: Import and audit perturbed BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh artifacts/ob1-frequency-height-perturbed/geometry/ob-1-reference-fixture.msh \
+              --output-dir artifacts/ob1-frequency-height-perturbed/import
+
+      - name: Run reference frequency-domain pressure sweep
+        env:
+          FREQUENCIES: ${{ steps.frequency-grid.outputs.frequencies }}
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies "$FREQUENCIES" \
+              --output-dir artifacts/ob1-frequency-reference/pressure
+
+      - name: Run perturbed frequency-domain pressure sweep
+        env:
+          FREQUENCIES: ${{ steps.frequency-grid.outputs.frequencies }}
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh artifacts/ob1-frequency-height-perturbed/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-height-perturbed/geometry/normal-audit.json \
+              --frequencies "$FREQUENCIES" \
+              --output-dir artifacts/ob1-frequency-height-perturbed/pressure
+
+      - name: Compare reference and reduced-height complex fields
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency-domain \
+            python validation/open-baffle-pressure-field/compare_geometries.py \
+              --reference-dir artifacts/ob1-frequency-reference/pressure \
+              --comparison-dir artifacts/ob1-frequency-height-perturbed/pressure \
+              --output artifacts/ob1-frequency-height-perturbed/pressure/geometry-comparison.json
+
+      - name: Upload OB-1 frequency-domain probe artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ob-1-frequency-domain-probe-${{ github.sha }}
+          path: |
+            validation/open-baffle-geometry/run.py
+            validation/open-baffle-pressure-field/run.py
+            validation/open-baffle-pressure-field/compare_geometries.py
+            artifacts/ob1-frequency-reference/
+            artifacts/ob1-frequency-height-perturbed/
+          if-no-files-found: error
+          retention-days: 90
