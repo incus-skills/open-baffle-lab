@@ -122,3 +122,20 @@ A third fixture at a 16 mm target size is added as a further sensitivity observa
 The workflow audits and imports the third mesh, executes the same pressure solve, and compares it independently with both the 25 mm baseline and the adjacent 20 mm mesh. The adjacent comparison makes the change over the 25-to-20 mm interval distinguishable from the 20-to-16 mm interval; the baseline comparison retains a common reference across the sequence.
 
 The purpose is to observe whether the sampled complex-field changes reduce, remain similar or increase over a third discretisation. No expected convergence rate or pass threshold is prescribed. Three meshes may support a more informative empirical trend, but do not by themselves prove an asymptotic regime, bound discretisation error, validate the finite-edge formulation or establish absolute acoustic accuracy. Preserve the front/rear diaphragm triangulation-count differences as a discretisation caveat.
+
+
+## Three-resolution mesh-sensitivity result — workflow #43
+
+The third-resolution run completed in [workflow #43](https://github.com/incus-skills/open-baffle-lab/actions/runs/46848945622), with all geometry, import, pressure, GMRES and comparison stages successful. The archived comparison utility was independently rerun against the retained artifacts and reproduced all three comparison summaries exactly.
+
+| Fixture target | Triangles | Diaphragm front / rear triangles | Maximum relative complex-field difference to adjacent coarser mesh |
+|---|---:|---:|---:|
+| 25 mm | 4,368 | 348 / 348 | — |
+| 20 mm | 6,586 | 520 / 522 | 0.162278% |
+| 16 mm | 9,972 | 801 / 801 | 0.139239% |
+
+The 25→16 mm baseline comparison gives a maximum relative complex-field difference of 0.299438% and maximum absolute difference of 0.063862 Pa. The adjacent 20→16 mm comparison gives 0.139239% and 0.029726 Pa. The adjacent relative difference is approximately 14.2% lower than the 25→20 mm interval. All six source solves across the three mesh runs reported GMRES `info == 0`; the 16 mm run required 22 iterations per source, with Bempp callback residuals approximately 9.668e-6 and 9.667e-6. The callback residuals are not independently normalised. Source-summation discrepancy was zero in all runs.
+
+All three exported meshes were closed two-manifolds with consistent shared-edge orientation. Their diaphragm normals retained the expected +1 / −1 global-motion projections. The 16 mm face groups have equal triangle counts, but an independent coordinate-based correspondence audit found that only 1 of 801 front triangles matches a rear triangle under the reflected planar-coordinate comparison. Its front/rear vertex sets also differ substantially. The 25 mm faces likewise have 348 triangles each but only 1 matching triangle; the 20 mm faces have 520 / 522 triangles and no matching triangles. Equal counts are therefore not evidence of paired triangulation.
+
+These observations support a modest reduction in the sampled complex-field change across the adjacent refinement intervals. They do not establish an asymptotic convergence rate, discretisation-error bound, absolute acoustic accuracy or finite-edge model validity. The three meshes use independently generated, non-corresponding front/rear triangulations; that is a remaining discretisation variable rather than a controlled paired-mesh comparison. No numerical acceptance threshold is adopted.

@@ -698,3 +698,35 @@ The third resolution is intended to reveal whether the observed sampled-field ch
 ### Resume from
 
 Run the hosted workflow and inspect the third geometry audit, BEM import, both source-solve GMRES statuses, complex pressure outputs and the two mesh comparisons. Compare the adjacent 25-to-20 and 20-to-16 changes without imposing a threshold or presuming a convergence rate. Retain all front/rear mesh correspondence caveats. Do not expand to driver electromechanics, room/floor, slot loading or crossover until the result has been interpreted.
+
+
+## 2026-12-02 — OB-1 three-resolution mesh-sensitivity result observed
+
+### Execution and reproducibility
+
+PR #21, “Add a third OB-1 mesh-resolution sensitivity observation”, was merged as `8e3c9a799401f43c4a3e8c206fdd87961583534f`. Hosted workflow [#43](https://github.com/incus-skills/open-baffle-lab/actions/runs/46848945622) completed successfully. The geometry, BEM import, pressure solve, GMRES diagnostics, three pairwise mesh comparisons and artifact upload all passed. The three archived comparisons were independently rerun with the retained `compare_meshes.py`; their summary values reproduced exactly.
+
+### Observations
+
+- Meshes: 25 mm = 4,368 triangles; 20 mm = 6,586; 16 mm = 9,972. All three are closed two-manifolds with no open, non-manifold or inconsistently oriented shared edges.
+- Diaphragm group counts: 25 mm = 348 / 348; 20 mm = 520 / 522; 16 mm = 801 / 801 (front / rear). Front/rear normal projections remain +1 / −1.
+- All six source solves returned GMRES `info == 0`. The 16 mm solves each took 22 iterations; callback residuals were 9.668e-6 and 9.667e-6 as emitted by Bempp's iteration counter, not independently normalised. Source-summation discrepancy was zero.
+- Maximum relative complex-field difference: 25→20 mm = 0.162278%; 20→16 mm = 0.139239%; 25→16 mm = 0.299438%. Maximum absolute differences were 0.034141 Pa, 0.029726 Pa and 0.063862 Pa respectively.
+- The adjacent relative difference decreases by approximately 14.2%. This is a modest observed reduction, not a fitted or asserted convergence rate.
+
+### Front/rear triangulation correspondence observation
+
+An independent coordinate-based audit of the retained MSH 2.2 meshes compared front and rear diaphragm triangles by canonical XY coordinates, ignoring node IDs and triangle winding. Results:
+- 25 mm: 348 triangles per face; 1 matching triangle; 43 of 196 unique vertices matched.
+- 20 mm: 520 / 522 triangles; 0 matching triangles; 52 of 287 front vertices and 52 of 288 rear vertices matched.
+- 16 mm: 801 triangles per face; 1 matching triangle; 66 of 434 unique vertices matched.
+
+Thus equal triangle counts at 25 mm and 16 mm do not mean the face triangulations are paired. A new reproducible correspondence audit is being added to the hosted workflow so this remains visible in future runs. The audit is diagnostic only; it does not impose paired triangulation as a requirement.
+
+### Interpretation boundary
+
+The three-resolution results support weak sensitivity of these sampled complex fields to the tested mesh changes, with a modestly smaller adjacent interval difference. They do not establish asymptotic convergence, an error bound, absolute acoustic accuracy or finite-edge model validity. Independently generated, non-corresponding front/rear face triangulations remain a discretisation variable. No numerical pass threshold is adopted.
+
+### Resume from
+
+Review the new front/rear correspondence audit in CI for all three meshes. Then consider a bounded paired-triangulation perturbation: keep the physical geometry, mesh density, source, medium, frequency, solver and observation points fixed as far as practicable, and compare against the existing independent-face triangulation. First determine whether a controlled paired mesh can be generated without changing the intended boundary geometry. Do not presume paired triangulation is necessary or more accurate, and do not move into driver electromechanics, room/floor, slot loading or crossover yet.

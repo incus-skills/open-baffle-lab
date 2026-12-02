@@ -52,6 +52,18 @@ jobs:
             open-baffle-acoustic:ob-1 \
             python validation/open-baffle-geometry/run.py \
               --output-dir artifacts/open-baffle-geometry
+      - name: Audit front/rear diaphragm correspondence — artifacts/open-baffle-geometry/ob-1-reference-fixture.msh
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
+              --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+              --output artifacts/open-baffle-geometry/front-rear-correspondence.json
       - name: Import mesh and audit BEM source spaces
         run: |
           docker run --rm \
@@ -117,6 +129,18 @@ jobs:
             python validation/open-baffle-geometry/run.py \
               --mesh-size 0.020 \
               --output-dir artifacts/open-baffle-geometry-fine
+      - name: Audit front/rear diaphragm correspondence — artifacts/open-baffle-geometry-fine/ob-1-reference-fixture.msh
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
+              --mesh artifacts/open-baffle-geometry-fine/ob-1-reference-fixture.msh \
+              --output artifacts/open-baffle-geometry-fine/front-rear-correspondence.json
       - name: Import finer mesh and audit BEM source spaces
         run: |
           docker run --rm \
@@ -170,6 +194,18 @@ jobs:
             python validation/open-baffle-geometry/run.py \
               --mesh-size 0.016 \
               --output-dir artifacts/open-baffle-geometry-very-fine
+      - name: Audit front/rear diaphragm correspondence — artifacts/open-baffle-geometry-very-fine/ob-1-reference-fixture.msh
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1 \
+            python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
+              --mesh artifacts/open-baffle-geometry-very-fine/ob-1-reference-fixture.msh \
+              --output artifacts/open-baffle-geometry-very-fine/front-rear-correspondence.json
       - name: Import third-resolution mesh and audit BEM source spaces
         run: |
           docker run --rm \
@@ -232,6 +268,7 @@ jobs:
           name: ob-1-mesh-sensitivity-${{ github.sha }}
           path: |
             validation/open-baffle-geometry/run.py
+            validation/open-baffle-geometry/audit_front_rear_correspondence.py
             validation/open-baffle-geometry/README.md
             validation/open-baffle-bem-import/
             validation/open-baffle-pressure-field/

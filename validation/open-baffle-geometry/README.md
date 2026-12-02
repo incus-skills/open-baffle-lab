@@ -80,3 +80,18 @@ acoustic validity.
 ## Next validation stage
 
 After the geometry and normal audit, the repository workflow imports this mesh into the pinned ElectroAcouPy/Bempp environment and checks physical-group preservation and the two diaphragm source spaces. See [the OB-1 BEM import audit](../open-baffle-bem-import/README.md). That stage inspects source-space construction only; it does not run an acoustic solve.
+
+
+## Front/rear diaphragm mesh correspondence
+
+The normal and topology audits do not establish that the front and rear diaphragm faces use corresponding triangles. The separate `audit_front_rear_correspondence.py` utility compares the two physical groups by canonical XY coordinates, ignoring node IDs, face separation in Z and triangle winding. It reports matched and unmatched vertices, edges and triangles. The default coordinate quantisation tolerance is 1e-9 m.
+
+Run it against a generated fixture:
+
+```sh
+python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
+  --mesh artifacts/open-baffle-geometry/ob-1-reference-fixture.msh \
+  --output artifacts/open-baffle-geometry/front-rear-correspondence.json
+```
+
+This is a diagnostic, not a requirement that the two faces be paired. Equal front/rear triangle counts do not imply equal vertex sets or triangle connectivity. The output deliberately reports correspondence without failing when the meshes differ; whether paired triangulation is useful or necessary remains an open modelling question.
