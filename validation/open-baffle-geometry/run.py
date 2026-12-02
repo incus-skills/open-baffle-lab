@@ -30,10 +30,16 @@ def generate_mesh(mesh_path, width, height, thickness, driver_x, driver_y, pisto
             [(3, plate)], [(3, piston)], removeObject=True, removeTool=True
         )
         gmsh.model.occ.synchronize()
-        plate_volumes = [tag for dim, tag in output_map[0] if dim == 3]
-        piston_volumes = [tag for dim, tag in output_map[1] if dim == 3]
+        piston_volumes = sorted({tag for dim, tag in output_map[1] if dim == 3})
+        object_volumes = sorted({tag for dim, tag in output_map[0] if dim == 3})
+        # The object map can include both the remaining plate volume and the
+        # intersection volume shared with the tool. Identify the plate remainder
+        # by excluding the tool's mapped volume(s).
+        plate_volumes = [tag for tag in object_volumes if tag not in piston_volumes]
         if len(plate_volumes) != 1 or len(piston_volumes) != 1:
-            raise RuntimeError(f"Unexpected fragmented volumes: {plate_volumes=} {piston_volumes=}")
+            raise RuntimeError(
+                f"Unexpected fragmented volumes: {plate_volumes=} {piston_volumes=}"
+            )
         plate_volume, piston_volume = plate_volumes[0], piston_volumes[0]
         surface_tags = {name: [] for name in GROUPS}
         tolerance = max(thickness * 1e-6, 1e-9)
