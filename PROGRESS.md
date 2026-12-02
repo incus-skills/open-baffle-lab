@@ -838,3 +838,8 @@ The workflow has been prepared but has not yet established that the paired 20 mm
 ### Resume from
 
 Run the hosted workflow. Inspect the paired 20 mm correspondence and topology reports, physical-group counts, BEM source-space audit, both GMRES source-solve statuses and the same-resolution complex-field comparison. If an upstream gate fails, retain the diagnostic artifact and do not interpret the field comparison. Compare with the 25 mm paired-versus-independent observation only after the 20 mm result is complete; do not infer an asymptotic trend from two triangulation comparisons.
+
+
+### Workflow sequencing correction — 2026-12-02
+
+The first PR #27 workflow attempt reached the paired 20 mm comparison before the independent-face 20 mm pressure result had been generated. The comparison therefore failed with a missing `artifacts/open-baffle-pressure-field-fine/pressure-field-results.json`. This was an ordering defect: the baseline-producing stage already existed later in the workflow. The paired 20 mm generation/audit/import/solve/compare block has been moved to immediately after the independent 20 mm pressure solve. No baseline substitution or solver change was made. The corrected workflow must run before the comparison can be interpreted.
