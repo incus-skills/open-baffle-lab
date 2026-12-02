@@ -775,3 +775,44 @@ source-solve statuses, and the same-resolution complex-field comparison. If
 the copied-surface construction cannot satisfy the geometric and boundary
 checks, record the obstacle and stop before treating any pressure difference
 as evidence about triangulation correspondence.
+
+
+## 2026-12-02 — OB-1 paired diaphragm triangulation result
+
+PR #24 merged as `e233018e82ba68fbcbfb61c1be9bc1ee5fadde4a`. Workflow #48
+passed the full geometry, correspondence, topology, BEM-import, pressure,
+GMRES and comparison sequence.
+
+The copied-surface fixture produced exact front/rear diaphragm coordinate
+correspondence: 348 triangles, 196 unique vertices and 543 unique edges
+on each face. The full 4,368-triangle exterior mesh was closed and
+consistently oriented, with no open or non-manifold edges. All five physical
+groups were preserved in BEM import; the two source spaces each contained
+348 elements and retained the expected opposite direction projections.
+
+The independent-face and paired fixtures used the same nominal 25 mm target
+size, 4,368 total triangles, geometry, 18 mm fixture thickness, prescribed
+global +Z velocity of 1 m/s, 200 Hz, medium, GMRES tolerance 1e-5 and
+observation points. Both source solves in both runs returned GMRES info=0
+in 23 iterations. Callback residuals were Bempp IterationCounter values,
+not independently normalised.
+
+Maximum sampled complex-field difference: 0.005621 Pa. Maximum relative
+complex-field difference: 0.00028464 (~0.0285%). Source-summation discrepancy
+was zero. Maximum mirrored antisymmetry residual was 2.14e-7 for the
+independent mesh and 1.56e-8 for the paired mesh.
+
+The copied-surface construction is feasible for this fixture, and the
+sampled field is weakly sensitive to this specific triangulation change.
+The result does not establish which mesh is more accurate, a discretisation
+error bound, asymptotic convergence, or a general need for paired faces.
+No numerical acceptance threshold or design choice is adopted.
+
+### Resume from
+
+Consider whether a second paired resolution would materially improve the
+investigation by testing the interaction between mesh refinement and
+front/rear correspondence. Preserve the independent-face series as the
+existing baseline; do not assume pairing is superior. If no useful next
+comparison is identified, close issue #23 with this bounded feasibility and
+field-sensitivity result and return to the wider OB-1 validation sequence.
