@@ -27,3 +27,8 @@ These workflows retain their full matrices and artifact outputs. They are not ro
 The full-investigation workflows use `workflow_dispatch` only. Removing feature-branch `push` triggers avoids running the same matrix once for a branch push and again for its pull request. Removing their `pull_request` triggers keeps routine review cost bounded. The full workflows remain available for deliberate runs on a selected branch.
 
 This tiering does not claim that the smoke test validates the full frequency response, mesh sensitivity, mesh-construction sensitivity, or every comparator. Those remain the purpose of the manually dispatched investigations. A change affecting a full-study comparator or interpretation should receive the corresponding targeted full run when that evidence is needed for review.
+
+
+## Adoption status
+
+This execution arrangement is implemented on `main` by PR #38 (merged 2026-12-03). It is an operational CI-cost policy, not a claim that smoke validation substitutes for full investigative evidence.
