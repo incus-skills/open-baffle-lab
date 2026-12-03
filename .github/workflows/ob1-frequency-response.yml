@@ -104,6 +104,21 @@ jobs:
               --frequencies 200,250 \
               --output-dir artifacts/ob1-frequency-reference/pressure
 
+      - name: Extract OB-1 radiation impedance and compare LEM projections
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies 200,250 \
+              --output-dir artifacts/ob1-radiation-impedance
+
       - name: Run perturbed two-frequency pressure smoke test
         run: |
           docker run --rm \
