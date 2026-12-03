@@ -1,0 +1,168 @@
+# Alpha-15A driver-source model — evidence and first formulation
+
+_Last reviewed: 2026-12-03_
+
+## Purpose and boundary
+
+This note establishes a traceable first source-model basis for the Eminence Alpha-15A in the initial continuous-baffle investigation. It separates:
+
+1. the driver's electrical/electromechanical behaviour;
+2. the acoustic boundary source supplied to a radiation model; and
+3. the baffle, loading and observation environment.
+
+The completed OB-1 runs used an area-equivalent flush circular piston with prescribed global velocity. They validate aspects of the tested numerical geometry/source workflow, not the physical Alpha-15A, its voltage-to-velocity response, or its cone/surround radiation. This note does not select baffle dimensions, driver placement, a slot topology, a crossover or amplifier operating point.
+
+## Source inventory and provenance
+
+### Manufacturer parameter projection
+
+The Alpha-15A datasheet values reproduced by the current Loudspeaker Database record and the repository parameter note are:
+
+| Parameter | Value | Unit | Provenance/status |
+|---|---:|---|---|
+| (f_s) | 41 | Hz | Eminence published T/S specification |
+| (R_e) | 5.88 | ohm | Eminence published T/S specification |
+| (L_e) | 0.84 | mH | Eminence published T/S specification; specified at 1 kHz in the repository transcription |
+| (Q_{ms}) | 7.23 | — | Eminence published T/S specification |
+| (Q_{es}) | 1.53 | — | Eminence published T/S specification |
+| (Q_{ts}) | 1.26 | — | Eminence published T/S specification |
+| (V_{as}) | 260 | L | Eminence published T/S specification |
+| (C_{ms}) | 0.25 | mm/N | Eminence published T/S specification |
+| (B\ell) | 7.70 | T m | Eminence published T/S specification |
+| (M_{ms}) | 59 | g | Eminence published T/S specification; stated as diaphragm mass including air load |
+| (S_d) | 856.3 | cm² | Eminence published T/S specification |
+| (X_{max}) | 3.80 | mm | Eminence published one-way maximum linear excursion |
+| (X_{lim}) | 8.4 | mm | Eminence published maximum mechanical limit |
+| (V_d) | 325 | cm³ | Eminence published peak displacement volume |
+
+The cited datasheet footnote defines its 97 dB sensitivity as average output across the usable frequency range at 1 W/1 m into nominal impedance, and describes its measurement baffle/chamber conditions. It is not a single-frequency, free-field point sensitivity. The same datasheet reports a usable range of 46 Hz–3.5 kHz and 200 W / 400 W power ratings; those ratings are not substitutes for frequency-dependent excursion and thermal limits.
+
+Sources:
+- [Eminence Alpha-15A datasheet PDF copy](https://audiosila.com/published/publicdata/AUDIOSILAUDIOSILA/attachments/SC/images/eminence/pdf/American%20Series/alpha-15a-specifications.pdf) — the document itself identifies Eminence Speaker LLC; the accessible copy is hosted by a third party, not the manufacturer's domain.
+- [Loudspeaker Database Alpha-15A record](https://loudspeakerdatabase.com/Eminence/ALPHA-15A) — reproduces the published parameter set and presents additional driver information.
+- Repository transcription: [eminence_alpha-15a_TS.md](../eminence_alpha-15a_TS.md).
+
+The manufacturer parameter set is the first complete small-signal parameter projection available in the repository. It is a catalogue projection, not a measurement of either physical unit available to the project.
+
+### Independent DATS measurements reported for a pair
+
+The repository transcription reproduces the Loudspeaker Database / DIY Audio Projects report of DATS small-signal testing on two Alpha-15A woofers:
+
+| Parameter | Woofer 1 | Woofer 2 | Unit |
+|---|---:|---:|---|
+| (f_s) | 42.39 | 43.07 | Hz |
+| (Q_{ms}) | 7.12 | 7.22 | — |
+| (Q_{es}) | 1.90 | 1.97 | — |
+| (Q_{ts}) | 1.50 | 1.55 | — |
+| (R_e) | 6.04 | 6.05 | ohm |
+| Sensitivity | 92.5 | 92.5 | dB, reported at 125 Hz |
+
+Reported conditions: 22.5 °C and 42% relative humidity; sensitivity was measured at 125 Hz. The source does not provide the full per-unit parameter set needed to instantiate an independent complete electromechanical model: in particular, it does not report per-unit (B\ell), (M_{ms}), (C_{ms}), (R_{ms}), (L_e), (S_d), (V_{as}) or (X_{max}) in this table. The pair's identity relative to the physical drivers in the project is not established here.
+
+These measurements must remain separate from the manufacturer projection. Do not combine measured (f_s/Q/R_e) with manufacturer (B\ell/M_{ms}/C_{ms}) and label the result a measured driver. Such a hybrid may later be useful as an explicitly declared sensitivity projection, but it is not an observed unit model.
+
+The reported 92.5 dB at 125 Hz is not directly interchangeable with the datasheet's 97 dB average sensitivity across its usable band. The current repository transcription also includes 94.3 dB as a 1 W/1 m infinite-baffle figure. The source/definition/revision relationship between 94.3 dB and the datasheet's 97 dB average is not resolved by the available records. Retain all three with their stated provenance and conditions; do not select one as a universal gain constant.
+
+Source:
+- [DIY Audio Projects — Alpha-15A T/S measurements and notes](https://diyaudioprojects.com/Drivers/Alpha-15A/).
+
+### Historical slot-loading note
+
+The inherited [H-frame and slot-loading note](../h-frame_vs_slot-loading.md) uses (S_d\approx600\,\mathrm{cm^2}), (X_{max}\approx5\,\mathrm{mm}), and derives a 150–225 cm² front-slot recommendation. Those values conflict with the currently cited Eminence datasheet values (S_d=856.3\,\mathrm{cm^2}) and one-way (X_{max}=3.8\,\mathrm{mm}). The note also contains multiple unsupported or insufficiently sourced performance claims for H-frame and SLOB configurations.
+
+This is not resolved by substituting the catalogue values into its slot-area rule. The historical slot topology, its source evidence and its claimed mechanism require a separate reconstruction. No slot dimension or loading model is adopted here.
+
+## Parameter consistency checks
+
+The following calculations are consistency checks on the published parameter projection, not new measurements:
+
+- Convert (S_d=856.3\,\mathrm{cm^2}=0.08563\,\mathrm{m^2}).
+- The area-equivalent circular piston radius is
+  [
+  a=\sqrt{S_d/\pi}=0.16510\,\mathrm{m},
+  ]
+  giving an equivalent diameter of approximately 330.2 mm. This is an area surrogate, not the measured cone/surround contour.
+- The catalogue displacement product is
+  [
+  V_d=S_dX_{max}=0.08563\times0.0038
+      =3.2539\times10^{-4}\,\mathrm{m^3}
+      \approx325.4\,\mathrm{cm^3},
+  ]
+  consistent with the published 325 cm³ after rounding.
+- Using the rounded catalogue (M_{ms}=0.059\,\mathrm{kg}) and (C_{ms}=250\,\mathrm{\mu m/N}), the simple resonance relation gives approximately 41.44 Hz, close to the published 41 Hz.
+- Using (f_s=41\,\mathrm{Hz}), (M_{ms}=0.059\,\mathrm{kg}) and (Q_{ms}=7.23), the implied mechanical resistance is
+  [
+  R_{ms}=\frac{2\pi f_s M_{ms}}{Q_{ms}}
+         \approx2.10\,\mathrm{N\,s/m}.
+  ]
+  This agrees with the 2.1 N·s/m value reproduced by Loudspeaker Database, but is a derived value from rounded catalogue parameters, not an independent manufacturer specification in the cited datasheet.
+- The rounded catalogue values (f_s,M_{ms},R_e,B\ell) imply (Q_{es}\approx1.51), close to the published 1.53. The difference is consistent with rounded inputs; it is not grounds to adjust the data.
+
+## First small-signal electromechanical formulation
+
+For a first free-air, linear, lumped model, use the standard electrical and mechanical impedances:
+
+[
+Z_e(\omega)=R_e+j\omega L_e
+]
+
+[
+Z_{ms}(\omega)=R_{ms}+j\omega M_{ms}
+                 +\frac{1}{j\omega C_{ms}}
+]
+
+[
+Z_{in}(\omega)=Z_e(\omega)
+                 +\frac{(B\ell)^2}{Z_{ms}(\omega)}.
+]
+
+For an ideal voltage source (V_s) applied directly to the driver:
+
+[
+I(\omega)=\frac{V_s(\omega)}{Z_{in}(\omega)},\qquad
+v_d(\omega)=\frac{B\ell\,I(\omega)}{Z_{ms}(\omega)},\qquad
+x_d(\omega)=\frac{v_d(\omega)}{j\omega}.
+]
+
+Under a uniform piston approximation, the volume velocity is
+
+[
+U(\omega)=S_dv_d(\omega).
+]
+
+The voltage-source assumption, source impedance, wiring and any amplifier output network must be explicit. The EL34 amplifier is not yet represented by a measured output impedance or a verified frequency-dependent source model; 1 V or another convenient input normalisation may be used for a model diagnostic, but it is not an assumed operating level.
+
+This formulation is small-signal and linear. It does not by itself predict large-signal (B\ell(x)), (C_{ms}(x)), inductance modulation, thermal compression, nonlinear suspension, cone breakup or surround radiation. (X_{max}) is a limit to compare against predicted displacement, not a parameter that linearises or clips the model automatically.
+
+### Acoustic boundary mapping
+
+For the first coupling step, map the electromechanical output (v_d(\omega)) to a uniform global diaphragm velocity on an explicitly defined acoustic surface, with (S_d) kept as the effective radiating area. If using the existing paired front/rear BEM representation, both sides represent the same physical diaphragm translation; their opposite mesh normals must not be mistaken for opposite physical diaphragm velocities. Preserve the validated source convention from OB-1.
+
+The current OB-1 circular disk with diameter derived from (S_d) is only an area-equivalent acoustic surface. It does not resolve the ribbed paper cone, dust cap, surround, cone profile, frame obstruction, surround edge or nonuniform cone velocity. The mechanical piston velocity and acoustic surface model therefore remain separable inputs.
+
+The current ElectroAcouPy documentation describes a T/S-driven LEM driver object (lem_driver / lem_driverImport) and passing computed membrane velocities to BEM surfaces. It also describes a separate electrical network/filter representation. The exact pinned electroacPy==2025.7.1 implementation and the direction of coupling must be inspected before relying on it: in particular, determine whether the BEM radiation impedance feeds back into the LEM velocity or whether the workflow is a one-way LEM-to-BEM transfer. Do not assume two-way electromechanical/acoustic coupling from the presence of both modelers.
+
+## Candidate model projections
+
+Keep these as distinct model instances, not a merged parameter table:
+
+1. **Catalogue nominal:** complete published Eminence T/S set, suitable for the first executable baseline after parameter/unit/API checks.
+2. **Reported measured pair:** preserve the two DATS result rows as incomplete observations. They can inform parameter variation but cannot independently define a complete driver model from the currently available data.
+3. **Physical-unit measurement:** future measurements of the actual project driver(s), with per-unit impedance and T/S parameters, plus acoustic response/phase under documented conditions. This is the preferred route for a unit-specific model, but has not yet been performed or supplied.
+4. **Hybrid sensitivity projection:** only if useful, explicitly combine selected measured and catalogue values with each substitution recorded and justified. It must never be labelled a measured driver.
+
+## Missing evidence before a voltage-to-acoustic source can be treated as project-specific
+
+- Verify which physical Alpha-15A unit(s) are to be represented and whether the published DATS pair is the same pair.
+- Obtain or measure full per-unit T/S data, including the parameters required by the selected LEM implementation.
+- Obtain complex impedance and acoustic response data with measurement voltage, distance, baffle/fixture, gating/window, microphone position, polarity, temperature and revision documented.
+- Verify the manufacturer's sensitivity definition and reconcile the 97 dB catalogue average with the 94.3 dB value in the database transcription and the 92.5 dB pair measurement at 125 Hz.
+- Inspect the pinned ElectroAcPy 2025.7.1 LEM and LEM-to-BEM implementation; verify units, parameter conventions, air-load treatment, source normalisation and whether acoustic loading is fed back to the mechanical model.
+- Establish whether a single piston velocity is adequate over the intended band or whether measured/modelled cone surface modes and breakup require a richer source representation.
+- Add voltage, excursion and thermal checks before interpreting high-level output.
+
+## Immediate next step
+
+Run a small, non-design diagnostic for the catalogue nominal model using the pinned package: instantiate the driver from the documented T/S values, retain input impedance, displacement, velocity and acceleration versus frequency, and compare reconstructed (f_s), (Q) and impedance landmarks with the parameter set. Inspect the installed source first and record any mismatch between current documentation and pinned implementation. Keep the BEM surface velocity prescribed until the LEM output has been independently checked; then make the one-way LEM-to-BEM mapping explicit.
+
+Do not add the slot, T-Bass, floor/room, crossover or full three-way system to this first driver-source diagnostic.
