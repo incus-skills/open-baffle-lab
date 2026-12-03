@@ -68,6 +68,12 @@ def main() -> None:
             raise ValueError(f"Medium differs for case {name}")
         if data["convention"] != baseline["convention"]:
             raise ValueError(f"Sign/phasor convention differs for case {name}")
+        for key in ("trial_thickness_m", "baffle_width_m", "baffle_height_m",
+                    "diaphragm_centre_m", "physical_groups_integrated"):
+            if data["geometry"].get(key) != base_geometry.get(key):
+                raise ValueError(f"Geometry parameter {key} differs for case {name}")
+        if not all(solve["info"] == 0 for solve in data["solver"]["source_solves"]):
+            raise ValueError(f"At least one source solve did not converge for case {name}")
         frequencies = frequency_map(data)
         if set(frequencies) != set(base_frequencies):
             raise ValueError(f"Frequency set differs for case {name}")
