@@ -265,7 +265,7 @@ This is an observed margin relative to the *measured three-resolution spread*, n
 
 The solver-tolerance sensitivity observed earlier (0.0160750% reference; 0.0157561% reduced, on the same common scale) is substantially smaller than the mesh-resolution spread. This is evidence that solver tolerance is not the dominant one of these two measured numerical variations in this fixture. It does not make mesh-resolution spread a total uncertainty bound.
 
-The hosted comparator was initially blocked by an undeclared NumPy dependency in its lightweight comparison job. The six solver sweeps themselves all succeeded and their artifacts were retained. The comparator has been made standard-library-only, corrected against the actual result schema, and independently executed against all six retained artifacts. The corrected hosted workflow check is pending; the result record should be considered artifact-reviewed, with CI comparator confirmation still outstanding until that run completes.
+The first hosted comparator attempt was blocked by an undeclared NumPy dependency in its lightweight comparison job; all six solver sweeps themselves succeeded. The comparator was changed to use only the Python standard library and to validate the actual result/import-audit schema. The corrected hosted comparison passed in both [push run #47026707919](https://github.com/incus-skills/open-baffle-lab/actions/runs/47026707919) and [pull-request run #47026713128](https://github.com/incus-skills/open-baffle-lab/actions/runs/47026713128). The retained comparison artifact is 15684935280.
 
 
 
@@ -278,3 +278,38 @@ The paired construction copies the front diaphragm CAD surface to the rear plane
 `compare_frequency_mesh_construction.py` compares independent versus paired construction within each fixed geometry. It checks the same physical geometry, source, medium, solver and observation coordinates, verifies distinct mesh hashes and the exact paired correspondence, and retains per-frequency/angle complex differences for total front/rear pressure and all four individual face contributions. All comparisons use the common 85.5416698 Pa scale from the reference-height independent 25 mm sweep. It does not apply a numerical threshold or determine which construction is more accurate.
 
 This comparison measures sensitivity to the tested construction choice. It is not an absolute reference, error bound or complete numerical-uncertainty estimate. A paired mesh is an experimental alternative, not a preferred or mandatory construction. The height perturbation remains an investigative probe, and neither geometry nor mesh construction is selected by this test.
+
+
+### Full-frequency mesh-construction observations
+
+The four-sweep construction comparison completed successfully in both the [push workflow #47027238800](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027238800) and [pull-request workflow #47027262341](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027262341). Each workflow ran independent and paired diaphragm meshes for both geometry fixtures, followed by the comparison job. The retained comparison artifact is 15682807445.
+
+All four meshes passed the closed two-manifold and consistent-orientation audits. All four BEM imports retained the expected physical groups and source-space convention. Every one of the 328 source solves returned GMRES info == 0 (82 per run). The iteration ranges were 21–33 for the two reference-height runs and 20–31 for the two reduced-height runs.
+
+| Geometry | Construction | Total triangles | Front/rear diaphragm correspondence |
+|---|---|---:|---|
+| Reference, 965.2 mm | Independent | 4,368 | Measured; not paired |
+| Reference, 965.2 mm | Paired | 4,368 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+| Reduced, 868.68 mm | Independent | 3,980 | Measured; not paired |
+| Reduced, 868.68 mm | Paired | 3,980 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+
+The maximum independent-versus-paired complex front-pressure difference was 0.023871% (0.020419 Pa) for the reference fixture at 500 Hz on-axis, and 0.022879% (0.019571 Pa) for the reduced-height fixture at 448.985 Hz on-axis. The comparison retains all 205 frequency/angle samples and the total front/rear fields plus all four individual face contributions. This is sensitivity to one tested construction alternative at 25 mm; it does not identify either construction as more accurate or generally preferable.
+
+### Geometry-difference pattern across construction modes
+
+The geometry difference was also recomputed using paired meshes for both geometries, rather than only the independent/independent pair. The maximum independent/independent geometry difference is 7.19478% (6.154537 Pa); the paired/paired result is 7.19474% (6.154502 Pa), both at 500 Hz on-axis. Across all 205 samples, the relative complex discrepancy between the two geometry-difference fields ranges from 0.0053% to 0.0820% (median 0.0333%). The direction of the magnitude change agrees at every sample.
+
+This supports stability of the sampled geometry-difference pattern across the two tested mesh-construction modes. It does not establish invariance across other meshing strategies or resolutions.
+
+### Combined observed numerical-variation comparison
+
+At each of the 205 samples, the geometry-associated complex-pressure difference was compared with the largest corresponding observed difference among the three mesh-resolution pairings, the independent/paired construction comparison at 25 mm, and the solver-tolerance comparison. Each geometry's own resolution, construction and tolerance variations were retained; all values use the common 85.5416698 Pa reference scale.
+
+| Geometry comparison | Minimum ratio | Median | Maximum | Samples below 3 |
+|---|---:|---:|---:|---:|
+| Independent / independent | 3.361 | 6.884 | 40.383 | 0 / 205 |
+| Paired / paired | 3.363 | 6.886 | 40.397 | 0 / 205 |
+
+The minimum ratio occurs at 50 Hz and 80°, where the geometry-associated difference is smallest relative to the observed resolution spread. All 205 ratios exceed 3 for both construction modes. This remains a descriptive margin against a finite set of observed comparisons, not a formal pass of the proposed 3:1 criterion, an error bound or a total numerical-uncertainty estimate. The tested construction-by-resolution interaction at 20 and 16 mm remains unmeasured.
+
+For this idealised finite-plate / area-equivalent flush-piston model, the height perturbation's sampled complex-field difference is larger than the observed solver-tolerance, three-resolution and 25 mm construction variations throughout the declared sample domain, and its spatial pattern is stable across the two tested construction modes. This does not establish absolute acoustic accuracy, asymptotic convergence or physical-baffle behaviour. No geometry, mesh-size, construction choice or acceptance threshold is adopted.
