@@ -113,3 +113,8 @@ Martin J. King's [Designing a Passive Two Way Open Baffle Speaker System, Part 1
 This is a useful published geometry to reproduce as a reference case or starting point for a parameter sweep, not a design prescription for this three-way system. The FE103E is not the Beta-12LTA, and the addition of the FT17H changes the upper driver layout, spacing, edge relationships and polar integration. Do not copy the two-way driver coordinates as the final three-way arrangement.
 
 The same article explicitly treats the driver, finite baffle, floor reflection and crossover as a combined system, and cautions against relying on a baffle response curve without complex system summation. Its calculations and results are specific to its own geometry, drivers, listening axis and assumptions.
+
+
+## Alpha-15A source-model basis
+
+The first provenance-separated Alpha-15A small-signal source formulation and its evidence limits are recorded in [Alpha-15A driver-source model](alpha-15a-source-model.md). Keep the manufacturer catalogue projection distinct from the incomplete DATS measurements reported for two units and from future measurements of the actual project driver(s). The acoustic surface-velocity representation remains separate from the electromechanical model and from the baffle/radiation environment. No driver-coupled result or design choice follows from this documentation.

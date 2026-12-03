@@ -6,6 +6,7 @@ on:
       - "containers/acoustic/**"
       - ".github/workflows/acoustic-environment.yml"
       - "docs/simulation-environment.md"
+      - "validation/alpha15a-lem/**"
   push:
     branches:
       - main
@@ -13,6 +14,7 @@ on:
       - "containers/acoustic/**"
       - ".github/workflows/acoustic-environment.yml"
       - "docs/simulation-environment.md"
+      - "validation/alpha15a-lem/**"
   workflow_dispatch:
     inputs:
       publish_dockerhub:
@@ -62,6 +64,28 @@ jobs:
             --env NUMBA_CACHE_DIR=/tmp/numba-cache \
             open-baffle-acoustic:ci \
             python containers/acoustic/smoke_test.py
+
+      - name: Run Alpha-15A catalogue free-air LEM diagnostic
+        run: |
+          mkdir -p artifacts/alpha15a-lem
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ci \
+            python validation/alpha15a-lem/run.py
+
+      - name: Upload Alpha-15A LEM diagnostic
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: alpha15a-lem-${{ github.sha }}
+          path: |
+            validation/alpha15a-lem/
+            artifacts/alpha15a-lem/
+          if-no-files-found: error
+          retention-days: 90
 
       - name: Capture environment manifest
         run: |
