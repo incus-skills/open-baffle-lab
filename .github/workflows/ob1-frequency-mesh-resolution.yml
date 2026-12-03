@@ -1,0 +1,175 @@
+name: OB-1 full-frequency mesh-resolution sensitivity
+
+on:
+  push:
+    branches:
+      - "investigation/ob1-frequency-mesh-resolution"
+  pull_request:
+    paths:
+      - "validation/open-baffle-geometry/**"
+      - "validation/open-baffle-bem-import/**"
+      - "validation/open-baffle-pressure-field/**"
+      - "containers/acoustic/**"
+      - ".github/workflows/ob1-frequency-mesh-resolution.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ob1-frequency-mesh-resolution-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    name: ${{ matrix.geometry }} / ${{ matrix.mesh_mm }} mm
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - geometry: reference
+            height: 0.9652
+            mesh_mm: 25
+            mesh_size: 0.025
+          - geometry: reference
+            height: 0.9652
+            mesh_mm: 20
+            mesh_size: 0.020
+          - geometry: reference
+            height: 0.9652
+            mesh_mm: 16
+            mesh_size: 0.016
+          - geometry: reduced
+            height: 0.86868
+            mesh_mm: 25
+            mesh_size: 0.025
+          - geometry: reduced
+            height: 0.86868
+            mesh_mm: 20
+            mesh_size: 0.020
+          - geometry: reduced
+            height: 0.86868
+            mesh_mm: 16
+            mesh_size: 0.016
+    env:
+      RESULT_ROOT: artifacts/ob1-mesh-resolution/${{ matrix.geometry }}-${{ matrix.mesh_mm }}mm
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Build acoustic image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: containers/acoustic/Dockerfile
+          tags: open-baffle-acoustic:ob-1-mesh-resolution
+          load: true
+          cache-from: type=gha,scope=acoustic-main
+
+      - name: Generate initial 1/12-octave frequency grid
+        id: frequency-grid
+        shell: bash
+        run: |
+          FREQUENCIES="$(python - <<'PY'
+          values = [50.0 * 2.0 ** (n / 12.0) for n in range(40)]
+          values = [value for value in values if value < 500.0]
+          values.append(500.0)
+          print(",".join(f"{value:.9g}" for value in values))
+          PY
+          )"
+          echo "frequencies=$FREQUENCIES" >> "$GITHUB_OUTPUT"
+          echo "Frequency samples: $(awk -F, '{print NF}' <<< "$FREQUENCIES")"
+          echo "$FREQUENCIES"
+
+      - name: Generate geometry and audit topology and normals
+        run: |
+          mkdir -p "$RESULT_ROOT"
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-resolution \
+            python validation/open-baffle-geometry/run.py \
+              --height "${{ matrix.height }}" \
+              --mesh-size "${{ matrix.mesh_size }}" \
+              --output-dir "$RESULT_ROOT/geometry"
+
+      - name: Import and audit BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-resolution \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh "$RESULT_ROOT/geometry/ob-1-reference-fixture.msh" \
+              --output-dir "$RESULT_ROOT/import"
+
+      - name: Run full-frequency pressure sweep
+        env:
+          FREQUENCIES: ${{ steps.frequency-grid.outputs.frequencies }}
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-resolution \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh "$RESULT_ROOT/geometry/ob-1-reference-fixture.msh" \
+              --geometry-audit "$RESULT_ROOT/geometry/normal-audit.json" \
+              --frequencies "$FREQUENCIES" \
+              --tolerance 1e-5 \
+              --output-dir "$RESULT_ROOT/pressure"
+
+      - name: Upload mesh-resolution sweep
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ob1-mesh-resolution-${{ matrix.geometry }}-${{ matrix.mesh_mm }}mm
+          path: artifacts/ob1-mesh-resolution/
+          if-no-files-found: error
+          retention-days: 90
+
+  compare:
+    name: Compare all resolution pairs
+    runs-on: ubuntu-latest
+    needs: sweep
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Download all six sweep artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ob1-mesh-resolution-*
+          path: artifacts/ob1-mesh-resolution
+          merge-multiple: true
+
+      - name: Compare frequency-resolved mesh sensitivity
+        run: |
+          python validation/open-baffle-pressure-field/compare_frequency_mesh_resolutions.py \
+            --reference-25-dir artifacts/ob1-mesh-resolution/reference-25mm \
+            --reference-20-dir artifacts/ob1-mesh-resolution/reference-20mm \
+            --reference-16-dir artifacts/ob1-mesh-resolution/reference-16mm \
+            --reduced-25-dir artifacts/ob1-mesh-resolution/reduced-25mm \
+            --reduced-20-dir artifacts/ob1-mesh-resolution/reduced-20mm \
+            --reduced-16-dir artifacts/ob1-mesh-resolution/reduced-16mm \
+            --output artifacts/ob1-mesh-resolution/frequency-mesh-resolution-comparison.json
+
+      - name: Upload combined comparison and source scripts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ob1-frequency-mesh-resolution-comparison-${{ github.sha }}
+          path: |
+            validation/open-baffle-pressure-field/compare_frequency_mesh_resolutions.py
+            artifacts/ob1-mesh-resolution/
+          if-no-files-found: error
+          retention-days: 90

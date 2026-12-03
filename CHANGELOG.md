@@ -142,3 +142,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a separate CI smoke workflow for two frequencies on the reference and candidate reduced-height geometries. This is an implementation smoke test, not the full calibration sweep or a numerical discrimination result.
 
 - Added full frequency-domain GMRES tolerance-sensitivity comparison for OB-1, retaining per-frequency/per-angle complex field differences, matching the geometry-comparison global normalisation, and verifying identical mesh content separately for both geometries.
+
+
+## 2026-12-03 — OB-1 full-frequency mesh-resolution sensitivity
+
+- Added a six-sweep matrix for reference and reduced-height OB-1 fixtures at 25/20/16 mm target mesh sizes, including geometry/topology, BEM import/source-space, normal and GMRES status checks.
+- Added a dependency-free comparator retaining all 205 complex frequency/angle differences for each of six resolution-pair comparisons, with one common reference pressure scale.
+- Recorded the first full-frequency mesh-resolution observations and their limits in the pressure-field README, project state and progress log. All 492 GMRES solves passed; the initial hosted comparator failure was an undeclared NumPy dependency, not a solver failure.
+- Preserved the distinction between observed geometry-associated difference and complete geometry discrimination: same-target alternative mesh construction and other numerical/model variations remain unquantified. No convergence, error-bound, acceptance or design claim was adopted.
