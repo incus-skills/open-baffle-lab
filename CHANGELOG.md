@@ -182,3 +182,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded the unresolved sensitivity-definition discrepancy (97 dB catalogue average, 94.3 dB database figure and 92.5 dB pair measurement at 125 Hz) and retained the historical slot-note Sd/Xmax discrepancy without adopting slot dimensions.
 - Documented a first linear free-air electromechanical formulation, the uniform-piston acoustic velocity mapping, derived parameter consistency checks and the limitations of one-way LEM-to-BEM coupling pending inspection of the pinned package.
 - Updated project state, progress trace and the initial continuous-baffle baseline cross-reference. No physical driver measurement, simulation, baffle, loading, crossover or amplifier decision was made.
+
+### Alpha-15A source-model diagnostic — 2026-12-03
+
+- Executed the catalogue-nominal free-air LEM diagnostic with the pinned electroacPy 2025.7.1 package in the existing acoustic-environment CI workflow; independent-equation differences were at floating-point precision.
+- Captured exact installed source hashes and verified the one-way LEM-to-BEM transfer path. The package's BEM radiation solution does not feed acoustic radiation impedance back into the LEM driver velocity.
+- Recorded package-derived T/S consistency differences and the limitation that this remains a free-air small-signal source projection, not a physical-unit or fully coupled voltage-driven baffle model.
