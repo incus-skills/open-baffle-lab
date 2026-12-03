@@ -412,8 +412,23 @@ Combining the observed resolution-pair differences, construction differences and
 The 25 mm construction comparison does not measure construction-by-resolution interaction at 20 or 16 mm. No asymptotic convergence, absolute accuracy, error bound or physical-design conclusion follows. The geometry fixtures remain model probes, not selected baffle dimensions.
 
 
-## Validation workflow execution modes — proposal under review
+## Validation workflow execution modes — adopted implementation
 
-PR #38 proposes a tiered acoustic CI arrangement on top of the current OB-1 investigation branch. Routine pull requests retain the two-frequency OB-1 geometry/source/import/complex-field smoke test and the independent pulsating-sphere calibration regression. Full-frequency geometry, mesh-resolution and mesh-construction studies, plus the extended geometry diagnostic, are proposed as manually dispatched workflows. The full studies and their retained outputs remain available; they are not removed or replaced by the smoke test.
+PR #38 is merged as `680791b522d51a74f940053e565702efef979407`. The tiered workflow arrangement is now implemented on `main`:
 
-The proposal also narrows the OB-1 smoke workflow's path filters so documentation-only changes do not trigger acoustic solves, and removes feature-branch push triggers from the full matrices to avoid duplicate push-plus-pull-request execution. This is a proposed CI execution policy, not yet an adopted project-wide validation requirement. The smoke test does not establish full-frequency response, mesh sensitivity, construction sensitivity or total numerical uncertainty.
+- Routine pull requests retain the bounded two-frequency OB-1 geometry/source/import/complex-field smoke test.
+- The independent pulsating-sphere analytical calibration regression remains separate and unchanged.
+- Full-frequency geometry, mesh-resolution and mesh-construction studies, plus the extended geometry diagnostic, use manual dispatch.
+- The smoke workflow watches relevant Python validation sources, acoustic-container inputs and its own workflow definition; documentation-only edits do not trigger acoustic solves.
+- Full-study feature-branch push and pull-request triggers were removed to avoid duplicate matrix execution.
+
+This is an execution-cost policy, not a reduction in the evidence required to support a full investigative claim. The smoke test is an implementation regression and does not establish full-frequency response, mesh sensitivity, construction sensitivity or total numerical uncertainty. Dispatch the relevant full study when a code or interpretation change needs that evidence.
+
+
+## OB-1 numerical investigation checkpoint — 2026-12-03
+
+PR #37 (full-frequency mesh-construction sensitivity) and PR #38 (tiered acoustic CI) are merged. The current OB-1 geometry-discrimination evidence includes solver-tolerance sensitivity, three mesh resolutions for each geometry, and one fixed-target independent-versus-paired construction comparison for each geometry. Across the 205 frequency/angle samples, the height-perturbation field difference exceeds the largest measured numerical variation at every sample; the observed ratios remain descriptive comparisons against this finite set, not a formal uncertainty bound or an adopted 3:1 acceptance criterion.
+
+The remaining construction-by-resolution interaction at 20/16 mm is unmeasured. It is not automatically required to continue: the current evidence is sufficient to describe the sampled geometry effect relative to the measured numerical envelope, within the idealised rigid finite-plate / area-equivalent flush-piston model. Revisit the interaction only if a specific reconstruction question, implementation change or observed instability makes it material.
+
+No further OB-1 mesh study is currently a prerequisite for moving the investigation to a different model boundary. The model still does not establish absolute acoustic accuracy or physical-baffle behaviour and excludes cone/surround geometry, floor/room, slot/cavity, H-frame, split-baffle and driver electromechanics. The 10% height reduction, 18 mm thickness and mesh target sizes remain test fixtures, not design choices.
