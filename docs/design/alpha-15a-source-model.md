@@ -182,8 +182,20 @@ Keep these as distinct model instances, not a merged parameter table:
 - Establish whether a single piston velocity is adequate over the intended band or whether measured/modelled cone surface modes and breakup require a richer source representation.
 - Add voltage, excursion and thermal checks before interpreting high-level output.
 
-## Immediate next step
+## Completed catalogue free-air diagnostic and next step
 
-Run a small, non-design diagnostic for the catalogue nominal model using the pinned package: instantiate the driver from the documented T/S values, retain input impedance, displacement, velocity and acceleration versus frequency, and compare reconstructed (f_s), (Q) and impedance landmarks with the parameter set. Inspect the installed source first and record any mismatch between current documentation and pinned implementation. Keep the BEM surface velocity prescribed until the LEM output has been independently checked; then make the one-way LEM-to-BEM mapping explicit.
+PR #39 merged the catalogue-nominal free-air LEM diagnostic. The pinned package's complex input impedance, displacement, velocity, acceleration and volume velocity matched independent evaluations of the declared lumped equations to floating-point precision over 241 logarithmically spaced points from 10 Hz to 1 kHz. The exact installed source hashes and the LEM-to-BEM call path are retained in the CI artifact and summarised above.
 
-Do not add the slot, T-Bass, floor/room, crossover or full three-way system to this first driver-source diagnostic.
+The package computes free-air driver velocity and later applies it to a unit-velocity BEM transfer solution. Its ordinary path does not feed the BEM radiation impedance back into the mechanical velocity. Therefore a voltage-driven finite-baffle prediction requires an additional radiation-feedback formulation if the intended comparison is sensitive to that load.
+
+Issue #40 now tracks the next bounded step: integrate the complex BEM boundary pressure against the prescribed generalised motion shape, validate sign and units against the analytical pulsating-sphere radiation impedance, and only then apply the method to the OB-1 piston translation. The intended form is:
+
+$$
+F_q(\omega)=\int_S p(\mathbf{x},\omega)\,\phi(\mathbf{x})\,dS,
+\qquad
+Z_{\mathrm{rad},q}=F_q/V_q
+$$
+
+For global +z piston translation, \(\phi=n_z\) on the front/rear driven faces. For the sphere calibration's uniform radial expansion, \(\phi=1\). These are distinct motion shapes.
+
+Do not add the slot, T-Bass, floor/room, crossover or full three-way system to this source-model coupling check.
