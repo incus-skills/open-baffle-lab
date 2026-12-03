@@ -38,16 +38,16 @@ jobs:
 
       - name: Calibrate boundary-pressure radiation impedance on a pulsating sphere
         run: |
-          docker run --rm \\
-            --volume "$GITHUB_WORKSPACE:/workspace" \\
-            --workdir /workspace \\
-            --user "$(id -u):$(id -g)" \\
-            --env HOME=/tmp \\
-            --env NUMBA_CACHE_DIR=/tmp/numba-cache \\
-            open-baffle-acoustic:ob-1-frequency \\
-            python validation/radiation-impedance/sphere_calibration.py \\
-              --frequencies 200 400 800 1200 \\
-              --mesh-size 0.008333333333333333 \\
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/sphere_calibration.py \
+              --frequencies 200 400 800 1200 \
+              --mesh-size 0.008333333333333333 \
               --output-dir artifacts/radiation-impedance-sphere
 
       - name: Generate reference geometry
