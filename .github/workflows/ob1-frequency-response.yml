@@ -17,6 +17,11 @@ on:
         required: false
         type: boolean
         default: false
+      run_impedance_sensitivity:
+        description: 'Run the three-frequency OB-1 radiation-impedance mesh/tolerance sensitivity study'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -158,6 +163,121 @@ jobs:
               --frequencies "$FREQUENCIES" \
               --output-dir artifacts/ob1-radiation-impedance-frequency-sweep
 
+      - name: Generate 20 mm OB-1 sensitivity mesh
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          mkdir -p artifacts/ob1-impedance-sensitivity/mesh-20mm
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/open-baffle-geometry/run.py \
+              --mesh-size 0.020 \
+              --output-dir artifacts/ob1-impedance-sensitivity/mesh-20mm
+
+      - name: Generate 16 mm OB-1 sensitivity mesh
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          mkdir -p artifacts/ob1-impedance-sensitivity/mesh-16mm
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/open-baffle-geometry/run.py \
+              --mesh-size 0.016 \
+              --output-dir artifacts/ob1-impedance-sensitivity/mesh-16mm
+
+      - name: Run 25 mm baseline impedance sensitivity case
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies 50,250.5936168,500 \
+              --tolerance 1e-5 \
+              --output-dir artifacts/ob1-impedance-sensitivity/25mm-tol-1e-5
+
+      - name: Run 20 mm mesh sensitivity case
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-impedance-sensitivity/mesh-20mm/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-impedance-sensitivity/mesh-20mm/normal-audit.json \
+              --frequencies 50,250.5936168,500 \
+              --tolerance 1e-5 \
+              --output-dir artifacts/ob1-impedance-sensitivity/20mm-tol-1e-5
+
+      - name: Run 16 mm mesh sensitivity case
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-impedance-sensitivity/mesh-16mm/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-impedance-sensitivity/mesh-16mm/normal-audit.json \
+              --frequencies 50,250.5936168,500 \
+              --tolerance 1e-5 \
+              --output-dir artifacts/ob1-impedance-sensitivity/16mm-tol-1e-5
+
+      - name: Run 25 mm solver-tolerance sensitivity case
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies 50,250.5936168,500 \
+              --tolerance 1e-6 \
+              --output-dir artifacts/ob1-impedance-sensitivity/25mm-tol-1e-6
+
+      - name: Compare OB-1 impedance sensitivity cases
+        if: github.event_name == 'workflow_dispatch' && inputs.run_impedance_sensitivity
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/compare_sensitivity.py \
+              --baseline artifacts/ob1-impedance-sensitivity/25mm-tol-1e-5/results.json \
+              --case mesh-20mm=artifacts/ob1-impedance-sensitivity/20mm-tol-1e-5/results.json \
+              --case mesh-16mm=artifacts/ob1-impedance-sensitivity/16mm-tol-1e-5/results.json \
+              --case tolerance-1e-6=artifacts/ob1-impedance-sensitivity/25mm-tol-1e-6/results.json \
+              --output-dir artifacts/ob1-impedance-sensitivity/comparison
+
       - name: Run perturbed two-frequency pressure smoke test
         run: |
           docker run --rm \
@@ -202,6 +322,7 @@ jobs:
             artifacts/radiation-impedance-sphere/
             artifacts/ob1-radiation-impedance/
             artifacts/ob1-radiation-impedance-frequency-sweep/
+            artifacts/ob1-impedance-sensitivity/
             artifacts/ob1-frequency-reference/
             artifacts/ob1-frequency-height-perturbed/
           if-no-files-found: error

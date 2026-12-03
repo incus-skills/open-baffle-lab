@@ -1176,3 +1176,32 @@ Next: review PR #43; run the opt-in frequency characterisation when useful; asse
 PR #43 was squash-merged as `5419cbdc04af15d3517d4deafb6567cb98660f34` after the latest pull-request smoke workflow (run 47103293481) completed successfully. PR #41 was closed as superseded; the sphere integration helper and four-frequency analytical calibration are included in #43, so no separate implementation branch is left open.
 
 The Actions history was checked for the opt-in 41-point 50–500 Hz workflow-dispatch characterisation. No such completed run was found. The successful run was a pull-request smoke and did not execute the full sweep. The sweep remains the next numerical observation; impedance-specific mesh/tolerance sensitivity is also outstanding. No physical measurement or new design decision was introduced.
+
+
+## 2026-12-03 — OB-1 full-frequency radiation-impedance characterisation
+
+### Work undertaken
+
+- Enabled and ran the opt-in 41-point logarithmic 50–500 Hz radiation-impedance characterisation in workflow run [47120648681](https://github.com/incus-skills/open-baffle-lab/actions/runs/47120648681), commit `85997790203ffba26a1470d1f1efb7749ee62014`.
+- Inspected the retained artifact, including the full complex impedance results, mesh, geometry audit, LEM/pressure diagnostics and solver records.
+- Added the full sweep observations and their limits to [the OB-1 radiation-impedance validation record](docs/validation/ob1-radiation-impedance.md).
+- Added an opt-in workflow path and comparison script for a bounded impedance-specific mesh/tolerance study. This is a proposed executable study in the review branch; it has not yet run.
+
+### Observations
+
+- All 82 source solves converged at the requested GMRES tolerance 1e-5; iteration counts ranged from 21 to 33 and the largest final callback residual was 9.9548e-6.
+- The real part of the extracted impedance was positive at all 41 frequencies.
+- Im(Zrad)/omega rose from 23.3808 g at 50 Hz to a sampled maximum of 29.7593 g at 250.5936 Hz, then fell to 13.9714 g at 500 Hz.
+- Radiation resistance rose from 0.01035 to 65.71995 N·s/m over the same interval. It remains distinct from the reactive-mass interpretation.
+- The effective reactive mass is frequency-dependent over this interval; neither sweep endpoint establishes an asymptotic mass.
+
+### Boundaries
+
+- One 25 mm mesh and one solver tolerance were used for the full sweep. Impedance-specific mesh and tolerance effects remain unmeasured.
+- The result remains the idealised rigid finite plate and area-equivalent flush piston. It is not a physical Alpha-15A loading measurement or absolute finite-plate accuracy claim.
+- Catalogue Mms includes air load, but the corresponding reference impedance convention remains unresolved. Raw-Zrad direct addition remains an uncorrected diagnostic.
+- No physical measurements, design decisions, crossover decisions or amplifier operating points follow.
+
+### Resume from
+
+Review and run the opt-in sensitivity study introduced in the current branch: 25/20/16 mm target meshes at 50, 250.5936168 and 500 Hz, plus a 1e-6 tolerance case on the 25 mm mesh. The baseline is rerun in the same job. Inspect complex impedance, real/imaginary differences and Im(Zrad)/omega without imposing an acceptance threshold. Reorient based on the observed variation before deciding whether further numerical work is useful.

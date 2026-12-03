@@ -207,3 +207,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added an opt-in manual 41-point 50–500 Hz radiation-impedance sweep while retaining two-frequency PR smoke CI.
 - Recorded that catalogue Mms includes air load and that no reference convention has yet been established; direct addition is not a reconciled physical-driver prediction.
 - Added the validation record and linked it from README, project state and the Alpha-15A source-model note. No physical measurement, finite-plate accuracy claim or design decision was introduced.
+
+
+## 2026-12-03 — OB-1 full-frequency impedance characterisation and sensitivity workflow
+
+- Recorded the completed 41-point 50–500 Hz OB-1 radiation-impedance sweep, including its 82 converged source solves and the frequency-dependent effective reactive-mass observation.
+- Added an opt-in three-frequency impedance sensitivity workflow covering 25/20/16 mm mesh targets and a 1e-6 solver-tolerance comparison on the 25 mm mesh; the baseline is rerun within the same job.
+- Added a comparison utility reporting complex impedance, real/imaginary differences and effective-reactive-mass changes without imposing an acceptance threshold.
+- Updated the OB-1 validation record and project continuity state. The sensitivity workflow has not yet been executed; no numerical sensitivity result or physical-driver loading conclusion is claimed.

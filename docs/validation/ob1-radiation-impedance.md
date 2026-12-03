@@ -143,17 +143,43 @@ The successful PR #43 smoke workflow (run 47101929365) retained:
 - the complex pressure field at the existing 1 m, five-angle front/rear observation pairs;
 - the independent geometry pressure smoke comparison.
 
-The routine pull-request workflow uses the two-frequency 200/250 Hz OB-1 extraction as an implementation smoke test. An opt-in manual workflow-dispatch input exposes a 41-point logarithmic 50–500 Hz radiation-impedance characterisation. That full sweep has not yet been run. No mesh/tolerance sensitivity study of Zrad,q has been run.
+The routine pull-request workflow uses the two-frequency 200/250 Hz OB-1 extraction as an implementation smoke test. The opt-in 41-point logarithmic 50–500 Hz characterisation was subsequently run in [workflow run 47120648681](https://github.com/incus-skills/open-baffle-lab/actions/runs/47120648681), using the 25 mm fixture mesh and GMRES tolerance 1e-5. All 82 source solves converged (21–33 iterations); the largest final callback residual was 9.9548e-6. The real part of the extracted impedance was positive at all 41 frequencies.
+
+The derived effective reactive mass, Im(Zrad,q)/omega, increased from 23.3808 g at 50 Hz to a sampled maximum of 29.7593 g at 250.5936 Hz, then decreased to 13.9714 g at 500 Hz. The radiation resistance increased from 0.01035 to 65.71995 N·s/m across the same interval. These are observations of the present idealised fixture, not a constant added-mass parameter or an accuracy claim. The 50 Hz lower endpoint does not establish a low-frequency asymptote.
+
+The full-sweep artifact retains the 41 complex impedance results, solver diagnostics, mesh and associated scalar LEM/pressure diagnostics. Catalogue Mms air-load convention remains unresolved; direct-addition coupling remains an uncorrected diagnostic.
+
+An opt-in impedance-specific sensitivity study is now being added to the workflow. It compares 25, 20 and 16 mm target meshes at 50, 250.5936168 and 500 Hz, then compares GMRES tolerances 1e-5 and 1e-6 on the 25 mm mesh. The baseline is rerun within the same sensitivity job so every comparison shares one run's environment and inputs. This is 4 cases × 3 frequencies × 2 source solves = 24 source solves. It reports complex impedance differences, real/imaginary changes and the derived effective-mass changes without an adopted acceptance threshold. No mesh/tolerance sensitivity result is claimed until that opt-in run completes.
+
+## Full 50–500 Hz characterisation
+
+The 41-point logarithmic sweep used the same 25 mm reference mesh, 18 mm trial fixture thickness, prescribed global +Z diaphragm translation, medium (rho=1.22 kg/m3, c=343 m/s), ElectroAcouPy 2025.7.1 / Bempp-cl 0.4.2 environment and GMRES tolerance 1e-5 as the two-frequency extraction.
+
+Selected observations from the sweep:
+
+| Frequency | Re(Zrad,q) (N·s/m) | Im(Zrad,q) (N·s/m) | Im(Zrad,q)/omega (g) |
+|---:|---:|---:|---:|
+| 50.0000 Hz | 0.010348 | 7.345282 | 23.3808 |
+| 99.7631 Hz | 0.184879 | 15.288614 | 24.3904 |
+| 199.0536 Hz | 4.267350 | 35.403609 | 28.3072 |
+| 250.5936 Hz | 12.134887 | 46.856798 | 29.7593 |
+| 297.8311 Hz | 23.047761 | 54.211934 | 28.9698 |
+| 397.1641 Hz | 49.452885 | 57.908597 | 23.2056 |
+| 500.0000 Hz | 65.719951 | 43.892527 | 13.9714 |
+
+The effective reactive mass is plainly frequency-dependent over this interval. Its sampled maximum occurs at 250.5936 Hz; the endpoints do not demonstrate an asymptotic low- or high-frequency mass. Radiation resistance is a separate real component and must not be folded into an added-mass interpretation.
+
+The full-sweep artifact is associated with [workflow run 47120648681](https://github.com/incus-skills/open-baffle-lab/actions/runs/47120648681), commit `85997790203ffba26a1470d1f1efb7749ee62014`. It contains the exact mesh, 41-point complex results, scalar LEM/pressure projections and convergence diagnostics. All 82 source solves converged; iteration counts ranged from 21 to 33 and the largest final callback residual was 9.9548e-6. One mesh and one tolerance do not separate geometry and solver effects.
 
 ## Current interpretation and next observations
 
-The integration and sign convention have passed the analytical sphere check at the tested mesh/tolerance. The same integration can be applied to the OB-1 boundary-pressure solution, and the initial 200/250 Hz extraction returns finite, positive-real impedance with converged source solves.
+The integration and sign convention have passed the analytical sphere check at the tested mesh/tolerance. The full OB-1 sweep now provides a frequency-dependent complex-impedance observation across 50–500 Hz, while its one-mesh/one-tolerance basis leaves the numerical sensitivity of the integrated quantity unresolved.
 
 The next evidence should be selected to answer the remaining questions rather than automatically multiplying sweeps:
 
-1. Run the opt-in 41-point 50–500 Hz OB-1 impedance characterisation, retaining the complex response and the associated LEM/pressure projections.
-2. Assess impedance-specific mesh and solver-tolerance sensitivity on a small, representative subset before deciding whether a larger matrix is useful.
-3. Determine whether a defensible reference impedance convention can be established for the catalogue Mms. Until then, keep raw Zrad,q as an acoustic observation and direct-addition coupling as an explicitly uncorrected diagnostic.
-4. If physical-driver predictions are required, use the measurement methodology to obtain unit-specific impedance/T/S evidence and characterise the acoustic measurement chain.
+1. Run the opt-in impedance-specific mesh/tolerance comparison on the three representative frequencies, then inspect whether the observed frequency-dependent features survive those numerical perturbations.
+2. Determine whether a defensible reference impedance convention can be established for the catalogue Mms. Until then, keep raw Zrad,q as an acoustic observation and direct-addition coupling as an explicitly uncorrected diagnostic.
+3. If physical-driver predictions are required, use the measurement methodology to obtain unit-specific impedance/T/S evidence and characterise the acoustic measurement chain.
+4. Reorient after those observations; no larger sweep matrix is implied in advance.
 
 No physical measurement, absolute finite-plate accuracy claim, design selection, crossover decision or amplifier operating point follows from this checkpoint.
