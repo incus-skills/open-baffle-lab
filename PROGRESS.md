@@ -1251,3 +1251,32 @@ The initial working path is the currently specified Alpha-15A, Beta-12LTA and FT
 This remains a documentation/architecture refinement. No dependency engine, automatic invalidation/recomputation, run-report schema or qualification algorithm was implemented; no driver values, physical measurements or design choices were added.
 
 Resume by applying the dependency and qualification distinctions to the first concrete driver or coupled-system calculation, then refine the graph granularity and report fields from the actual dependencies exposed.
+
+
+## 2026-12-03 — Beta-12LTA preliminary source record
+
+### Work undertaken
+
+- Added [the Beta-12LTA preliminary source record](docs/design/beta-12lta-preliminary-source-record.md) on a branch based on current `main`.
+- Transcribed the Eminence American Standard Series datasheet values as one manufacturer-source parameter set, retaining links to the Eminence-branded PDF mirror and a distributor-hosted copy.
+- Preserved the 2008 diyAudio post #52 as a separate reported two-unit average, including the source's stated average and its ambiguous parenthetical text following the Bl value.
+- Compared the overlapping values and checked the reported Qts values against the Qms/Qes relation. The check is consistent within rounding but is not independent validation of Qts.
+- Linked the record from the driver-model provenance architecture and updated project continuity.
+
+### Observations
+
+- The forum average differs materially from the datasheet for Fs (+18.6%), Qms (−19.7%), Qes (+20.0%), Qts (+15.7%) and Vas (−32.4%). Re (−0.9%) and Bl (+2.2%) are relatively close.
+- The forum post gives no measurement-chain, calibration, environmental, unit/revision, individual-unit or uncertainty record. The two-unit average cannot be treated as per-unit measurements.
+- The forum thread discusses older/current 12LT/LTA differences, but the revision identity of the units behind the reported average is not established. The discrepancy is not attributed to production tolerance or a single cause.
+- The forum parameter set is incomplete for a full electromechanical model. Filling missing parameters from the datasheet would create a hybrid projection and must be declared as such.
+
+### Boundaries
+
+- Both sources are preliminary inputs for exploratory modelling, not measurements of the project's physical Beta-12LTA units.
+- No source set is selected as representative of the physical pair. No model validation, enclosure/alignment recommendation, crossover decision or design choice follows.
+- Future local per-unit electrical and acoustic measurements remain a separate evidence layer to be compared with both published projections.
+- The FT17H published-chart capture branch was not modified.
+
+### Resume from
+
+Use the two Beta-12LTA source sets as separate preliminary projections when selecting a bounded initial modelling question. Identify which outputs can be evaluated from the incomplete forum set and which require additional parameters or an explicitly declared hybrid scenario. Keep the dependency and provenance of each output visible.
