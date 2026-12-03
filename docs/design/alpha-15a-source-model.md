@@ -35,7 +35,7 @@ The Alpha-15A datasheet values reproduced by the current Loudspeaker Database re
 | (X_{lim}) | 8.4 | mm | Eminence published maximum mechanical limit |
 | (V_d) | 325 | cm³ | Eminence published peak displacement volume |
 
-The cited datasheet footnote defines its 97 dB sensitivity as average output across the usable frequency range at 1 W/1 m into nominal impedance, and describes its measurement baffle/chamber conditions. It is not a single-frequency, free-field point sensitivity. The same datasheet reports a usable range of 46 Hz–3.5 kHz and 200 W / 400 W power ratings; those ratings are not substitutes for frequency-dependent excursion and thermal limits.
+The cited datasheet defines 97 dB as average output across the usable frequency range at 1 W/1 m into nominal impedance (2.83 V for the nominal 8-ohm version), and specifies a flush-mounted 2 ft × 2 ft baffle and treated chamber measurement arrangement. It is not a single-frequency, free-field point sensitivity. The repository transcription also contains a 94.3 dB figure from a secondary source, while the DATS pair report gives 92.5 dB at 125 Hz. These values remain distinct because their measurement conditions and provenance differ. The same datasheet reports a usable range of 46 Hz–3.5 kHz and 200 W / 400 W power ratings; those ratings are not substitutes for frequency-dependent excursion and thermal limits.
 
 Sources:
 - [Eminence Alpha-15A datasheet PDF copy](https://audiosila.com/published/publicdata/AUDIOSILAUDIOSILA/attachments/SC/images/eminence/pdf/American%20Series/alpha-15a-specifications.pdf) — the document itself identifies Eminence Speaker LLC; the accessible copy is hosted by a third party, not the manufacturer's domain.
@@ -95,7 +95,7 @@ The following calculations are consistency checks on the published parameter pro
   R_{ms}=\frac{2\pi f_s M_{ms}}{Q_{ms}}
          \approx2.10\,\mathrm{N\,s/m}.
   ]
-  This agrees with the 2.1 N·s/m value reproduced by Loudspeaker Database, but is a derived value from rounded catalogue parameters, not an independent manufacturer specification in the cited datasheet.
+  This agrees closely with the 2.1 N·s/m value reproduced by Loudspeaker Database, but is a derived value from rounded catalogue parameters, not an independent manufacturer specification in the cited datasheet.
 - The rounded catalogue values (f_s,M_{ms},R_e,B\ell) imply (Q_{es}\approx1.51), close to the published 1.53. The difference is consistent with rounded inputs; it is not grounds to adjust the data.
 
 ## First small-signal electromechanical formulation
@@ -141,6 +141,31 @@ For the first coupling step, map the electromechanical output (v_d(\omega)) to a
 The current OB-1 circular disk with diameter derived from (S_d) is only an area-equivalent acoustic surface. It does not resolve the ribbed paper cone, dust cap, surround, cone profile, frame obstruction, surround edge or nonuniform cone velocity. The mechanical piston velocity and acoustic surface model therefore remain separable inputs.
 
 The current ElectroAcouPy documentation describes a T/S-driven LEM driver object (lem_driver / lem_driverImport) and passing computed membrane velocities to BEM surfaces. It also describes a separate electrical network/filter representation. The exact pinned electroacPy==2025.7.1 implementation and the direction of coupling must be inspected before relying on it: in particular, determine whether the BEM radiation impedance feeds back into the LEM velocity or whether the workflow is a one-way LEM-to-BEM transfer. Do not assume two-way electromechanical/acoustic coupling from the presence of both modelers.
+
+The exact pinned package was exercised in the acoustic-environment CI container on 2026-12-03: electroacPy 2025.7.1, Python 3.12.16, NumPy 1.26.4 and SciPy 1.15.3. The installed source-file SHA-256 values were:
+
+| Installed module | SHA-256 |
+|---|---|
+| speakerSim/electroAcousticDriver.py | 426d7a3e85997889e482730d79ac9ea6e65c913f9fdca06568fa1f4186f27c7c |
+| loudspeakerSystem.py | 4b4e6ab12701336e8b965d4c7dfe1a07a3df1f1291a50f7b7ebe10385cfdf7de |
+| acousticSim/bem.py | fe1777652582b23535c8703711c17a11b595ecba715230efe833aa871a35f650 |
+
+The installed LEM output matched the independently evaluated equations to floating-point precision over 241 logarithmically spaced points from 10 Hz to 1 kHz: maximum relative differences were 0 for input impedance, 3.23e-16 for velocity, 4.40e-16 for displacement, 3.68e-16 for acceleration and 4.22e-16 for volume velocity. This verifies the package calculation against the declared lumped equations, not the physical driver's parameters.
+
+For the selected medium (rho=1.22 kg/m³, c=343 m/s), the package recomputed Fs=41.4404 Hz, Qms=7.23, Qes=1.52353, Qts=1.25837 and Vas=263.112 L. The small differences from the rounded catalogue summary (41 Hz, 1.53, 1.26 and 260 L) follow from recomputing values from rounded Mms/Cms/Sd and the selected medium. The area-equivalent radius is 165.097 mm and Sd×Xmax is 325.394 cm³. The maximum model displacement over the tested grid was 0.4445 mm per unit input at 34.81 Hz; this is a transfer-function diagnostic, not a recommended voltage or operating point.
+
+### Observed LEM-to-BEM coupling boundary in the pinned package
+
+Inspection of the installed 2025.7.1 source shows a one-way transfer, not a two-way electromechanical/acoustic solve:
+
+- The driver LEM computes its free-air velocity from the electrical impedance and mechanical impedance: Hv = Bl/Ze / (Zms + Bl²/Ze) × U. The class also calculates a front radiation impedance Zaf and a combined acoustic impedance Zs, but Zaf is not included in the denominator used for Hv.
+- study_acousticBEM constructs the BEM study with unit surface-velocity arrays. The BEM solve therefore produces a unit-velocity acoustic transfer result for each declared radiating surface.
+- During post-processing, apply_Velocity_From_EAD reads driver.v and attaches it as a transfer function; get_pMic applies that transfer function to the BEM pressure result.
+- The BEM solve uses the supplied surface-velocity coefficients and does not call back into the driver LEM to update its velocity from the computed acoustic radiation impedance.
+
+Thus the package's ordinary LEM-to-BEM path maps a free-air T/S velocity response onto a unit-velocity BEM radiation solution. It does not update driver velocity for the radiation loading of the finite baffle, front/rear radiation, floor or room. The catalogue Mms is stated by Eminence to include air load; do not add or subtract an air-mass correction without a separately justified convention. This one-way limitation is material when interpreting a finite-baffle result as a voltage-driven physical driver prediction.
+
+
 
 ## Candidate model projections
 
