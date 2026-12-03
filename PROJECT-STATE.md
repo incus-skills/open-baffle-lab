@@ -149,6 +149,10 @@ The first complete-system model should establish the continuous flat-baffle refe
 
 No simulation pipeline or model has yet been declared validated by this repository initialisation.
 
+### Measurement, characterisation and model correspondence
+
+An initial, revisable [measurement and characterisation methodology](docs/design/measurement-and-characterisation-methodology.md) now records the intended relationship between model projections, physical configurations, measurement chains and as-built loudspeaker observations. Its purpose is to connect simulation to the physical system represented and return observations to subsequent model reconstruction; it is not a fixed laboratory standard. Calibration, component characterisation and as-built system conformance remain distinct activities. The current REW electrical impedance/T-S plan and intended OpenRefMic v2 acoustic measurement setup are prospective, not completed measurements. More formal calibration and uncertainty practices may be introduced where experience shows they are useful or necessary.
+
 ## Evidence status
 
 - The existing working directory reportedly contains research notes, driver data, PDFs, software references and ribbon fabrication material.
