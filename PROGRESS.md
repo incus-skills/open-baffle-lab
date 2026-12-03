@@ -1144,3 +1144,28 @@ The document distinguishes calibration, component/configuration characterisation
 The earlier progress entry described PR #39 as open at that checkpoint. PR #39 was subsequently merged as `0110117b5332388019c565d51e0697e882dcd58e`; the main-branch project state and Alpha-15A source-model note contain its accepted evidence boundary. PR #41, concerning generalised radiation-impedance extraction, remains a separate open review at this checkpoint; its successful smoke run does not by itself establish the finite-plate impedance or resolve the catalogue air-load convention.
 
 Next: review the methodology document as a connected procedure rather than a laboratory-standard specification. Continue the radiation-impedance investigation separately, retaining the distinction between convention-independent extraction and any later interpretation relative to catalogue Mms. Physical measurement details should be refined when the actual fixture and measurement session are established.
+
+
+## 2026-12-03 — OB-1 generalised radiation impedance: sphere calibration and first finite-plate extraction
+
+### Boundary-pressure integration and analytical calibration
+
+Added a shared P1 boundary-pressure integration helper and a pulsating-sphere calibration. The helper evaluates P1 pressure at triangle centroids, integrates over selected physical groups, weights by the prescribed motion shape, and audits triangle winding against Bempp normals. The sphere uses uniform outward radial motion; the OB-1 piston uses the global translation shape n_z. These are distinct motion fields, and the sphere calibration validates the integration sign/units rather than finite-plate geometry.
+
+The 50 mm sphere mesh contained 1,142 triangles; its faceted area was about 0.54% below the analytical area. Four GMRES solves at 200, 400, 800 and 1,200 Hz converged (11 iterations each). Numerical radiation resistance was positive at every frequency. The maximum relative complex-impedance difference from the analytical sphere expression was 0.7463% at 200 Hz; the other differences were 0.7238%, 0.6592% and 0.5981%. This is a one-mesh, one-tolerance observation; geometry and BEM contributions have not been separated.
+
+### OB-1 extraction
+
+Applied the integration to the summed boundary-pressure fields from the two independent diaphragm source solves, over physical groups 3 and 4, with the global translation shape n_z. The reference fixture was 508 × 965.2 mm, 18 mm trial thickness, 25 mm target mesh, and diaphragm centre (254, 254) mm. The mesh contained 4,368 triangles; 696 diaphragm triangles were integrated across both faces.
+
+At 200 Hz, Zrad = 4.363872 + j35.622428 N·s/m. At 250 Hz, Zrad = 12.014520 + j46.739155 N·s/m. All four source solves converged (23–24 GMRES iterations); normal orientation residual was zero and the real part was positive at both frequencies. The integrated two-face area was 0.17056214 m², approximately 0.41% below 2Sd.
+
+### Catalogue LEM comparison and interpretation
+
+Retained the free-air catalogue LEM as baseline and evaluated raw Zrad direct addition as an explicitly uncorrected diagnostic. Catalogue Mms is stated to include air load; the reference impedance convention is unresolved, so the direct-addition result may double-count part of the loading and is not a physically reconciled Alpha-15A prediction. The two-frequency diagnostic changed velocity, displacement and scaled pressure magnitudes by about 33.8% at 200 Hz and 35.1% at 250 Hz. These figures show the numerical significance of the raw impedance in this scalar equation, not the physical driver's true loading correction.
+
+### CI and next evidence
+
+PR #43 smoke workflow run #25 (run ID 47101929365) completed successfully and now retains the sphere mesh/results, OB-1 mesh/audit, impedance extraction, LEM comparison and pressure outputs. Routine PR CI remains a two-frequency smoke. An opt-in manual workflow-dispatch input exposes a 41-point logarithmic 50–500 Hz radiation-impedance characterisation; that full sweep has not yet been run. No impedance-specific mesh/tolerance sensitivity study has been run.
+
+Next: review PR #43; run the opt-in frequency characterisation when useful; assess impedance-specific numerical sensitivity on a small representative subset; continue investigating the catalogue Mms reference convention before treating any coupled LEM projection as physically reconciled. No physical measurements, absolute finite-plate accuracy, design selection, crossover or amplifier decision is introduced.
