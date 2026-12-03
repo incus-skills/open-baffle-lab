@@ -150,3 +150,12 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a dependency-free comparator retaining all 205 complex frequency/angle differences for each of six resolution-pair comparisons, with one common reference pressure scale.
 - Recorded the first full-frequency mesh-resolution observations and their limits in the pressure-field README, project state and progress log. All 492 GMRES solves passed; the initial hosted comparator failure was an undeclared NumPy dependency, not a solver failure.
 - Preserved the distinction between observed geometry-associated difference and complete geometry discrimination: same-target alternative mesh construction and other numerical/model variations remain unquantified. No convergence, error-bound, acceptance or design claim was adopted.
+
+
+## 2026-12-03 — OB-1 full-frequency mesh-construction sensitivity
+
+- Added and hosted the four-sweep independent-versus-paired diaphragm construction comparison for both OB-1 geometry fixtures at a fixed 25 mm target size.
+- Retained topology, normal, correspondence, BEM import, source-solve and full complex-field comparison evidence; all 328 GMRES solves and both hosted comparison workflows passed.
+- Recorded the small observed construction sensitivity and the stability of the reference-to-reduced geometry-difference field across independent/independent and paired/paired construction.
+- Compared the geometry-associated difference pointwise against the measured resolution, construction and solver-tolerance variations. Preserved this as an observed margin, not an adopted 3:1 acceptance threshold or a total uncertainty bound.
+- No baffle geometry, mesh resolution, mesh construction, solver threshold or design decision was selected.
