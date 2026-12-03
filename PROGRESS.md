@@ -1054,3 +1054,28 @@ The smoke test exercises geometry generation for the reference and reduced-heigh
 ### Resume point
 
 Review PR #38 and its workflow trigger diff. After it is accepted and merged, dispatch the relevant full study explicitly when a change requires that evidence. Do not interpret the smoke check as validating a full investigation.
+
+
+## 2026-12-03 — OB-1 merge and investigation checkpoint
+
+### Repository state
+
+- PR #37, full-frequency mesh-construction sensitivity, was squash-merged as `1b572f3db8d996f357f50a4fa23d31b613791dfd`.
+- PR #38, tiered acoustic validation workflows, was squash-merged as `680791b522d51a74f940053e565702efef979407`.
+- The stacked branches were reconciled with the post-#35 `main` history before their respective merges.
+- The PR #38 smoke workflow passed on its reconciled head: [run #47045087609](https://github.com/incus-skills/open-baffle-lab/actions/runs/47045087609).
+- No pull requests remain open at this checkpoint.
+
+### Interpretation and sufficiency
+
+The current OB-1 numerical comparison includes tolerance, three-resolution and 25 mm construction observations. The height-perturbation complex-field difference exceeds the largest measured numerical variation at all 205 samples for both independent/independent and paired/paired geometry comparisons. This is an observed margin against the finite tested comparisons, not a formal uncertainty bound, a pass of an adopted 3:1 rule, or absolute validation.
+
+Construction-by-resolution interaction at 20/16 mm remains unmeasured. It is not treated as a mandatory next experiment: the current bounded reconstruction is sufficient to describe the geometry-associated effect within the tested idealised model and declared observation domain. Reopen that question only if a concrete reconstruction need or later observation makes it material.
+
+### CI execution mode
+
+Routine pull requests now run the bounded OB-1 two-frequency smoke test for relevant source/environment changes. The pulsating-sphere regression remains separate. Full-frequency geometry, mesh-resolution and mesh-construction studies and extended geometry diagnostics are manually dispatched when their evidence is needed. The smoke test is not a substitute for those studies.
+
+### Issue housekeeping and resume point
+
+The completed bounded issues #26, #29, #34 and #36 are being closed with their results and limits recorded in the issue threads. The next engineering traversal should return to the wider investigation rather than extend the OB-1 numerical matrix by default. A useful next question is how to carry the validated-within-scope OB-1 finite-plate result into the continuous-baffle model, while keeping the current piston surrogate distinct from the physical Alpha-15A cone/surround and preserving the unresolved slot-loading and driver-integration boundaries.
