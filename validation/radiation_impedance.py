@@ -16,9 +16,9 @@ def integrate_generalised_pressure(grid, boundary_pressure, physical_groups, mod
     mode='uniform_normal' uses phi = 1, appropriate to uniform radial motion
     of a closed sphere.
 
-    Returns the complex generalised force per unit velocity (N s/m), plus
-    geometry/integration diagnostics. The caller supplies the velocity
-    amplitude used by the BEM solve and divides the returned force by it.
+    Returns the complex generalised force (N), plus geometry/integration
+    diagnostics. Divide by the prescribed BEM velocity amplitude to obtain
+    the generalised radiation impedance (N s/m).
     """
     elements = np.asarray(grid.elements, dtype=np.int64)
     vertices = np.asarray(grid.vertices, dtype=float)
@@ -85,7 +85,7 @@ def integrate_generalised_pressure(grid, boundary_pressure, physical_groups, mod
         "normal_projection_min": float(np.min(motion_shape)),
         "normal_projection_max": float(np.max(motion_shape)),
         "normal_projection_area_weighted_mean": float(np.sum(motion_shape * areas) / np.sum(areas)),
-        "integrated_generalised_force_per_unit_velocity": {
+        "integrated_generalised_force_n": {
             "real": float(force_per_unit_boundary_pressure.real),
             "imag": float(force_per_unit_boundary_pressure.imag),
         },
