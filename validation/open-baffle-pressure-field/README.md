@@ -266,3 +266,15 @@ This is an observed margin relative to the *measured three-resolution spread*, n
 The solver-tolerance sensitivity observed earlier (0.0160750% reference; 0.0157561% reduced, on the same common scale) is substantially smaller than the mesh-resolution spread. This is evidence that solver tolerance is not the dominant one of these two measured numerical variations in this fixture. It does not make mesh-resolution spread a total uncertainty bound.
 
 The hosted comparator was initially blocked by an undeclared NumPy dependency in its lightweight comparison job. The six solver sweeps themselves all succeeded and their artifacts were retained. The comparator has been made standard-library-only, corrected against the actual result schema, and independently executed against all six retained artifacts. The corrected hosted workflow check is pending; the result record should be considered artifact-reviewed, with CI comparator confirmation still outstanding until that run completes.
+
+
+
+## Full-frequency mesh-construction sensitivity
+
+Issue [#36](https://github.com/incus-skills/open-baffle-lab/issues/36) tracks a same-geometry mesh-construction comparison following the resolution study. The workflow `.github/workflows/ob1-frequency-mesh-construction.yml` generates four runs: independent and paired diaphragm triangulations for each of the reference and reduced-height fixtures. All use the same 25 mm target mesh size, trial thickness, source, medium, 41-frequency 50–500 Hz grid, five mirrored observation angles and requested GMRES tolerance 1e-5.
+
+The paired construction copies the front diaphragm CAD surface to the rear plane and reverses rear triangle winding. Each mesh receives the geometry/topology and normal audit, BEM import/source-space audit and front/rear correspondence audit. Paired mode must have identical front/rear triangle, vertex and edge coordinate sets; the independent mesh is measured but is not required to be paired. All 82 source solves per run must report `info == 0`.
+
+`compare_frequency_mesh_construction.py` compares independent versus paired construction within each fixed geometry. It checks the same physical geometry, source, medium, solver and observation coordinates, verifies distinct mesh hashes and the exact paired correspondence, and retains per-frequency/angle complex differences for total front/rear pressure and all four individual face contributions. All comparisons use the common 85.5416698 Pa scale from the reference-height independent 25 mm sweep. It does not apply a numerical threshold or determine which construction is more accurate.
+
+This comparison measures sensitivity to the tested construction choice. It is not an absolute reference, error bound or complete numerical-uncertainty estimate. A paired mesh is an experimental alternative, not a preferred or mandatory construction. The height perturbation remains an investigative probe, and neither geometry nor mesh construction is selected by this test.
