@@ -227,3 +227,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Distinguished driver electromechanical properties from environment-dependent radiation loading, including the need to represent the acoustic reference condition when coupling sourced driver parameters to a target baffle.
 - Recorded parameter epistemic states and calculation-local execution dependencies; no global completeness gate, machine-readable schema, idealised values, new driver selection or coupled solver was introduced.
 - Linked the note from the initial model baseline, measurement methodology, README and project state.
+
+
+## 2026-12-03 — Dependency-aware driver parameter provenance
+
+- Extended the driver-model note with dependency-graph derivations, run-specific provenance snapshots, stale-result/recomputation lineage and conservative output qualification propagation.
+- Distinguished evidence origin, derivation, assumptions, uncertainty, execution, validation and predictive correspondence rather than imposing a single ordinal status.
+- Recorded the initial sequencing around the currently specified physical drivers, while retaining support for idealised archetypes and other published real drivers.
+- Updated project state and progress continuity. No dependency engine, run-report schema, physical measurement or design decision was introduced.
