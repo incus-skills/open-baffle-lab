@@ -1122,3 +1122,25 @@ Resume point: decide whether a free-air LEM source multiplied by the BEM unit-ve
 ### Continuity status
 
 PR #39 remains open and unmerged: https://github.com/incus-skills/open-baffle-lab/pull/39. Its pinned-package LEM diagnostic passed in workflow run #21. The issue #1 continuity thread now records the source-data separation, package coupling boundary, result summary and review state.
+
+
+## 2026-12-03 — Measurement and model-correspondence methodology initiated
+
+### Purpose and documentation
+
+Added [Measurement, characterisation and model correspondence methodology](docs/design/measurement-and-characterisation-methodology.md) as an initial working procedure. Its purpose is to create a transparent, revisable link between each simulation projection and the physical configuration it represents, then return physical observations to subsequent model reconstruction. It is not presented as a fixed laboratory standard.
+
+The document distinguishes calibration, component/configuration characterisation and as-built conformance/system verification. It records the intended measurement chain, driver electrical/electromechanical and acoustic characterisation, baffle/loading observations, crossover integration, as-built system measurements, model-to-measurement correspondence, evidence preservation and methodological revision. It also makes explicit that stronger laboratory practices should be introduced where they provide a practical evidential advantage, not imposed as blanket prerequisites.
+
+### Current planned measurement path
+
+- REW on Linux is the intended environment for electrical impedance and T/S-related measurements, with a suitable two-channel interface arrangement and calibrated non-inductive sense resistor still to be established and checked.
+- A free-air Alpha-15A impedance trace and a second added-mass or suitably characterised sealed-volume measurement are planned. Raw traces and extraction/correction choices are to be retained; no undocumented Mmd convention is adopted.
+- OpenRefMic v2 with REW is the intended acoustic measurement setup. It is not an electrical impedance fixture, and its individual correction data and complete acquisition path will need to be preserved.
+- No physical driver or loudspeaker conformance measurements have yet been made under this plan.
+
+### Continuity correction and resume point
+
+The earlier progress entry described PR #39 as open at that checkpoint. PR #39 was subsequently merged as `0110117b5332388019c565d51e0697e882dcd58e`; the main-branch project state and Alpha-15A source-model note contain its accepted evidence boundary. PR #41, concerning generalised radiation-impedance extraction, remains a separate open review at this checkpoint; its successful smoke run does not by itself establish the finite-plate impedance or resolve the catalogue air-load convention.
+
+Next: review the methodology document as a connected procedure rather than a laboratory-standard specification. Continue the radiation-impedance investigation separately, retaining the distinction between convention-independent extraction and any later interpretation relative to catalogue Mms. Physical measurement details should be refined when the actual fixture and measurement session are established.
