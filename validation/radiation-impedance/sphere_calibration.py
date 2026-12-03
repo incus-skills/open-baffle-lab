@@ -12,19 +12,14 @@ import csv
 import importlib
 import json
 import platform
-from importlib.metadata import version
 import sys
+import traceback
+from importlib.metadata import version
 from pathlib import Path
 
-import electroacPy
-import gmsh
-import meshio
 import numpy as np
-import scipy
-from electroacPy.acousticSim.bem import bem
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from radiation_impedance import integrate_generalised_pressure
 
 C0 = 343.0
 RHO0 = 1.22
@@ -104,8 +99,17 @@ def main() -> None:
 
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=True)
+    print(f"[radiation-impedance] output directory: {output}", flush=True)
+    import electroacPy
+    import gmsh
+    import meshio
+    import scipy
+    from electroacPy.acousticSim.bem import bem
+    from radiation_impedance import integrate_generalised_pressure
+    print("[radiation-impedance] dependencies imported", flush=True)
     mesh_path = output / "pulsating-sphere.msh"
     triangle_count = make_sphere_mesh(mesh_path, args.radius, args.mesh_size)
+    print(f"[radiation-impedance] sphere mesh generated: {triangle_count} triangles", flush=True)
 
     study = bem(
         str(mesh_path),
@@ -117,11 +121,14 @@ def main() -> None:
         rho_0=RHO0,
         tol=args.tolerance,
     )
+    print("[radiation-impedance] BEM object created", flush=True)
     gmres = track_gmres(study)
+    print(f"[radiation-impedance] BEM solves converged: {gmres}", flush=True)
 
     rows = []
     diagnostics = []
     for index, frequency in enumerate(frequencies):
+        print(f"[radiation-impedance] integrate boundary pressure at {frequency:g} Hz", flush=True)
         pressure = study.p_mesh[index, 0]
         force, integration = integrate_generalised_pressure(
             study.grid_sim,
@@ -216,4 +223,10 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except BaseException:
+        debug_dir = Path("artifacts/radiation-impedance-sphere")
+        debug_dir.mkdir(parents=True, exist_ok=True)
+        (debug_dir / "exception.txt").write_text(traceback.format_exc(), encoding="utf-8")
+        raise
