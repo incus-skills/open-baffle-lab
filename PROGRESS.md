@@ -1292,7 +1292,7 @@ Use the two Beta-12LTA source sets as separate preliminary projections when sele
 ### Boundaries
 
 - Forum-derived Cms/Mms are conditional derived quantities, not additional source measurements. Datasheet Mms/Cms remain the directly published values; the alternate Vas/Sd derivation is retained only as a consistency comparison.
-- The 1 V-normalised velocity/displacement values are small-signal model outputs at different resonance frequencies, not same-frequency acoustic predictions, operating-level claims or physical measurements.
+- The 1 V-normalised velocity/displacement values are small-signal model outputs evaluated at each source's reported Fs (45 and 53.38 Hz), not same-frequency acoustic predictions, operating-level claims or physical measurements. The datasheet's rounded Mms/Cms pair implies approximately 45.49 Hz.
 - No Le was invented, no hybrid parameter set was created, and no acoustic BEM, OB-1 coupling, microphone measurement, alignment, crossover or design decision was made.
 
 ### Resume from
