@@ -173,13 +173,13 @@ The full-sweep artifact is associated with [workflow run 47120648681](https://gi
 
 ## Current interpretation and next observations
 
-The integration and sign convention have passed the analytical sphere check at the tested mesh/tolerance. The same integration can be applied to the OB-1 boundary-pressure solution, and the initial 200/250 Hz extraction returns finite, positive-real impedance with converged source solves.
+The integration and sign convention have passed the analytical sphere check at the tested mesh/tolerance. The full OB-1 sweep now provides a frequency-dependent complex-impedance observation across 50–500 Hz, while its one-mesh/one-tolerance basis leaves the numerical sensitivity of the integrated quantity unresolved.
 
 The next evidence should be selected to answer the remaining questions rather than automatically multiplying sweeps:
 
-1. Run the opt-in 41-point 50–500 Hz OB-1 impedance characterisation, retaining the complex response and the associated LEM/pressure projections.
-2. Assess impedance-specific mesh and solver-tolerance sensitivity on a small, representative subset before deciding whether a larger matrix is useful.
-3. Determine whether a defensible reference impedance convention can be established for the catalogue Mms. Until then, keep raw Zrad,q as an acoustic observation and direct-addition coupling as an explicitly uncorrected diagnostic.
-4. If physical-driver predictions are required, use the measurement methodology to obtain unit-specific impedance/T/S evidence and characterise the acoustic measurement chain.
+1. Run the opt-in impedance-specific mesh/tolerance comparison on the three representative frequencies, then inspect whether the observed frequency-dependent features survive those numerical perturbations.
+2. Determine whether a defensible reference impedance convention can be established for the catalogue Mms. Until then, keep raw Zrad,q as an acoustic observation and direct-addition coupling as an explicitly uncorrected diagnostic.
+3. If physical-driver predictions are required, use the measurement methodology to obtain unit-specific impedance/T/S evidence and characterise the acoustic measurement chain.
+4. Reorient after those observations; no larger sweep matrix is implied in advance.
 
 No physical measurement, absolute finite-plate accuracy claim, design selection, crossover decision or amplifier operating point follows from this checkpoint.
