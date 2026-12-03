@@ -242,3 +242,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a preliminary source record preserving the Eminence datasheet and a reported diyAudio two-unit average as independent parameter sets.
 - Recorded the parameter differences, Qts consistency check, incomplete forum measurement provenance and unresolved model/revision identity.
 - Linked the source record from the driver-model provenance note. No physical-unit measurement, parameter reconciliation, alignment, crossover or design decision was introduced.
+
+
+## 2026-12-03 — Beta-12LTA bounded small-signal comparison
+
+- Added conditional Vas/Sd/Fs derivations for the forum-average projection and derived mechanical-loss resistance for both source sets.
+- Added Qes-based Bl consistency diagnostics and a limited 1 V-normalised low-frequency LEM comparison using a shared explicit Ze = Re approximation; no missing Le was filled from the datasheet.
+- Recorded the remaining frequency-dependent electrical and acoustic-coupling limits. No physical measurement, hybrid parameter set, alignment, crossover or design decision was introduced.
