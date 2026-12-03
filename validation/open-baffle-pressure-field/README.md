@@ -223,3 +223,46 @@ Each sweep independently generates and audits its geometry mesh, imports the fiv
 The comparison utility `compare_frequency_mesh_resolutions.py` compares 25→20 mm, 20→16 mm and 25→16 mm within each geometry. All six comparisons use one common normalisation denominator: the global maximum front pressure from the reference-height 25 mm sweep. Every frequency/angle complex difference is retained with per-frequency and per-angle summaries. Geometry is held fixed within each resolution sequence; the reference and reduced-height sequences are not treated as one geometry.
 
 This stage measures sensitivity to the three generated mesh resolutions. It does not by itself establish an asymptotic convergence regime, bound discretisation error, validate the finite-edge formulation or establish absolute acoustic accuracy. Actual mesh hashes, element counts and physical-group counts are reported; matching target sizes do not imply matching triangulations, and front/rear diaphragm pairing is not assumed. No numerical acceptance threshold or 3:1 decision is applied by the workflow.
+
+
+### First full-frequency mesh-resolution observations
+
+The six sweeps completed with all 492 GMRES source solves reporting `info == 0` (82 per mesh). Every mesh passed the closed two-manifold and consistent-orientation audits. All six BEM import audits retained physical groups 1–5 and the expected radiating groups 3/4, with velocity-space DOFs matching diaphragm triangle counts and internal source coefficients −1 (front) / +1 (rear). SHA-256 values in the pressure records were independently checked against the retained MSH files.
+
+| Geometry | Target | Triangles | GMRES iterations | Maximum callback residual |
+|---|---:|---:|---:|---:|
+| Reference, 965.2 mm high | 25 mm | 4,368 | 21–33 | 9.9481e-6 |
+| Reference, 965.2 mm high | 20 mm | 6,586 | 20–33 | 9.9036e-6 |
+| Reference, 965.2 mm high | 16 mm | 9,972 | 20–32 | 9.9821e-6 |
+| Reduced, 868.68 mm high | 25 mm | 3,980 | 20–31 | 9.9049e-6 |
+| Reduced, 868.68 mm high | 20 mm | 5,944 | 20–30 | 9.8225e-6 |
+| Reduced, 868.68 mm high | 16 mm | 9,064 | 19–29 | 9.9476e-6 |
+
+The callback values are Bempp IterationCounter values, not independently normalised residuals. The reference 20 mm mesh has 520/522 diaphragm triangles on front/rear; equal target sizes do not imply paired triangulations.
+
+All six comparisons use the common reference scale of 85.5416698 Pa (global maximum front pressure from the reference-height 25 mm sweep). The maximum absolute complex-field differences were:
+
+| Geometry | Comparison | Maximum normalised difference | Maximum absolute difference | Location |
+|---|---|---:|---:|---|
+| Reference | 25→20 mm | 0.12069% | 0.10324 Pa | 475.683 Hz, 0° |
+| Reference | 20→16 mm | 0.10099% | 0.08639 Pa | 475.683 Hz, 0° |
+| Reference | 25→16 mm | 0.22004% | 0.18822 Pa | 475.683 Hz, 0° |
+| Reduced | 25→20 mm | 0.11425% | 0.09773 Pa | 500 Hz, 0° |
+| Reduced | 20→16 mm | 0.08865% | 0.07583 Pa | 500 Hz, 0° |
+| Reduced | 25→16 mm | 0.20236% | 0.17310 Pa | 500 Hz, 0° |
+
+The maximum mesh-resolution difference decreases from the 25→20 comparison to the 20→16 comparison in both geometries. This is a limited observation over these three generated meshes, not an asymptotic convergence demonstration, fitted convergence order or error bound. The complete complex difference at each of the 205 frequency/angle samples is retained in the comparison artifact, together with per-frequency and per-angle summaries.
+
+### Preliminary comparison with the geometry perturbation
+
+The earlier 25 mm geometry comparison reported a maximum complex front-pressure difference of 7.19478% on the same 85.5416698 Pa global reference scale, at 500 Hz on-axis. As a pointwise diagnostic, dividing that geometry-difference magnitude by the largest of the three observed resolution-pair differences at the corresponding sample gives:
+
+- Reference geometry's own resolution variation: ratio range 3.372–40.383; median 6.937.
+- Reduced-height geometry's own resolution variation: ratio range 3.361–47.484; median 6.884.
+- All 205 frequency/angle samples in each comparison have a ratio above 3.
+
+This is an observed margin relative to the *measured three-resolution spread*, not a declaration that the proposed 3:1 discrimination criterion has passed. The denominator is not a complete numerical-uncertainty estimate: same-target alternative triangulations have not been compared over the full band, and other modelling/discretisation effects remain outside this envelope. The 7.19478% geometry comparison also compares independently generated meshes with different element counts and triangulations (4,368 versus 3,980 triangles). The mesh-resolution study narrows the interpretation but does not remove that confound.
+
+The solver-tolerance sensitivity observed earlier (0.0160750% reference; 0.0157561% reduced, on the same common scale) is substantially smaller than the mesh-resolution spread. This is evidence that solver tolerance is not the dominant one of these two measured numerical variations in this fixture. It does not make mesh-resolution spread a total uncertainty bound.
+
+The hosted comparator was initially blocked by an undeclared NumPy dependency in its lightweight comparison job. The six solver sweeps themselves all succeeded and their artifacts were retained. The comparator has been made standard-library-only, corrected against the actual result schema, and independently executed against all six retained artifacts. The corrected hosted workflow check is pending; the result record should be considered artifact-reviewed, with CI comparator confirmation still outstanding until that run completes.
