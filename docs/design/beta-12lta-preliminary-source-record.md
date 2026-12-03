@@ -78,9 +78,9 @@ The reported figures are an average, not two individually recoverable parameter 
 
 The following comparison uses the values as printed above. Percentage differences are calculated as:
 
-[
+$$
 \Delta_\% = 100\left(\frac{x_{\mathrm{forum}}}{x_{\mathrm{datasheet}}}-1\right).
-]
+$$
 
 | Parameter | Datasheet | Forum two-unit average | Difference |
 |---|---:|---:|---:|
@@ -100,9 +100,9 @@ The available evidence does not identify the cause. Possible contributors includ
 
 The standard relation
 
-[
+$$
 Q_{ts}=\frac{Q_{ms}Q_{es}}{Q_{ms}+Q_{es}}
-]
+$$
 
 gives approximately 0.507 from the datasheet Qms/Qes values and approximately 0.585 from the forum Qms/Qes values. These are consistent, within rounding, with the respective reported Qts values of 0.51 and 0.59.
 
