@@ -1242,7 +1242,7 @@ Extended the driver-model parameterisation direction to treat derived values and
 
 Qualification propagates through every dependency used by an output. Thus an output depending on provisional (C_{ms})—including derived resonance or system-Q results and coupled LEM outputs—must retain that qualification. Outputs whose calculations do not use (C_{ms}) need not inherit it. A conservative summary can surface the most cautionary dependency, but sourced, measured and derived are not a linear ranking of evidence quality and should not be collapsed into one status.
 
-When an input changes, dependent derived values and outputs become stale relative to the new parameter set and require recomputation. The prior run remains reproducible against its original inputs. A derived value based on a measurement remains derived, with measured evidence in its lineage; it is not relabelled as a direct measurement. An effective reactive-mass quantity derived from (Z_{\\mathrm{rad}}(f)) is not automatically driver moving mass (M_{ms}).
+When an input changes, dependent derived values and outputs become stale relative to the new parameter set and require recomputation. The prior run remains reproducible against its original inputs. A derived value based on a measurement remains derived, with measured evidence in its lineage; it is not relabelled as a direct measurement. An effective reactive-mass quantity derived from \\(Z_{\\mathrm{rad}}(f)\\) is not automatically driver moving mass \\(M_{ms}\\).
 
 ### Sequencing and boundaries
 
