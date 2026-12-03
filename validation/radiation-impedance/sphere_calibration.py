@@ -12,6 +12,7 @@ import csv
 import importlib
 import json
 import platform
+from importlib.metadata import version
 import sys
 from pathlib import Path
 
@@ -185,8 +186,8 @@ def main() -> None:
             "mesh_sha256": __import__("hashlib").sha256(mesh_path.read_bytes()).hexdigest(),
         },
         "solver": {
-            "electroacPy_version": electroacPy.__version__,
-            "bempp_cl_version": __import__("importlib.metadata", fromlist=["version"]).version("bempp-cl"),
+            "electroacPy_version": version("electroacPy"),
+            "bempp_cl_version": version("bempp-cl"),
             "python_version": platform.python_version(),
             "numpy_version": np.__version__,
             "scipy_version": scipy.__version__,
