@@ -203,7 +203,7 @@ The multi-frequency and geometry-comparison path is first smoke-tested at 200 an
 
 The earlier `compare_tolerances.py` is retained for the original one-frequency observation. For the multi-frequency case, `compare_frequency_tolerances.py` compares the complete complex field at each matched frequency and angle.
 
-The hosted workflow `.github/workflows/ob1-frequency-tolerance-sensitivity.yml` generates each geometry once, then runs the 41-frequency 50–500 Hz sweep at requested GMRES tolerances `1e-5` and `1e-6` against that exact same mesh. It repeats this independently for the reference-height and reduced-height fixtures. The mesh SHA-256, triangle count, physical groups, geometry, source, medium, frequency list and observation coordinates are checked before comparison. All source solves in both runs must report GMRES `info == 0`.
+The hosted workflow `.github/workflows/ob1-frequency-domain-probe.yml` generates each geometry once, then runs the 41-frequency 50–500 Hz sweep at requested GMRES tolerances `1e-5` and `1e-6` against that exact same mesh. It repeats this independently for the reference-height and reduced-height fixtures. The mesh SHA-256, triangle count, physical groups, geometry, source, medium, frequency list and observation coordinates are checked before comparison. All source solves in both runs must report GMRES `info == 0`.
 
 The primary tolerance-sensitivity quantity is the absolute complex difference in total front-side pressure, normalised by the baseline run's global maximum front pressure across all frequencies and angles. This matches the normalisation used by `compare_geometries.py`, so numerical variation and geometry variation can be compared on the same scale. Per-frequency and per-angle maxima are retained, as are every frequency/angle complex difference and supporting differences for rear pressure and the individual face contributions. The global maximum does not replace inspection of those structured fields.
 
@@ -211,3 +211,15 @@ This is requested-solver-tolerance sensitivity on each fixed mesh. It does not e
 
 
 The normalisation denominator is the global maximum front pressure of the reference-height geometry over the complete sampled frequency/angle domain. The reference-geometry tolerance comparison uses its own 1e-5 baseline for this denominator; the reduced-height tolerance comparison explicitly receives the same reference-height baseline sweep through `--normalization-reference-dir`. This keeps both numerical-variation comparisons on the same scale as the geometry comparison. The comparator verifies that this common reference has the same frequency grid, observation coordinates and angles, medium, source direction and velocity.
+
+
+
+## Full-frequency mesh-resolution sensitivity
+
+Issue [#34](https://github.com/incus-skills/open-baffle-lab/issues/34) tracks the frequency-dependent mesh-resolution study that follows the solver-tolerance comparison. The workflow `.github/workflows/ob1-frequency-mesh-resolution.yml` runs six independent sweeps: reference and reduced-height geometries, each at 25 mm, 20 mm and 16 mm target mesh sizes. The 25/20/16 mm values are numerical test resolutions, not design or convergence selections.
+
+Each sweep independently generates and audits its geometry mesh, imports the five physical groups and diaphragm source spaces into the pinned BEM environment, and runs the same 41-frequency 50–500 Hz grid at five mirrored observation angles. It retains the mesh SHA-256, actual triangle and physical-group counts, geometry/topology and normal audits, full complex field and all GMRES source-solve diagnostics. All 82 source solves in each sweep must report `info == 0`.
+
+The comparison utility `compare_frequency_mesh_resolutions.py` compares 25→20 mm, 20→16 mm and 25→16 mm within each geometry. All six comparisons use one common normalisation denominator: the global maximum front pressure from the reference-height 25 mm sweep. Every frequency/angle complex difference is retained with per-frequency and per-angle summaries. Geometry is held fixed within each resolution sequence; the reference and reduced-height sequences are not treated as one geometry.
+
+This stage measures sensitivity to the three generated mesh resolutions. It does not by itself establish an asymptotic convergence regime, bound discretisation error, validate the finite-edge formulation or establish absolute acoustic accuracy. Actual mesh hashes, element counts and physical-group counts are reported; matching target sizes do not imply matching triangulations, and front/rear diaphragm pairing is not assumed. No numerical acceptance threshold or 3:1 decision is applied by the workflow.
