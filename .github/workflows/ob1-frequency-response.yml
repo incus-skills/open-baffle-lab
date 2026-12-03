@@ -6,9 +6,17 @@ on:
       - "validation/open-baffle-geometry/*.py"
       - "validation/open-baffle-bem-import/*.py"
       - "validation/open-baffle-pressure-field/*.py"
+      - "validation/radiation_impedance.py"
+      - "validation/radiation-impedance/**"
       - "containers/acoustic/**"
       - ".github/workflows/ob1-frequency-response.yml"
   workflow_dispatch:
+    inputs:
+      run_full_radiation_sweep:
+        description: 'Run the 50–500 Hz, 41-point OB-1 radiation-impedance characterisation'
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +41,20 @@ jobs:
           tags: open-baffle-acoustic:ob-1-frequency
           load: true
           cache-from: type=gha,scope=acoustic-main
+
+      - name: Calibrate boundary-pressure radiation impedance on a pulsating sphere
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/sphere_calibration.py \
+              --frequencies 200 400 800 1200 \
+              --mesh-size 0.008333333333333333 \
+              --output-dir artifacts/radiation-impedance-sphere
 
       - name: Generate reference geometry
         run: |
@@ -104,6 +126,38 @@ jobs:
               --frequencies 200,250 \
               --output-dir artifacts/ob1-frequency-reference/pressure
 
+      - name: Extract OB-1 radiation impedance and compare LEM projections
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies 200,250 \
+              --output-dir artifacts/ob1-radiation-impedance
+
+      - name: Run OB-1 50–500 Hz radiation-impedance characterisation
+        if: github.event_name == 'workflow_dispatch' && inputs.run_full_radiation_sweep
+        run: |
+          FREQUENCIES=$(python3 -c 'import math; print(",".join(f"{50.0 * 10.0 ** (i / 40.0):.10g}" for i in range(41)))')
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-frequency \
+            python validation/radiation-impedance/ob1_coupling.py \
+              --mesh artifacts/ob1-frequency-reference/geometry/ob-1-reference-fixture.msh \
+              --geometry-audit artifacts/ob1-frequency-reference/geometry/normal-audit.json \
+              --frequencies "$FREQUENCIES" \
+              --output-dir artifacts/ob1-radiation-impedance-frequency-sweep
+
       - name: Run perturbed two-frequency pressure smoke test
         run: |
           docker run --rm \
@@ -142,6 +196,12 @@ jobs:
             validation/open-baffle-geometry/run.py
             validation/open-baffle-pressure-field/run.py
             validation/open-baffle-pressure-field/compare_geometries.py
+            validation/radiation_impedance.py
+            validation/radiation-impedance/sphere_calibration.py
+            validation/radiation-impedance/ob1_coupling.py
+            artifacts/radiation-impedance-sphere/
+            artifacts/ob1-radiation-impedance/
+            artifacts/ob1-radiation-impedance-frequency-sweep/
             artifacts/ob1-frequency-reference/
             artifacts/ob1-frequency-height-perturbed/
           if-no-files-found: error

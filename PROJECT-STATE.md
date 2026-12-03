@@ -451,4 +451,15 @@ The installed source audit confirms the LEM-to-BEM path is one-way: BEM uses a u
 
 The next bounded question is whether the one-way free-air source plus BEM transfer is sufficient for the next declared comparison purpose, or whether a particular physical-driver question requires unit-specific impedance/acoustic measurements or a separately developed radiation-feedback coupling. Do not expand to slots, T-Bass, room/floor or crossover work by default.
 
-PR #39 (Alpha-15A catalogue source-model basis) is open for review. Its catalogue LEM diagnostic and installed-source audit passed in CI run #21. No merge has been made; treat the source-model note and diagnostic as a reviewable investigation checkpoint, not a final physical-driver validation.
+PR #39 (Alpha-15A catalogue source-model basis) was merged as `0110117b5332388019c565d51e0697e882dcd58e`. Its catalogue LEM diagnostic and installed-source audit passed in CI run #21; the accepted boundary remains that this is a catalogue free-air source projection, not physical-driver validation. PR #42 (measurement and model-correspondence methodology) was merged as `655b8ac0e3841962235042df6f47dd4b90dc924d`. PR #43 (generalised radiation-pressure integration and first OB-1 impedance extraction) is open for review; no merge has been made.
+
+
+## OB-1 generalised radiation impedance — first numerical extraction
+
+The first boundary-pressure integration calibration and OB-1 application are documented in [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md). The pulsating-sphere check used a 50 mm radius, 1,142-triangle faceted mesh and four frequencies from 200 to 1,200 Hz. All GMRES solves converged; the maximum relative complex-impedance difference from the analytical sphere expression was 0.7463%. The mesh area was about 0.54% below the analytical area. This is one mesh/tolerance calibration observation, not a finite-plate accuracy bound.
+
+The first OB-1 extraction used the existing 508 × 965.2 mm / 18 mm fixture, 25 mm target mesh and 200/250 Hz samples. The total boundary pressure from the two diaphragm source solves was integrated over physical groups 3/4 against n_z. All four source solves converged; normal orientation residual was zero; extracted impedances were 4.363872 + j35.622428 N·s/m at 200 Hz and 12.014520 + j46.739155 N·s/m at 250 Hz, with positive real parts. The two-face integrated area was 0.17056214 m², about 0.41% below 2Sd.
+
+The catalogue free-air LEM remains the baseline. A raw-Zrad direct-addition projection was evaluated only as an uncorrected diagnostic because catalogue Mms is stated to include air load and the reference impedance convention has not been established. At 200 and 250 Hz this diagnostic changed velocity/displacement/pressure magnitudes by about 33.8% and 35.1%, respectively; these differences do not quantify the physical driver's true loading correction.
+
+The successful PR #43 smoke run (47101929365) retains the numerical artefacts. The routine PR path runs the two-frequency smoke; an opt-in manual workflow-dispatch input exposes a 41-point logarithmic 50–500 Hz study, not yet run. Impedance-specific mesh/tolerance sensitivity has not been assessed. No physical measurements, absolute finite-plate accuracy claim, design decision or crossover decision follows.

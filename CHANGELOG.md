@@ -196,3 +196,14 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Distinguished calibration, characterisation and as-built conformance/system verification; documented prospective electrical impedance/T/S and acoustic measurement paths, correspondence records, evidence preservation and revisable method development.
 - Recorded REW electrical measurements and OpenRefMic v2 acoustic measurements as intended future practice, not completed measurements or a fixed laboratory standard.
 - Linked the methodology from the README and project state. No physical measurement, calibration claim, model validation or design decision was introduced.
+
+
+## 2026-12-03 — Generalised radiation-impedance extraction
+
+- Added a reusable P1 boundary-pressure integration helper with motion-shape weighting and triangle/Bempp normal-orientation checks.
+- Added an analytical pulsating-sphere calibration at four frequencies; all solves converged, with a maximum relative complex-impedance difference of 0.7463% on one faceted mesh.
+- Added the first OB-1 rigid-translation radiation-impedance extraction by summing the two source boundary-pressure fields and integrating groups 3/4 against n_z.
+- Added free-air catalogue LEM baseline and explicitly uncorrected raw-Zrad direct-addition diagnostics, retaining complex velocity, displacement, Xmax ratio and scaled observation-point pressure.
+- Added an opt-in manual 41-point 50–500 Hz radiation-impedance sweep while retaining two-frequency PR smoke CI.
+- Recorded that catalogue Mms includes air load and that no reference convention has yet been established; direct addition is not a reconciled physical-driver prediction.
+- Added the validation record and linked it from README, project state and the Alpha-15A source-model note. No physical measurement, finite-plate accuracy claim or design decision was introduced.
