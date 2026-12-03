@@ -1117,3 +1117,8 @@ The installed source audit's nine implementation checks all passed. It confirms 
 The diagnostic validates package execution and equation consistency only. It does not validate catalogue data against a physical unit, cone/surround radiation, finite-baffle loading feedback, BEM field accuracy, excursion at a real amplifier output, thermal behaviour or crossover integration. The 1 V input is a normalisation. No design decision follows.
 
 Resume point: decide whether a free-air LEM source multiplied by the BEM unit-velocity transfer is sufficient for the next comparison purpose. If not, specify the physical-driver evidence or radiation-feedback coupling needed; do not infer that a larger BEM sweep will resolve a source-model limitation.
+
+
+### Continuity status
+
+PR #39 remains open and unmerged: https://github.com/incus-skills/open-baffle-lab/pull/39. Its pinned-package LEM diagnostic passed in workflow run #21. The issue #1 continuity thread now records the source-data separation, package coupling boundary, result summary and review state.
