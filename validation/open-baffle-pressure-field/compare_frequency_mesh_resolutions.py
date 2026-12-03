@@ -8,10 +8,10 @@ No numerical threshold or convergence order is imposed.
 from __future__ import annotations
 
 import argparse
+import cmath
 import json
+import math
 from pathlib import Path
-
-import numpy as np
 
 
 RESOLUTIONS_MM = (25, 20, 16)
@@ -30,10 +30,13 @@ def as_complex(value: dict[str, float]) -> complex:
 def load_result(directory: Path) -> tuple[dict, dict]:
     result_path = directory / "pressure" / "pressure-field-results.json"
     audit_path = directory / "geometry" / "normal-audit.json"
+    import_path = directory / "import" / "bem-import-audit.json"
     require(result_path.is_file(), f"Pressure result not found: {result_path}")
     require(audit_path.is_file(), f"Geometry audit not found: {audit_path}")
+    require(import_path.is_file(), f"BEM import audit not found: {import_path}")
     result = json.loads(result_path.read_text(encoding="utf-8"))
     audit = json.loads(audit_path.read_text(encoding="utf-8"))
+    import_audit = json.loads(import_path.read_text(encoding="utf-8"))
 
     frequencies = result["solver"]["frequencies_hz"]
     diagnostics = result["solver"]["gmres_source_solve_diagnostics"]
@@ -50,6 +53,23 @@ def load_result(directory: Path) -> tuple[dict, dict]:
         result["mesh"]["physical_group_ids"] == EXPECTED_GROUPS,
         f"Unexpected physical groups in {result_path}",
     )
+    require(
+        import_audit["mesh"]["triangle_count"] == result["mesh"]["triangle_count"],
+        f"BEM import triangle count differs from pressure mesh in {import_path}",
+    )
+    require(
+        import_audit["source_setup"]["source_group_set"] == [3, 4],
+        f"Unexpected BEM source group set in {import_path}",
+    )
+    source_groups = import_audit["source_setup"]["radiating_groups"]
+    require(
+        len(source_groups) == 2
+        and {int(item["physical_group"]) for item in source_groups} == {3, 4}
+        and all(item["velocity_space_dof_count"] == item["triangle_count"] for item in source_groups)
+        and all(item["wrapper_internal_gridfunction_coefficient_min"] == item["wrapper_internal_gridfunction_coefficient_max"] for item in source_groups)
+        and {int(item["physical_group"]): item["wrapper_internal_gridfunction_coefficient_min"] for item in source_groups} == {3: -1.0, 4: 1.0},
+        f"BEM source-space or coefficient audit failed in {import_path}",
+    )
     topology = audit["surface_topology_audit"]
     require(topology["closed_two_manifold"], f"Mesh is not a closed two-manifold: {audit_path}")
     require(topology["consistently_oriented"], f"Mesh orientation is inconsistent: {audit_path}")
@@ -59,7 +79,7 @@ def load_result(directory: Path) -> tuple[dict, dict]:
         and groups["diaphragm_rear"]["mean_global_motion_projection"] < -0.99,
         f"Diaphragm normal projections are not +1/-1: {audit_path}",
     )
-    return result, audit
+    return result, {"geometry": audit, "import": import_audit}
 
 
 def index_pressure(result: dict) -> dict[tuple[float, float], complex]:
@@ -78,7 +98,7 @@ def index_pressure(result: dict) -> dict[tuple[float, float], complex]:
 def controlled_signature(result: dict, include_height: bool = True) -> dict:
     geometry = {
         "baffle_width_m": result["geometry"]["baffle_width_m"],
-        "plate_thickness_m": result["geometry"]["plate_thickness_m"],
+        "trial_thickness_m": result["geometry"]["plate_thickness_m"],
         "diaphragm_centre_m": result["geometry"]["diaphragm_centre_m"],
         "source_model": result["geometry"]["source_model"],
     }
@@ -87,10 +107,10 @@ def controlled_signature(result: dict, include_height: bool = True) -> dict:
     return {
         "geometry": geometry,
         "solver": {
-            "frequencies_hz": result["solver"]["frequencies_hz"],
+            "name": result["solver"]["name"],
             "domain": result["solver"]["domain"],
-            "method": result["solver"]["method"],
             "tolerance": result["solver"]["tolerance"],
+            "frequencies_hz": result["solver"]["frequencies_hz"],
             "sound_speed_m_s": result["solver"]["sound_speed_m_s"],
             "density_kg_m3": result["solver"]["density_kg_m3"],
             "electroacPy_version": result["solver"]["electroacPy_version"],
@@ -144,7 +164,7 @@ def compare_pair(
             "absolute_complex_difference_pa": absolute,
             "global_reference_normalized_complex_difference": float(normalized),
             "magnitude_difference_pa": float(abs(p1) - abs(p0)),
-            "phase_difference_deg": float(np.angle(p1 / p0, deg=True)) if abs(p0) > 0 else None,
+            "phase_difference_deg": float(math.degrees(cmath.phase(p1 / p0))) if abs(p0) > 0 else None,
         })
         per_frequency.setdefault(frequency_hz, []).append(float(normalized))
         per_angle.setdefault(angle_deg, []).append(float(normalized))
@@ -206,7 +226,7 @@ def main() -> None:
     reference_25 = loaded["reference"][25][0]
     reference_pressure = index_pressure(reference_25)
     reference_scale = max(abs(value) for value in reference_pressure.values())
-    require(np.isfinite(reference_scale) and reference_scale > 0.0, "Invalid reference pressure scale")
+    require(math.isfinite(reference_scale) and reference_scale > 0.0, "Invalid reference pressure scale")
 
     geometry_heights = {}
     results = {}
@@ -266,11 +286,12 @@ def main() -> None:
                         int(item["info"]) == 0
                         for item in resolutions[mm][0]["solver"]["gmres_source_solve_diagnostics"]
                     ),
-                    "topology_audit": resolutions[mm][1]["surface_topology_audit"],
+                    "topology_audit": resolutions[mm][1]["geometry"]["surface_topology_audit"],
                     "diaphragm_normal_projections": {
-                        "front": resolutions[mm][1]["normal_audit"]["groups"]["diaphragm_front"]["mean_global_motion_projection"],
-                        "rear": resolutions[mm][1]["normal_audit"]["groups"]["diaphragm_rear"]["mean_global_motion_projection"],
+                        "front": resolutions[mm][1]["geometry"]["normal_audit"]["groups"]["diaphragm_front"]["mean_global_motion_projection"],
+                        "rear": resolutions[mm][1]["geometry"]["normal_audit"]["groups"]["diaphragm_rear"]["mean_global_motion_projection"],
                     },
+                    "bem_import_source_groups": resolutions[mm][1]["import"]["source_setup"]["source_group_set"],
                 }
                 for mm in RESOLUTIONS_MM
             },
