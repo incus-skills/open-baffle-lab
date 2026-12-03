@@ -216,6 +216,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a comparison utility reporting complex impedance, real/imaginary differences and effective-reactive-mass changes without imposing an acceptance threshold.
 - Updated the OB-1 validation record and project continuity state. The sensitivity workflow has not yet been executed; no numerical sensitivity result or physical-driver loading conclusion is claimed.
 
+## 2026-12-03 — Complete OB-1 radiation-impedance sensitivity study
+
+- Executed the PR #44 sensitivity workflow across three mesh resolutions and a tighter solver tolerance at three representative frequencies; all 24 source solves converged.
+- Recorded the finite complex-impedance and effective-reactive-mass differences in the OB-1 validation record. No formal error bound, asymptotic convergence or absolute accuracy claim was made.
 
 ## 2026-12-03 — Driver-model parameterisation direction
 
@@ -223,9 +227,3 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Distinguished driver electromechanical properties from environment-dependent radiation loading, including the need to represent the acoustic reference condition when coupling sourced driver parameters to a target baffle.
 - Recorded parameter epistemic states and calculation-local execution dependencies; no global completeness gate, machine-readable schema, idealised values, new driver selection or coupled solver was introduced.
 - Linked the note from the initial model baseline, measurement methodology, README and project state.
-
-
-## 2026-12-03 — Complete OB-1 radiation-impedance sensitivity study
-
-- Executed the PR #44 sensitivity workflow across three mesh resolutions and a tighter solver tolerance at three representative frequencies; all 24 source solves converged.
-- Recorded the finite complex-impedance and effective-reactive-mass differences in the OB-1 validation record. No formal error bound, asymptotic convergence or absolute accuracy claim was made.
