@@ -118,3 +118,7 @@ The same article explicitly treats the driver, finite baffle, floor reflection a
 ## Alpha-15A source-model basis
 
 The first provenance-separated Alpha-15A small-signal source formulation and its evidence limits are recorded in [Alpha-15A driver-source model](alpha-15a-source-model.md). Keep the manufacturer catalogue projection distinct from the incomplete DATS measurements reported for two units and from future measurements of the actual project driver(s). The acoustic surface-velocity representation remains separate from the electromechanical model and from the baffle/radiation environment. No driver-coupled result or design choice follows from this documentation.
+
+## Driver parameter sets
+
+The driver-source stage is intended to support idealised archetypes, real drivers with published data, and the currently specified physical drivers with explicit provisional gaps. These are complementary parameter-set origins, not a fixed driver-count taxonomy. See [driver models and parameter provenance](driver-models-and-parameter-provenance.md) for the current architecture and parameter-status distinctions. Keep driver electromechanical properties separate from the acoustic radiation load presented by each baffle/loading environment.

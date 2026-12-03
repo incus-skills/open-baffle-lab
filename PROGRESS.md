@@ -1205,3 +1205,49 @@ The Actions history was checked for the opt-in 41-point 50–500 Hz workflow-dis
 ### Resume from
 
 Review and run the opt-in sensitivity study introduced in the current branch: 25/20/16 mm target meshes at 50, 250.5936168 and 500 Hz, plus a 1e-6 tolerance case on the 25 mm mesh. The baseline is rerun in the same job. Inspect complex impedance, real/imaginary differences and Im(Zrad)/omega without imposing an acceptance threshold. Reorient based on the observed variation before deciding whether further numerical work is useful.
+
+## 2026-12-03 — OB-1 radiation-impedance sensitivity study completed
+
+- PR #44 was merged and the manual sensitivity workflow completed in run [47138794822](https://github.com/incus-skills/open-baffle-lab/actions/runs/47138794822), commit `0999f8c8d39c8fd84a5925cb08c5f73a87db1f50`.
+- All 24 BEM source solves converged across the 25/20/16 mm mesh comparisons and the 1e-6 tolerance case, at 50, 250.5936 and 500 Hz.
+- Maximum relative complex-impedance differences from the same-run 25 mm / 1e-5 baseline were 0.2414% (20 mm), 0.4123% (16 mm) and 0.006423% (tighter tolerance). The maximum effective-reactive-mass difference was 0.1181 g (16 mm mesh).
+- These are finite sampled comparisons, not formal error bounds, asymptotic convergence or absolute finite-plate accuracy. Mesh/tolerance interaction was not tested. The extracted impedance remains an idealised OB-1 acoustic-load observable, not a physical Alpha-15A loading measurement.
+
+## 2026-12-03 — Driver-model parameterisation direction
+
+### Work undertaken
+
+- Added [driver models and parameter provenance](docs/design/driver-models-and-parameter-provenance.md) to record a common modelling direction supporting idealised synthetic archetypes, real drivers with published data, and the currently specified physical drivers with provisional gaps.
+- Separated driver electromechanical properties from the frequency-dependent acoustic radiation load, and recorded why coupling must account for the acoustic reference condition represented by a sourced driver parameter set.
+- Distinguished sourced, measured, derived, provisional, unknown and not-applicable parameter states; retained the difference between a deliberately synthetic value and a provisional placeholder for missing real-driver data.
+- Described calculation-local execution dependencies so unresolved parameters do not become a global pipeline gate. Execution, parameter validation and predictive correspondence remain distinct.
+- Linked the new note from the initial model baseline, measurement methodology, README and project state.
+
+### Boundaries
+
+- This is an architectural/documentation direction, not an implemented software schema or coupled solver.
+- No idealised parameter values, complete Beta-12LTA/FT17H parameter inventory, physical measurements or new driver/design choices were introduced.
+- The Alpha-15A mass/reference convention remains unresolved and visible; no reference-load correction was adopted.
+
+### Resume from
+
+Use the parameter-set distinctions when the next driver-model or coupled-system calculation is selected. Identify its actual parameter dependencies and permit declared provisional scenarios where useful; do not wait for unrelated missing parameters or imply that executable results are validated.
+
+
+## 2026-12-03 — Dependency-aware parameter derivation and output qualification
+
+### Architectural refinement
+
+Extended the driver-model parameterisation direction to treat derived values and model outputs as nodes in a dependency graph, rather than relying on a static parameter/provenance table alone. Each run should retain the exact input versions, evidence, transformations, assumptions and model configuration used; the report is a run-specific view of the dependency closure, not the authoritative store of provenance.
+
+Qualification propagates through every dependency used by an output. Thus an output depending on provisional (C_{ms})—including derived resonance or system-Q results and coupled LEM outputs—must retain that qualification. Outputs whose calculations do not use (C_{ms}) need not inherit it. A conservative summary can surface the most cautionary dependency, but sourced, measured and derived are not a linear ranking of evidence quality and should not be collapsed into one status.
+
+When an input changes, dependent derived values and outputs become stale relative to the new parameter set and require recomputation. The prior run remains reproducible against its original inputs. A derived value based on a measurement remains derived, with measured evidence in its lineage; it is not relabelled as a direct measurement. An effective reactive-mass quantity derived from \\(Z_{\\mathrm{rad}}(f)\\) is not automatically driver moving mass \\(M_{ms}\\).
+
+### Sequencing and boundaries
+
+The initial working path is the currently specified Alpha-15A, Beta-12LTA and FT17H with available evidence and explicitly provisional scenarios for gaps. The architecture remains open to idealised synthetic archetypes and other real drivers with published data, without requiring those parameter sets to be populated first.
+
+This remains a documentation/architecture refinement. No dependency engine, automatic invalidation/recomputation, run-report schema or qualification algorithm was implemented; no driver values, physical measurements or design choices were added.
+
+Resume by applying the dependency and qualification distinctions to the first concrete driver or coupled-system calculation, then refine the graph granularity and report fields from the actual dependencies exposed.

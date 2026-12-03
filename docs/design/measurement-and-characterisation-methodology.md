@@ -185,3 +185,8 @@ These are planned activities, not completed measurements. The exact sequence may
 - [OB-1 observation domain](ob-1-observation-domain.md) — observation geometry and scope.
 - [Acoustic validation workflows](../acoustic-validation-workflows.md) — distinction between routine smoke validation and deliberate full numerical investigations.
 - [Simulation environment](../simulation-environment.md) — pinned acoustic modelling environment.
+
+
+## Driver parameter provenance
+
+The complementary driver-model parameterisation direction is recorded in [driver models and parameter provenance](driver-models-and-parameter-provenance.md). It distinguishes idealised synthetic archetypes, real drivers with published data, and the current specified drivers with provisional gaps, while preserving the source and conditions of each value. Measured parameters should enter as traceable observations and derived parameter sets; they should not silently overwrite source data or retroactively relabel earlier model runs.
