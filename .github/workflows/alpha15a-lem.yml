@@ -1,0 +1,65 @@
+name: Alpha-15A source-model diagnostic
+
+on:
+  pull_request:
+    paths:
+      - "validation/alpha15a-lem/**"
+      - "containers/acoustic/**"
+      - ".github/workflows/alpha15a-lem.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "validation/alpha15a-lem/**"
+      - "containers/acoustic/**"
+      - ".github/workflows/alpha15a-lem.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: alpha15a-lem-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+
+      - name: Build acoustic image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: containers/acoustic/Dockerfile
+          tags: open-baffle-acoustic:alpha15a-lem
+          load: true
+          cache-from: type=gha,scope=acoustic-main
+          cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,scope=acoustic-main,mode=max' || '' }}
+
+      - name: Run catalogue free-air LEM diagnostic
+        run: |
+          mkdir -p artifacts/alpha15a-lem
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:alpha15a-lem \
+            python validation/alpha15a-lem/run.py
+
+      - name: Upload diagnostic inputs and results
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: alpha15a-lem-${{ github.sha }}
+          path: |
+            validation/alpha15a-lem/
+            artifacts/alpha15a-lem/
+          if-no-files-found: error
+          retention-days: 90
