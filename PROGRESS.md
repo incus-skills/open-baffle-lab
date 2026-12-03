@@ -1205,3 +1205,24 @@ The Actions history was checked for the opt-in 41-point 50–500 Hz workflow-dis
 ### Resume from
 
 Review and run the opt-in sensitivity study introduced in the current branch: 25/20/16 mm target meshes at 50, 250.5936168 and 500 Hz, plus a 1e-6 tolerance case on the 25 mm mesh. The baseline is rerun in the same job. Inspect complex impedance, real/imaginary differences and Im(Zrad)/omega without imposing an acceptance threshold. Reorient based on the observed variation before deciding whether further numerical work is useful.
+
+
+## 2026-12-03 — Driver-model parameterisation direction
+
+### Work undertaken
+
+- Added [driver models and parameter provenance](docs/design/driver-models-and-parameter-provenance.md) to record a common modelling direction supporting idealised synthetic archetypes, real drivers with published data, and the currently specified physical drivers with provisional gaps.
+- Separated driver electromechanical properties from the frequency-dependent acoustic radiation load, and recorded why coupling must account for the acoustic reference condition represented by a sourced driver parameter set.
+- Distinguished sourced, measured, derived, provisional, unknown and not-applicable parameter states; retained the difference between a deliberately synthetic value and a provisional placeholder for missing real-driver data.
+- Described calculation-local execution dependencies so unresolved parameters do not become a global pipeline gate. Execution, parameter validation and predictive correspondence remain distinct.
+- Linked the new note from the initial model baseline, measurement methodology, README and project state.
+
+### Boundaries
+
+- This is an architectural/documentation direction, not an implemented software schema or coupled solver.
+- No idealised parameter values, complete Beta-12LTA/FT17H parameter inventory, physical measurements or new driver/design choices were introduced.
+- The Alpha-15A mass/reference convention remains unresolved and visible; no reference-load correction was adopted.
+
+### Resume from
+
+Use the parameter-set distinctions when the next driver-model or coupled-system calculation is selected. Identify its actual parameter dependencies and permit declared provisional scenarios where useful; do not wait for unrelated missing parameters or imply that executable results are validated.
