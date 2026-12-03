@@ -187,3 +187,8 @@ Keep these as distinct model instances, not a merged parameter table:
 Run a small, non-design diagnostic for the catalogue nominal model using the pinned package: instantiate the driver from the documented T/S values, retain input impedance, displacement, velocity and acceleration versus frequency, and compare reconstructed (f_s), (Q) and impedance landmarks with the parameter set. Inspect the installed source first and record any mismatch between current documentation and pinned implementation. Keep the BEM surface velocity prescribed until the LEM output has been independently checked; then make the one-way LEM-to-BEM mapping explicit.
 
 Do not add the slot, T-Bass, floor/room, crossover or full three-way system to this first driver-source diagnostic.
+
+
+## First OB-1 radiation-impedance extraction
+
+The first boundary-pressure integration calibration and OB-1 generalised-impedance smoke result are recorded in [OB-1 generalised radiation impedance — first numerical extraction](../validation/ob1-radiation-impedance.md). The sphere check supports the integration sign and units for that calibration case; the OB-1 extraction is currently a one-mesh, one-tolerance, two-frequency observation. The catalogue Mms air-load convention remains unresolved, so direct addition of raw OB-1 radiation impedance to the catalogue mechanical impedance is retained only as an uncorrected diagnostic. The free-air LEM remains the baseline; no physical Alpha-15A loading prediction or measurement validation is claimed.
