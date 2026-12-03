@@ -1121,4 +1121,14 @@ Resume point: decide whether a free-air LEM source multiplied by the BEM unit-ve
 
 ### Continuity status
 
-PR #39 remains open and unmerged: https://github.com/incus-skills/open-baffle-lab/pull/39. Its pinned-package LEM diagnostic passed in workflow run #21. The issue #1 continuity thread now records the source-data separation, package coupling boundary, result summary and review state.
+PR #39 is merged as 0110117b5332388019c565d51e0697e882dcd58e. Its pinned-package LEM diagnostic passed in workflow run #21. The issue #1 continuity thread records the source-data separation and one-way package coupling boundary.
+
+
+### 2026-12-03 — radiation-feedback extraction started
+
+- Created issue #40 to validate generalised acoustic radiation impedance extraction and use it to close the catalogue Alpha-15A free-air LEM against the OB-1 finite-plate BEM load.
+- Corrected the generalised-coordinate notation: \(F_q=\int_S p\phi\,dS\), with \(\phi=n_z\) for global +z translation of the front/rear piston faces and \(\phi=1\) for uniform radial expansion of the pulsating sphere.
+- Added a shared Bempp P1 boundary-pressure integration helper. It evaluates pressure at triangle centroids (exact integration of the P1 field on each planar element), checks triangle/Bempp normal orientation, and weights by triangle area and motion shape.
+- Added a pulsating-sphere calibration against \(Z_{rad}=4\pi a^3 j\omega\rho/(1+jka)\), and wired four frequencies into the existing OB-1 two-frequency smoke workflow. This adds four solves on one medium sphere mesh, not a mesh/frequency matrix.
+- PR #41 is open: https://github.com/incus-skills/open-baffle-lab/pull/41. CI run is pending; do not interpret the calibration as passed until its artifact is inspected.
+- Resume after the sphere result: check sign/passivity, complex impedance error and quadrature/mesh limitations. Only then apply the same extraction with \(\phi=n_z\) to OB-1 front/rear diaphragm groups and form the coupled velocity using the independently stated LEM equations.
