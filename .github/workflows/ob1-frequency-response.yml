@@ -3,8 +3,9 @@ name: OB-1 frequency-response smoke test
 on:
   pull_request:
     paths:
-      - "validation/open-baffle-geometry/**"
-      - "validation/open-baffle-pressure-field/**"
+      - "validation/open-baffle-geometry/*.py"
+      - "validation/open-baffle-bem-import/*.py"
+      - "validation/open-baffle-pressure-field/*.py"
       - "containers/acoustic/**"
       - ".github/workflows/ob1-frequency-response.yml"
   workflow_dispatch:
