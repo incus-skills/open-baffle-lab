@@ -1280,3 +1280,21 @@ Resume by applying the dependency and qualification distinctions to the first co
 ### Resume from
 
 Use the two Beta-12LTA source sets as separate preliminary projections when selecting a bounded initial modelling question. Identify which outputs can be evaluated from the incomplete forum set and which require additional parameters or an explicitly declared hybrid scenario. Keep the dependency and provenance of each output visible.
+
+
+## 2026-12-03 — Beta-12LTA bounded small-signal parameter comparison
+
+- Extended the preliminary source record with a dependency-aware derivation pass. The forum-average Cms is conditionally derived from Vas and Sd using rho = 1.22 kg/m³ and c = 343 m/s; Mms follows from Fs and Cms. Rms is derived from Fs, Mms and Qms for both source projections.
+- Calculated a low-frequency Qes-implied Bl consistency diagnostic for each set and compared it with the separately reported Bl. Agreement is close within rounding and the simplified low-frequency relation; this is not independent validation.
+- Evaluated a 1 V-normalised low-frequency LEM at each projection's own resonance using a shared Ze = Re approximation. Le is deliberately omitted for both projections rather than silently imported from the datasheet into the forum set.
+- Recorded the outputs and dependencies, the forum set's remaining Le limitation, and the boundary between this lumped model and the unresolved OB-1 acoustic reference-load coupling.
+
+### Boundaries
+
+- Forum-derived Cms/Mms are conditional derived quantities, not additional source measurements. Datasheet Mms/Cms remain the directly published values; the alternate Vas/Sd derivation is retained only as a consistency comparison.
+- The 1 V-normalised velocity/displacement values are small-signal model outputs at different resonance frequencies, not same-frequency acoustic predictions, operating-level claims or physical measurements.
+- No Le was invented, no hybrid parameter set was created, and no acoustic BEM, OB-1 coupling, microphone measurement, alignment, crossover or design decision was made.
+
+### Resume from
+
+If frequency-dependent electrical response is required for the forum projection, identify a separately sourced or measured Le, or declare a named hybrid sensitivity scenario. Keep the current low-frequency comparison distinct. Revisit acoustic coupling only after the driver reference-load convention is sufficiently grounded.
