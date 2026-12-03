@@ -1232,3 +1232,22 @@ Review and run the opt-in sensitivity study introduced in the current branch: 25
 ### Resume from
 
 Use the parameter-set distinctions when the next driver-model or coupled-system calculation is selected. Identify its actual parameter dependencies and permit declared provisional scenarios where useful; do not wait for unrelated missing parameters or imply that executable results are validated.
+
+
+## 2026-12-03 — Dependency-aware parameter derivation and output qualification
+
+### Architectural refinement
+
+Extended the driver-model parameterisation direction to treat derived values and model outputs as nodes in a dependency graph, rather than relying on a static parameter/provenance table alone. Each run should retain the exact input versions, evidence, transformations, assumptions and model configuration used; the report is a run-specific view of the dependency closure, not the authoritative store of provenance.
+
+Qualification propagates through every dependency used by an output. Thus an output depending on provisional (C_{ms})—including derived resonance or system-Q results and coupled LEM outputs—must retain that qualification. Outputs whose calculations do not use (C_{ms}) need not inherit it. A conservative summary can surface the most cautionary dependency, but sourced, measured and derived are not a linear ranking of evidence quality and should not be collapsed into one status.
+
+When an input changes, dependent derived values and outputs become stale relative to the new parameter set and require recomputation. The prior run remains reproducible against its original inputs. A derived value based on a measurement remains derived, with measured evidence in its lineage; it is not relabelled as a direct measurement. An effective reactive-mass quantity derived from (Z_{\\mathrm{rad}}(f)) is not automatically driver moving mass (M_{ms}).
+
+### Sequencing and boundaries
+
+The initial working path is the currently specified Alpha-15A, Beta-12LTA and FT17H with available evidence and explicitly provisional scenarios for gaps. The architecture remains open to idealised synthetic archetypes and other real drivers with published data, without requiring those parameter sets to be populated first.
+
+This remains a documentation/architecture refinement. No dependency engine, automatic invalidation/recomputation, run-report schema or qualification algorithm was implemented; no driver values, physical measurements or design choices were added.
+
+Resume by applying the dependency and qualification distinctions to the first concrete driver or coupled-system calculation, then refine the graph granularity and report fields from the actual dependencies exposed.
