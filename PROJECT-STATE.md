@@ -447,4 +447,11 @@ The installed source audit confirms the LEM-to-BEM path is one-way: BEM uses a u
 
 The next bounded question is whether the one-way free-air source plus BEM transfer is sufficient for the next declared comparison purpose, or whether a particular physical-driver question requires unit-specific impedance/acoustic measurements or a separately developed radiation-feedback coupling. Do not expand to slots, T-Bass, room/floor or crossover work by default.
 
-PR #39 (Alpha-15A catalogue source-model basis) is open for review. Its catalogue LEM diagnostic and installed-source audit passed in CI run #21. No merge has been made; treat the source-model note and diagnostic as a reviewable investigation checkpoint, not a final physical-driver validation.
+PR #39 (Alpha-15A catalogue source-model basis) is merged as 0110117b5332388019c565d51e0697e882dcd58e. Its catalogue LEM diagnostic and installed-source audit passed in CI run #21. This is a source-model evidence checkpoint, not a physical-driver validation.
+
+
+## Radiation-feedback investigation — active
+
+Issue #40 defines the next bounded task: extract generalised acoustic radiation impedance from BEM boundary pressure and close the catalogue free-air LEM against that load. The motion-shape formulation is \(F_q=\int_S p\phi\,dS\), \(Z_{rad,q}=F_q/V_q\); for rigid translation along +z, \(\phi=n_z\) on the front/rear driven faces. For the pulsating-sphere calibration, \(\phi=1\) for uniform radial expansion. These are different generalised coordinates.
+
+PR #41 is open for review and adds the boundary-pressure integration helper plus a four-frequency analytical pulsating-sphere radiation-impedance calibration in the existing OB-1 smoke workflow. The calibration result has not yet been inspected. Do not proceed to the OB-1 pressure integration or LEM feedback calculation until the sphere calibration establishes the sign, units and extraction behaviour. The OB-1 model remains the 18 mm / 25 mm fixture with area-equivalent flat piston; these are not design choices.
