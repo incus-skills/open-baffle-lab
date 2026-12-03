@@ -1079,3 +1079,24 @@ Routine pull requests now run the bounded OB-1 two-frequency smoke test for rele
 ### Issue housekeeping and resume point
 
 The completed bounded issues #26, #29, #34 and #36 are closed with their results and limits recorded in the issue threads. The next engineering traversal should return to the wider investigation rather than extend the OB-1 numerical matrix by default. A useful next question is how to carry the validated-within-scope OB-1 finite-plate result into the continuous-baffle model, while keeping the current piston surrogate distinct from the physical Alpha-15A cone/surround and preserving the unresolved slot-loading and driver-integration boundaries.
+
+
+## 2026-12-03 — Alpha-15A driver-source model evidence audit
+
+### Repository and source review
+
+Re-entered the project using AGENTS.md, PROJECT-STATE.md, the latest progress entry, issue #1 and the initial continuous-baffle baseline. Confirmed the OB-1 checkpoint remains scoped to an idealised rigid finite plate and area-equivalent flush piston with prescribed velocity. No physical driver source model had been validated.
+
+Reviewed the repository's Alpha-15A parameter transcription, the historical H-frame/slot-loading note and the initial-model baseline. Checked the reproduced Eminence datasheet and the DATS pair report against the external source records. The manufacturer catalogue projection supplies a complete small-signal T/S set, including Sd 856.3 cm², one-way Xmax 3.8 mm, Mms 59 g, Cms 0.25 mm/N, Bl 7.7 Tm, Re 5.88 ohm and Le 0.84 mH. The reported DATS pair supplies per-unit Fs, Qms, Qes, Qts, Re and sensitivity at 125 Hz, but not a complete per-unit model. The pair's identity relative to the physical project drivers is not established.
+
+The 97 dB datasheet average sensitivity, 94.3 dB database figure and 92.5 dB DATS-pair sensitivity at 125 Hz have different or unresolved measurement definitions and must remain distinct. The historical slot note's Sd approximately 600 cm² and Xmax approximately 5 mm conflict with the currently cited manufacturer values and remain unusable as design inputs until their provenance is reconstructed.
+
+### Documentation change
+
+Added [Alpha-15A driver-source model — evidence and first formulation](docs/design/alpha-15a-source-model.md). It records source provenance, separate catalogue and DATS projections, derived consistency checks, the linear free-air electromechanical equations, mapping to an acoustic surface velocity, limitations and missing evidence. Updated project state and the initial-model baseline cross-reference.
+
+### Interpretation and resume point
+
+The catalogue T/S set is the first executable small-signal baseline, not a measurement of the user's physical driver(s). The DATS pair is an incomplete independent observation and must not be merged with catalogue values without an explicitly labelled hybrid projection. The OB-1 piston surrogate remains distinct from the physical cone/surround and the electromechanical source.
+
+Next: inspect the exact pinned electroacPy 2025.7.1 LEM and LEM-to-BEM code, verify parameter units/conventions and determine whether acoustic radiation loading feeds back into the mechanical model. Then run a bounded catalogue-nominal free-air diagnostic for impedance, displacement, velocity and acceleration. No slot, T-Bass, room/floor, crossover, amplifier output impedance or full-system model is included at this stage.
