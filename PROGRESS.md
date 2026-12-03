@@ -987,3 +987,53 @@ This is a preliminary observed margin against the three-resolution spread, not a
 The candidate 10% height reduction remains an investigative probe, not a design choice. The current evidence shows a geometry-associated field difference larger than the observed three-resolution variation at every sampled point, but mesh-construction sensitivity remains unmeasured over the full band and the geometry comparison remains confounded by different triangulations. No acceptance threshold, convergence claim, error bound, absolute accuracy or design decision follows.
 
 Next: test same-geometry mesh-construction sensitivity over the full frequency grid, ideally comparing independent and paired diaphragm triangulation at a fixed target size while preserving all other inputs and observations. Do not silently treat the measured resolution spread as the complete numerical uncertainty envelope.
+
+
+## 2026-12-03 — OB-1 full-frequency mesh-construction sensitivity and combined comparison
+
+### Hosted execution
+
+PR #37's push workflow [#47027238800](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027238800) and pull-request workflow [#47027262341](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027262341) both completed successfully. Each run executed four 41-frequency sweeps (reference/reduced geometry × independent/paired diaphragm construction) and the comparison job. Retained comparison artifact: 15682807445.
+
+All four meshes passed closed two-manifold and consistent-orientation audits. BEM imports preserved the expected five physical groups and the diaphragm source groups with the expected normal/source coefficient convention. All 328 GMRES source solves returned info == 0 (82 per sweep). Iteration ranges were 21–33 for both reference runs and 20–31 for both reduced-height runs.
+
+### Construction sensitivity
+
+| Geometry | Construction | Total triangles | Diaphragm correspondence |
+|---|---|---:|---|
+| Reference, 965.2 mm | Independent | 4,368 | Measured; not paired |
+| Reference, 965.2 mm | Paired | 4,368 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+| Reduced, 868.68 mm | Independent | 3,980 | Measured; not paired |
+| Reduced, 868.68 mm | Paired | 3,980 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+
+The maximum independent/paired complex front-pressure difference was 0.023871% (0.020419 Pa) for the reference geometry at 500 Hz on-axis, and 0.022879% (0.019571 Pa) for the reduced geometry at 448.985 Hz on-axis. This is a small observed sensitivity for the one tested construction change at 25 mm; it does not establish superiority or a general paired-mesh requirement.
+
+### Geometry-difference stability across construction modes
+
+The independent/independent geometry comparison has a maximum complex difference of 7.19478% (6.154537 Pa), at 500 Hz on-axis. Recomputing the geometry difference using paired/paired fields gives 7.19474% (6.154502 Pa) at the same sample. Across all 205 frequency/angle samples, the relative complex discrepancy between the independent-mode and paired-mode geometry-difference fields ranges from 0.0053% to 0.0820%, with median 0.0333%. The sign of the magnitude change is the same for all 205 samples.
+
+This is evidence that the geometry-difference pattern is stable across the two tested mesh-construction modes. It does not prove that other construction modes, resolutions or geometry representations behave identically.
+
+### Combined observed numerical-variation comparison
+
+At each frequency/angle sample, the observed comparison envelope was taken as the maximum of:
+- the three resolution-pair differences within each geometry (25→20, 20→16 and 25→16 mm);
+- independent-versus-paired construction difference within each geometry at 25 mm;
+- the 1e-5 versus 1e-6 solver-tolerance difference within each geometry.
+
+All values use the common 85.5416698 Pa reference scale. Comparing the geometry-associated complex difference against that pointwise maximum gives:
+
+| Geometry comparison construction | Minimum ratio | Median | Maximum | Samples below 3 |
+|---|---:|---:|---:|---:|
+| Independent / independent | 3.361 | 6.884 | 40.383 | 0 / 205 |
+| Paired / paired | 3.363 | 6.886 | 40.397 | 0 / 205 |
+
+The smallest ratio is at 50 Hz and 80°. It is governed by the measured resolution spread; construction and tolerance differences are smaller at that sample. The proposed 3:1 comparison is not adopted as an acceptance threshold, and these ratios do not constitute a formal uncertainty bound. They describe the margin against the finite set of numerical variations actually measured.
+
+### Interpretation boundary and resume point
+
+For this idealised finite-plate / area-equivalent flush-piston model, the candidate 10% height perturbation produces a sampled complex-field difference that is larger than the observed solver-tolerance, three-resolution and 25 mm construction variations at all 205 samples. The geometry-difference pattern is also highly stable between the two tested construction modes.
+
+This does not establish absolute acoustic accuracy, asymptotic convergence, an error bound or physical-baffle behaviour. The model still excludes the physical cone/surround, floor/room, slot/cavity, H-frame, split-baffle and driver electromechanics. The construction-by-resolution interaction at 20/16 mm remains unmeasured. No design dimension, mesh size, construction mode or numerical acceptance threshold is selected.
+
+Resume by deciding whether the remaining construction-by-resolution interaction would materially improve the current bounded reconstruction. Do not assume it is mandatory; the present evidence is sufficient to describe the tested geometry effect relative to the measured envelope, with the stated limits.

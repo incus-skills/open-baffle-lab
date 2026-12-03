@@ -377,8 +377,36 @@ The 7.19478% maximum geometry-comparison difference from the 25 mm height-pertur
 
 The solver-tolerance differences measured previously (0.0160750% reference and 0.0157561% reduced on the same scale) are much smaller than the observed resolution spread. Thus, within these measured variations, mesh resolution is the larger contributor; this does not establish total numerical uncertainty.
 
-The first hosted comparator attempt failed because the comparison runner lacked NumPy. All six solver matrix jobs passed. The comparator was changed to use only the Python standard library and to validate the actual result/import-audit schema. It was run locally against all six retained artifacts; the corrected hosted check is still pending.
+The corrected comparator has now passed both hosted runs: push run [#47026707919](https://github.com/incus-skills/open-baffle-lab/actions/runs/47026707919) and pull-request run [#47026713128](https://github.com/incus-skills/open-baffle-lab/actions/runs/47026713128). Both completed all six sweeps and the comparison job successfully. The retained comparison artifact is 15684935280.
 
-### Current interpretation and resume point
+### Consolidated interpretation and resume point
 
-The 10% height reduction remains an investigative perturbation, not a selected baffle dimension. The frequency-domain comparison is now stronger against the measured three-resolution variation, but it is not yet isolated from mesh-construction effects. The next useful gate is a full-frequency same-geometry mesh-construction comparison at fixed target size (for example, independent versus paired diaphragm triangulation), retaining identical physical geometry, source, medium, frequency grid and observation coordinates. Reassess the comparison at both geometries if the alternative construction is supported. Preserve the complete complex fields and avoid turning the pointwise observed ratio into an acceptance declaration before the numerical-variation envelope is sufficiently characterised.
+The corrected hosted comparator passed in both the push and pull-request runs cited above. PR #35 remains open and unmerged; PR #37 is stacked on it and also remains open and unmerged.
+
+The full-frequency comparison now includes solver-tolerance, three-resolution and one fixed-target mesh-construction variation for both geometries. At all 205 frequency/angle samples, the independent-mesh geometry difference divided by the largest corresponding observed variation from those comparisons ranges from 3.361 to 40.383 (median 6.884). Repeating the geometry comparison with paired meshes gives a range of 3.363 to 40.397 (median 6.886). These are pointwise margins against the tested observations, not a formal pass of the proposed 3:1 criterion or a total numerical-uncertainty bound.
+
+The 10% height reduction remains an investigative perturbation. The result supports a geometry-associated difference in this idealised finite-plate / area-equivalent-piston model that is larger than the measured numerical variations in the tested envelope. It does not establish absolute acoustic accuracy, asymptotic convergence, a bound on discretisation error, or a physical-baffle result. The model still excludes cone/surround geometry, floor/room, slot/cavity, H-frame, split-baffle and driver electromechanics.
+
+The next useful question is whether the current envelope is sufficient for this bounded geometry probe or whether a construction-by-resolution interaction (paired versus independent at 20 and/or 16 mm) would materially improve reconstruction. Do not treat further numerical work as automatically required, and do not promote the proposed ratio into an adopted acceptance threshold.
+
+
+## OB-1 full-frequency mesh-construction sensitivity — 2026-12-03
+
+Issue [#36](https://github.com/incus-skills/open-baffle-lab/issues/36) and PR [#37](https://github.com/incus-skills/open-baffle-lab/pull/37) add a same-geometry, same-target-size comparison of independent and paired diaphragm triangulations for both the 965.2 mm reference fixture and the 868.68 mm reduced-height investigative fixture. Each used a 25 mm target size, the same 41-frequency 50–500 Hz grid, five mirrored observation angles, prescribed global +Z velocity of 1 m/s, the same medium and requested GMRES tolerance 1e-5.
+
+The push workflow [#47027238800](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027238800) and pull-request workflow [#47027262341](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027262341) both passed all four sweep jobs and the comparison job. The retained comparison artifact is 15682807445. All 328 GMRES source solves returned info == 0; each run had 82 solves. All four meshes passed closed two-manifold and consistent-orientation audits and imported with the expected physical groups/source spaces.
+
+| Geometry | Construction | Total triangles | Diaphragm front/rear triangles | Front/rear correspondence |
+|---|---|---:|---:|---|
+| Reference | Independent | 4,368 | 348 / 348 | Not paired |
+| Reference | Paired | 4,368 | 348 / 348 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+| Reduced height | Independent | 3,980 | 348 / 348 | Not paired |
+| Reduced height | Paired | 3,980 | 348 / 348 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+
+The maximum independent-versus-paired complex front-pressure difference was 0.023871% (0.020419 Pa) for the reference geometry, at 500 Hz on-axis, and 0.022879% (0.019571 Pa) for the reduced geometry, at 448.985 Hz on-axis. Full complex differences at all 205 frequency/angle samples and the individual face contributions are retained. This measures sensitivity to the tested construction choice; it does not identify either construction as more accurate or generally preferable.
+
+A further cross-construction comparison was calculated from the retained complex-pressure CSVs. The reference-to-reduced geometry difference is nearly unchanged when both geometries use paired rather than independent construction: its maximum is 7.19478% (6.154537 Pa) for independent meshes and 7.19474% (6.154502 Pa) for paired meshes, both at 500 Hz on-axis. Across the 205 samples, the relative complex difference between those two geometry-difference fields ranges from 0.0053% to 0.0820% (median 0.0333%); the sign of the magnitude change agrees at all 205 samples. This is evidence that the sampled geometry-difference pattern is stable across these two tested construction modes, not proof that all mesh-construction effects have been exhausted.
+
+Combining the observed resolution-pair differences, construction differences and tolerance differences pointwise, the independent-geometry comparison has a ratio range of 3.361–40.383 (median 6.884); the paired-geometry comparison has a range of 3.363–40.397 (median 6.886). The minimum occurs at 50 Hz and 80°, where the geometry-associated difference is smallest relative to the observed resolution spread. All 205 ratios exceed 3, but this remains a descriptive margin against a finite set of observed comparisons, not an adopted acceptance test or a formal uncertainty statement.
+
+The 25 mm construction comparison does not measure construction-by-resolution interaction at 20 or 16 mm. No asymptotic convergence, absolute accuracy, error bound or physical-design conclusion follows. The geometry fixtures remain model probes, not selected baffle dimensions.
