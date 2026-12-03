@@ -188,3 +188,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Executed the catalogue-nominal free-air LEM diagnostic with the pinned electroacPy 2025.7.1 package in the existing acoustic-environment CI workflow; independent-equation differences were at floating-point precision.
 - Captured exact installed source hashes and verified the one-way LEM-to-BEM transfer path. The package's BEM radiation solution does not feed acoustic radiation impedance back into the LEM driver velocity.
 - Recorded package-derived T/S consistency differences and the limitation that this remains a free-air small-signal source projection, not a physical-unit or fully coupled voltage-driven baffle model.
+
+
+## 2026-12-03 — Initial measurement and model-correspondence methodology
+
+- Added a provisional methodology connecting simulation projections to the physical driver, baffle/loading and assembled loudspeaker configurations they represent, and returning measured observations to subsequent model reconstruction.
+- Distinguished calibration, characterisation and as-built conformance/system verification; documented prospective electrical impedance/T/S and acoustic measurement paths, correspondence records, evidence preservation and revisable method development.
+- Recorded REW electrical measurements and OpenRefMic v2 acoustic measurements as intended future practice, not completed measurements or a fixed laboratory standard.
+- Linked the methodology from the README and project state. No physical measurement, calibration claim, model validation or design decision was introduced.
