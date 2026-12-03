@@ -179,7 +179,7 @@ If a provisional input is later replaced or refined by a measurement, source cor
 
 A derived quantity does not become a direct measurement merely because one of its inputs was measured. Its status remains **derived**, with lineage that can be described, for example, as *derived from measured evidence* or *derived from measured and provisional inputs*. If a dependency changes, the derivation must be rerun; merely changing its displayed status is not sufficient.
 
-This distinction is important for acoustic and electromechanical quantities. For example, an effective reactive-mass representation obtained from the low-frequency behaviour of a measured (Z_{\mathrm{rad}}(f)) is a derived property of that declared acoustic-load model and coordinate. It is not automatically the driver's moving mass (M_{ms}). Any inference about driver moving mass requires a derivation that isolates that driver property and reconciles the acoustic reference condition and other assumptions.
+This distinction is important for acoustic and electromechanical quantities. For example, an effective reactive-mass representation obtained from the low-frequency behaviour of a measured (Z_{\mathrm{rad}}(f)) is a derived property of that declared acoustic-load model and coordinate. It is not automatically the driver's moving mass \\(M_{ms}\\). Any inference about driver moving mass requires a derivation that isolates that driver property and reconciles the acoustic reference condition and other assumptions.
 
 ### Propagating qualification to outputs
 
