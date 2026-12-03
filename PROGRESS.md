@@ -1206,6 +1206,12 @@ The Actions history was checked for the opt-in 41-point 50–500 Hz workflow-dis
 
 Review and run the opt-in sensitivity study introduced in the current branch: 25/20/16 mm target meshes at 50, 250.5936168 and 500 Hz, plus a 1e-6 tolerance case on the 25 mm mesh. The baseline is rerun in the same job. Inspect complex impedance, real/imaginary differences and Im(Zrad)/omega without imposing an acceptance threshold. Reorient based on the observed variation before deciding whether further numerical work is useful.
 
+## 2026-12-03 — OB-1 radiation-impedance sensitivity study completed
+
+- PR #44 was merged and the manual sensitivity workflow completed in run [47138794822](https://github.com/incus-skills/open-baffle-lab/actions/runs/47138794822), commit `0999f8c8d39c8fd84a5925cb08c5f73a87db1f50`.
+- All 24 BEM source solves converged across the 25/20/16 mm mesh comparisons and the 1e-6 tolerance case, at 50, 250.5936 and 500 Hz.
+- Maximum relative complex-impedance differences from the same-run 25 mm / 1e-5 baseline were 0.2414% (20 mm), 0.4123% (16 mm) and 0.006423% (tighter tolerance). The maximum effective-reactive-mass difference was 0.1181 g (16 mm mesh).
+- These are finite sampled comparisons, not formal error bounds, asymptotic convergence or absolute finite-plate accuracy. Mesh/tolerance interaction was not tested. The extracted impedance remains an idealised OB-1 acoustic-load observable, not a physical Alpha-15A loading measurement.
 
 ## 2026-12-03 — Driver-model parameterisation direction
 
@@ -1226,11 +1232,3 @@ Review and run the opt-in sensitivity study introduced in the current branch: 25
 ### Resume from
 
 Use the parameter-set distinctions when the next driver-model or coupled-system calculation is selected. Identify its actual parameter dependencies and permit declared provisional scenarios where useful; do not wait for unrelated missing parameters or imply that executable results are validated.
-
-
-## 2026-12-03 — OB-1 radiation-impedance sensitivity study completed
-
-- PR #44 was merged and the manual sensitivity workflow completed in run [47138794822](https://github.com/incus-skills/open-baffle-lab/actions/runs/47138794822), commit `0999f8c8d39c8fd84a5925cb08c5f73a87db1f50`.
-- All 24 BEM source solves converged across the 25/20/16 mm mesh comparisons and the 1e-6 tolerance case, at 50, 250.5936 and 500 Hz.
-- Maximum relative complex-impedance differences from the same-run 25 mm / 1e-5 baseline were 0.2414% (20 mm), 0.4123% (16 mm) and 0.006423% (tighter tolerance). The maximum effective-reactive-mass difference was 0.1181 g (16 mm mesh).
-- These are finite sampled comparisons, not formal error bounds, asymptotic convergence or absolute finite-plate accuracy. Mesh/tolerance interaction was not tested. The extracted impedance remains an idealised OB-1 acoustic-load observable, not a physical Alpha-15A loading measurement.
