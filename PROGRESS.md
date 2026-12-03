@@ -938,3 +938,52 @@ This is evidence that the two generated fixtures produce different sampled compl
 ### Resume from
 
 Establish frequency-dependent solver-tolerance variation separately for the reference and reduced-height fixtures on their existing meshes and identical observation coordinates. Then assess mesh-resolution variation separately for each geometry. Retain per-frequency/per-angle complex differences and their spatial pattern; do not rely only on one global scalar. Revisit the proposed 3:1 comparison only after these numerical observations are available. The absence of an interior on-axis maximum means no peak-frequency readout should be forced from this band.
+
+
+## 2026-12-03 — OB-1 full-frequency mesh-resolution sensitivity
+
+### Execution
+
+The matrix workflow generated and solved six meshes: reference and 10%-reduced-height fixtures at 25, 20 and 16 mm target sizes. Each run used the same 41-frequency 50–500 Hz grid, five mirrored observation angles, prescribed global +Z diaphragm velocity of 1 m/s, 1 m observation radius, rho=1.22 kg/m³, c=343 m/s, exterior BEM and requested GMRES tolerance 1e-5.
+
+All six meshes passed closed two-manifold and consistent-orientation audits. All six BEM import audits retained physical groups 1–5, source groups 3/4, expected opposite diaphragm normals, matching velocity-space DOFs and internal source coefficients -1/+1. Each mesh's recorded SHA-256 matched the actual retained MSH file. Every one of the 492 GMRES source solves returned `info == 0` (82 per mesh).
+
+### Mesh and solver observations
+
+| Geometry | Target | Triangles | Group counts (1/2/3/4/5) | Iterations |
+|---|---:|---:|---|---:|
+| Reference | 25 mm | 4,368 | 1596/1596/348/348/480 | 21–33 |
+| Reference | 20 mm | 6,586 | 2472/2472/520/522/600 | 20–33 |
+| Reference | 16 mm | 9,972 | 3809/3809/801/801/752 | 20–32 |
+| Reduced height | 25 mm | 3,980 | 1418/1418/348/348/448 | 20–31 |
+| Reduced height | 20 mm | 5,944 | 2170/2170/522/522/560 | 20–30 |
+| Reduced height | 16 mm | 9,064 | 3379/3379/801/801/704 | 19–29 |
+
+The maximum callback values remain Bempp IterationCounter values and are not independently normalised. By mesh, their maxima were 9.9481e-6, 9.9036e-6, 9.9821e-6, 9.9049e-6, 9.8225e-6 and 9.9476e-6 in table order.
+
+### Frequency/angle mesh-resolution comparison
+
+All six pairwise comparisons use one common global scale, 85.5416698 Pa (the reference-height 25 mm sweep's maximum front pressure). The comparator retains each of the 205 complex field differences per pair and per-frequency/per-angle maxima.
+
+| Geometry | Pair | Maximum normalised complex difference | Maximum absolute difference | Location |
+|---|---|---:|---:|---|
+| Reference | 25→20 mm | 0.12069% | 0.10324 Pa | 475.683 Hz, 0° |
+| Reference | 20→16 mm | 0.10099% | 0.08639 Pa | 475.683 Hz, 0° |
+| Reference | 25→16 mm | 0.22004% | 0.18822 Pa | 475.683 Hz, 0° |
+| Reduced | 25→20 mm | 0.11425% | 0.09773 Pa | 500 Hz, 0° |
+| Reduced | 20→16 mm | 0.08865% | 0.07583 Pa | 500 Hz, 0° |
+| Reduced | 25→16 mm | 0.20236% | 0.17310 Pa | 500 Hz, 0° |
+
+The maximum adjacent-resolution difference decreases from 25→20 to 20→16 mm for both geometries. This is not evidence of asymptotic convergence or a fitted convergence order. The reference 20 mm mesh has 520/522 front/rear diaphragm triangles; equal target size does not ensure corresponding triangulation.
+
+### Comparison with the candidate geometry effect
+
+The previous 25 mm height-perturbation comparison has a maximum complex front-pressure difference of 7.19478% on the same common scale. At each of 205 frequency/angle samples, the geometry-difference magnitude divided by the largest of the three observed resolution-pair differences for the corresponding geometry is above 3: minimum 3.372 and median 6.937 for the reference resolution sequence; minimum 3.361 and median 6.884 for the reduced-height sequence.
+
+This is a preliminary observed margin against the three-resolution spread, not a declaration that the proposed 3:1 discrimination criterion passes. The geometry comparison at 25 mm uses independently generated meshes with different counts (4,368 and 3,980 triangles). The resolution sequences do not quantify same-target alternative triangulations or total numerical uncertainty. The prior solver-tolerance differences (0.0160750% reference, 0.0157561% reduced) are smaller than the measured resolution spread, but neither quantity bounds all numerical/model effects.
+
+### Interpretation boundary and resume point
+
+The candidate 10% height reduction remains an investigative probe, not a design choice. The current evidence shows a geometry-associated field difference larger than the observed three-resolution variation at every sampled point, but mesh-construction sensitivity remains unmeasured over the full band and the geometry comparison remains confounded by different triangulations. No acceptance threshold, convergence claim, error bound, absolute accuracy or design decision follows.
+
+Next: test same-geometry mesh-construction sensitivity over the full frequency grid, ideally comparing independent and paired diaphragm triangulation at a fixed target size while preserving all other inputs and observations. Do not silently treat the measured resolution spread as the complete numerical uncertainty envelope.
