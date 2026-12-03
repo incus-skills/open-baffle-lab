@@ -1,6 +1,6 @@
 # Project state
 
-_Last updated: 2026-12-02_
+_Last updated: 2026-12-03_
 
 ## Purpose
 
@@ -356,3 +356,29 @@ The matched complex front-pressure comparison used the global maximum reference 
 The frequency sweep, finite complex field retention, GMRES status capture and matched field comparison are now exercised over the proposed band. The 50–500 Hz band and 1/12-octave spacing remain investigation conditions, not adopted universal calibration limits. The run does not establish absolute acoustic accuracy, mesh convergence, a numerical uncertainty bound, or the proposed 3:1 discrimination criterion. It also does not validate a physical cone/surround, room/floor, slot/cavity, H-frame, split-baffle or electromechanical model.
 
 The next useful gate is to establish frequency-dependent numerical variation separately for each geometry. First compare the current 1e-5 solves with tighter solver tolerance on the same meshes and observation coordinates; then investigate mesh-resolution variation separately for both geometries. Preserve the full frequency/angle complex-difference fields, not only a single scalar maximum. Reassess whether the proposed 3:1 criterion is informative only after these numerical observations exist. No geometry, mesh-size, solver threshold or construction choice is adopted by this result.
+
+
+## OB-1 full-frequency mesh-resolution sensitivity — 2026-12-03
+
+Issue [#34](https://github.com/incus-skills/open-baffle-lab/issues/34) and PR [#35](https://github.com/incus-skills/open-baffle-lab/pull/35) establish the six-sweep frequency-dependent mesh-resolution comparison. The two geometry fixtures were each evaluated at 25, 20 and 16 mm target sizes over 41 frequencies (50–500 Hz) and five mirrored observation angles. The target sizes remain numerical test conditions, not design or convergence selections.
+
+All six meshes passed closed two-manifold and consistent-orientation audits. Their MSH hashes were independently checked against the retained files. Each BEM import retained physical groups 1–5 and the two diaphragm source groups, with expected source-space sizes and internal coefficients. All 492 GMRES source solves returned `info == 0` (82 per mesh).
+
+| Geometry | 25 mm | 20 mm | 16 mm |
+|---|---:|---:|---:|
+| Reference 965.2 mm | 4,368 triangles | 6,586 triangles | 9,972 triangles |
+| Reduced 868.68 mm | 3,980 triangles | 5,944 triangles | 9,064 triangles |
+
+The common comparison scale is 85.5416698 Pa, the reference-height 25 mm sweep's global maximum front pressure. Maximum normalised complex-field differences for 25→20, 20→16 and 25→16 mm respectively are 0.12069%, 0.10099% and 0.22004% for the reference fixture; and 0.11425%, 0.08865% and 0.20236% for the reduced-height fixture. The largest differences occur on-axis near the upper end of the band (475.683 Hz for the reference fixture; 500 Hz for the reduced-height fixture). Full per-frequency/angle complex differences and per-frequency/per-angle summaries are retained.
+
+The maximum adjacent-resolution difference decreases from 25→20 to 20→16 mm in both fixtures. Three meshes do not establish asymptotic convergence, an error bound or absolute accuracy. The reference 20 mm mesh has 520/522 front/rear diaphragm triangles, a reminder that target-size equality does not imply paired triangulation.
+
+The 7.19478% maximum geometry-comparison difference from the 25 mm height-perturbation probe is larger than the observed mesh-resolution differences. At each of the 205 sampled frequency/angle points, the geometry-difference magnitude divided by the maximum of the three within-geometry resolution-pair differences is greater than 3: minimum 3.372 (reference sequence) and 3.361 (reduced sequence). These are preliminary pointwise margins against the observed resolution spread, not a declaration that the proposed 3:1 criterion is satisfied: same-target alternative mesh constructions remain untested over the full band, the geometry comparison uses distinct independently generated meshes (4,368 versus 3,980 triangles at 25 mm), and other sources of modelling/numerical variation remain outside this envelope.
+
+The solver-tolerance differences measured previously (0.0160750% reference and 0.0157561% reduced on the same scale) are much smaller than the observed resolution spread. Thus, within these measured variations, mesh resolution is the larger contributor; this does not establish total numerical uncertainty.
+
+The first hosted comparator attempt failed because the comparison runner lacked NumPy. All six solver matrix jobs passed. The comparator was changed to use only the Python standard library and to validate the actual result/import-audit schema. It was run locally against all six retained artifacts; the corrected hosted check is still pending.
+
+### Current interpretation and resume point
+
+The 10% height reduction remains an investigative perturbation, not a selected baffle dimension. The frequency-domain comparison is now stronger against the measured three-resolution variation, but it is not yet isolated from mesh-construction effects. The next useful gate is a full-frequency same-geometry mesh-construction comparison at fixed target size (for example, independent versus paired diaphragm triangulation), retaining identical physical geometry, source, medium, frequency grid and observation coordinates. Reassess the comparison at both geometries if the alternative construction is supported. Preserve the complete complex fields and avoid turning the pointwise observed ratio into an acceptance declaration before the numerical-variation envelope is sufficiently characterised.
