@@ -1,0 +1,182 @@
+name: OB-1 full-frequency mesh-construction sensitivity
+
+on:
+  push:
+    branches:
+      - "investigation/ob1-frequency-mesh-construction"
+  pull_request:
+    paths:
+      - "validation/open-baffle-geometry/**"
+      - "validation/open-baffle-bem-import/**"
+      - "validation/open-baffle-pressure-field/**"
+      - "containers/acoustic/**"
+      - ".github/workflows/ob1-frequency-mesh-construction.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ob1-frequency-mesh-construction-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sweep:
+    name: ${{ matrix.geometry }} / ${{ matrix.mode }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - geometry: reference
+            height: 0.9652
+            mode: independent
+            paired_flag: ""
+          - geometry: reference
+            height: 0.9652
+            mode: paired
+            paired_flag: "--paired-diaphragm-mesh"
+          - geometry: reduced
+            height: 0.86868
+            mode: independent
+            paired_flag: ""
+          - geometry: reduced
+            height: 0.86868
+            mode: paired
+            paired_flag: "--paired-diaphragm-mesh"
+    env:
+      RESULT_ROOT: artifacts/ob1-mesh-construction/${{ matrix.geometry }}-${{ matrix.mode }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Build acoustic image
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: containers/acoustic/Dockerfile
+          tags: open-baffle-acoustic:ob-1-mesh-construction
+          load: true
+          cache-from: type=gha,scope=acoustic-main
+
+      - name: Generate initial 1/12-octave frequency grid
+        id: frequency-grid
+        shell: bash
+        run: |
+          FREQUENCIES="$(python - <<'PY'
+          values = [50.0 * 2.0 ** (n / 12.0) for n in range(40)]
+          values = [value for value in values if value < 500.0]
+          values.append(500.0)
+          print(",".join(f"{value:.9g}" for value in values))
+          PY
+          )"
+          echo "frequencies=$FREQUENCIES" >> "$GITHUB_OUTPUT"
+          echo "Frequency samples: $(awk -F, '{print NF}' <<< "$FREQUENCIES")"
+          echo "$FREQUENCIES"
+
+      - name: Generate geometry and audit topology and normals
+        run: |
+          mkdir -p "$RESULT_ROOT"
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-construction \
+            python validation/open-baffle-geometry/run.py \
+              --height "${{ matrix.height }}" \
+              --mesh-size 0.025 \
+              --output-dir "$RESULT_ROOT/geometry" \
+              ${{ matrix.paired_flag }}
+
+      - name: Audit front/rear diaphragm correspondence
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-construction \
+            python validation/open-baffle-geometry/audit_front_rear_correspondence.py \
+              --mesh "$RESULT_ROOT/geometry/ob-1-reference-fixture.msh" \
+              --output "$RESULT_ROOT/geometry/front-rear-correspondence.json" \
+              --tolerance 1e-9 \
+              ${{ matrix.mode == 'paired' && '--require-paired' || '' }}
+
+      - name: Import and audit BEM source spaces
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-construction \
+            python validation/open-baffle-bem-import/run.py \
+              --mesh "$RESULT_ROOT/geometry/ob-1-reference-fixture.msh" \
+              --output-dir "$RESULT_ROOT/import"
+
+      - name: Run full-frequency pressure sweep
+        env:
+          FREQUENCIES: ${{ steps.frequency-grid.outputs.frequencies }}
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:ob-1-mesh-construction \
+            python validation/open-baffle-pressure-field/run.py \
+              --mesh "$RESULT_ROOT/geometry/ob-1-reference-fixture.msh" \
+              --geometry-audit "$RESULT_ROOT/geometry/normal-audit.json" \
+              --frequencies "$FREQUENCIES" \
+              --tolerance 1e-5 \
+              --output-dir "$RESULT_ROOT/pressure"
+
+      - name: Upload mesh-construction sweep
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ob1-mesh-construction-${{ matrix.geometry }}-${{ matrix.mode }}
+          path: artifacts/ob1-mesh-construction/
+          if-no-files-found: error
+          retention-days: 90
+
+  compare:
+    name: Compare independent and paired construction
+    runs-on: ubuntu-latest
+    needs: sweep
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Download all four sweep artifacts
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: ob1-mesh-construction-*
+          path: artifacts/ob1-mesh-construction
+          merge-multiple: true
+
+      - name: Compare frequency-resolved mesh-construction sensitivity
+        run: |
+          python validation/open-baffle-pressure-field/compare_frequency_mesh_construction.py \
+            --reference-independent-dir artifacts/ob1-mesh-construction/reference-independent \
+            --reference-paired-dir artifacts/ob1-mesh-construction/reference-paired \
+            --reduced-independent-dir artifacts/ob1-mesh-construction/reduced-independent \
+            --reduced-paired-dir artifacts/ob1-mesh-construction/reduced-paired \
+            --output artifacts/ob1-mesh-construction/frequency-mesh-construction-comparison.json
+
+      - name: Upload combined comparison and source scripts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: ob1-frequency-mesh-construction-comparison-${{ github.sha }}
+          path: |
+            validation/open-baffle-geometry/audit_front_rear_correspondence.py
+            validation/open-baffle-pressure-field/compare_frequency_mesh_construction.py
+            artifacts/ob1-mesh-construction/
+          if-no-files-found: error
+          retention-days: 90
