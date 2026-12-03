@@ -410,3 +410,10 @@ A further cross-construction comparison was calculated from the retained complex
 Combining the observed resolution-pair differences, construction differences and tolerance differences pointwise, the independent-geometry comparison has a ratio range of 3.361–40.383 (median 6.884); the paired-geometry comparison has a range of 3.363–40.397 (median 6.886). The minimum occurs at 50 Hz and 80°, where the geometry-associated difference is smallest relative to the observed resolution spread. All 205 ratios exceed 3, but this remains a descriptive margin against a finite set of observed comparisons, not an adopted acceptance test or a formal uncertainty statement.
 
 The 25 mm construction comparison does not measure construction-by-resolution interaction at 20 or 16 mm. No asymptotic convergence, absolute accuracy, error bound or physical-design conclusion follows. The geometry fixtures remain model probes, not selected baffle dimensions.
+
+
+## Validation workflow execution modes — proposal under review
+
+PR #38 proposes a tiered acoustic CI arrangement on top of the current OB-1 investigation branch. Routine pull requests retain the two-frequency OB-1 geometry/source/import/complex-field smoke test and the independent pulsating-sphere calibration regression. Full-frequency geometry, mesh-resolution and mesh-construction studies, plus the extended geometry diagnostic, are proposed as manually dispatched workflows. The full studies and their retained outputs remain available; they are not removed or replaced by the smoke test.
+
+The proposal also narrows the OB-1 smoke workflow's path filters so documentation-only changes do not trigger acoustic solves, and removes feature-branch push triggers from the full matrices to avoid duplicate push-plus-pull-request execution. This is a proposed CI execution policy, not yet an adopted project-wide validation requirement. The smoke test does not establish full-frequency response, mesh sensitivity, construction sensitivity or total numerical uncertainty.

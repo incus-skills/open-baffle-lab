@@ -1,16 +1,6 @@
 name: OB-1 full-frequency mesh-resolution sensitivity
 
 on:
-  push:
-    branches:
-      - "investigation/ob1-frequency-mesh-resolution"
-  pull_request:
-    paths:
-      - "validation/open-baffle-geometry/**"
-      - "validation/open-baffle-bem-import/**"
-      - "validation/open-baffle-pressure-field/**"
-      - "containers/acoustic/**"
-      - ".github/workflows/ob1-frequency-mesh-resolution.yml"
   workflow_dispatch:
 
 permissions:
