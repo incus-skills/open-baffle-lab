@@ -75,15 +75,17 @@ def index_pressure(result: dict) -> dict[tuple[float, float], complex]:
     return indexed
 
 
-def controlled_signature(result: dict) -> dict:
+def controlled_signature(result: dict, include_height: bool = True) -> dict:
+    geometry = {
+        "baffle_width_m": result["geometry"]["baffle_width_m"],
+        "plate_thickness_m": result["geometry"]["plate_thickness_m"],
+        "diaphragm_centre_m": result["geometry"]["diaphragm_centre_m"],
+        "source_model": result["geometry"]["source_model"],
+    }
+    if include_height:
+        geometry["baffle_height_m"] = result["geometry"]["baffle_height_m"]
     return {
-        "geometry": {
-            "baffle_width_m": result["geometry"]["baffle_width_m"],
-            "baffle_height_m": result["geometry"]["baffle_height_m"],
-            "plate_thickness_m": result["geometry"]["plate_thickness_m"],
-            "diaphragm_centre_m": result["geometry"]["diaphragm_centre_m"],
-            "source_model": result["geometry"]["source_model"],
-        },
+        "geometry": geometry,
         "solver": {
             "frequencies_hz": result["solver"]["frequencies_hz"],
             "domain": result["solver"]["domain"],
@@ -218,16 +220,20 @@ def main() -> None:
         counts = [resolutions[mm][0]["mesh"]["triangle_count"] for mm in RESOLUTIONS_MM]
         require(len(set(counts)) == len(counts), f"{geometry} triangle counts are not distinct across target sizes")
 
+        geometry_baseline = resolutions[25][0]
         for mm in RESOLUTIONS_MM:
             result = resolutions[mm][0]
             require(
                 result["mesh"]["physical_group_ids"] == EXPECTED_GROUPS,
                 f"{geometry} {mm} mm result has unexpected physical groups",
             )
-            if geometry == "reference" and mm == 25:
-                continue
             require(
-                controlled_signature(reference_25) == controlled_signature(result),
+                controlled_signature(geometry_baseline) == controlled_signature(result),
+                f"Controlled conditions differ across {geometry} mesh resolutions at {mm} mm",
+            )
+            require(
+                controlled_signature(reference_25, include_height=False)
+                == controlled_signature(result, include_height=False),
                 f"Source, medium, frequency grid or observation conditions differ for {geometry} {mm} mm",
             )
 
