@@ -121,6 +121,63 @@ The forum values can support preliminary comparisons or parameter perturbations 
 
 Any derived quantity must retain its dependencies. For example, a resonance or Q result calculated from a parameter set is derived from that set; it is not another independent source observation. If a later local measurement replaces an input, the affected derivations and model outputs should be recomputed while preserving the earlier run and its original source lineage.
 
+## First bounded derived-parameter comparison
+
+A first small-signal parameter comparison can be made without treating the forum values as a complete published T/S set. The purpose here is to test which dependencies can be reconstructed from each source, not to claim physical-driver accuracy.
+
+### Derivations and assumptions
+
+For the forum projection, the reported \(V_{as}\), \(S_d\) and \(F_s\) permit a conditional derivation of compliance and moving mass using:
+
+\[
+C_{ms}=\frac{V_{as}}{\rho c^2 S_d^2},
+\qquad
+M_{ms}=\frac{1}{(2\pi F_s)^2 C_{ms}}.
+\]
+
+The calculation uses \(\rho=1.22\;\mathrm{kg/m^3}\) and \(c=343\;\mathrm{m/s}\), matching the medium values used in the project's initial OB-1 numerical work. These are declared calculation conditions, not conditions reported by the forum measurer. The derived values depend on the conventional Vas/Sd relationship and on the reported effective radiating area; they are not direct measurements of Cms or Mms.
+
+For either projection, the mechanical-loss resistance can be derived from:
+
+\[
+R_{ms}=\frac{2\pi F_s M_{ms}}{Q_{ms}}.
+\]
+
+As a consistency diagnostic, the low-frequency relation
+
+\[
+(B\ell)_{Q_{es}}=
+\sqrt{\frac{2\pi F_s M_{ms}R_e}{Q_{es}}}
+\]
+
+can be used to compare the motor strength implied by Fs, Mms, Re and Qes with the separately reported Bl. This relation uses the simplified low-frequency electrical resistance convention; it is a consistency check, not an independent measurement.
+
+### Derived comparison
+
+| Quantity | Datasheet projection | Forum-average projection | Basis |
+|---|---:|---:|---|
+| Cms | 0.34 mm/N | 0.2279 mm/N | Datasheet: directly published; forum: derived from Vas, Sd, rho and c |
+| Mms | 36.0 g | 39.01 g | Datasheet: directly published (including air load); forum: derived from Fs and derived Cms |
+| Rms | 1.581 N·s/m | 2.531 N·s/m | Derived from each set's Fs, Mms and Qms |
+| Bl implied by Qes | 11.679 T·m | 12.030 T·m | Derived consistency diagnostic |
+| Bl as source reports | 11.70 T·m | 11.96 T·m | Directly published/reported |
+
+The Qes-implied Bl differs from the source Bl by about −0.2% for the datasheet and +0.6% for the forum projection. This is close within the precision and simplifying assumptions of the inputs; it does not independently validate the sources.
+
+The datasheet's directly published Mms and Cms imply \(F_s\approx45.49\;\mathrm{Hz}\), rather than the rounded published 45 Hz. This is retained as a rounding/parameter-consistency observation, not corrected by changing the source values. Applying the Vas/Sd derivation to the datasheet values instead gives approximately 0.3350 mm/N and 37.34 g; those are alternative derived quantities under the declared medium assumptions, not replacements for the datasheet's directly published Cms and Mms. The datasheet explicitly describes its Mms as including air load, which further cautions against treating different derivation conventions as directly interchangeable.
+
+### What this supports — and what it does not
+
+- Both projections support a small-signal mechanical impedance representation using their respective sourced or explicitly derived Fs, Mms, Cms and Qms values.
+- Both support a low-frequency electromechanical consistency comparison using Re, Bl and Qes. Rms is derived rather than independently sourced.
+- A limited voltage-to-motion LEM comparison can be formed with a shared explicit approximation \(Z_e=R_e\), omitting voice-coil inductance. This is an intentional model boundary for a low-frequency comparison, not an inferred value of the forum's missing Le. The datasheet's published Le is deliberately not used in this common comparison.
+- The forum source alone does not support a complete frequency-dependent electrical impedance model because Le is absent. It also does not support a model that needs further nonlinear, thermal or large-signal parameters.
+- Neither source alone establishes the project's physical unit parameters, the target baffle radiation load, the reference-load transformation needed to couple a catalogue driver model to OB-1, or a measured acoustic response.
+
+As a simple scale check, the shared \(Z_e=R_e\) approximation gives a 1 V-normalised velocity magnitude at each projection's own resonance of approximately 0.07877 m/s (datasheet) and 0.07405 m/s (forum-derived). The corresponding displacement magnitudes are approximately 0.279 mm and 0.221 mm. These are outputs of the declared linear lumped model, evaluated at different resonance frequencies (45 and 53.38 Hz); they are not directly comparable same-frequency SPL predictions, amplifier operating levels, excursion limits or physical-driver measurements. No acoustic radiation impedance or baffle transfer is included.
+
+This first comparison therefore exposes a usable common mechanical/electromechanical modelling subset, while retaining a clear boundary around frequency-dependent electrical behaviour and acoustic coupling. It does not require a hybrid parameter set. Any later extension that imports datasheet Le into the forum projection must be named and versioned as a hybrid sensitivity scenario.
+
 ## Relationship to the physical measurement plan
 
 The project's eventual measurements of its own Beta-12LTA unit(s) are a separate evidence layer. The current sources are useful for preliminary modelling, but they do not establish the characteristics of those physical units.
