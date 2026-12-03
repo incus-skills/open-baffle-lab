@@ -1037,3 +1037,20 @@ For this idealised finite-plate / area-equivalent flush-piston model, the candid
 This does not establish absolute acoustic accuracy, asymptotic convergence, an error bound or physical-baffle behaviour. The model still excludes the physical cone/surround, floor/room, slot/cavity, H-frame, split-baffle and driver electromechanics. The construction-by-resolution interaction at 20/16 mm remains unmeasured. No design dimension, mesh size, construction mode or numerical acceptance threshold is selected.
 
 Resume by deciding whether the remaining construction-by-resolution interaction would materially improve the current bounded reconstruction. Do not assume it is mandatory; the present evidence is sufficient to describe the tested geometry effect relative to the measured envelope, with the stated limits.
+
+
+## 2026-12-03 — Tiered acoustic validation workflow proposal
+
+### Change
+
+A focused CI change is proposed in PR #38, stacked on the current OB-1 mesh-construction investigation branch. Routine pull requests retain the two-frequency OB-1 smoke test and the independent pulsating-sphere calibration test. The full-frequency geometry probe, six-sweep resolution study, four-sweep construction study and extended geometry diagnostic become manually dispatched workflows. Their source scripts, matrices and retained artifacts are not removed.
+
+The smoke workflow's path filters are narrowed to Python validation sources, acoustic-container inputs and its own workflow definition. Documentation-only edits no longer trigger an acoustic solve. Full-study feature-branch push triggers are removed so a push followed by a pull request does not execute the same matrix twice.
+
+### Evidence and limits
+
+The smoke test exercises geometry generation for the reference and reduced-height fixtures, BEM import/source-space audit, two representative frequencies (200 and 250 Hz), and complex-field comparison. It is an implementation regression, not a substitute for the 41-frequency investigation, resolution sensitivity, construction sensitivity or complete numerical-uncertainty assessment. The pulsating-sphere calibration workflow is unchanged.
+
+### Resume point
+
+Review PR #38 and its workflow trigger diff. After it is accepted and merged, dispatch the relevant full study explicitly when a change requires that evidence. Do not interpret the smoke check as validating a full investigation.

@@ -159,3 +159,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded the small observed construction sensitivity and the stability of the reference-to-reduced geometry-difference field across independent/independent and paired/paired construction.
 - Compared the geometry-associated difference pointwise against the measured resolution, construction and solver-tolerance variations. Preserved this as an observed margin, not an adopted 3:1 acceptance threshold or a total uncertainty bound.
 - No baffle geometry, mesh resolution, mesh construction, solver threshold or design decision was selected.
+
+
+## 2026-12-03 — Tier acoustic CI by validation purpose
+
+- Kept the bounded two-frequency OB-1 geometry/source/import/field smoke test on relevant pull requests while narrowing its path filters to Python and environment inputs, so README-only edits do not start acoustic solves.
+- Moved the full-frequency geometry probe, six-sweep mesh-resolution study, four-sweep mesh-construction study and extended geometry diagnostic to manual dispatch. Their full matrices and artifacts remain available on the selected investigation branch.
+- Removed feature-branch push triggers from the full studies to prevent duplicate push and pull-request matrix execution; documented the distinction between smoke evidence and full investigative evidence.
+- Kept the independent pulsating-sphere calibration pull-request workflow unchanged.
