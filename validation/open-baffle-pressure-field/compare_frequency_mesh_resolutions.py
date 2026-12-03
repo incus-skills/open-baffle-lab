@@ -109,6 +109,7 @@ def controlled_signature(result: dict, include_height: bool = True) -> dict:
         "solver": {
             "name": result["solver"]["name"],
             "domain": result["solver"]["domain"],
+            "method": result["solver"]["method"],
             "tolerance": result["solver"]["tolerance"],
             "frequencies_hz": result["solver"]["frequencies_hz"],
             "sound_speed_m_s": result["solver"]["sound_speed_m_s"],
