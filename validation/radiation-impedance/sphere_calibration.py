@@ -29,6 +29,9 @@ FREQUENCIES_HZ = np.array([200.0, 400.0, 800.0, 1200.0])
 
 
 def make_sphere_mesh(path: Path, radius: float, mesh_size: float) -> int:
+    import gmsh
+    import meshio
+
     gmsh.initialize()
     try:
         gmsh.option.setNumber("General.Terminal", 0)
