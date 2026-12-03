@@ -113,12 +113,13 @@ def main() -> None:
     study_bem_source = inspect.getsource(system.__class__.study_acousticBEM)
     apply_ead_source = inspect.getsource(apply_Velocity_From_EAD)
     update_results_source = inspect.getsource(updateResults)
+    get_pmic_source = inspect.getsource(system.__class__.get_pMic)
     bem_solve_source = inspect.getsource(bem.solve)
 
     source_flags = {
         "lem_driver_builds_electroacoustic_driver": "electroAcousticDriver(" in lem_driver_source,
         "driver_velocity_formula_excludes_radiation_impedance": (
-            "self.Hv=self.Bl/self.Ze/(self.Zms+self.Bl**2/self.Ze)*self.U"
+            "self.Hv=Bl/self.Ze/(self.Zms+Bl**2/self.Ze)*self.U"
             in compact_source(driver_init)
         ),
         "bem_study_uses_unit_velocity_transfer": "surf_v.append(np.ones(Nfft))"
@@ -128,6 +129,8 @@ def main() -> None:
         "postprocess_attaches_transfer_function": "addTransferFunction" in apply_ead_source,
         "update_results_applies_ead_velocity": "apply_Velocity_From_EAD" in update_results_source,
         "bem_solver_uses_supplied_surface_coefficients": "self.coeff_radSurf" in bem_solve_source,
+        "bem_solver_has_no_driver_feedback_reference": "self.radiator" not in compact_source(bem_solve_source),
+        "get_pMic_applies_postprocessed_transfer_functions": "updateResults" in get_pmic_source and "getPressure" in get_pmic_source,
     }
 
     source_audit = {
@@ -148,6 +151,7 @@ def main() -> None:
             "loudspeakerSystem.study_acousticBEM": study_bem_source,
             "apply_Velocity_From_EAD": apply_ead_source,
             "updateResults": update_results_source,
+            "loudspeakerSystem.get_pMic": get_pmic_source,
         },
     }
     (output / "package-source-audit.json").write_text(
