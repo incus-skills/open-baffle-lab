@@ -91,10 +91,10 @@ The following calculations are consistency checks on the published parameter pro
   consistent with the published 325 cm³ after rounding.
 - Using the rounded catalogue (M_{ms}=0.059\,\mathrm{kg}) and (C_{ms}=250\,\mathrm{\mu m/N}), the simple resonance relation gives approximately 41.44 Hz, close to the published 41 Hz.
 - Using (f_s=41\,\mathrm{Hz}), (M_{ms}=0.059\,\mathrm{kg}) and (Q_{ms}=7.23), the implied mechanical resistance is
-  [
+  $
   R_{ms}=\frac{2\pi f_s M_{ms}}{Q_{ms}}
          \approx2.10\,\mathrm{N\,s/m}.
-  ]
+  $
   This agrees closely with the 2.1 N·s/m value reproduced by Loudspeaker Database, but is a derived value from rounded catalogue parameters, not an independent manufacturer specification in the cited datasheet.
 - The rounded catalogue values (f_s,M_{ms},R_e,B\ell) imply (Q_{es}\approx1.51), close to the published 1.53. The difference is consistent with rounded inputs; it is not grounds to adjust the data.
 
@@ -140,7 +140,7 @@ For the first coupling step, map the electromechanical output (v_d(\omega)) to a
 
 The current OB-1 circular disk with diameter derived from (S_d) is only an area-equivalent acoustic surface. It does not resolve the ribbed paper cone, dust cap, surround, cone profile, frame obstruction, surround edge or nonuniform cone velocity. The mechanical piston velocity and acoustic surface model therefore remain separable inputs.
 
-The current ElectroAcouPy documentation describes a T/S-driven LEM driver object (lem_driver / lem_driverImport) and passing computed membrane velocities to BEM surfaces. It also describes a separate electrical network/filter representation. The exact pinned electroacPy==2025.7.1 implementation and the direction of coupling must be inspected before relying on it: in particular, determine whether the BEM radiation impedance feeds back into the LEM velocity or whether the workflow is a one-way LEM-to-BEM transfer. Do not assume two-way electromechanical/acoustic coupling from the presence of both modelers.
+The pinned electroacPy==2025.7.1 implementation has now been inspected in CI. It provides a T/S-driven LEM driver object (lem_driver / lem_driverImport) and a separate BEM radiation solver. The installed-source findings and their limits are recorded below; the presence of both modelers does not imply two-way electromechanical/acoustic coupling.
 
 The exact pinned package was exercised in the acoustic-environment CI container on 2026-12-03: electroacPy 2025.7.1, Python 3.12.16, NumPy 1.26.4 and SciPy 1.15.3. The installed source-file SHA-256 values were:
 
@@ -150,7 +150,7 @@ The exact pinned package was exercised in the acoustic-environment CI container 
 | loudspeakerSystem.py | 4b4e6ab12701336e8b965d4c7dfe1a07a3df1f1291a50f7b7ebe10385cfdf7de |
 | acousticSim/bem.py | fe1777652582b23535c8703711c17a11b595ecba715230efe833aa871a35f650 |
 
-The installed LEM output matched the independently evaluated equations to floating-point precision over 241 logarithmically spaced points from 10 Hz to 1 kHz: maximum relative differences were 0 for input impedance, 3.23e-16 for velocity, 4.40e-16 for displacement, 3.68e-16 for acceleration and 4.22e-16 for volume velocity. This verifies the package calculation against the declared lumped equations, not the physical driver's parameters.
+The installed LEM output matched the independently evaluated equations to floating-point precision over 241 logarithmically spaced points from 10 Hz to 1 kHz in [workflow run #21](https://github.com/incus-skills/open-baffle-lab/actions/runs/47084781767). All nine source-implementation audit flags passed: maximum relative differences were 0 for input impedance, 3.23e-16 for velocity, 4.40e-16 for displacement, 3.68e-16 for acceleration and 4.22e-16 for volume velocity. This verifies the package calculation against the declared lumped equations, not the physical driver's parameters.
 
 For the selected medium (rho=1.22 kg/m³, c=343 m/s), the package recomputed Fs=41.4404 Hz, Qms=7.23, Qes=1.52353, Qts=1.25837 and Vas=263.112 L. The small differences from the rounded catalogue summary (41 Hz, 1.53, 1.26 and 260 L) follow from recomputing values from rounded Mms/Cms/Sd and the selected medium. The area-equivalent radius is 165.097 mm and Sd×Xmax is 325.394 cm³. The maximum model displacement over the tested grid was 0.4445 mm per unit input at 34.81 Hz; this is a transfer-function diagnostic, not a recommended voltage or operating point.
 
