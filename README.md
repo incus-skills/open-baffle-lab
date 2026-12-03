@@ -34,6 +34,7 @@ Start with:
 8. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
 9. [docs/simulation-environment.md](docs/simulation-environment.md) — CPU-first acoustic environment, container image and workflow.
 10. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
+11. [docs/design/measurement-and-characterisation-methodology.md](docs/design/measurement-and-characterisation-methodology.md) — provisional procedure connecting simulation, physical characterisation and as-built system observations.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 
