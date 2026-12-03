@@ -135,9 +135,6 @@ jobs:
         with:
           name: ob1-mesh-resolution-${{ matrix.geometry }}-${{ matrix.mesh_mm }}mm
           path: |
-            validation/open-baffle-geometry/run.py
-            validation/open-baffle-bem-import/run.py
-            validation/open-baffle-pressure-field/run.py
             ${{ env.RESULT_ROOT }}/
           if-no-files-found: error
           retention-days: 90
