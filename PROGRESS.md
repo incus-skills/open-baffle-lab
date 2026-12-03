@@ -1141,9 +1141,9 @@ The document distinguishes calibration, component/configuration characterisation
 
 ### Continuity correction and resume point
 
-The earlier progress entry described PR #39 as open at that checkpoint. PR #39 was subsequently merged as `0110117b5332388019c565d51e0697e882dcd58e`; the main-branch project state and Alpha-15A source-model note contain its accepted evidence boundary. PR #41, concerning generalised radiation-impedance extraction, remains a separate open review at this checkpoint; its successful smoke run does not by itself establish the finite-plate impedance or resolve the catalogue air-load convention.
+The earlier progress entry described PR #39 as open at that checkpoint. PR #39 was subsequently merged as `0110117b5332388019c565d51e0697e882dcd58e`; the main-branch project state and Alpha-15A source-model note contain its accepted evidence boundary. PR #41, concerning the sphere-calibration stage, was subsequently superseded and closed after its work was carried forward into PR #43. PR #43 was merged as `5419cbdc04af15d3517d4deafb6567cb98660f34`; its successful smoke run does not by itself establish finite-plate impedance accuracy or resolve the catalogue air-load convention.
 
-Next: review the methodology document as a connected procedure rather than a laboratory-standard specification. Continue the radiation-impedance investigation separately, retaining the distinction between convention-independent extraction and any later interpretation relative to catalogue Mms. Physical measurement details should be refined when the actual fixture and measurement session are established.
+Next: use the merged methodology as a connected, revisable procedure rather than a laboratory-standard specification. Continue the radiation-impedance investigation by running the opt-in 41-point 50–500 Hz characterisation, then assess impedance-specific mesh/tolerance sensitivity on a small representative subset. Preserve the distinction between convention-independent extraction and any later interpretation relative to catalogue Mms. Physical measurement details should be refined when the actual fixture and measurement session are established.
 
 
 ## 2026-12-03 — OB-1 generalised radiation impedance: sphere calibration and first finite-plate extraction
@@ -1169,3 +1169,10 @@ Retained the free-air catalogue LEM as baseline and evaluated raw Zrad direct ad
 PR #43 smoke workflow run #25 (run ID 47101929365) completed successfully and now retains the sphere mesh/results, OB-1 mesh/audit, impedance extraction, LEM comparison and pressure outputs. Routine PR CI remains a two-frequency smoke. An opt-in manual workflow-dispatch input exposes a 41-point logarithmic 50–500 Hz radiation-impedance characterisation; that full sweep has not yet been run. No impedance-specific mesh/tolerance sensitivity study has been run.
 
 Next: review PR #43; run the opt-in frequency characterisation when useful; assess impedance-specific numerical sensitivity on a small representative subset; continue investigating the catalogue Mms reference convention before treating any coupled LEM projection as physically reconciled. No physical measurements, absolute finite-plate accuracy, design selection, crossover or amplifier decision is introduced.
+
+
+## 2026-12-03 — Merge radiation-impedance extraction and retire predecessor PR
+
+PR #43 was squash-merged as `5419cbdc04af15d3517d4deafb6567cb98660f34` after the latest pull-request smoke workflow (run 47103293481) completed successfully. PR #41 was closed as superseded; the sphere integration helper and four-frequency analytical calibration are included in #43, so no separate implementation branch is left open.
+
+The Actions history was checked for the opt-in 41-point 50–500 Hz workflow-dispatch characterisation. No such completed run was found. The successful run was a pull-request smoke and did not execute the full sweep. The sweep remains the next numerical observation; impedance-specific mesh/tolerance sensitivity is also outstanding. No physical measurement or new design decision was introduced.
