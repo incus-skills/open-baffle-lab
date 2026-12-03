@@ -5,10 +5,11 @@ The direct addition of raw OB-1 radiation impedance to catalogue Zms is an
 uncorrected diagnostic only: catalogue Mms is published as including air load.
 """
 from __future__ import annotations
-import argparse,csv,hashlib,importlib,json,platform
+import argparse,csv,hashlib,importlib,json,platform,sys
 from importlib.metadata import version
 from pathlib import Path
 import numpy as np
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
 
 RHO0,C0=1.22,343.0
 FRONT_GROUP,REAR_GROUP=3,4
