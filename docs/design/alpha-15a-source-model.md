@@ -78,57 +78,53 @@ The following calculations are consistency checks on the published parameter pro
 
 - Convert (S_d=856.3\,\mathrm{cm^2}=0.08563\,\mathrm{m^2}).
 - The area-equivalent circular piston radius is
-  $
+$$
   a=\sqrt{S_d/\pi}=0.16510\,\mathrm{m}
-  $
+$$
   giving an equivalent diameter of approximately 330.2 mm. This is an area surrogate, not the measured cone/surround contour.
 - The catalogue displacement product is
-  $
+$$
   V_d=S_dX_{max}=0.08563\times0.0038
       =3.2539\times10^{-4}\,\mathrm{m^3}
       \approx325.4\,\mathrm{cm^3}
-  $
+$$
   consistent with the published 325 cm³ after rounding.
 - Using the rounded catalogue (M_{ms}=0.059\,\mathrm{kg}) and (C_{ms}=250\,\mathrm{\mu m/N}), the simple resonance relation gives approximately 41.44 Hz, close to the published 41 Hz.
-- Using (f_s=41\,\mathrm{Hz}), (M_{ms}=0.059\,\mathrm{kg}) and (Q_{ms}=7.23), the implied mechanical resistance is
-  $
-  R_{ms}=\frac{2\pi f_s M_{ms}}{Q_{ms}}
-         \approx2.10\,\mathrm{N\,s/m}.
-  $
-  This agrees closely with the 2.1 N·s/m value reproduced by Loudspeaker Database, but is a derived value from rounded catalogue parameters, not an independent manufacturer specification in the cited datasheet.
+- ElectroAcouPy's quality-factor relation is Qms = sqrt(Mms/Cms) / Rms. To reproduce the published Qms = 7.23 from the rounded catalogue Mms = 0.059 kg and Cms = 250 µm/N, derive Rms = sqrt(Mms/Cms) / Qms ≈ 2.1248 N·s/m. This is the value used by the diagnostic; it is derived, not an independent manufacturer specification.
+- A different calculation, Rms = 2π fs Mms / Qms, using the separately rounded published fs = 41 Hz gives approximately 2.102 N·s/m, close to the 2.1 N·s/m value reproduced by Loudspeaker Database. The two derivations differ because the rounded catalogue values are not exactly self-consistent: Mms = 59 g and Cms = 0.25 mm/N imply fs ≈ 41.44 Hz, not exactly 41 Hz. Keep the derivation visible rather than treating Rms as a measured datum.
 - The rounded catalogue values (f_s,M_{ms},R_e,B\ell) imply (Q_{es}\approx1.51), close to the published 1.53. The difference is consistent with rounded inputs; it is not grounds to adjust the data.
 
 ## First small-signal electromechanical formulation
 
 For a first free-air, linear, lumped model, use the standard electrical and mechanical impedances:
 
-$
+$$
 Z_e(\omega)=R_e+j\omega L_e
-$
+$$
 
-$
+$$
 Z_{ms}(\omega)=R_{ms}+j\omega M_{ms}
                  +\frac{1}{j\omega C_{ms}}
-$
+$$
 
-$
+$$
 Z_{in}(\omega)=Z_e(\omega)
                  +\frac{(B\ell)^2}{Z_{ms}(\omega)}
-$
+$$
 
 For an ideal voltage source (V_s) applied directly to the driver:
 
-$
+$$
 I(\omega)=\frac{V_s(\omega)}{Z_{in}(\omega)},\qquad
 v_d(\omega)=\frac{B\ell\,I(\omega)}{Z_{ms}(\omega)},\qquad
 x_d(\omega)=\frac{v_d(\omega)}{j\omega}
-$
+$$
 
 Under a uniform piston approximation, the volume velocity is
 
-$
+$$
 U(\omega)=S_dv_d(\omega)
-$
+$$
 
 The voltage-source assumption, source impedance, wiring and any amplifier output network must be explicit. The EL34 amplifier is not yet represented by a measured output impedance or a verified frequency-dependent source model; 1 V or another convenient input normalisation may be used for a model diagnostic, but it is not an assumed operating level.
 
