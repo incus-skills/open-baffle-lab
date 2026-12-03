@@ -167,3 +167,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Moved the full-frequency geometry probe, six-sweep mesh-resolution study, four-sweep mesh-construction study and extended geometry diagnostic to manual dispatch. Their full matrices and artifacts remain available on the selected investigation branch.
 - Removed feature-branch push triggers from the full studies to prevent duplicate push and pull-request matrix execution; documented the distinction between smoke evidence and full investigative evidence.
 - Kept the independent pulsating-sphere calibration pull-request workflow unchanged.
+
+
+## 2026-12-03 — Merge OB-1 construction sensitivity and tier acoustic CI
+
+- Merged the full-frequency independent-versus-paired mesh-construction comparison for both OB-1 geometry fixtures. The observed construction sensitivity and geometry-difference stability are recorded with the tested scope and limits.
+- Adopted the tiered acoustic CI implementation: bounded OB-1 smoke validation on relevant pull requests, unchanged separate pulsating-sphere regression, and manual dispatch for full-frequency geometry, resolution, construction and extended geometry studies.
+- No baffle geometry, mesh resolution, construction mode, numerical acceptance threshold or loudspeaker design decision was selected.
