@@ -153,6 +153,62 @@ The [measurement and characterisation methodology](measurement-and-characterisat
 
 The parameter model should preserve the path from raw observations and source documents through extraction, correction and derivation to the parameter set used by a particular simulation. REW impedance/T/S measurements and OpenRefMic acoustic measurements remain planned work, not completed evidence. When measurements become available, they can refine the current driver parameter sets without changing the broader pipeline architecture.
 
+## Dependency-aware derivation and output qualification
+
+Parameter values and model outputs should be represented as a dependency graph rather than only as a static inventory. A parameter may be directly sourced or measured, selected provisionally, or derived from other parameter values, observations and declared assumptions. A derived value is therefore a node with an explicit transformation and dependency lineage, not merely another independent row in a table.
+
+Where a calculation derives a value, retain at least:
+
+- the identities and versions of its direct inputs, including the evidence and status attached to each input;
+- the equation or transformation, units, conventions, software/tool version and relevant configuration;
+- any additional assumptions, boundary conditions or reference definitions;
+- the resulting value or domain, uncertainty/variation treatment and derivation status;
+- the dependency links needed to identify downstream values and outputs affected by a changed input.
+
+The dependency graph is live with respect to the current parameter set, while each completed run must preserve an immutable record of the exact input values, source/measurement records, derivations, assumptions and model versions it used. The provenance table or report for a run is a view of that run's dependency closure; it is not a substitute for the graph or for the underlying evidence.
+
+### Recalculation when evidence changes
+
+If a provisional input is later replaced or refined by a measurement, source correction or other accepted evidence, the change should not silently mutate prior results. The current graph should identify dependent derived values and outputs as stale relative to the changed input. Recalculation then proceeds through the affected dependency paths:
+
+1. retain the previous parameter and run versions, including their provisional assumptions;
+2. record the new observation or source value as a distinct, traceable input;
+3. recompute affected derived nodes using their recorded transformations;
+4. recompute downstream outputs that depend on those nodes;
+5. update the provenance and qualification of the new results while preserving the lineage to both the prior and replacement inputs.
+
+A derived quantity does not become a direct measurement merely because one of its inputs was measured. Its status remains **derived**, with lineage that can be described, for example, as *derived from measured evidence* or *derived from measured and provisional inputs*. If a dependency changes, the derivation must be rerun; merely changing its displayed status is not sufficient.
+
+This distinction is important for acoustic and electromechanical quantities. For example, an effective reactive-mass representation obtained from the low-frequency behaviour of a measured (Z_{\mathrm{rad}}(f)) is a derived property of that declared acoustic-load model and coordinate. It is not automatically the driver's moving mass (M_{ms}). Any inference about driver moving mass requires a derivation that isolates that driver property and reconciles the acoustic reference condition and other assumptions.
+
+### Propagating qualification to outputs
+
+A run report should expose the evidence and assumptions on which each output depends. If an output depends on a provisional (C_{ms}), then dependent results such as resonance frequency, system (Q), and a coupled LEM result must remain visibly qualified by that provisional input. Qualification propagates through the transitive dependency closure, not just through the immediate inputs named by the final calculation.
+
+A conservative summary may report the least-supported or most cautionary qualification among the relevant dependencies, but this should be a derived view—not a single global ordinal ranking of statuses. **Sourced**, **measured** and **derived** describe different provenance/evidence relationships; they are not successive points on one universal quality scale. A sourced value may have an unresolved convention, a measured value may have substantial uncertainty, and a derived value may be strongly supported by well-characterised measured inputs. A simple ranking would hide these distinctions.
+
+Keep the underlying dimensions visible, including as applicable:
+
+- **Origin/evidence:** synthetic, sourced, observed/measured, or unknown;
+- **Derivation:** direct input or derived, with transformation and dependency lineage;
+- **Assumption status:** measured/sourced basis, provisional scenario, unresolved convention, or explicit model idealisation;
+- **Uncertainty and variation:** reported, estimated, explored by range/sensitivity, or not yet characterised;
+- **Execution state:** executable, blocked by a missing dependency, or stale pending recomputation;
+- **Validation scope:** which source, measurement, analytical calibration or numerical checks have been completed, and their limits;
+- **Predictive correspondence:** whether and under what conditions the result has been compared with the relevant physical system.
+
+The run-level summary can then make a concise qualification statement while retaining the reasons and lineage behind it. For example, an output may be *executable; derived from sourced and provisional inputs; sensitivity to the provisional input not yet assessed; not validated against a physical unit*. Another may be *executable; derived from measured inputs; numerical method checked within the stated domain; physical predictive correspondence not yet assessed*. These are examples of reporting distinctions, not fixed status labels or acceptance categories.
+
+Execution, evidence qualification, validation and predictive correspondence must not collapse into one Boolean or one ordered status. A calculation can be executable while using provisional inputs; a measured input does not by itself validate the model; a numerically validated method does not establish predictive correspondence to a particular physical driver.
+
+### Run-local completeness and initial sequencing
+
+Completeness is assessed for the requested run and its outputs, against the dependency closure actually used. It is not a global property that must be achieved by a driver parameter set before any part of the pipeline can run. Different outputs from the same run may have different dependencies and therefore different qualifications. An acoustic prescribed-velocity field, for example, need not inherit uncertainty from an electrical parameter it does not use; a voltage-driven coupled response that depends on that parameter must inherit it.
+
+The first working application should use the currently specified physical drivers—Alpha-15A, Beta-12LTA and FT17H—with available evidence and explicitly declared provisional scenarios for gaps. The architecture should nevertheless accommodate idealised synthetic archetypes and other real drivers with published data through the same dependency and qualification model. Those additional parameter-set origins need not be populated before the current physical-driver path can proceed.
+
+No dependency-graph implementation, automated invalidation/recomputation engine, run-report schema or qualification algorithm is implemented by this documentation change. The appropriate representation and granularity should be refined when a concrete calculation exposes what must be tracked. The distinctions above establish the information that should remain reconstructable without prematurely fixing a software design.
+
 ## Current boundaries and open questions
 
 - No common machine-readable parameter schema or driver-model software interface is adopted by this document.
