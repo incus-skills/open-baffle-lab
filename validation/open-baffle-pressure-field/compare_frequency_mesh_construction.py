@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import cmath
+import hashlib
 import json
 import math
 from pathlib import Path
@@ -82,7 +83,7 @@ def load_run(directory: Path) -> tuple[dict, dict, dict, dict]:
             f"Unknown diaphragm mesh mode {mode!r} in {geometry_path}")
     require(result["geometry"]["source_model"] == "area-equivalent flush circular piston in a finite rigid rectangular plate",
             f"Unexpected acoustic source model in {result_path}")
-    require(result["mesh"]["sha256"] == __import__("hashlib").sha256(
+    require(result["mesh"]["sha256"] == hashlib.sha256(
         (directory / "geometry" / geometry["mesh"]["file"]).read_bytes()
     ).hexdigest(), f"Mesh SHA-256 does not match file bytes: {result_path}")
     return result, geometry, imported, correspondence
@@ -228,10 +229,16 @@ def compare_pair(independent: tuple, paired: tuple, reference_scale: float, geom
             "maximum_absolute_complex_difference_pa_by_field": absolute_maxima,
             "maximum_global_reference_normalized_front_pressure_difference": maxima["front_pressure_pa"],
             "maximum_absolute_front_pressure_difference_pa": absolute_maxima["front_pressure_pa"],
-            "maximum_front_pressure_difference_location": max(
-                rows,
-                key=lambda row: row["fields"]["front_pressure_pa"]["global_reference_normalized_complex_difference"],
-            )["frequency_hz"],
+            "maximum_front_pressure_difference_location": {
+                "frequency_hz": max(
+                    rows,
+                    key=lambda row: row["fields"]["front_pressure_pa"]["global_reference_normalized_complex_difference"],
+                )["frequency_hz"],
+                "angle_deg_from_positive_z": max(
+                    rows,
+                    key=lambda row: row["fields"]["front_pressure_pa"]["global_reference_normalized_complex_difference"],
+                )["angle_deg_from_positive_z"],
+            },
             "maximum_normalized_front_pressure_difference_by_frequency": {
                 str(f): max(values["front_pressure_pa"]) for f, values in sorted(per_frequency.items())
             },
