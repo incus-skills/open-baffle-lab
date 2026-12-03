@@ -78,16 +78,16 @@ The following calculations are consistency checks on the published parameter pro
 
 - Convert (S_d=856.3\,\mathrm{cm^2}=0.08563\,\mathrm{m^2}).
 - The area-equivalent circular piston radius is
-  [
-  a=\sqrt{S_d/\pi}=0.16510\,\mathrm{m},
-  ]
+  $
+  a=\sqrt{S_d/\pi}=0.16510\,\mathrm{m}
+  $
   giving an equivalent diameter of approximately 330.2 mm. This is an area surrogate, not the measured cone/surround contour.
 - The catalogue displacement product is
-  [
+  $
   V_d=S_dX_{max}=0.08563\times0.0038
       =3.2539\times10^{-4}\,\mathrm{m^3}
-      \approx325.4\,\mathrm{cm^3},
-  ]
+      \approx325.4\,\mathrm{cm^3}
+  $
   consistent with the published 325 cm³ after rounding.
 - Using the rounded catalogue (M_{ms}=0.059\,\mathrm{kg}) and (C_{ms}=250\,\mathrm{\mu m/N}), the simple resonance relation gives approximately 41.44 Hz, close to the published 41 Hz.
 - Using (f_s=41\,\mathrm{Hz}), (M_{ms}=0.059\,\mathrm{kg}) and (Q_{ms}=7.23), the implied mechanical resistance is
@@ -102,33 +102,33 @@ The following calculations are consistency checks on the published parameter pro
 
 For a first free-air, linear, lumped model, use the standard electrical and mechanical impedances:
 
-[
+$
 Z_e(\omega)=R_e+j\omega L_e
-]
+$
 
-[
+$
 Z_{ms}(\omega)=R_{ms}+j\omega M_{ms}
                  +\frac{1}{j\omega C_{ms}}
-]
+$
 
-[
+$
 Z_{in}(\omega)=Z_e(\omega)
-                 +\frac{(B\ell)^2}{Z_{ms}(\omega)}.
-]
+                 +\frac{(B\ell)^2}{Z_{ms}(\omega)}
+$
 
 For an ideal voltage source (V_s) applied directly to the driver:
 
-[
+$
 I(\omega)=\frac{V_s(\omega)}{Z_{in}(\omega)},\qquad
 v_d(\omega)=\frac{B\ell\,I(\omega)}{Z_{ms}(\omega)},\qquad
-x_d(\omega)=\frac{v_d(\omega)}{j\omega}.
-]
+x_d(\omega)=\frac{v_d(\omega)}{j\omega}
+$
 
 Under a uniform piston approximation, the volume velocity is
 
-[
-U(\omega)=S_dv_d(\omega).
-]
+$
+U(\omega)=S_dv_d(\omega)
+$
 
 The voltage-source assumption, source impedance, wiring and any amplifier output network must be explicit. The EL34 amplifier is not yet represented by a measured output impedance or a verified frequency-dependent source model; 1 V or another convenient input normalisation may be used for a model diagnostic, but it is not an assumed operating level.
 
