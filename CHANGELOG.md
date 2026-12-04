@@ -251,3 +251,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded current product-page/manual specifications and the April 2024 catalogue as distinct source editions, retaining the 30 W music-input and 10 W rated-input statements without reconciling their different rating descriptions.
 - Updated the parameter inventory and project continuity state to distinguish sourced nominal values, a manufacturer graph not yet digitised, pending independent charts and unknown model inputs.
 - No graph digitisation, physical measurement, fitted model or design decision was introduced.
+
+
+## 2026-12-04 — Initial baffle placement and listening reference
+
+- Added a provisional record of Beta-12LTA seated-ear-height reference, Alpha-15A floor-interaction objective, unresolved FT17H placement, listener-distance observation parameter and estimated listening-height interval.
+- Recorded anticipated hardwood plywood stock dimensions as nominal information rather than hard constraints or final baffle dimensions/thickness.
+- Separated loudspeaker, observation and environmental geometry; no final placement, baffle or room design was selected.
