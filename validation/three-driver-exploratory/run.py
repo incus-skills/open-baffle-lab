@@ -13,7 +13,7 @@ from pathlib import Path
 import numpy as np
 
 F_MIN_HZ = 20.0
-F_MAX_HZ = 20_000.0
+F_MAX_HZ = 50_000.0
 POINTS = 301
 INPUT_V = 1.0
 RHO_KG_M3 = 1.22
