@@ -13,7 +13,7 @@ The records distinguish the source image, the visible chart observations, digiti
 - Keep magnitude and phase separate; do not infer one from the other.
 - Treat interpretation and equivalent-circuit fitting as derived analysis, not source observations.
 - Preserve unresolved measurement conditions and calibration provenance.
-- Use Mermaid as the canonical source for diagrams, in accordance with the repository's adopted Diagram Policy revision 2.2. Mermaid `xychart-beta` may be used for compact chart summaries where its categorical/equal-spacing representation does not misstate the underlying axis. For logarithmic frequency data, state clearly when the chart uses equally spaced log-frequency samples rather than a true logarithmic axis. The CSV/source data remains authoritative for numerical work.
+- Use Mermaid as the canonical diagram source, in accordance with the repository's adopted Diagram Policy revision 2.2. Mermaid `xychart-beta` may be used for compact chart summaries where its categorical/equal-spacing representation does not misstate the underlying axis. For logarithmic frequency data, state clearly when the chart uses equally spaced log-frequency samples rather than a true logarithmic axis. The CSV/source data remains authoritative for numerical work.
 
 ## Current source record
 
@@ -25,19 +25,20 @@ The manufacturer record is the primary source layer for FT17H specifications and
 
 ## Measurement material still to process
 
-The source material identified for this work includes the following chart groups. These are pending until the corresponding original images have been supplied, inspected and recorded:
+The following groups have been supplied and recorded to different stages:
 
-1. **Mesure de la courbe de réponse** — frequency-response curve.
-2. **Mesures Magnitude et Phase** — magnitude and phase measurements.
-3. **Mesure des taux de distorsion des harmoniques (à niveau moyen +)** — harmonic-distortion measurements at medium-plus level.
-4. **Mesure du group delay** — group-delay measurement.
-5. **Visualisation Burst Decay et Sonogram** — burst-decay and sonogram visualisations.
+1. **Impedance magnitude and phase (LIMP)** — initial digitisation recorded; phase trace remains provisional pending visual audit.
+2. **Mesure de la courbe de réponse** — ARTA spectrum-magnitude screenshot inspected and digitised; calibration and acoustic measurement conditions remain unknown.
+3. **Mesures Magnitude et Phase** — pending.
+4. **Mesure des taux de distorsion des harmoniques (à niveau moyen +)** — pending.
+5. **Mesure du group delay** — pending.
+6. **Visualisation Burst Decay et Sonogram** — pending.
 
-The impedance screenshot already supplied for the FT17H is recorded separately. Do not assume that the pending chart groups share its acquisition setup, calibration, stimulus level, microphone position, smoothing, gating or other conditions. Extract those details from each source where visible; otherwise leave them unknown.
+The screenshots are separate observations. Do not assume that they share acquisition setup, calibration, stimulus level, microphone position, smoothing, gating or other conditions. Extract those details from each source where visible; otherwise leave them unknown.
 
 ## Resume point
 
-Continue with the remaining original chart images from the FT17H article/source. For each image:
+Continue with the remaining original FT17H chart images from the article/source. For each image:
 
 1. Preserve the original image and source identity.
 2. Establish what the axes, units, scales, legend and acquisition annotations actually show.
@@ -46,4 +47,4 @@ Continue with the remaining original chart images from the FT17H article/source.
 5. Add a Mermaid chart summary only where it faithfully represents the data and its axis semantics.
 6. Record observations separately from interpretations and fitted models.
 
-Do not treat the current impedance extraction as evidence that the remaining charts are already processed.
+Do not treat a digitised chart as calibrated raw measurement data, and do not treat the completion of one chart as evidence that the remaining chart groups have been processed.
