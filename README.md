@@ -29,15 +29,16 @@ Start with:
 3. [PROGRESS.md](PROGRESS.md) — chronological continuity trace and next entry point.
 4. [docs/design/three-way-open-baffle.md](docs/design/three-way-open-baffle.md) — initial system concept and development stages.
 5. [docs/design/baffle-geometry.md](docs/design/baffle-geometry.md) — baffle geometry rationale and open questions.
-6. [docs/interface-contracts-and-subsidiarity.md](docs/interface-contracts-and-subsidiarity.md) — provisional cross-terrain methodology, acoustic interface contracts and subsidiarity of compensation.
-7. [docs/investigation-sufficiency.md](docs/investigation-sufficiency.md) — provisional guidance on bounded investigation, comparison and reconstructive sufficiency.
-8. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
-9. [docs/simulation-environment.md](docs/simulation-environment.md) — CPU-first acoustic environment, container image and workflow.
-10. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
-11. [docs/design/measurement-and-characterisation-methodology.md](docs/design/measurement-and-characterisation-methodology.md) — provisional procedure connecting simulation, physical characterisation and as-built system observations.
-12. [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md) — first analytical sphere calibration and OB-1 generalised radiation-impedance extraction, with interpretation limits.
-13. [docs/design/driver-models-and-parameter-provenance.md](docs/design/driver-models-and-parameter-provenance.md) — provisional architecture for idealised, published and currently specified driver parameter sets, with provenance and uncertainty.
-14. [docs/measurements/published-driver-charts/README.md](docs/measurements/published-driver-charts/README.md) — continuity index for published driver-chart evidence, digitisation and source records.
+6. [docs/design/initial-baffle-placement-and-listening-reference.md](docs/design/initial-baffle-placement-and-listening-reference.md) — provisional driver placement, listener reference and nominal material information.
+7. [docs/interface-contracts-and-subsidiarity.md](docs/interface-contracts-and-subsidiarity.md) — provisional cross-terrain methodology, acoustic interface contracts and subsidiarity of compensation.
+8. [docs/investigation-sufficiency.md](docs/investigation-sufficiency.md) — provisional guidance on bounded investigation, comparison and reconstructive sufficiency.
+9. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
+10. [docs/simulation-environment.md](docs/simulation-environment.md) — CPU-first acoustic environment, container image and workflow.
+11. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
+12. [docs/design/measurement-and-characterisation-methodology.md](docs/design/measurement-and-characterisation-methodology.md) — provisional procedure connecting simulation, physical characterisation and as-built system observations.
+13. [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md) — first analytical sphere calibration and OB-1 generalised radiation-impedance extraction, with interpretation limits.
+14. [docs/design/driver-models-and-parameter-provenance.md](docs/design/driver-models-and-parameter-provenance.md) — provisional architecture for idealised, published and currently specified driver parameter sets, with provenance and uncertainty.
+15. [docs/measurements/published-driver-charts/README.md](docs/measurements/published-driver-charts/README.md) — continuity index for published driver-chart evidence, digitisation and source records.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 
