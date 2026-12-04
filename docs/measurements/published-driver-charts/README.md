@@ -2,7 +2,7 @@
 
 This directory is a working evidence record for extracting and interpreting charts published by external loudspeaker-measurement sources. It is intended to preserve continuity across investigation sessions and to provide a reviewable basis for a later pull request.
 
-The records distinguish the source image, the visible chart observations, digitised data, interpretation and any subsequently fitted model. A digitised trace is not a replacement for the source image and is not automatically a calibrated measurement dataset.
+The records distinguish the source image, the visible chart observations, digitised data, interpretation and any subsequently fitted model. A digitised trace is not a replacement for the source image and is not automatically a calibrated measurement dataset. This workflow concerns externally published charts where the underlying numerical acquisition data is not available: the chart is the source artifact for digitisation, and extracted values are derived from it. This must not be generalized to project measurements, for which acquired measurement data (or another native acquisition artifact, including an instrument-generated image where that is the actual acquisition output) is primary evidence. Project-generated plots are reproducible representations whose lineage points back to acquired data and recorded transformations.
 
 ## Working principles
 
