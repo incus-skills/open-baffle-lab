@@ -2,6 +2,8 @@
 
 ## Source identity
 
+The companion [Fostex manufacturer specifications and response-graph record](fostex-primary-source-record.md) captures the primary-source specifications and graph separately from the third-party measurements documented below. The manufacturer graph is identified but not yet digitised; do not conflate it with the LIMP screenshot.
+
 - Driver: Fostex FT17H
 - Article: [Fostex FT17H — mes enceintes acoustiques](https://www.mes-enceintes-acoustiques.com/2019/09/fostex-ft17h.html)
 - Impedance image: [Original LIMP impedance screenshot](https://img.over-blog-kiwi.com/2/26/97/89/20190919/ob_93fa2d_z-tw-2.jpg)
