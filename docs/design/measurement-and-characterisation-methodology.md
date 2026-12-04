@@ -122,6 +122,22 @@ The OpenRefMic v2 design and acquisition path have not yet been established agai
 
 No second microphone, circuit, spacing fixture, compensation processor, calibration method, acquisition software or acceptance criterion is selected here. The useful next step is to preserve these candidate configurations and revisit their practical value and dependencies when the first OpenRefMic build and measurement chain are better understood.
 
+## Mechanical motion observation and feedback possibilities
+
+Mechanical motion sensing is a possible complementary observation path for the Alpha-15A. A MEMS accelerometer attached to an appropriate part of the moving assembly could provide a local acceleration observation during driver characterisation. This would add a mechanical observation channel alongside microphone-based acoustic observations and electrical voltage/current/impedance observations; it would not replace any of them. Acceleration at one sensor location is not the complete diaphragm motion, displacement, volume velocity or radiated acoustic output. Deriving velocity or displacement by integration introduces sensitivity to sensor noise, offset, low-frequency response and processing choices.
+
+A possible observational arrangement could acquire the accelerometer signal synchronously with one or more microphone channels and the electrical excitation/reference. This may help compare actual mechanical behaviour with electromechanical model projections, and relate motion to acoustic output under a declared mounting, baffle and loading condition. Its usefulness depends on the sensor's location and orientation, mechanical coupling, mass and mounting disturbance, usable bandwidth, noise, calibration/transfer response, cable or interconnect effects, acquisition synchronisation and the processing used to derive any motion quantities. The sensor and fixture must not be assumed mechanically transparent, particularly where the moving assembly is sensitive to added mass or local loading.
+
+This is an optional extension to the measurement regime, not a requirement that OpenRefMic v2 incorporate an accelerometer. The sensor, acquisition interface, mounting method, calibration, processing and comparison procedure remain unselected. Preserve the raw sensor channel and its calibration/metadata if this observation is pursued, separately from microphone recordings and derived motion estimates.
+
+### Motion feedback as a separate control possibility
+
+Motion observation could also become an input to a closed-loop control arrangement for the Alpha-15A. In that case the sensor is not merely recording motion: a controller uses the signal to modify the amplifier drive. This is a system-level control projection, distinct from observational characterisation and distinct from both the T-Bass loading/amplification option and active crossover. Observing motion does not imply that feedback is desirable or feasible.
+
+A meaningful feasibility investigation would need to consider sensor coupling and disturbance; the relationship between the measured local acceleration and the motion relevant to acoustic output; motor force factor over excursion; suspension and other nonlinearities; amplifier voltage/current and thermal limits; available excursion; signal-chain delay; controller bandwidth and phase; stability margins; and the operating range over which useful control authority remains. A nominal (BL) value or a high (Q_{ts}) value alone cannot establish feedback suitability. Feedback cannot remove the driver's physical excursion, thermal or mechanical limits, and any claimed improvement would require comparison against an appropriate open-loop baseline under matched conditions.
+
+No sensor, feedback topology, control law, amplifier arrangement, target bandwidth, stability criterion or performance claim is selected. The current possibility is limited to the Alpha-15A; no corresponding FT17H tweeter implementation is proposed. Mechanical motion sensing and closed-loop control should remain separate records and decisions even if a future sensor arrangement serves both purposes.
+
 ## Baffle, loading and configuration characterisation
 
 A driver does not have one acoustic response independent of its mounting and environment. Characterisation should therefore distinguish, where relevant:
