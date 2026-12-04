@@ -1317,3 +1317,23 @@ Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°,
 ### Resume from
 
 Parameterise the loudspeaker, observation and environmental geometries separately. When useful, select a provisional listener-distance value for finite-distance free-field observations and compare it as an observation variable; investigate Alpha floor interaction and FT17H/Beta relative placement without treating the current reference as an optimum.
+
+## 2026-12-04 — Separate intended baffle surface from physical construction
+
+### Work undertaken
+
+- Extended the initial placement reference and baffle-geometry note with a parameterisation that describes the intended mounting surface independently of its physical realisation.
+- Defined the flat continuous-baffle reference as the planar, zero-curvature case.
+- Recorded how a curved target can locate driver mounting references and provide nominal local surface orientations, while keeping driver-axis orientation independently adjustable.
+- Distinguished a continuously curved single baffle from separate planar panels approximating the same target surface.
+
+### Findings and boundaries
+
+- The two construction approaches may approximate the same intended surface but are not assumed acoustically equivalent: panel edges, seams, gaps, finite thickness, supports and front/rear interactions remain distinct.
+- No curve family, radius, control points, panel count, panel angles or construction method has been selected.
+- The initial flat continuous baffle remains the reference; curved and faceted configurations are future geometry perturbations.
+- No simulation, measurement or physical design decision was made.
+
+### Resume from
+
+Retain the target-surface representation when defining the initial geometry parameters. Select a concrete curve/profile representation only when a bounded comparison requires it, and preserve the distinction between target geometry, driver-axis orientation and physical construction.
