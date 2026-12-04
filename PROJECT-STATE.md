@@ -504,3 +504,17 @@ A provisional spatial reference is now recorded in [initial baffle placement and
 - Anticipated hardwood plywood stock is nominally 2,440 × 1,220 × 18 mm. These are provisional stock figures, not hard constraints, finished baffle dimensions or an adopted thickness.
 
 The record distinguishes loudspeaker geometry, observation geometry and environmental geometry. No driver coordinates beyond the Beta vertical reference, horizontal symmetry arrangement, baffle dimensions, final thickness or room configuration are selected. The earlier three-driver sweep did not use this geometry and did not model coherent acoustic summation.
+
+## Acoustic measurement: paired-microphone possibilities
+
+The OpenRefMic v2 acoustic measurement path may use one microphone or a pair. A second microphone is a candidate capability, not an adopted build requirement. The possible arrangements include:
+
+- near-field mode compensation, using two simultaneously captured positions on the same axis to suppress approximately common room/noise contributions before frequency analysis;
+- unit comparison and repeatable substitution, to expose relative differences without treating agreement as proof of absolute correctness;
+- simultaneous on-/off-axis or multiple-listening-position observations;
+- simultaneous observations of different drivers, where the excitation and channel/position relationships make the comparison meaningful;
+- comparisons along a declared listening direction for drivers mounted on a curved target surface or separate panels.
+
+The mode-compensation approach is described by Reinhold Lutz in the [audioXpress October 2023 article](https://audioxpress.com/article/measuring-loudspeaker-spl-response-and-harmonic-distortion-at-low-frequencies). Its two-position subtraction, spacing-dependent response correction and reported performance belong to that implementation; they are not yet demonstrated for OpenRefMic v2. Struck and Temme are cited in the article for a related, distinct “Simulated Free Field Measurements” reference. The approach does not make the complete open-baffle response, room, floor or multi-driver interactions disappear.
+
+A useful pair may require individual microphone correction data, relative sensitivity/phase knowledge, synchronous multi-channel capture, repeatable geometry and appropriate subtraction/correction processing. Whether the intended OpenRefMic electronics, interface and Linux/REW workflow can support these arrangements remains open. No second unit, circuit, fixture, processing implementation, calibration procedure or laboratory requirement has been selected. See the paired-microphone subsection in [the measurement and characterisation methodology](docs/design/measurement-and-characterisation-methodology.md).
