@@ -1470,3 +1470,26 @@ Use the new [MFHIS application and recursive-generation synthesis](docs/mfhis-ap
 
 Continue observing candidate skill emergence through actual applications. Preserve local context and provenance; examine proposed transfer in the receiving terrain. Do not turn the open questions into a skill architecture until application provides grounds for further stabilisation.
 
+
+
+## 2026-12-04 — Preserve the open boundary between methodology and AI skills
+
+### Work undertaken
+
+- Extended the MFHIS application synthesis to distinguish the emergence of a candidate AI skill from the decision to stabilise, maintain or publish it.
+- Recorded that recurrence, a locus, a pattern, a methodological distinction or a successful domain application does not automatically warrant skill encapsulation.
+- Preserved as open the scope relationship between general OE/MFHIS resources, domain- and project-local skills, and possible terrain-independent resources.
+- Related the project discussion to the current oe-skills distinctions among methodological context, developing pattern language, terrain and provisional instruments, without treating oe-skills as owner of all OE-related skills or as a mandatory project dependency.
+- Recorded the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures, and retained profiles as a potentially distinct composition of resources for an observer position.
+- Preserved questions about candidate skill emergence, rebinding, transfer, provenance, adequacy, local extension and publication without establishing a skill architecture or taxonomy.
+
+### Findings and boundaries
+
+- Skill encapsulation is a possible stabilisation where an identifiable agent-facing contribution can be observed; recurrence alone is insufficient.
+- The scope and generality of a resource should be discovered through application rather than assigned in advance.
+- A possible compatibility between perturbation instruments and interpretive structures remains a candidate interpretation, not an established equivalence or replacement definition.
+- No open-baffle AI skill, profile system, repository dependency, universal skill taxonomy or publication criterion was created. No change was made to oe-skills.
+
+### Resume from
+
+Continue observing the boundary between methodological observations, patterns, instruments, capabilities, skills and profiles through actual applications. Preserve the originating terrain and evidence when proposing transfer or rebinding; do not assume generality or central ownership.
