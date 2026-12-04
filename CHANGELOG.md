@@ -278,3 +278,18 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Applied the distinction to the loudspeaker investigation and OpenRefMic v2 without making the microphone project responsible for the full loudspeaker measurement chain.
 - Preserved the need to record supported and unsupported aspects, plus constraints and dependencies, without imposing a fixed project taxonomy or schema.
 
+
+## 2026-12-04 — Alpha-15A motion observation and control possibilities
+
+- Recorded Alpha-15A motion feedback as an additional non-sequential system-level projection, distinct from T-Bass loading/amplification and active crossover.
+- Extended the measurement methodology with optional MEMS accelerometer-based mechanical observation, distinct from microphone-based acoustic observation and from closed-loop control.
+- Preserved feasibility dependencies and unresolved sensor, acquisition, controller and driver-limit questions. No implementation, measurement, simulation, validation or performance claim was introduced.
+
+
+## 2026-12-04 — Distinguish system characterisation, driver diagnostics and motion control
+
+- Refined the Alpha-15A motion-observation possibility into three distinct purposes: routine system characterisation, occasional driver-level diagnostics and active motion feedback.
+- Removed motion sensing from the proposed routine measurement regime. Paired-microphone mode compensation remains a candidate within acoustic system characterisation.
+- Defined a technology-neutral diagnostic interface: compatible single-ended or balanced voltage output to an audio-interface line input, stated calibrated sensitivity, and a coupling method that does not materially perturb the observed motion. Piezoelectric, MEMS, capacitive and optical realisations remain open.
+- Recorded the limits of motion-based crossover checks and driver screening: mechanical observations do not establish acoustic attenuation and do not replace conventional T/S characterisation.
+- No sensor, mounting, acquisition hardware, controller, procedure or performance claim was selected or validated.

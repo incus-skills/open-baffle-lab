@@ -125,7 +125,9 @@ Separate baffles and an Alpha-15A H-frame are alternative implementations to rev
 2. **Hybrid:** Alpha-15A on a dedicated T-Bass transformer/network and TPA3255 amplifier; EL34 continues to drive Beta-12LTA and FT17H through a passive network.
 3. **Active:** independently amplified drivers with active crossover, potentially DSP-based.
 
-These stages describe an intended progression. The T-Bass topology, amplifier interfaces, loading, crossover alignments and acoustic performance are not yet validated. They are possible development projections, not mandatory lifecycle stages.
+These stages describe possible development projections, not mandatory lifecycle stages. The T-Bass topology, amplifier interfaces, loading, crossover alignments and acoustic performance are not yet validated.
+
+An additional, non-sequential **Alpha-15A motion-control projection** may investigate sensing the driver's mechanical motion and returning that signal through a feedback controller to influence its drive. MEMS accelerometer sensing is one candidate, not a selected sensor or implementation. This is distinct from the T-Bass loading/amplification option and from active crossover: motion feedback concerns the driver's mechanical behaviour, while crossover concerns the allocation and integration of acoustic bands. Its usefulness depends on sensor coupling and disturbance, the driver's force and excursion limits, amplifier authority, controller bandwidth and stability, and the relevant nonlinear behaviour. No feasibility or performance claim has been established, and this possibility does not extend to the FT17H tweeter at present.
 
 ## Research lineage
 
@@ -176,6 +178,8 @@ An initial, revisable [measurement and characterisation methodology](docs/design
 - Establish candidate dimensions and driver coordinates without assuming them from inherited simplified estimates.
 - Check that the modelling workflow represents two-sided radiation, finite baffle geometry and any slot/cavity surfaces adequately.
 - Characterise driver integration before committing crossover targets or topology.
+- Preserve Alpha-15A motion control as an additional possible system-level projection, separate from crossover and bass-loading choices; investigate feasibility before selecting any sensor or feedback implementation.
+- Consider MEMS accelerometer-based Alpha-15A motion observation as a possible extension to the acoustic measurement regime, while keeping mechanical observation distinct from microphone-based acoustic measurement and from closed-loop control.
 
 ## Decisions and boundaries
 
@@ -524,3 +528,14 @@ The OpenRefMic v2 acoustic measurement path may use one microphone or a pair. A 
 The mode-compensation approach is described by Reinhold Lutz in the [audioXpress October 2023 article](https://audioxpress.com/article/measuring-loudspeaker-spl-response-and-harmonic-distortion-at-low-frequencies). Its two-position subtraction, spacing-dependent response correction and reported performance belong to that implementation; they are not yet demonstrated for OpenRefMic v2. Struck and Temme are cited in the article for a related, distinct “Simulated Free Field Measurements” reference. The approach does not make the complete open-baffle response, room, floor or multi-driver interactions disappear.
 
 A useful pair may require individual microphone correction data, relative sensitivity/phase knowledge, synchronous multi-channel capture, repeatable geometry and appropriate subtraction/correction processing. Whether the intended OpenRefMic electronics, interface and Linux/REW workflow can support these arrangements remains open. No second unit, circuit, fixture, processing implementation, calibration procedure or laboratory requirement has been selected. See the paired-microphone subsection in [the measurement and characterisation methodology](docs/design/measurement-and-characterisation-methodology.md).
+
+
+## Alpha-15A diagnostics and motion-control possibility
+
+Keep three purposes distinct:
+
+- **System characterisation:** routine observations of the assembled loudspeaker, including acoustic response, distortion, directivity and time-domain behaviour through the microphone/REW path, plus electrical impedance and relevant system-level measurements. A paired-microphone mode-compensation arrangement, if used, belongs here.
+- **Occasional driver diagnostics:** focused mechanical observations asking whether the Alpha-15A behaves as expected in its assembled context, such as checking unexpectedly large motion, investigating reduced mechanical activity around the crossover region, or screening dynamic behaviour. These are diagnostic measurements, not a required part of routine system characterisation. They do not replace acoustic measurements or conventional T/S extraction.
+- **Active motion control:** a separate system-level possibility in which a sensor signal is used by a controller to modify amplifier drive. It is not implied by diagnostic observation.
+
+The diagnostic sensing interface is technology-neutral: a single-ended or balanced voltage output compatible with a selected audio-interface line input (illustrative ranges include 0–5 V or ±10 V); a defined, calibrated sensitivity such as mV/g or mV/(m/s²); and a mounting or non-contact observation method that does not materially perturb the motion being investigated. Magnet or adhesive mounting and contact/non-contact sensing are possible realisations, not selected hardware. Preserve calibration, axis, geometry and processing information with the raw channel. No sensor technology, mount, acquisition hardware or diagnostic procedure is selected.
