@@ -76,6 +76,32 @@ Keep three geometries distinguishable:
 
 This separation permits observation position or environment to change without silently changing the loudspeaker reference geometry.
 
+## Intended surface and geometry parameterisation
+
+The layout should describe the **intended baffle surface** independently of the construction used to realise it. This allows a flat reference, a curved target and different physical approximations of that target to share one spatial parameterisation.
+
+For an initial parameterised representation:
+
+- Define a baffle reference coordinate system and a target surface/profile in it.
+- Define each driver's mounting reference location on that surface. The driver's centre position is obtained from the surface at its declared in-plane coordinates, with any explicit stand-off or recess retained separately.
+- Derive a nominal local surface orientation from the surface tangent/normal at that location, while retaining driver-axis orientation as a separately adjustable quantity. A driver need not necessarily point along the local surface normal.
+- Keep the surface description independent of its physical realisation.
+
+The **flat reference case** is the zero-curvature/single-plane case: all mounting reference locations lie on the same plane and the nominal local surface orientations are parallel. This is the starting geometry, not a permanent constraint.
+
+A **curved target case** changes the surface/profile parameters. Driver mounting locations then sample that target surface and their nominal local orientations can follow its local tangent/normal. The target may subsequently be realised as either:
+
+1. a continuously curved single baffle; or
+2. a set of separate, individually planar panels whose positions and orientations approximate the target surface.
+
+These are different physical realisations of a related intended geometry. Their seams, gaps, finite edges, panel thicknesses, supports and front/rear interactions remain distinct physical/acoustic features and must not be assumed equivalent merely because the mounting reference points approximate the same curve.
+
+The initial representation should allow curvature in the relevant profile direction without presuming that the final design is a circular arc. A radius, spline/control points, sampled profile or another suitable description may be selected when a concrete geometry comparison requires it. Horizontal and vertical curvature can remain separate degrees of freedom if later observations justify them.
+
+Surface-following orientation is a useful default relationship, not a locked rule. Driver-axis orientation, local panel orientation and target-surface orientation should remain distinguishable so that directivity and integration can be investigated without changing the intended surface itself.
+
+No curved profile, radius, panel count, panel angle or construction method is selected by this parameterisation. The flat continuous baffle remains the initial reference; curved and faceted forms are geometry perturbations to compare against it.
+
 ## Provisional baffle material and stock information
 
 The currently anticipated initial baffle stock is:
