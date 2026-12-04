@@ -251,3 +251,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded current product-page/manual specifications and the April 2024 catalogue as distinct source editions, retaining the 30 W music-input and 10 W rated-input statements without reconciling their different rating descriptions.
 - Updated the parameter inventory and project continuity state to distinguish sourced nominal values, a manufacturer graph not yet digitised, pending independent charts and unknown model inputs.
 - No graph digitisation, physical measurement, fitted model or design decision was introduced.
+
+
+## 2026-12-04 — FT17H published chart evidence and continuity reconciliation
+
+- Updated the FT17H parameter inventory and project-state continuity summary to reflect the two separately digitised ARTA magnitude observations, the unaccepted phase extraction, and the captured-but-not-digitised harmonic-distortion chart.
+- Renamed the empty magnitude/phase CSV field to `phase_deg_not_extracted` to avoid implying a completed phase digitisation.
+- Recorded source-image recoverability as unresolved where only a checksum and article-level retrieval route are currently available.
+- Preserved the distinction between manufacturer data, independent LIMP data and the separate ARTA chart observations. No physical characterisation, fitted model, calibration claim or design decision was introduced.
