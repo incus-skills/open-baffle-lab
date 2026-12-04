@@ -41,6 +41,14 @@ Uses the values reported in diyAudio post #52: Fs=53.38 Hz, Re=7.30 Ω, Qms=5.17
 
 The forum source's Le is unknown. To compare the two Beta parameter sets without silently borrowing the datasheet Le, **both Beta LEMs use the same Re-only electrical approximation** (Le=0). This isolates the T/S-set differences within the reduced model; it is not a complete frequency-dependent terminal-impedance model. The two parameter sets remain separate and neither is treated as the project's physical driver.
 
+### Source references
+
+- Alpha-15A manufacturer parameter set and published range: [Eminence datasheet copy](https://audiosila.com/published/publicdata/AUDIOSILAUDIOSILA/attachments/SC/images/eminence/pdf/American%20Series/alpha-15a-specifications.pdf); parameter transcription and source distinctions are in [docs/eminence_alpha-15a_TS.md](../../eminence_alpha-15a_TS.md).
+- Beta-12LTA manufacturer values: [Eminence-branded datasheet mirror](https://eminence.com.mx/files/Beta_12LTA.pdf) and [Parts Express copy](https://www.parts-express.com/pedocs/specs/290-409--eminence-beta-12lta-spec-sheet.pdf); repository transcription is in [docs/eminence_beta-12lta_TS.md](../../eminence_beta-12lta_TS.md).
+- Beta-12LTA two-unit average: [diyAudio thread, page 3, post #52](https://www.diyaudio.com/community/threads/eminence-beta-12lt-system.111255/page-3). The post identifies an average of two units; the measurement chain and conditions are not established in the cited post.
+- FT17H manufacturer values: [Fostex product page](https://www.fostex.jp/en/products/ft17h/), [owner's manual](https://www.fostex.jp/cms/wp-content/uploads/FT17H_OM.pdf) and [April 2024 Speaker Components catalogue](https://www.fostex.jp/wp/wp-content/uploads/202404_Speaker_Components.pdf). The repository's [manufacturer source record](../../measurements/published-driver-charts/fostex-ft17h/fostex-primary-source-record.md) preserves differing power-rating statements and graph limitations.
+- FT17H impedance interpolation input: [existing third-party LIMP chart digitisation](../../measurements/published-driver-charts/fostex-ft17h/ft17h-impedance-digitised.csv); its phase remains approximate and unaudited.
+
 ### Fostex FT17H
 
 No complete FT17H T/S or LEM model is available. The sweep carries the existing 120-point third-party LIMP impedance magnitude and approximate phase trace, interpolated linearly in log-frequency. Interpolation does not improve the approximate/unaudited phase evidence. No FT17H acoustic response curve is yet digitised.
