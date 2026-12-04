@@ -31,15 +31,15 @@ The following groups have been supplied and recorded to different stages:
 1. **Impedance magnitude and phase (LIMP)** — initial digitisation recorded; phase trace remains provisional pending visual audit.
 2. **Mesure de la courbe de réponse** — ARTA spectrum-magnitude screenshot inspected and digitised; calibration and acoustic measurement conditions remain unknown.
 3. **Mesures Magnitude et Phase** — [record](fostex-ft17h/magnitude-phase.md); magnitude digitised above the 100 dB display floor; phase trace documented but quantitative extraction remains pending.
-4. **Mesure des taux de distorsion des harmoniques (à niveau moyen +)** — pending.
-5. **Mesure du group delay** — pending.
-6. **Visualisation Burst Decay et Sonogram** — pending.
+4. **Mesure des taux de distorsion des harmoniques (à niveau moyen +)** — supplied and inspected; source record created; numerical digitisation pending.
+5. **Mesure du group delay** — image not yet supplied/inspected.
+6. **Visualisation Burst Decay et Sonogram** — images not yet supplied/inspected.
 
 The screenshots are separate observations. Do not assume that they share acquisition setup, calibration, stimulus level, microphone position, smoothing, gating or other conditions. Extract those details from each source where visible; otherwise leave them unknown.
 
 ## Resume point
 
-Continue with the remaining original FT17H chart images from the article/source. For each image:
+Continue with the remaining FT17H chart images from the article/source. The harmonic-distortion screenshot has already been supplied and inspected; its trace digitisation remains outstanding. Group delay and burst-decay/sonogram images have not yet been supplied in this workstream. For each image:
 
 1. Preserve the original image and source identity.
 2. Establish what the axes, units, scales, legend and acquisition annotations actually show.
