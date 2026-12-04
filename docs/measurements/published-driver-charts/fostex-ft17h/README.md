@@ -66,7 +66,7 @@ The other measurement images are recorded separately and remain source-specific.
 
 ## Continuity / next action
 
-The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the five pending chart groups, and describes how future provisional scenarios should remain separate from source evidence.
+The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the current state of each chart group, and describes how future provisional scenarios should remain separate from source evidence.
 
 1. Continue to establish durable retrieval routes for the original chart images; the article URL is currently the general retrieval route, while a direct image URL is recorded for the LIMP screenshot.
 2. Digitise the captured harmonic-distortion chart only after verifying trace/axis separation and retaining its unknown test-level conditions.
