@@ -31,7 +31,7 @@ Start with:
 5. [docs/design/baffle-geometry.md](docs/design/baffle-geometry.md) — baffle geometry rationale and open questions.
 6. [docs/design/initial-baffle-placement-and-listening-reference.md](docs/design/initial-baffle-placement-and-listening-reference.md) — provisional driver placement, listener reference and nominal material information.
 7. [docs/interface-contracts-and-subsidiarity.md](docs/interface-contracts-and-subsidiarity.md) — provisional cross-terrain methodology, acoustic interface contracts and subsidiarity of compensation.
-9. [docs/mfhis-application-and-recursive-generation.md](docs/mfhis-application-and-recursive-generation.md) — provisional account of MFHIS application within the project, downward reconstruction, upward generative recursion, loci and cross-terrain contributions.
+8. [docs/mfhis-application-and-recursive-generation.md](docs/mfhis-application-and-recursive-generation.md) — provisional account of MFHIS application within the project, downward reconstruction, upward generative recursion, loci and cross-terrain contributions.
 9. [docs/investigation-sufficiency.md](docs/investigation-sufficiency.md) — provisional guidance on bounded investigation, comparison and reconstructive sufficiency.
 10. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
 11. [docs/simulation-environment.md](docs/simulation-environment.md) — CPU-first acoustic environment, container image and workflow.
