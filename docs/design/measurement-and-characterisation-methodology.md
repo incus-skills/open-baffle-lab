@@ -11,6 +11,14 @@ The aim is not to declare a fixed laboratory standard or a complete test specifi
 
 The methodology itself remains an object of investigation. A measurement may challenge a model, but it may also reveal that the measurement arrangement, calibration, parameter extraction or comparison procedure needs revision.
 
+## Requirement origin and fulfilment across projects
+
+A requirement identified by this loudspeaker investigation does not necessarily have to be implemented within the loudspeaker project, or fulfilled by a single instrument or subproject. Requirements may originate in one investigative context and be met, wholly or partly, by the affordances of another selected project, configuration, instrument or combination of resources. The relationship between the requirement and its possible fulfilment should remain explicit and revisable.
+
+For example, the loudspeaker investigation may need simultaneous acoustic observations at different positions. A paired-microphone arrangement could provide that capability, but the OpenRefMic project need not therefore absorb every loudspeaker measurement requirement or become responsible for the complete acquisition, synchronisation, processing and reconstruction chain. Those capabilities might be distributed across microphone hardware, an interface, software, fixtures or other projects. Conversely, a capability developed for OpenRefMic's own purpose may later be useful in the loudspeaker investigation without retroactively changing the purpose for which OpenRefMic was developed.
+
+When such a relationship matters to a decision, record what requirement is being addressed, where it originated, which selected affordance or combination is expected to fulfil it, what remains unsupported, and what constraints or dependencies that choice introduces. Partial fulfilment should not be represented as complete fulfilment, and an available affordance should not be mistaken for a requirement. This is a way to preserve the relationship between investigative contexts, not a fixed project taxonomy or mandatory schema.
+
 ## The correspondence loop
 
 The central concern is correspondence between a model and the physical object or configuration represented by that model. A useful traversal is:
