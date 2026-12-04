@@ -235,3 +235,19 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Distinguished evidence origin, derivation, assumptions, uncertainty, execution, validation and predictive correspondence rather than imposing a single ordinal status.
 - Recorded the initial sequencing around the currently specified physical drivers, while retaining support for idealised archetypes and other published real drivers.
 - Updated project state and progress continuity. No dependency engine, run-report schema, physical measurement or design decision was introduced.
+
+
+## 2026-12-04 — FT17H preliminary parameter evidence record
+
+- Added a provenance-separated FT17H parameter and model-input inventory, linked to the existing impedance source record and pending chart capture register.
+- Preserved unknown values as unknown; documented a separate provisional-scenario mechanism for calculations that genuinely require assumed inputs.
+- Recorded chart-specific conditions and dependency/qualification boundaries for response, phase, distortion, group-delay and decay observations.
+- No additional chart was digitised, no physical measurement or fitted model was added, and no design decision was made.
+
+
+## 2026-12-04 — Fostex FT17H manufacturer source capture
+
+- Added a primary-source record for Fostex FT17H specifications and the manufacturer's response/impedance graph, linked separately from the existing independent LIMP measurement record.
+- Recorded current product-page/manual specifications and the April 2024 catalogue as distinct source editions, retaining the 30 W music-input and 10 W rated-input statements without reconciling their different rating descriptions.
+- Updated the parameter inventory and project continuity state to distinguish sourced nominal values, a manufacturer graph not yet digitised, pending independent charts and unknown model inputs.
+- No graph digitisation, physical measurement, fitted model or design decision was introduced.

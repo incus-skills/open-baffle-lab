@@ -1,6 +1,6 @@
 # Project state
 
-_Last updated: 2026-12-03_
+_Last updated: 2026-12-04_
 
 ## Purpose
 
@@ -483,3 +483,8 @@ The current driver-model direction now treats derived parameters and simulation 
 Evidence origin, derivation, assumptions, uncertainty, execution state, validation scope and predictive correspondence are distinct dimensions. Sourced, measured and derived are not a single ordered quality scale. A conservative run-level summary may expose the most cautionary dependency, but must not replace the underlying lineage or collapse these dimensions into one Boolean. A derived quantity remains derived even when based on measured inputs. In particular, an effective reactive-mass quantity derived from acoustic radiation impedance is not automatically the driver's moving mass.
 
 The initial working path is the currently specified Alpha-15A / Beta-12LTA / FT17H set with available evidence and explicit provisional scenarios for gaps. The same architecture is intended to support idealised synthetic archetypes and other real drivers with published data. These are architectural provisions, not an implemented dependency engine or run-report schema; the detailed current direction and limits are recorded in [driver models and parameter provenance](docs/design/driver-models-and-parameter-provenance.md).
+
+
+## FT17H published-source parameter record
+
+The FT17H evidence is now separated into a [Fostex manufacturer specification and response-graph record](docs/measurements/published-driver-charts/fostex-ft17h/fostex-primary-source-record.md), an [independent published-measurement record](docs/measurements/published-driver-charts/fostex-ft17h/README.md), and a [parameter/model-input inventory](docs/measurements/published-driver-charts/fostex-ft17h/parameter-record.md). Fostex's current product page and owner manual specify 8 Ω nominal impedance, 96 dB/W (1 m), 5–35 kHz reproduction range, 5 kHz or higher recommended crossover, 2.6 kHz cut-off and 30 W music input; the April 2024 Fostex catalogue separately states 10 W rated input. These rating descriptions remain unreconciled. The manufacturer response/impedance graph identifies 0°/30°/60° traces and is captured by source link and axis description, but has not yet been digitised. The independent 120-point LIMP impedance digitisation remains unchanged; its phase trace is approximate and unaudited, and its cursor transcription is one displayed observation rather than DC resistance or complete electrical characterisation. Magnitude/phase, distortion, group delay and burst-decay/sonogram third-party chart groups remain pending. No physical FT17H measurement, fitted model, crossover or design decision is established.
