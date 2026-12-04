@@ -10,6 +10,7 @@ The companion [Fostex manufacturer specifications and response-graph record](fos
 - Impedance image: [Original LIMP impedance screenshot](https://img.over-blog-kiwi.com/2/26/97/89/20190919/ob_93fa2d_z-tw-2.jpg)
 - Frequency-response image: supplied by the user as an original-size 1200 × 749 image attachment. The article is the source context; a direct public image URL has not yet been independently established.
 - Frequency-response screenshot filename in the supplied attachment: `ob_5d6179_rep-tw-2.jpg`
+- Retrieval status: article URL above is the known external retrieval route; a direct public URL for this exact image has not been independently established. The supplied attachment's SHA-256 identifies the captured file but cannot reconstruct it.
 - SHA-256 of supplied JPEG: `cea29b92fb241ba7f0daf800b8d1ca3bf6a87b4d7899a7653af36ac885cf033c`
 - Visible Windows taskbar date/time: 17/08/2019, 16:38
 - Measurement software: ARTA
