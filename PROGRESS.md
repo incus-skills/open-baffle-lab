@@ -1323,6 +1323,7 @@ Parameterise the loudspeaker, observation and environmental geometries separatel
 ### Work undertaken
 
 - Extended the initial placement reference and baffle-geometry note with a parameterisation that describes the intended mounting surface independently of its physical realisation.
+- Carried the same distinction into `docs/design/driver-models-and-parameter-provenance.md`, where target-surface geometry and physical realisation are represented as acoustic-environment parameters rather than intrinsic driver parameters.
 - Defined the flat continuous-baffle reference as the planar, zero-curvature case.
 - Recorded how a curved target can locate driver mounting references and provide nominal local surface orientations, while keeping driver-axis orientation independently adjustable.
 - Distinguished a continuously curved single baffle from separate planar panels approximating the same target surface.
