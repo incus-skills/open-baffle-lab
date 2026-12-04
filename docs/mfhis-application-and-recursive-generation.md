@@ -160,3 +160,43 @@ AOR, TLR, RSS and RSR remain oriented to how an observer observes, preserves and
 Collection and coherent separation precede categorisation. Loci preserve provisional observations of recurring organisation without establishing an ontology. A pattern language may emerge as relationships between such observations become discernible. The reconstruction scaffold, the terrain application and the methodology remain recursively related and open to challenge and reorientation.
 
 This is a provisional conclusion from the current terrain, not a closure of the methodology or a mandate for a universal repository architecture.
+
+
+## The emergence, stabilisation and scope of AI skills — deliberately open
+
+The relationship between methodological observations, domain applications and AI skills remains an open question. Not every methodological distinction, recurring observation, locus, pattern or successful domain application should become a skill. The emergence of a candidate skill is distinct from the decision to stabilise, maintain or publish it as a skill.
+
+An observation may support several different forms of preservation. It may contribute to a locus that retains a recurring organisational feature; to a pattern whose relationships and conditions have become discernible; to a methodological distinction that changes how an investigation is understood; or to a candidate skill that an agent can import into its interpretive environment. These are possible and overlapping stabilisations, not mandatory successive stages.
+
+A candidate skill is worth examining where it appears to provide an identifiable contribution to an agent's ability to observe, interpret, investigate or act within an ecology. Relevant considerations may include what it makes available that would otherwise be obscured or repeatedly rediscovered; the contexts in which it is useful; whether it provides a capability, exposes a relationship or preserves an obligation; whether its provenance can be reconstructed; and whether its application makes its adequacy and limitations observable. These considerations are not a fixed checklist or automatic publication test. Recurrence alone does not establish that skill encapsulation is useful.
+
+The distinction between general methodological resources and terrain-local resources is likewise not settled. A resource may be local to one project, shared across a domain, or potentially applicable across terrains. Such scope should be discovered and challenged through application rather than assigned in advance. A domain application may use an existing resource unchanged, rebind it to local circumstances, develop a local extension or capability, or contribute observations that later inform a more widely useful resource. Upward contribution does not remove the originating terrain's ownership, provenance or contextual limits.
+
+### Relationship to oe-skills
+
+The current oe-skills repository provides a useful but still developing distinction between EOP as methodological context, a developing pattern language, particular terrains and provisional instruments that preserve skill-like compressions of recurring movements. Its ingress material describes the pattern language as intended to be terrain-agnostic while acknowledging that transfer has not yet been demonstrated; instruments are described as terrain-specific but potentially rebound or developed for other terrains. The collection also distinguishes the operational ecology, recurring movements and skills that preserve provisional compressions of those movements.
+
+This project does not assume that oe-skills owns every skill that uses OE or MFHIS, that every project must import the whole collection, or that the repository establishes a mandatory distribution hierarchy. It may provide shared language and instruments through which applications can be expressed and related, while projects retain responsibility for local context, capabilities and evidence. The relationship is reciprocal: shared resources may be applied or rebound in a terrain, and observations from that application may contribute upward while retaining their provenance and remaining open to challenge.
+
+Relevant current oe-skills materials include [INGRESS.md](https://github.com/incus-skills/oe-skills/blob/master/INGRESS.md), [ORIENTATION.md](https://github.com/incus-skills/oe-skills/blob/master/ORIENTATION.md), [POLICY.md](https://github.com/incus-skills/oe-skills/blob/master/POLICY.md), [extend-skills](https://github.com/incus-skills/oe-skills/blob/master/skills/extend-skills/SKILL.md), and the development record [skills-as-interpretive-environments](https://github.com/incus-skills/oe-skills/blob/master/audits/skills-as-interpretive-environments.md). These are observations of the current repository, not a declaration that its structure or definitions are final.
+
+### Perturbation instruments and interpretive structures
+
+The current oe-skills policy describes skills as perturbation instruments rather than procedures. A related formulation emerging from this project is that skills may be importable interpretive structures that bias an agent's cognitive trajectory toward deterministic-enough outcomes by making purposes, distinctions, relationships, constraints and adequacy questions salient, rather than attempting to coerce identical outcomes through fixed sequences of instructions.
+
+These descriptions may be compatible: an interpretive structure can act as a perturbation by changing what becomes salient or available to an agent. That compatibility is a candidate interpretation, not an established equivalence. It remains open whether this is a general property of skills, applies to a subset, or exposes a distinction not yet made in the current collection. The existing skill definition should not be silently replaced, and current instruments should not be presumed to satisfy the newer formulation without examination. Bounded procedures and deterministic capabilities may still be useful within a broader interpretive resource.
+
+Profiles should also remain distinguishable from skills. A profile may compose selected skills, capabilities and obligations for a particular observer position or operational context. It need not constitute a new skill, nor should the composition be mistaken for a fixed agent identity or mandatory traversal.
+
+### Questions retained for further observation
+
+- When does an observation or methodological stabilisation warrant candidate skill encapsulation, and what further observation supports stabilising or publishing it?
+- What distinguishes a pattern from an agent-facing instrument, while allowing either to inform the other?
+- What, if anything, is demonstrably terrain-agnostic in a shared resource?
+- What obligations, affordances and limitations are preserved or changed when an instrument is rebound?
+- When should an extension or capability remain local to a domain or project?
+- How should profiles compose skills, capabilities and obligations without confusing observer position with capability?
+- How should an agent observe skill adequacy and contribute to improvement while amendment authority and review remain distinct?
+- How should skill provenance and the originating observations remain reconstructable when resources are reused or transferred between repositories?
+
+These questions are deliberately not resolved here. The present project records the productive tension and preserves opportunities for coherent separation, comparison, categorisation and reorientation. It does not establish an open-baffle skill architecture, create a repository dependency on oe-skills, or require either repository to adopt a new skill definition.
