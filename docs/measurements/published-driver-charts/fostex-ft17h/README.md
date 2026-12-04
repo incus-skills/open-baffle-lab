@@ -64,6 +64,8 @@ The article's other measurement images remain to be processed. The current work 
 
 ## Continuity / next action
 
+The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the five pending chart groups, and describes how future provisional scenarios should remain separate from source evidence.
+
 1. Obtain and preserve the remaining original-size chart images.
 2. Inspect each chart's axes, scales, annotations and conditions before deciding whether digitisation is worthwhile.
 3. Revisit the phase extraction in this record against the original pixels.
