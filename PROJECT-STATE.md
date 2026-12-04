@@ -562,3 +562,14 @@ An emerging understanding of skills as importable interpretive structures that b
 
 Profiles remain conceptually distinct: they may compose skills, capabilities and obligations for a particular observer position or operational context. No skill lifecycle, profile schema, project-local skill catalogue, mandatory dependency on `oe-skills`, or central ownership model is adopted. See [the MFHIS application and recursive-generation note](docs/mfhis-application-and-recursive-generation.md) for the current provisional discussion and open questions.
 
+
+
+## AI skills, profiles and oe-skills — open boundary
+
+The relationship between methodological observations, domain applications and AI skills remains deliberately unresolved. Candidate-skill emergence is distinct from the decision to stabilise, maintain or publish a skill. Recurrence, a useful distinction, a locus, a pattern or a successful application does not by itself require skill encapsulation.
+
+A candidate skill may be useful where it offers an identifiable agent-facing contribution to observation, interpretation, investigation or action. Its scope—project-local, domain-shared or potentially terrain-independent—should be discovered through application, not assumed. General OE/MFHIS resources and local skills may relate reciprocally through use, rebinding, extension and provenance-preserving upward contribution.
+
+The current oe-skills collection distinguishes methodological context, developing pattern language, terrain and provisional instruments. This project does not treat oe-skills as owner of every OE-related skill, a mandatory dependency or a central authority to which all project-local capabilities must be transferred. The possible compatibility between its description of skills as perturbation instruments and the emerging description of skills as importable interpretive structures remains a question for observation, not a settled equivalence or replacement definition. Profiles may compose skills, capabilities and obligations for an observer position without necessarily being skills themselves.
+
+No open-baffle AI skill architecture, repository dependency, universal skill taxonomy or publication criterion is established. See [MFHIS application and recursive generation](docs/mfhis-application-and-recursive-generation.md#the-emergence-stabilisation-and-scope-of-ai-skills--deliberately-open) for the provisional discussion and questions retained.
