@@ -1,4 +1,4 @@
-sample_index,frequency_Hz,magnitude_dB_re_20uPa_per_V_digitised,phase_deg_wrapped_digitised
+sample_index,frequency_Hz,magnitude_dB_re_20uPa_per_V_digitised,phase_deg_not_extracted
 0,20.00000,,
 1,21.18926,,
 2,22.44924,,
