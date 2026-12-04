@@ -505,6 +505,12 @@ A provisional spatial reference is now recorded in [initial baffle placement and
 
 The record distinguishes loudspeaker geometry, observation geometry and environmental geometry. No driver coordinates beyond the Beta vertical reference, horizontal symmetry arrangement, baffle dimensions, final thickness or room configuration are selected. The earlier three-driver sweep did not use this geometry and did not model coherent acoustic summation.
 
+## Requirements, projects and affordances
+
+A requirement arising in one investigative context need not be fulfilled within that same project or by a single artefact. A selected project, configuration, instrument or combination of resources may provide affordances that meet the requirement wholly or partly. Keep the origin of the requirement and its relationship to the proposed fulfilment explicit and revisable: what is supported, what remains unsupported, and what constraints or dependencies the selected affordance introduces.
+
+This distinction applies to the current paired-microphone exploration. The loudspeaker investigation may need simultaneous acoustic observations, but that does not make every such requirement an intrinsic requirement of OpenRefMic v2 or require OpenRefMic to provide the entire acquisition, synchronisation, processing and reconstruction capability. Those capabilities may be distributed across the microphone, interface, software, fixtures or other projects. A capability developed for one project's original purpose may later be useful in another context without retroactively redefining that original purpose. This is a working architectural distinction, not a fixed taxonomy or schema.
+
 ## Acoustic measurement: paired-microphone possibilities
 
 The OpenRefMic v2 acoustic measurement path may use one microphone or a pair. A second microphone is a candidate capability, not an adopted build requirement. The possible arrangements include:
