@@ -62,14 +62,15 @@ No equivalent-circuit parameters have been fitted or accepted. No crossover valu
 
 ## Remaining source images
 
-The article's other measurement images remain to be processed. The current work queue is tracked in the [published driver-measurement charts index](../README.md). In particular, the frequency-response, magnitude/phase, harmonic-distortion, group-delay, burst-decay and sonogram images must be inspected independently; the impedance screenshot does not establish their acquisition conditions or data quality.
+The other measurement images are recorded separately and remain source-specific. The frequency-response and magnitude/phase charts have dedicated records; the harmonic-distortion screenshot has been supplied and inspected, with numerical digitisation still pending. Group-delay and burst-decay/sonogram images remain to be supplied and inspected. The current state is tracked in the [published driver-measurement charts index](../README.md). The impedance screenshot does not establish their acquisition conditions or data quality.
 
 ## Continuity / next action
 
 The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the five pending chart groups, and describes how future provisional scenarios should remain separate from source evidence.
 
-1. Obtain and preserve the remaining original-size chart images.
-2. Inspect each chart's axes, scales, annotations and conditions before deciding whether digitisation is worthwhile.
-3. Revisit the phase extraction in this record against the original pixels.
-4. If raw LIMP data or a native export can be obtained, prefer it over chart digitisation and retain both with provenance.
-5. Only after the observations are stable, consider fitting a candidate electrical model. Keep fitted parameters and residuals in a separate derived-analysis record.
+1. Continue to establish durable retrieval routes for the original chart images; the article URL is currently the general retrieval route, while a direct image URL is recorded for the LIMP screenshot.
+2. Digitise the captured harmonic-distortion chart only after verifying trace/axis separation and retaining its unknown test-level conditions.
+3. Obtain and inspect the group-delay and burst-decay/sonogram images.
+4. Revisit the LIMP phase extraction against the original pixels.
+5. If raw LIMP data or a native export can be obtained, prefer it over chart digitisation and retain both with provenance.
+6. Only after the observations are stable, consider fitting a candidate electrical model. Keep fitted parameters and residuals in a separate derived-analysis record.
