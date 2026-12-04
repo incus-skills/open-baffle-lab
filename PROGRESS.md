@@ -1251,3 +1251,25 @@ The initial working path is the currently specified Alpha-15A, Beta-12LTA and FT
 This remains a documentation/architecture refinement. No dependency engine, automatic invalidation/recomputation, run-report schema or qualification algorithm was implemented; no driver values, physical measurements or design choices were added.
 
 Resume by applying the dependency and qualification distinctions to the first concrete driver or coupled-system calculation, then refine the graph granularity and report fields from the actual dependencies exposed.
+
+
+## 2026-12-04 — FT17H parameter and model-input inventory
+
+### Work undertaken
+
+- Added a preliminary FT17H parameter record alongside the existing published impedance chart record, preserving the distinction between direct cursor transcription, pixel-digitised magnitude and approximate phase extraction.
+- Inventoried the five pending chart groups: frequency response, magnitude/phase, harmonic distortion, group delay, and burst-decay/sonogram.
+- Identified currently unknown parameter domains and chart-specific acquisition/interpretation questions without filling gaps with guessed values.
+- Recorded how separately named provisional scenarios may be introduced only when a calculation requires an explicit assumption, with dependency-specific qualification and preserved run lineage.
+- Linked the parameter record from the published-chart index and project navigation/state.
+
+### Boundaries
+
+- The five additional chart groups have not been inspected or digitised in this work unit.
+- No new FT17H numerical parameter, fitted electrical/acoustic model, physical measurement or calibration claim was introduced.
+- Existing impedance digitisation and provisional phase trace were not changed.
+- No crossover, equalisation, attenuation, delay, amplifier or driver-selection decision follows.
+
+### Resume from
+
+Capture and inspect the five original FT17H chart images individually. Establish axes, units, scales, legends and visible measurement conditions before deciding whether each supports qualitative transcription or numerical digitisation. Revisit the existing impedance phase trace against its original image separately.
