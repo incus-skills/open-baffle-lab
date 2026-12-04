@@ -7,7 +7,7 @@ _Started: 2026-12-04_
 
 This record organises the parameter evidence currently available for the Fostex FT17H and identifies what remains to be extracted from its published measurement charts. It is a continuity aid for source capture and later model construction, not a completed driver characterisation or a selected electrical/acoustic model.
 
-The current evidence is uneven: one published LIMP impedance screenshot has been transcribed and digitised provisionally; five further chart groups have been identified but have not yet been inspected in this workstream. No physical FT17H measurements have been made by the Open Baffle Lab project. The user's planned OpenRefMic/REW acoustic measurement work remains future work.
+The current evidence is uneven: Fostex primary specifications and a manufacturer response/impedance graph have now been identified and recorded separately; one third-party LIMP impedance screenshot has been transcribed and digitised provisionally; five further third-party chart groups have been identified but have not yet been inspected in this workstream. No physical FT17H measurements have been made by the Open Baffle Lab project. The user's planned OpenRefMic/REW acoustic measurement work remains future work.
 
 Do not fill an unknown parameter with a plausible catalogue value merely to make the table appear complete. Where a calculation genuinely requires a missing numerical input, create a separately named provisional scenario with its purpose, value or range, rationale, dependencies and limitations. Keep that scenario separate from this source inventory.
 
@@ -15,11 +15,14 @@ Do not fill an unknown parameter with a plausible catalogue value merely to make
 
 | Evidence item | Current record | Status and boundary |
 |---|---|---|
+| Fostex primary-source record | [Manufacturer specifications and response-graph record](fostex-primary-source-record.md) | Current Fostex product page/manual and April 2024 catalogue captured separately, including their differing power-rating descriptions; manufacturer response/impedance graph identified but not digitised. |
+| Fostex product-page graph | [Original Fostex image](https://www.fostex.jp/cms/wp-content/uploads/2014/08/FT17H_F21.jpg) | Manufacturer-published 0°/30°/60° response and impedance graph; axes transcribed, no digitisation yet, measurement conditions not established. |
+| Fostex 2024 catalogue | [Speaker Components catalogue (PDF)](https://www.fostex.jp/wp/wp-content/uploads/202404_Speaker_Components.pdf) | Separate source edition with response/impedance graph and 10 W rated-input statement; do not merge with the 30 W music-input statement. |
 | Published FT17H article | [Fostex FT17H — mes enceintes acoustiques](https://www.mes-enceintes-acoustiques.com/2019/09/fostex-ft17h.html) | Identified source. The article's individual chart images still need to be captured and inspected. |
 | LIMP impedance screenshot | [Original image](https://img.over-blog-kiwi.com/2/26/97/89/20190919/ob_93fa2d_z-tw-2.jpg) | Source image identified; 120-point digitisation exists. |
 | Impedance digitisation | [ft17h-impedance-digitised.csv](ft17h-impedance-digitised.csv) | Digitised chart data. Magnitude is pixel-derived; phase is explicitly approximate and requires visual audit. Not raw LIMP data. |
 | LIMP cursor transcription | Recorded in the [published measurement README](README.md) | Direct transcription at 4212.48 Hz: 8.24 Ω and 5.3°. This is one displayed cursor observation, not a complete impedance measurement record or a DC resistance measurement. |
-| Frequency response | Pending original chart capture and inspection | Unknown; do not assume flat response or infer sensitivity. |
+| Manufacturer frequency response | Sourced graph identified, not digitised | Fostex graph includes 0°/30°/60° traces; no measurement conditions established from the visible image. See [manufacturer source record](fostex-primary-source-record.md). |
 | Magnitude and phase | Pending original chart capture and inspection | Unknown; preserve magnitude and phase as separate observables and retain the phase reference convention if shown. |
 | Harmonic distortion | Pending original chart capture and inspection | Unknown; preserve harmonic order, frequency, test level and any measurement conditions visible in the chart. |
 | Group delay | Pending original chart capture and inspection | Unknown; determine the chart's definition, reference and processing before interpreting it. |
@@ -37,22 +40,24 @@ The entries below describe the present evidence state, not a checklist that must
 | Terminal impedance magnitude (Z(f)) | Digitised, provisional extraction | 120 samples from the published LIMP plot, 20 Hz–19.33 kHz; rendered-chart digitisation, not native acquisition data | Reinspect source pixels; replace with native export if obtained |
 | Terminal impedance phase (phi(f)) | Digitised, approximate | Existing CSV phase trace is explicitly provisional and visually unaudited | Audit against original image; preserve phase wrapping/reference |
 | DC resistance (R_e) | Unknown | The plotted low-frequency impedance magnitude is not a direct DC resistance measurement | Obtain source value with definition or measure the physical unit |
-| Nominal impedance | Unknown | Do not infer a nominal rating from the plotted trace alone | Identify a traceable manufacturer/source statement |
+| Nominal impedance | Sourced | Fostex specifies 8 Ω; this is not DC resistance and does not replace Z(f) | Retain source edition; compare with project-unit measurement when available |
 | Voice-coil inductance or electrical equivalent model | Unknown | No fitted electrical model is accepted; high-frequency impedance rise alone does not uniquely identify (L_e) | Obtain suitable source/measurement evidence and assess model residuals |
-| Acoustic frequency-response magnitude | Unknown | The response chart is pending capture and axis/condition inspection | Capture and inspect original chart |
+| Acoustic frequency-response magnitude | Sourced graph; not digitised | Fostex graph provides 0°/30°/60° traces; digitised values and measurement conditions remain unavailable | Digitise manufacturer graph and retain each angle separately; compare with third-party charts |
 | Acoustic phase response | Unknown | The magnitude/phase chart is pending; phase reference and delay treatment are not yet known | Capture chart and record reference, unwrap and delay conventions |
-| Sensitivity / reference efficiency | Unknown | No defensible value and reference conditions are recorded here | Establish source definition, distance, axis, bandwidth and drive/reference conditions |
+| Sensitivity / reference efficiency | Sourced nominal value | Fostex states 96 dB/W (1 m); exact graph test conditions are not established | Preserve source wording and compare only against measurements with compatible references |
 | Harmonic distortion by order | Unknown | Distortion chart pending; title indicates a “niveau moyen +” condition but numeric level and full setup are not established | Capture chart; transcribe each curve and visible level/measurement conditions |
 | Group delay | Unknown | Group-delay chart pending; definition and processing are not established | Capture chart and identify reference/processing |
 | Burst decay / sonogram features | Unknown | Images pending; no resonant feature or decay time has been extracted | Capture images; record axes, time/frequency scales and display settings |
-| Directivity / angular response | Unknown | No angular dataset identified in the current inventory | Add only if a traceable source is found or a project measurement is made |
-| Operating limits, power handling and excursion | Unknown | Not established by the current impedance chart | Identify a source with definitions and conditions; do not infer from the chart |
+| Directivity / angular response | Sourced graph, not digitised | Manufacturer graph identifies 0°, 30° and 60° traces; not a full 3D directivity field | Digitise angular traces and compare with installed/project measurements |
+| Power rating | Sourced, source wording differs | Product page/manual state 30 W music input; April 2024 catalogue states 10 W rated input. Rating bases are not reconciled. Excursion remains unknown. | Preserve both statements; establish definitions before using as an operating limit |
 | Horn/diaphragm acoustic representation | Unknown | No validated source geometry, phase-centre, directivity or equivalent acoustic transfer representation has been established | Define only to the fidelity required by a declared model question |
 | Physical-unit parameter set | Not measured | No project measurement record exists | Identify each physical unit and preserve the measurement chain and raw observations |
 
 “Unknown” means no defensible value is presently available in this record; it does not mean zero or that the quantity is irrelevant. “Digitised” means extracted from a rendered chart and remains dependent on image resolution, axis calibration, trace thickness and extraction choices. “Derived” should be used only for a calculation with explicit inputs and a reproducible transformation. “Provisional” is reserved for an explicitly selected numerical assumption or range in a named exploratory scenario.
 
 ## Model-input boundaries
+
+The manufacturer specification and response-graph evidence is now recorded in the companion [Fostex primary-source record](fostex-primary-source-record.md). It should be the primary FT17H source layer for preliminary modelling. The independent LIMP and forthcoming chart measurements remain separate evidence layers, not replacements or silent corrections.
 
 The FT17H is being investigated as a horn tweeter. Do not automatically impose a generic low-frequency electromechanical T/S model merely because that representation is available elsewhere in the project. The appropriate representation depends on the question and on what the source evidence supports.
 
