@@ -1361,3 +1361,24 @@ Retain the target-surface representation when defining the initial geometry para
 ### Resume from
 
 When the first OpenRefMic v2 design and acquisition path are established, examine whether two units and a synchronous multi-input interface are worthwhile. Keep the mode-compensation, unit-comparison, spatial-observation and multi-source configurations distinct, and only then decide which require further circuit or processing investigation.
+
+## 2026-12-04 — Requirement fulfilment across project boundaries
+
+### Work undertaken
+
+- Extended the paired-microphone documentation with a general distinction between the context in which a requirement originates and the project, configuration or combination of resources whose affordances may fulfil it.
+- Applied the distinction to the relationship between the loudspeaker investigation and OpenRefMic v2, without transferring the loudspeaker investigation's full measurement requirements into the microphone project's scope.
+- Recorded that capabilities may be distributed across hardware, acquisition interfaces, software, fixtures and other projects, and that later reuse does not retroactively redefine a project's original purpose.
+
+### Findings and boundaries
+
+- Requirement origin and fulfilment are related but need not be co-located.
+- Fulfilment may be partial or distributed. The relationship should make visible what is supported, what remains unsupported, and what constraints or dependencies the selected affordances introduce.
+- An available capability is not itself a requirement, and partial fulfilment should not be represented as complete.
+- This is a working architectural distinction, not a fixed project taxonomy, schema or mandatory documentation procedure.
+- No hardware, measurement, implementation or design decision was introduced.
+
+### Resume from
+
+When a requirement is assigned to a project or configuration, retain its originating context and examine whether the selected affordances meet it fully, partly or not at all. Revisit the relationship if the project boundary, configuration or available capabilities change.
+
