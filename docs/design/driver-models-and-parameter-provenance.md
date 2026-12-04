@@ -63,6 +63,16 @@ The driver and environment are combined by a coupled model. Where the driver par
 
 This separation allows geometry-dependent acoustic results to be reused with different driver parameter sets, while driver substitutions can be explored without rebuilding the acoustic model conceptually.
 
+### Baffle surface and physical realisation
+
+The acoustic-environment parameterisation should describe the intended baffle mounting surface independently of its physical construction. The initial flat continuous-baffle reference is the planar, zero-curvature case. A curved target can be described by profile/surface parameters, with each driver's mounting reference located on that surface and a nominal local panel orientation derived from its tangent or normal.
+
+Driver-axis orientation remains an independently adjustable parameter; it should not be forced to follow either the target-surface normal or a local panel normal. This allows directivity and integration to be investigated separately from the intended surface geometry.
+
+A target surface may be realised as a continuously curved single baffle or approximated by multiple planar panels. The target geometry and the realisation choice therefore belong to related but distinct parameter groups. Panel segmentation, seams/gaps, finite thickness, edge treatment, supports and front/rear geometry describe the realisation and may introduce acoustic and structural differences even where mounting locations approximate the same target curve.
+
+No curve family, radius, control-point scheme, panel count or construction method is prescribed. These are selected only when a bounded geometry comparison requires them. The initial flat case remains the reference; curved and faceted cases are possible geometry perturbations.
+
 ## Parameter provenance and epistemic status
 
 A parameter is more than a symbol and a number. Where relevant, retain:
