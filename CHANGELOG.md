@@ -293,3 +293,13 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Defined a technology-neutral diagnostic interface: compatible single-ended or balanced voltage output to an audio-interface line input, stated calibrated sensitivity, and a coupling method that does not materially perturb the observed motion. Piezoelectric, MEMS, capacitive and optical realisations remain open.
 - Recorded the limits of motion-based crossover checks and driver screening: mechanical observations do not establish acoustic attenuation and do not replace conventional T/S characterisation.
 - No sensor, mounting, acquisition hardware, controller, procedure or performance claim was selected or validated.
+
+
+## 2026-12-04 — MFHIS application and recursive-generation orientation
+
+- Added a provisional synthesis of MFHIS application within the open-baffle terrain, including recursive application to the project's own documentation and the relationship between terrain investigation and observation of methodological adequacy.
+- Distinguished downward recursive investigation within a terrain from upward generative contributions to wider methodological understanding and orthogonal applications. Upward contribution is explicitly not automatic generalisation.
+- Recorded the shared observational concern of AOR, TLR, RSS and RSR without imposing new definitions or a mandatory sequence.
+- Preserved collection and coherent separation before categorisation, loci as provisional observational collections rather than ontology, and the possible emergence of a pattern language from observed relationships.
+- Extended interface-contract documentation to distinguish interface relocation from contract redefinition and contract, lineage and behavioural continuity.
+- No universal ontology, canonical loci taxonomy, fixed record schema, repository architecture, engineering decision or physical implementation was established.
