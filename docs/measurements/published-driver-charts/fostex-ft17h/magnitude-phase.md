@@ -14,7 +14,7 @@
 - Smoothing shown: 1/6 octave
 - Displayed frequency range: approximately 20 Hz–20 kHz
 
-The source image is supplied as a conversation attachment. Its checksum is recorded above for identity, but the image binary has not been added to this repository branch. The article/source URL is retained as the external provenance. Do not infer any measurement setup not visible in the screenshot.
+The source image was supplied as a conversation attachment. Its checksum is recorded above for identity, but the image binary has not been added to this repository branch. The article URL above is the known external retrieval route; a direct public URL for this exact image has not been independently established. A checksum identifies the supplied artifact but cannot reconstruct it. Do not infer any measurement setup not visible in the screenshot.
 
 ## Directly visible source observations
 
@@ -85,7 +85,7 @@ No sensitivity value, crossover recommendation, acoustic power response, directi
 
 ## Continuity / next action
 
-1. Preserve the source image separately; the recorded checksum identifies the supplied attachment.
+1. Recover the exact original image from the article or preserve the supplied source artifact in an appropriately accessible location; the checksum alone is not sufficient for reconstruction.
 2. If possible, obtain the original ARTA project/export or a higher-resolution uncompressed source image.
 3. Revisit phase extraction with explicit wrap detection and visual audit; retain the direct cursor observation in the meantime.
 4. Establish whether the earlier ARTA spectrum screenshot and this smoothed magnitude/phase screenshot share calibration, voltage reference, microphone geometry and acquisition conditions before comparing them.
