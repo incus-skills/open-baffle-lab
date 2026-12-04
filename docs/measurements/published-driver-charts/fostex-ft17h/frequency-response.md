@@ -73,19 +73,15 @@ No response equalisation, crossover values or design decisions follow from this 
 
 ## Remaining source images
 
-The article's other measurement images remain to be processed. The [published driver-measurement charts index](../README.md) tracks the work queue. The following groups remain pending:
+The other chart groups have different capture states; they are not all awaiting initial processing. The magnitude trace from `Mesures Magnitude et Phase` has been digitised, while quantitative phase extraction remains unaccepted. The harmonic-distortion image has been captured and inspected, but its D2/D3/D4 curves have not yet been digitised. Group-delay and burst-decay/sonogram images remain to be supplied and inspected. The [published driver-measurement charts index](../README.md) is the authoritative current inventory.
 
-- `Mesures Magnitude et Phase`
-- `Mesure des taux de distorsion des harmoniques (à niveau moyen +)`
-- `Mesure du group delay`
-- `Visualisation Burst Decay et Sonogram`
-
-Do not assume these share the ARTA screenshot's acquisition setup or the LIMP impedance screenshot's measurement conditions.
+Do not assume these observations share the ARTA spectrum screenshot's acquisition setup or the LIMP impedance screenshot's measurement conditions.
 
 ## Continuity / next action
 
-1. Obtain and preserve the remaining original-size chart images.
-2. Inspect each chart's axes, scales, annotations and conditions before deciding whether digitisation is worthwhile.
-3. Revisit the phase extraction in the impedance record against its original pixels.
-4. If raw ARTA/LIMP data or native exports can be obtained, prefer them over chart digitisation and retain both with provenance.
-5. Only after the observations are stable, consider derived modelling. Keep fitted parameters and residuals separate from source observations.
+1. Obtain and preserve the original-size group-delay and burst-decay/sonogram images when available.
+2. Establish recoverable direct image URLs or other accessible source artifacts for the already supplied ARTA screenshots; a checksum alone does not make an image recoverable.
+3. Inspect each remaining chart's axes, scales, annotations and conditions before deciding whether digitisation is worthwhile.
+4. Revisit the phase extraction in the impedance record against its original pixels.
+5. If raw ARTA/LIMP data or native exports can be obtained, prefer them over chart digitisation and retain both with provenance.
+6. Only after the observations are stable, consider derived modelling. Keep fitted parameters and residuals separate from source observations.
