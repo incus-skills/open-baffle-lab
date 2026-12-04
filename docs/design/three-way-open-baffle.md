@@ -23,7 +23,7 @@ The first case establishes the reference. The second tests whether slot loading 
 
 Separate baffles and an Alpha-15A H-frame are deferred alternative implementations. They should be assessed after the continuous-baffle reference is understood, rather than mixed into the first geometry definition.
 
-See [Initial model baseline](initial-model-baseline.md) for the comparison structure and unresolved parameters.
+See [Initial model baseline](initial-model-baseline.md) for the comparison structure and unresolved parameters. The provisional driver placement and listening observation references are recorded in [initial baffle placement and listening reference](initial-baffle-placement-and-listening-reference.md).
 
 ## Development stages
 

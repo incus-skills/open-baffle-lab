@@ -109,6 +109,8 @@ This component set is an initial means of investigating the ecology and establis
 
 The initial model uses **one continuous baffle carrying all three drivers**. This is the reference arrangement for the first complete-system model; dimensions, outline, driver coordinates, orientation and mounting details remain to be established.
 
+The geometry parameterisation is intended to describe the target mounting surface independently of its physical construction. The flat reference is the planar, zero-curvature case; a curved target can be represented by a profile/surface whose sampled positions and local orientations define driver mounting references. That target may be approximated by separate planar panels or realised as a continuously curved single baffle. Driver-axis orientation remains independently adjustable, and the physical realisations retain their own edge, seam, thickness and interaction effects. No curve, radius, panel count or construction method has been selected. See [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md) and [baffle geometry](docs/design/baffle-geometry.md).
+
 The initial bass comparison considers:
 - a conventional flat open-baffle mounting for the Alpha-15A; and
 - a slot-loaded bass variant integrated with the continuous-baffle concept.
@@ -488,3 +490,17 @@ The initial working path is the currently specified Alpha-15A / Beta-12LTA / FT1
 ## FT17H published-source parameter record
 
 The FT17H evidence is now separated into a [Fostex manufacturer specification and response-graph record](docs/measurements/published-driver-charts/fostex-ft17h/fostex-primary-source-record.md), an [independent published-measurement record](docs/measurements/published-driver-charts/fostex-ft17h/README.md), and a [parameter/model-input inventory](docs/measurements/published-driver-charts/fostex-ft17h/parameter-record.md). Fostex's current product page and owner manual specify 8 Ω nominal impedance, 96 dB/W (1 m), 5–35 kHz reproduction range, 5 kHz or higher recommended crossover, 2.6 kHz cut-off and 30 W music input; the April 2024 Fostex catalogue separately states 10 W rated input. These rating descriptions remain unreconciled. The manufacturer response/impedance graph identifies 0°/30°/60° traces and is captured by source link and axis description, but has not yet been digitised. The independent 120-point LIMP impedance digitisation remains unchanged; its phase trace is approximate and unaudited, and its cursor transcription is one displayed observation rather than DC resistance or complete electrical characterisation. Magnitude/phase, distortion, group delay and burst-decay/sonogram third-party chart groups remain pending. No physical FT17H measurement, fitted model, crossover or design decision is established.
+
+
+## Initial baffle placement and listening reference — 2026-12-04
+
+A provisional spatial reference is now recorded in [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md):
+
+- The initial complete-system arrangement remains one continuous baffle carrying the Alpha-15A, Beta-12LTA and FT17H.
+- The Beta-12LTA physical centre is provisionally placed at a nominal seated ear height of 1,020 mm above the floor. The estimated 960–1,070 mm interval is retained as an observation-height range, based on the supplied 6-foot listener / Stressless Large mid-recline context; these are estimates, not measured anthropometry.
+- The Alpha-15A position is an open placement variable with the objective of investigating floor interaction. No height is selected and beneficial reinforcement is not assumed.
+- The FT17H position remains open, to be investigated relative to the Beta-12LTA and their acoustic integration.
+- Listener distance is an explicit free-field observation parameter, but no numerical value is selected. It is distinct from toe-in and can be retained when room interaction is later added.
+- Anticipated hardwood plywood stock is nominally 2,440 × 1,220 × 18 mm. These are provisional stock figures, not hard constraints, finished baffle dimensions or an adopted thickness.
+
+The record distinguishes loudspeaker geometry, observation geometry and environmental geometry. No driver coordinates beyond the Beta vertical reference, horizontal symmetry arrangement, baffle dimensions, final thickness or room configuration are selected. The earlier three-driver sweep did not use this geometry and did not model coherent acoustic summation.

@@ -1295,3 +1295,46 @@ Capture and inspect the five original FT17H chart images individually. Establish
 ### Resume from
 
 Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°, 30°, 60° and impedance traces separately. Inspect the April 2024 catalogue graph as a separate edition before deciding whether it duplicates the product-page graph. Then resume the five third-party chart captures without merging source layers.
+
+
+## 2026-12-04 — Initial baffle placement and listening reference
+
+### Work undertaken
+
+- Added [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md) to preserve the current physical placement hypotheses, seated listening reference, listener-distance parameter and anticipated baffle stock information.
+- Recorded the Beta-12LTA physical centre at 1,020 mm nominal height, with a 960–1,070 mm estimated observation-height interval derived from the supplied 6-foot listener / Stressless Large mid-recline context.
+- Recorded the Alpha-15A floor-interaction objective without selecting its height, and left FT17H placement open relative to the Beta-12LTA.
+- Made listener distance an explicit free-field observation parameter without inventing a numerical value; separated it from toe-in and from later room/environment parameters.
+- Recorded hardwood plywood 2,440 × 1,220 × 18 mm as nominal anticipated stock information, explicitly not hard constraints or final baffle dimensions/thickness.
+- Linked the record from project navigation and current project state.
+
+### Boundaries
+
+- No baffle dimensions, driver coordinates beyond the Beta vertical reference, horizontal symmetry arrangement, toe-in, listener distance, final material thickness or room configuration was selected.
+- Ear-height and stock dimensions remain approximate / nominal, not measured constraints.
+- No acoustic placement simulation or physical measurement was performed. The existing three-driver exploratory sweep did not include baffle placement or coherent acoustic summation.
+
+### Resume from
+
+Parameterise the loudspeaker, observation and environmental geometries separately. When useful, select a provisional listener-distance value for finite-distance free-field observations and compare it as an observation variable; investigate Alpha floor interaction and FT17H/Beta relative placement without treating the current reference as an optimum.
+
+## 2026-12-04 — Separate intended baffle surface from physical construction
+
+### Work undertaken
+
+- Extended the initial placement reference and baffle-geometry note with a parameterisation that describes the intended mounting surface independently of its physical realisation.
+- Carried the same distinction into `docs/design/driver-models-and-parameter-provenance.md`, where target-surface geometry and physical realisation are represented as acoustic-environment parameters rather than intrinsic driver parameters.
+- Defined the flat continuous-baffle reference as the planar, zero-curvature case.
+- Recorded how a curved target can locate driver mounting references and provide nominal local surface orientations, while keeping driver-axis orientation independently adjustable.
+- Distinguished a continuously curved single baffle from separate planar panels approximating the same target surface.
+
+### Findings and boundaries
+
+- The two construction approaches may approximate the same intended surface but are not assumed acoustically equivalent: panel edges, seams, gaps, finite thickness, supports and front/rear interactions remain distinct.
+- No curve family, radius, control points, panel count, panel angles or construction method has been selected.
+- The initial flat continuous baffle remains the reference; curved and faceted configurations are future geometry perturbations.
+- No simulation, measurement or physical design decision was made.
+
+### Resume from
+
+Retain the target-surface representation when defining the initial geometry parameters. Select a concrete curve/profile representation only when a bounded comparison requires it, and preserve the distinction between target geometry, driver-axis orientation and physical construction.
