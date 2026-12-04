@@ -1295,3 +1295,25 @@ Capture and inspect the five original FT17H chart images individually. Establish
 ### Resume from
 
 Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°, 30°, 60° and impedance traces separately. Inspect the April 2024 catalogue graph as a separate edition before deciding whether it duplicates the product-page graph. Then resume the five third-party chart captures without merging source layers.
+
+
+## 2026-12-04 — Initial baffle placement and listening reference
+
+### Work undertaken
+
+- Added [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md) to preserve the current physical placement hypotheses, seated listening reference, listener-distance parameter and anticipated baffle stock information.
+- Recorded the Beta-12LTA physical centre at 1,020 mm nominal height, with a 960–1,070 mm estimated observation-height interval derived from the supplied 6-foot listener / Stressless Large mid-recline context.
+- Recorded the Alpha-15A floor-interaction objective without selecting its height, and left FT17H placement open relative to the Beta-12LTA.
+- Made listener distance an explicit free-field observation parameter without inventing a numerical value; separated it from toe-in and from later room/environment parameters.
+- Recorded hardwood plywood 2,440 × 1,220 × 18 mm as nominal anticipated stock information, explicitly not hard constraints or final baffle dimensions/thickness.
+- Linked the record from project navigation and current project state.
+
+### Boundaries
+
+- No baffle dimensions, driver coordinates beyond the Beta vertical reference, horizontal symmetry arrangement, toe-in, listener distance, final material thickness or room configuration was selected.
+- Ear-height and stock dimensions remain approximate / nominal, not measured constraints.
+- No acoustic placement simulation or physical measurement was performed. The existing three-driver exploratory sweep did not include baffle placement or coherent acoustic summation.
+
+### Resume from
+
+Parameterise the loudspeaker, observation and environmental geometries separately. When useful, select a provisional listener-distance value for finite-distance free-field observations and compare it as an observation variable; investigate Alpha floor interaction and FT17H/Beta relative placement without treating the current reference as an optimum.
