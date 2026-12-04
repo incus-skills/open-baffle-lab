@@ -58,6 +58,24 @@ A contract may remain invariant at a chosen level of abstraction while its param
 
 The contract also constrains component suitability: a candidate cannot be judged independently of the other source and the interface it must participate in. If a particular implementation cannot satisfy the contract, the architecture and mechanisms should first be reconsidered. The contract itself should be revised only when observations or a clarified objective provide grounds to do so; it should not be treated as either universally immutable or casually disposable.
 
+## Interface relocation and distinct forms of continuity
+
+A change in component affordances may relocate the realisation of an interface without necessarily redefining the relationship expressed by its contract. Relocation here does not mean only physical movement. It can mean that the interface is realised elsewhere in the design space through changed parameterisation, geometry, orientation, crossover, allocation of responsibility or a different combination of capabilities.
+
+For example, replacing a driver with one having different bandwidth, impedance, directivity or sensitivity may require a different overlap region, crossover function, relative level, phase adjustment or physical arrangement. The original contract may remain a useful statement of the required relationship while its interface state and means of realisation change.
+
+Keep three forms of continuity distinct:
+
+- **Contract continuity:** the required relationship remains identifiable.
+- **Lineage continuity:** the transformation between design projections and interface realisations remains reconstructable.
+- **Behavioural continuity:** relevant observed behaviour remains sufficiently similar for a stated purpose.
+
+These are not interchangeable and need not coincide. A substitution may preserve contract and lineage while producing materially different behaviour. Conversely, two configurations may produce similar observed behaviour without sharing the same architecture or lineage. Preserving the relationship definition does not establish performance equivalence.
+
+A substitution may preserve some contracts, require new parameterisations, render other contracts irrelevant, expose a previously implicit interface, or show that the existing contract was insufficient. The adequacy of a relocated interface must be re-established through observation. If observations show that the required relationship itself has changed, that is contract redefinition rather than mere relocation.
+
+This distinction is useful beyond the loudspeaker example, but correspondence in another terrain must be observed rather than presumed. See [MFHIS application, recursive investigation and cross-terrain generation](mfhis-application-and-recursive-generation.md) for the wider provisional methodological context.
+
 ## Subsidiarity of compensation
 
 A provisional design principle emerging from the discussion is **subsidiarity of compensation**:

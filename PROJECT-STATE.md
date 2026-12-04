@@ -10,7 +10,7 @@ Preserve the provenance, distinctions, relationships and reasoning needed to rec
 
 ## Investigation framework — current orientation
 
-The MFHIS investigation framework and the role of documentation within the OE are two distinct but connected questions. Both are under development. This orientation records the current understanding; it does not establish a repository architecture, fixed ontology, schema, document taxonomy or mandatory workflow.
+The MFHIS principles and their application to this project's evolving ecology are distinguishable but not separate investigations. Documentation is itself part of the project's application of MFHIS: it participates in preserving and exposing the evolving ecology and in making observation, challenge, reconstruction and reorientation possible. Application in this terrain also provides circumstances through which the observational discipline and its adequacy can be examined and elaborated. This orientation remains provisional; it does not establish a repository architecture, fixed ontology, schema, document taxonomy or mandatory workflow.
 
 ### Object of investigation
 
@@ -43,6 +43,18 @@ The initial MFHIS investigation discipline is the reconstruction gait:
 9. Reorientation
 
 This is an investigative discipline, not a project-management sequence or a monotonic lifecycle. Traversals may revisit and challenge earlier distinctions and relationships.
+
+### Recursive application and cross-terrain generation
+
+MFHIS is applied not only to the loudspeaker ecology but recursively to the project's own documentation and preservation of its investigative process. Documentation participates in the observational ecology; it is not merely an external description of it. Through application in this physical terrain, constraints, affordances, interfaces, pressures and reconstruction problems also provide observations through which the methodology itself can be examined and elaborated.
+
+AOR, TLR, RSS and RSR remain related to the common observational concern of how an observer observes, preserves and allows for reconstruction of an evolving ecology. They are not treated as a mandatory sequence. The reconstruction scaffold is itself an application of the observational discipline and remains open to observation, challenge and revision.
+
+Recursion is not limited to progressively deeper analysis within one terrain. Downward recursion may revisit observations, distinctions, relationships and stabilisations at finer resolution where reconstruction or investigative sufficiency requires it. Upward generative recursion occurs when observations from a bounded application contribute to wider methodological understanding or to investigation in other, potentially orthogonal, terrains. An application need not exhaust every implication in its own terrain before making a useful contribution elsewhere.
+
+Upward contribution is not automatic generalisation. Preserve its originating terrain, observer position, conditions, evidence, reasoning and limitations so that another terrain can examine the proposed correspondence rather than inherit it as a universal rule. Downward reconstruction and upward generation are complementary directions, neither an obligatory next step.
+
+Collection and coherent separation of observations precede categorisation. Loci may preserve recurring organisational features as provisional observational collections; they are not ontology. Collection precedes categorisation and observation precedes naming. A pattern language may develop as relationships between observations become discernible, but neither loci nor pattern language should predetermine what a terrain must reveal. See [MFHIS application, recursive investigation and cross-terrain generation](docs/mfhis-application-and-recursive-generation.md) for the fuller provisional synthesis.
 
 Perturbations include changed components, availability, room or placement conditions, acoustic targets, measurements, manufacturing constraints and newly visible possibilities. A perturbation is an investigative instrument: trace which dependencies and relationships it exposes, which remain stable, and which require reconstruction.
 
@@ -539,3 +551,25 @@ Keep three purposes distinct:
 - **Active motion control:** a separate system-level possibility in which a sensor signal is used by a controller to modify amplifier drive. It is not implied by diagnostic observation.
 
 The diagnostic sensing interface is technology-neutral: a single-ended or balanced voltage output compatible with a selected audio-interface line input (illustrative ranges include 0–5 V or ±10 V); a defined, calibrated sensitivity such as mV/g or mV/(m/s²); and a mounting or non-contact observation method that does not materially perturb the motion being investigated. Magnet or adhesive mounting and contact/non-contact sensing are possible realisations, not selected hardware. Preserve calibration, axis, geometry and processing information with the raw channel. No sensor technology, mount, acquisition hardware or diagnostic procedure is selected.
+
+## AI skills, profiles and methodological stabilisation
+
+The relationship between MFHIS/OE methodological observations, domain applications and AI skills remains open. A recurring observation, locus, pattern or useful methodological distinction does not automatically warrant encapsulation as a skill. Distinguish the emergence of a **candidate skill**—an observation with an identifiable potential contribution to an agent's interpretive environment or operational capability—from the separate decision to stabilise and publish it.
+
+The current `oe-skills` collection provides a useful but not exhaustive starting point: it distinguishes methodological context, developing pattern language, terrain and provisional instruments. This project does not assume that `oe-skills` owns every OE/MFHIS-related skill, that every project must import it, or that terrain-local skills should be centralised. Existing instruments may be used, rebound or locally extended; distinct local capabilities may also emerge. Observations from application may contribute upward to shared resources while retaining their originating terrain, observer position, conditions, evidence, reasoning and limitations.
+
+An emerging understanding of skills as importable interpretive structures that bias agent trajectories toward deterministic-enough outcomes may be compatible with the existing description of skills as perturbation instruments rather than procedures. That relationship is not yet established and should remain open to observation rather than silently resolved. Skills may preserve obligations, expose relationships, provide capabilities or combine these functions. Their scope is discovered through application, not presumed.
+
+Profiles remain conceptually distinct: they may compose skills, capabilities and obligations for a particular observer position or operational context. No skill lifecycle, profile schema, project-local skill catalogue, mandatory dependency on `oe-skills`, or central ownership model is adopted. See [the MFHIS application and recursive-generation note](docs/mfhis-application-and-recursive-generation.md) for the current provisional discussion and open questions.
+
+
+
+## AI skills, profiles and oe-skills — open boundary
+
+The relationship between methodological observations, domain applications and AI skills remains deliberately unresolved. Candidate-skill emergence is distinct from the decision to stabilise, maintain or publish a skill. Recurrence, a useful distinction, a locus, a pattern or a successful application does not by itself require skill encapsulation.
+
+A candidate skill may be useful where it offers an identifiable agent-facing contribution to observation, interpretation, investigation or action. Its scope—project-local, domain-shared or potentially terrain-independent—should be discovered through application, not assumed. General OE/MFHIS resources and local skills may relate reciprocally through use, rebinding, extension and provenance-preserving upward contribution.
+
+The current oe-skills collection distinguishes methodological context, developing pattern language, terrain and provisional instruments. This project does not treat oe-skills as owner of every OE-related skill, a mandatory dependency or a central authority to which all project-local capabilities must be transferred. The possible compatibility between its description of skills as perturbation instruments and the emerging description of skills as importable interpretive structures remains a question for observation, not a settled equivalence or replacement definition. Profiles may compose skills, capabilities and obligations for an observer position without necessarily being skills themselves.
+
+No open-baffle AI skill architecture, repository dependency, universal skill taxonomy or publication criterion is established. See [MFHIS application and recursive generation](docs/mfhis-application-and-recursive-generation.md#the-emergence-stabilisation-and-scope-of-ai-skills--deliberately-open) for the provisional discussion and questions retained.

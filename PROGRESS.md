@@ -1422,3 +1422,74 @@ The routine measurement regime does not require an accelerometer or other motion
 ### Resume from
 
 Review the amended [PR #51](https://github.com/incus-skills/open-baffle-lab/pull/51). The documentation change is ready for review; it has not been merged.
+
+
+## 2026-12-04 — MFHIS application and upward recursive generation
+
+### Work undertaken
+
+- Recorded that applying MFHIS in the open-baffle project includes applying it recursively to the project's own documentation. Documentation participates in the observational ecology by preserving and exposing the conditions for observation, challenge, reconstruction and reorientation.
+- Added a provisional methodological synthesis distinguishing the terrain under investigation from observation of the methodology's application and adequacy within that terrain, while retaining their recursive relationship.
+- Preserved AOR, TLR, RSS and RSR as related to the common observational concern of how an observer observes, preserves and allows for reconstruction. No new definitions or mandatory sequence were imposed.
+- Distinguished downward recursion into finer examination within a terrain from upward generative recursion, through which bounded terrain observations can contribute to wider methodological understanding and other, potentially orthogonal, applications.
+- Recorded that upward contribution is not automatic generalisation: provenance, observer position, conditions, evidence, reasoning and limitations must remain available for examination in another terrain.
+- Recorded collection and coherent separation as preceding categorisation; loci as provisional observational collections of recurring organisational features rather than ontology; and pattern language as something that may develop from observed relationships.
+- Extended the interface-contract synthesis to distinguish interface relocation from contract redefinition and to separate contract continuity, lineage continuity and behavioural continuity.
+
+### Findings and boundaries
+
+- The open-baffle terrain is both an application of MFHIS and a source of observations through which the observational discipline can be examined and elaborated.
+- A bounded investigation can contribute upward without exhaustively pursuing every implication within its originating terrain.
+- Similarity of terminology or apparent correspondence across terrains does not establish equivalence or universal generality.
+- No EOP ontology, canonical loci taxonomy, universal pattern language, project-wide record schema, repository architecture or mandatory recursive workflow was established.
+- No loudspeaker design, physical implementation, measurement or simulation decision was changed.
+
+### Resume from
+
+Use the new [MFHIS application and recursive-generation synthesis](docs/mfhis-application-and-recursive-generation.md) as a provisional load-bearing orientation. Continue collecting and coherently separating observations from distinct terrains before imposing a shared categorisation. When a candidate cross-terrain contribution is made, preserve its originating context and examine the correspondence in the receiving terrain rather than assuming transfer.
+
+## 2026-12-04 — Candidate AI skills and the OE resource relationship
+
+### Work undertaken
+
+- Added an explicitly open boundary between methodological observations/domain applications and AI skill stabilisation.
+- Distinguished emergence of a candidate skill from the separate decision to stabilise and publish it. Recurrence, naming or documentation alone does not establish that a skill is warranted.
+- Related the project's developing understanding to the current `oe-skills` distinctions among methodological context, pattern language, terrain and provisional instruments, without treating that repository as the owner of every OE/MFHIS-related skill or a mandatory project dependency.
+- Preserved the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures that bias agent trajectories toward deterministic-enough outcomes.
+- Distinguished terrain-local use, rebinding, extension and upward contribution to shared resources; retained provenance and transfer limitations.
+- Kept profiles conceptually distinct from skills as possible compositions of capabilities and obligations for particular observer positions or operational contexts.
+
+### Findings and boundaries
+
+- A locus, pattern, methodological distinction, domain application and candidate skill are possible forms of stabilisation, not mandatory stages in a pipeline.
+- A candidate skill may be investigated without being published. Its identifiable contribution, contextual applicability, distinctiveness, provenance and observable adequacy are considerations for judgement, not mandatory gates.
+- The compatibility between perturbation instruments and interpretive structures remains a productive question, not an established equivalence.
+- No skill catalogue, lifecycle, profile schema, repository dependency, central ownership model or new project-local skill was established.
+
+### Resume from
+
+Continue observing candidate skill emergence through actual applications. Preserve local context and provenance; examine proposed transfer in the receiving terrain. Do not turn the open questions into a skill architecture until application provides grounds for further stabilisation.
+
+
+
+## 2026-12-04 — Preserve the open boundary between methodology and AI skills
+
+### Work undertaken
+
+- Extended the MFHIS application synthesis to distinguish the emergence of a candidate AI skill from the decision to stabilise, maintain or publish it.
+- Recorded that recurrence, a locus, a pattern, a methodological distinction or a successful domain application does not automatically warrant skill encapsulation.
+- Preserved as open the scope relationship between general OE/MFHIS resources, domain- and project-local skills, and possible terrain-independent resources.
+- Related the project discussion to the current oe-skills distinctions among methodological context, developing pattern language, terrain and provisional instruments, without treating oe-skills as owner of all OE-related skills or as a mandatory project dependency.
+- Recorded the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures, and retained profiles as a potentially distinct composition of resources for an observer position.
+- Preserved questions about candidate skill emergence, rebinding, transfer, provenance, adequacy, local extension and publication without establishing a skill architecture or taxonomy.
+
+### Findings and boundaries
+
+- Skill encapsulation is a possible stabilisation where an identifiable agent-facing contribution can be observed; recurrence alone is insufficient.
+- The scope and generality of a resource should be discovered through application rather than assigned in advance.
+- A possible compatibility between perturbation instruments and interpretive structures remains a candidate interpretation, not an established equivalence or replacement definition.
+- No open-baffle AI skill, profile system, repository dependency, universal skill taxonomy or publication criterion was created. No change was made to oe-skills.
+
+### Resume from
+
+Continue observing the boundary between methodological observations, patterns, instruments, capabilities, skills and profiles through actual applications. Preserve the originating terrain and evidence when proposing transfer or rebinding; do not assume generality or central ownership.
