@@ -18,7 +18,7 @@ python validation/three-driver-exploratory/run.py
 
 The pinned acoustic container is used by the accompanying GitHub Actions workflow. The workflow retains the generated CSV and JSON summary as a 90-day artifact.
 
-- Frequency grid: 301 logarithmically spaced points from 20 Hz to 20 kHz.
+- Frequency grid: 301 logarithmically spaced points from 20 Hz to 50 kHz.
 - Electrical excitation: ideal 1 V source as a transfer-function normalisation, not an amplifier operating level.
 - Medium for the Beta forum-derived quantities: rho=1.22 kg/m³, c=343 m/s.
 - Output: complex electrical input impedance, diaphragm velocity, displacement and volume velocity for each executable LEM projection; FT17H impedance chart interpolation; source-range and provisional-window flags.
