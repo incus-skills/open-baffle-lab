@@ -303,3 +303,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Preserved collection and coherent separation before categorisation, loci as provisional observational collections rather than ontology, and the possible emergence of a pattern language from observed relationships.
 - Extended interface-contract documentation to distinguish interface relocation from contract redefinition and contract, lineage and behavioural continuity.
 - No universal ontology, canonical loci taxonomy, fixed record schema, repository architecture, engineering decision or physical implementation was established.
+
+## 2026-12-04 — Candidate AI skills and OE resource relationship
+
+- Added a provisional discussion distinguishing candidate skill emergence from the separate decision to stabilise and publish a skill.
+- Related the open-baffle project's methodological application to the current `oe-skills` distinctions among EOP context, pattern language, terrain and provisional instruments, without asserting central ownership or mandatory repository dependency.
+- Preserved the open relationship between skills as perturbation instruments and as importable interpretive structures; distinguished terrain-local resources, rebinding, extension, upward contribution and profiles.
+- No skill, profile schema, catalogue, lifecycle or repository architecture was established.
+
