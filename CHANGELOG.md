@@ -311,3 +311,11 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Preserved the open relationship between skills as perturbation instruments and as importable interpretive structures; distinguished terrain-local resources, rebinding, extension, upward contribution and profiles.
 - No skill, profile schema, catalogue, lifecycle or repository architecture was established.
 
+
+
+## 2026-12-04 — Preserve open methodological boundary around AI skills
+
+- Extended the MFHIS application record to distinguish candidate-skill emergence from stabilisation and publication, and to keep the threshold for skill encapsulation open.
+- Recorded the provisional relationship between general OE/MFHIS resources, oe-skills instruments and project-/domain-local resources without establishing a dependency or distribution hierarchy.
+- Preserved the unresolved relationship between perturbation instruments and importable interpretive structures, and the distinction between skills and profiles.
+- No skill architecture, taxonomy, publication criterion, project-local skill or oe-skills change was introduced.
