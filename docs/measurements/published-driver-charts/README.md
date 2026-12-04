@@ -19,6 +19,7 @@ The records distinguish the source image, the visible chart observations, digiti
 
 - [Fostex FT17H — manufacturer specifications and response graph](fostex-ft17h/fostex-primary-source-record.md)
 - [Fostex FT17H — published independent measurements](fostex-ft17h/README.md)
+- [Fostex FT17H — ARTA frequency-response chart record](fostex-ft17h/frequency-response.md)
 - [Fostex FT17H — parameter and model-input record](fostex-ft17h/parameter-record.md)
 
 The manufacturer record is the primary source layer for FT17H specifications and the published response/impedance graph. The independent-measurement record remains separate. The parameter record inventories both evidence layers, identifies unknown inputs and provides a separate provisional-scenario mechanism. It does not assign invented values to pending chart data.
