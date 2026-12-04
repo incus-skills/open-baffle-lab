@@ -1382,3 +1382,25 @@ When the first OpenRefMic v2 design and acquisition path are established, examin
 
 When a requirement is assigned to a project or configuration, retain its originating context and examine whether the selected affordances meet it fully, partly or not at all. Revisit the relationship if the project boundary, configuration or available capabilities change.
 
+
+
+## 2026-12-04 — Alpha-15A motion observation and control possibilities
+
+### Work undertaken
+
+- Recorded Alpha-15A motion control as an additional, non-sequential system-level projection alongside the existing T-Bass/hybrid and active-crossover possibilities.
+- Distinguished closed-loop motion control from T-Bass loading/amplification and from active crossover: it concerns feedback from the driver's mechanical motion, not bass loading or band allocation.
+- Added MEMS accelerometer-based motion observation as a possible extension to the measurement regime, at the same exploratory level as the paired-microphone possibilities.
+- Kept mechanical observation, microphone-based acoustic observation and closed-loop control distinct, while allowing a future synchronous acquisition arrangement to relate them.
+
+### Findings and boundaries
+
+- An accelerometer measures local acceleration; it does not directly provide complete diaphragm motion, displacement, volume velocity or acoustic output.
+- Sensor mounting, mass, location, orientation, calibration, bandwidth, noise and synchronous acquisition may affect both the observation and the system being observed.
+- Feedback feasibility depends on the complete sensor/controller/driver/amplifier loop, including force authority, excursion and thermal limits, nonlinearities, delay, bandwidth and stability. Published (BL) or (Q_{ts}) alone does not establish suitability.
+- No accelerometer, mounting, acquisition path, controller, control law, amplifier arrangement, bandwidth, performance benefit or implementation was selected. No measurement, simulation or validation was performed.
+- The proposal is specific to the Alpha-15A; no corresponding tweeter implementation is currently proposed.
+
+### Resume from
+
+If useful, first investigate a non-feedback Alpha-15A motion-observation arrangement and its measurement disturbance and calibration requirements. Consider closed-loop control separately, only after the driver's motion, force limits, amplifier interface and candidate loop dynamics can be characterised.
