@@ -151,6 +151,53 @@ Questions retained for further observation include:
 These questions should remain open while observations are collected and coherently separated. No project-local skill catalogue, profile schema, mandatory dependency on `oe-skills`, canonical skill lifecycle or central ownership model is established here.
 
 
+## Recursive re-entry, coherent separation and perturbation
+
+The application in this terrain has made a further distinction visible: **RSR is not merely a sufficiency test applied at the end of a traversal. It preserves the opportunity for recursive re-entry and traversal.** Coherent separation makes that traversal productive by maintaining the distinctions, relationships, asymmetries, differentials of magnitude and directions of travel through which differentiated observer positions become possible.
+
+The relevant elements are not isolated compartments. Components and affordances, interfaces and contracts, evidence and acquisition conditions, observations and transformations, interpretations, competing parameterisations and their dependencies remain related within the project state space. Their coherent separation makes those relations and differences available for observation without collapsing them into a single account. This is consistent with the MFHIS account of coherent separation: identity without isolation, relation without collapse, and transformation without erasure. The linked [coherent-separation note](https://github.com/incus-skills/MFHIS/blob/master/000_MFHIS_Coherent-separation.md) provides the source context; this application records a terrain-specific observation, not a claim that every proposition in that note has been independently established here.
+
+### Local stabilisation and renewed traversal
+
+A traversal may reach local stabilisation when no further relevant distinction becomes apparent from the current observer position and within the current investigative scope. This is not a declaration that the terrain is exhausted, nor does it mean the system has become permanently settled.
+
+Traversal becomes available again when perturbation changes the system, its relationships, its evidence or the observer position sufficiently for further distinctions to become apparent. A perturbation may be external or internal: a component or constraint changes; new measurements become available; a relationship is altered; a previously hidden dependency becomes visible; or an insight from the preceding traversal changes what can now be observed.
+
+Change alone does not necessarily trigger a new traversal. A perturbation may be absorbed without making a relevant distinction apparent. The operative condition is that changed conditions make a distinction newly observable, or make an existing distinction newly relevant. The absence of further distinctions is therefore local to the observer position, scope and available evidence. A later re-entry is historically conditioned and does not repeat the earlier traversal from an unchanged position.
+
+This can be expressed provisionally as a relationship, not a prescribed sequence: perturbation changes conditions of observation; changed conditions may make further distinctions apparent; those distinctions provide an opportunity for recursive re-entry. Traversal may continue while relevant distinctions emerge, locally stabilise, and become available again when a later perturbation changes what can be observed.
+
+### Evidence collection reveals the requirements of the terrain
+
+The application of TLR is not simply the collection of evidence against a complete set of requirements already known in advance. The process of collecting and coherently separating lineage observations can itself reveal what the terrain requires for reconstruction: what the evidence permits, what it conceals, what depends on unstated conditions, and what remains confounded.
+
+An apparently complete parameter set may still conceal material uncertainty. The competing Beta-12LTA factory and diyAudio parameter sets, for example, each contain a substantial collection of values, yet differ materially. Their comparison makes measurement history, unit identity, calibration, environment, extraction method, parameter convention and dependencies relevant distinctions. Two microphones likewise provide additional observations but do not, merely by agreeing, establish absolute correctness; shared errors, sensitivity and phase differences, calibration and geometry may remain confounded. More data or more instruments do not by themselves establish sufficiency.
+
+TLR therefore preserves not only values and conclusions, but the conditions and reasoning through which component affordances and design relationships became visible. RSR preserves the opportunity to re-enter and traverse that material from differentiated observer positions. Where the preserved lineage and evidence do not support the reconstruction required by a particular purpose, the local terrain investigation carries responsibility for acquiring further observations appropriate to the deficiency. In this project that may mean physical measurement of the actual drivers. Such measurement is not a universal mandatory next step: its need and scope emerge from the reconstruction question and the confounders exposed.
+
+Identifying a confounder does not resolve it. Its existence, effect on the current claim and unresolved status are themselves part of what must remain reconstructable. A later traversal may show that an earlier record was sufficient for its original bounded purpose while insufficient for a newly visible question.
+
+### Component identity, availability and production discontinuity
+
+Sufficiency is local to a purpose and to the component and configuration actually characterised. Physical measurements may establish sufficient evidence to reconstruct relevant properties of the particular driver units measured and support a bounded design comparison. They do not establish that the same component will remain available, that a future production batch will reproduce those units, or that a customised successor will have equivalent affordances.
+
+The Beta-12LTA provides a concrete prospective perturbation. The current project context is that the original part is no longer manufactured and that Eminence will undertake a customised production run at a minimum order quantity of 50. This is recorded as the production route described in the investigation, not as a verified production specification, purchase commitment or evidence that a batch has been manufactured. The eventual specification, tolerances, batch variation and measurement conditions remain to be established.
+
+The discontinuity makes several questions newly relevant:
+
+- Which measured properties belong to the particular original units, and which can reasonably be attributed to a product specification or production population?
+- Which affordances and constraints are essential to the interface contracts, and which are incidental to the original component?
+- Which characteristics should a customised version preserve, and which may deliberately change to better realise the required relationships?
+- What production specification, tolerances and batch observations would support the intended use?
+- Does the minimum order quantity alter the viability of a configuration or create new design and procurement constraints?
+
+The original measurements remain evidence about the units and conditions from which they were acquired. Discontinuation does not invalidate that evidence; it changes the scope of what it can support. A customised production run creates a new component projection with its own identity, provenance and evidence requirements. Even a nominally similar specification does not establish behavioural equivalence. Conversely, deliberate changes may preserve or improve an interface contract while relocating its realisation.
+
+It is useful to distinguish, as questions rather than a fixed taxonomy, sufficiency to characterise particular measured units, sufficiency to support a bounded design decision, and sufficiency to establish that a new production batch fulfils the relevant component and interface requirements. These may be investigated independently and need not form sequential stages. Contract continuity, lineage continuity and behavioural continuity remain distinct: a new batch may preserve the intended relationship and its history without reproducing the original behaviour, and any claimed equivalence must be established through appropriate observation.
+
+The next traversal does not begin from zero. It inherits the previous evidence, its limitations and the history of the component–affordance relationship. The manufacturing change perturbs the state space and may expose distinctions that were not relevant while the original units remained available.
+
+
 ## Working conclusion
 
 MFHIS application in a project includes recursive observation of the project and its own documentation. Application in a particular terrain both investigates that terrain and creates circumstances through which the observational discipline itself can be examined and elaborated.
