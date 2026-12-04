@@ -1273,3 +1273,25 @@ Resume by applying the dependency and qualification distinctions to the first co
 ### Resume from
 
 Capture and inspect the five original FT17H chart images individually. Establish axes, units, scales, legends and visible measurement conditions before deciding whether each supports qualitative transcription or numerical digitisation. Revisit the existing impedance phase trace against its original image separately.
+
+
+## 2026-12-04 — Capture Fostex FT17H primary specifications and response graph
+
+### Work undertaken
+
+- Inspected Fostex's current FT17H product page, owner manual and April 2024 Speaker Components catalogue.
+- Added a separate manufacturer-source record with the published nominal specifications, the response/impedance graph source URL, graph axes and angular traces, and source-specific interpretation boundaries.
+- Captured the product-page graph as a distinct source image (50 Hz–50 kHz, approximately 60–120 dB, 0°/30°/60° response traces and a 4–64 Ω impedance scale). The graph has not yet been digitised; its measurement conditions are not established from the image.
+- Preserved the current product page/manual's 30 W music-input statement separately from the 2024 catalogue's 10 W rated-input statement. They have not been treated as interchangeable.
+- Updated the FT17H parameter inventory and published-chart index so manufacturer data, third-party chart observations and unknowns remain distinct.
+
+### Boundaries
+
+- No manufacturer graph pixel digitisation or fitted curve was performed in this work unit.
+- The five additional third-party chart groups remain pending; the existing third-party LIMP impedance CSV and approximate phase trace were not changed.
+- No project physical measurement, complex acoustic transfer function, phase reference, crossover, power-limit conclusion or driver-selection decision is established.
+- The manufacturer graph does not provide a full three-dimensional directivity field or the installed response of the project system.
+
+### Resume from
+
+Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°, 30°, 60° and impedance traces separately. Inspect the April 2024 catalogue graph as a separate edition before deciding whether it duplicates the product-page graph. Then resume the five third-party chart captures without merging source layers.
