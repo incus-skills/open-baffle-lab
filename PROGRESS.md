@@ -1383,7 +1383,6 @@ When the first OpenRefMic v2 design and acquisition path are established, examin
 When a requirement is assigned to a project or configuration, retain its originating context and examine whether the selected affordances meet it fully, partly or not at all. Revisit the relationship if the project boundary, configuration or available capabilities change.
 
 
-
 ## 2026-12-04 — Alpha-15A motion observation and control possibilities
 
 ### Work undertaken
@@ -1397,7 +1396,7 @@ When a requirement is assigned to a project or configuration, retain its origina
 
 - An accelerometer measures local acceleration; it does not directly provide complete diaphragm motion, displacement, volume velocity or acoustic output.
 - Sensor mounting, mass, location, orientation, calibration, bandwidth, noise and synchronous acquisition may affect both the observation and the system being observed.
-- Feedback feasibility depends on the complete sensor/controller/driver/amplifier loop, including force authority, excursion and thermal limits, nonlinearities, delay, bandwidth and stability. Published (BL) or (Q_{ts}) alone does not establish suitability.
+- Feedback feasibility depends on the complete sensor/controller/driver/amplifier loop, including force authority, excursion and thermal limits, nonlinearities, delay, bandwidth and stability. Published `BL` or `Qts` alone does not establish suitability.
 - No accelerometer, mounting, acquisition path, controller, control law, amplifier arrangement, bandwidth, performance benefit or implementation was selected. No measurement, simulation or validation was performed.
 - The proposal is specific to the Alpha-15A; no corresponding tweeter implementation is currently proposed.
 
