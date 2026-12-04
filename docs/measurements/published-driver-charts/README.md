@@ -30,7 +30,7 @@ The following groups have been supplied and recorded to different stages:
 
 1. **Impedance magnitude and phase (LIMP)** — initial digitisation recorded; phase trace remains provisional pending visual audit.
 2. **Mesure de la courbe de réponse** — ARTA spectrum-magnitude screenshot inspected and digitised; calibration and acoustic measurement conditions remain unknown.
-3. **Mesures Magnitude et Phase** — pending.
+3. **Mesures Magnitude et Phase** — screenshot inspected; magnitude digitisation recorded only above the 100 dB display floor; phase trace documented but quantitative extraction remains pending.
 4. **Mesure des taux de distorsion des harmoniques (à niveau moyen +)** — pending.
 5. **Mesure du group delay** — pending.
 6. **Visualisation Burst Decay et Sonogram** — pending.
