@@ -109,6 +109,48 @@ Project-local AI skills and profiles can participate in this ecology as interpre
 
 The same reconstructive obligation applies to human and AI observers: an encapsulation, pattern, contract, skill or methodological statement should remain open to inspection and challenge, with enough lineage retained to understand how it became useful.
 
+## Candidate AI skills and the boundary of stabilisation
+
+The relationship between methodological observations, domain applications and AI skills remains deliberately open. A methodological distinction or useful domain application does not become a skill merely because it recurs, can be named, or has been documented. It may remain an observation, contribute to a locus or pattern, inform methodological understanding, or support a skill candidate; these are different possible stabilisations, not mandatory successive stages.
+
+It is useful to distinguish:
+
+- **Candidate skill emergence:** an observation or stabilisation appears to offer an identifiable contribution that an agent could import into its interpretive environment or use as an operational capability.
+- **Skill stabilisation and publication:** a further decision that the candidate is sufficiently useful, bounded, contextualised and reconstructable to be maintained and made available as a skill.
+
+A candidate may warrant investigation without warranting publication. Recurrence alone is insufficient. Relevant considerations may include what the candidate makes possible that would otherwise be absent or repeatedly rediscovered; the circumstances in which it applies; whether it exposes relationships, preserves obligations, changes interpretation or provides a capability; whether it duplicates or conflicts with an existing resource; whether its provenance can be reconstructed; and whether its adequacy or failure can be observed. These are considerations for judgement, not a fixed acceptance checklist.
+
+### Relationship to OE/MFHIS resources and terrain-local skills
+
+The current [`oe-skills` ingress](https://github.com/incus-skills/oe-skills/blob/master/INGRESS.md) distinguishes EOP as methodological context, a developing pattern language, particular terrains and provisional instruments that preserve compressions of recurring movements. It describes the pattern language as intended to be terrain-agnostic while acknowledging that transfer has not yet been demonstrated, and instruments as terrain-specific but potentially rebound or developed for other terrains. The repository's [orientation](https://github.com/incus-skills/oe-skills/blob/master/ORIENTATION.md) seeks to make an interpretive environment legible rather than control an agent's internal reasoning or prescribe every traversal.
+
+This provides a useful starting distinction, not a settled ownership or distribution architecture. It does not imply that `oe-skills` owns every skill that uses OE or MFHIS, that every project must import the collection, or that all methodological knowledge must be centralised there. A terrain or project may use an existing instrument, rebind it, develop a local extension, or develop a distinct capability. Observations from those applications may in turn contribute upward to shared pattern language or instruments, with originating context and provenance retained. Transfer and generality remain open to examination by receiving terrains.
+
+### Perturbation instruments and interpretive structures
+
+The current [`oe-skills` policy](https://github.com/incus-skills/oe-skills/blob/master/POLICY.md) describes skills as perturbation instruments rather than procedures. The recent project discussion also suggests understanding skills as importable interpretive structures that can bias an agent's cognitive trajectory toward deterministic-enough outcomes by making purposes, distinctions, relationships, constraints and adequacy questions available.
+
+These descriptions may be compatible: an interpretive structure can perturb an agent's current framing without prescribing a fixed sequence or attempting to determine its internal reasoning. But that compatibility is a question for continued observation, not an established equivalence. It remains open whether the newer description identifies a general property of skills, applies to a subset, or exposes a distinction that the existing collection has not yet made. The existing [skills-as-interpretive-environments development record](https://github.com/incus-skills/oe-skills/blob/master/audits/skills-as-interpretive-environments.md) is relevant prior work, not proof that the question is settled.
+
+Skills may preserve methodological obligations, expose relationships, provide operational capabilities, or combine these functions. The appropriate scope—project-local, domain-shared or potentially terrain-independent—should be discovered through application rather than assigned in advance. The obligation to observe a skill's adequacy and contribute to its improvement remains distinct from permission to amend it, and from the decision to publish an amendment.
+
+### Profiles and open questions
+
+Profiles are kept distinct from skills. A profile may compose relevant skills, capabilities and obligations for a particular observer position or operational context. It need not introduce a new skill, and it should not be confused with the capability resources it brings together. Whether profiles warrant a separate formal representation remains open.
+
+Questions retained for further observation include:
+
+- When does an observation warrant candidate-skill investigation, and what further grounds justify stabilisation and publication?
+- What distinguishes a recurring pattern from an agent-facing instrument, while allowing one observation to contribute to both?
+- What, if anything, is preserved as a terrain-agnostic core when an instrument is rebound?
+- Which extensions should remain local, and under what circumstances might an observation contribute to a shared resource?
+- How should provenance and the limits of transfer travel between repositories?
+- How do profiles compose skills, capabilities and obligations without collapsing observer position into capability?
+- How should recursive improvement, amendment authority, review and validation relate?
+
+These questions should remain open while observations are collected and coherently separated. No project-local skill catalogue, profile schema, mandatory dependency on `oe-skills`, canonical skill lifecycle or central ownership model is established here.
+
+
 ## Working conclusion
 
 MFHIS application in a project includes recursive observation of the project and its own documentation. Application in a particular terrain both investigates that terrain and creates circumstances through which the observational discipline itself can be examined and elaborated.
