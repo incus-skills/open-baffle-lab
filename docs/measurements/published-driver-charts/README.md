@@ -18,6 +18,9 @@ The records distinguish the source image, the visible chart observations, digiti
 ## Current source record
 
 - [Fostex FT17H — published measurements](fostex-ft17h/README.md)
+- [Fostex FT17H — parameter and model-input record](fostex-ft17h/parameter-record.md)
+
+The parameter record inventories currently available evidence, identifies unknown inputs and provides a separate provisional-scenario mechanism. It does not assign invented values to pending chart data.
 
 ## Measurement material still to process
 
