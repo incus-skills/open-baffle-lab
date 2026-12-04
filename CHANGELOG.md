@@ -258,3 +258,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a provisional record of Beta-12LTA seated-ear-height reference, Alpha-15A floor-interaction objective, unresolved FT17H placement, listener-distance observation parameter and estimated listening-height interval.
 - Recorded anticipated hardwood plywood stock dimensions as nominal information rather than hard constraints or final baffle dimensions/thickness.
 - Separated loudspeaker, observation and environmental geometry; no final placement, baffle or room design was selected.
+
+## 2026-12-04 — Intended baffle surface parameterisation
+
+- Documented the target baffle mounting surface independently of physical construction: the flat continuous-baffle reference is the planar, zero-curvature case; curved profiles can define driver mounting locations and nominal local surface orientations.
+- Distinguished continuous curved-baffle realisation from faceted separate panels approximating the same target, while retaining their different edge, seam, thickness, support and acoustic-interaction properties.
+- Kept driver-axis orientation independently adjustable and left curve family, radius, segmentation and construction method unresolved.
