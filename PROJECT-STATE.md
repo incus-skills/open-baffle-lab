@@ -64,6 +64,25 @@ These functions must not silently collapse into one another. A descriptive recor
 
 The OE is not the repository. A Git repository may preserve and expose artifacts and references, but it is only one representation of parts of the wider ecology.
 
+### Measurement evidence, acquisition and representation
+
+Evidence provenance is determined by an artifact's role in the observation process, not by its file format.
+
+For externally published measurements where original numerical observations are unavailable, the published chart or image is the source artifact from which digitised values are reconstructed. The lineage is:
+
+`Published chart → digitisation → extracted data → derived representations`
+
+For project measurements, acquired measurement data is the primary source evidence and first source of truth. Its acquisition record preserves the measurement process and conditions, including equipment, calibration, configuration and procedure. Subsequent transformations produce derived data, and visualisations are projections of acquired or transformed data for declared observational purposes:
+
+`Physical system → measurement process → acquired data → transformations → visualisations`
+
+The distinction is not between image files and numerical files. An image produced by an instrument as a native acquisition artifact may itself be primary acquired evidence. Conversely, a numerical dataset reconstructed from a published chart is derived evidence. Classify artifacts by how they came to exist and their relationship to the acquisition, not by extension or appearance.
+
+Preserve primary observations independently of their representations. A representation's provenance must trace to its source acquisition data and the transformations and conditions used to generate it; it must not substitute for that source. Where practicable, another investigator should be able to regenerate a visualisation from the acquired data and recorded transformations without requiring the original generated plot. Preserve native acquisition artifacts where available, alongside sufficient measurement records to reconstruct how the observation was obtained.
+
+Keep observations, transformations, visualisations and interpretations distinguishable. A visualisation may support inspection and communication, but it does not become a new originating observation merely because it is the form in which an investigator views the data. These principles apply across measurement domains, not only loudspeaker acoustics.
+
+
 ### Cross-terrain methodology and interface investigation
 
 A comparison with an orthogonal MFHIS-aligned LLM pipeline terrain has exposed a useful methodological result: a common observational discipline can make different terrains tractable to a broadly similar segmentation strategy without implying that they share an underlying architecture. Here segmentation is an analytical instrument for making elements, relationships, interfaces, contracts, mechanisms and system behaviour visible. The segments remain provisional observational distinctions and must remain open to challenge by observations from either terrain. The objective is to build a structured environment in which successive model projections and the transformations between them remain visible and reconstructable.
