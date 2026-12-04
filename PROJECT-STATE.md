@@ -10,7 +10,7 @@ Preserve the provenance, distinctions, relationships and reasoning needed to rec
 
 ## Investigation framework — current orientation
 
-The MFHIS investigation framework and the role of documentation within the OE are two distinct but connected questions. Both are under development. This orientation records the current understanding; it does not establish a repository architecture, fixed ontology, schema, document taxonomy or mandatory workflow.
+The MFHIS principles and their application to this project's evolving ecology are distinguishable but not separate investigations. Documentation is itself part of the project's application of MFHIS: it participates in preserving and exposing the evolving ecology and in making observation, challenge, reconstruction and reorientation possible. Application in this terrain also provides circumstances through which the observational discipline and its adequacy can be examined and elaborated. This orientation remains provisional; it does not establish a repository architecture, fixed ontology, schema, document taxonomy or mandatory workflow.
 
 ### Object of investigation
 
@@ -43,6 +43,18 @@ The initial MFHIS investigation discipline is the reconstruction gait:
 9. Reorientation
 
 This is an investigative discipline, not a project-management sequence or a monotonic lifecycle. Traversals may revisit and challenge earlier distinctions and relationships.
+
+### Recursive application and cross-terrain generation
+
+MFHIS is applied not only to the loudspeaker ecology but recursively to the project's own documentation and preservation of its investigative process. Documentation participates in the observational ecology; it is not merely an external description of it. Through application in this physical terrain, constraints, affordances, interfaces, pressures and reconstruction problems also provide observations through which the methodology itself can be examined and elaborated.
+
+AOR, TLR, RSS and RSR remain related to the common observational concern of how an observer observes, preserves and allows for reconstruction of an evolving ecology. They are not treated as a mandatory sequence. The reconstruction scaffold is itself an application of the observational discipline and remains open to observation, challenge and revision.
+
+Recursion is not limited to progressively deeper analysis within one terrain. Downward recursion may revisit observations, distinctions, relationships and stabilisations at finer resolution where reconstruction or investigative sufficiency requires it. Upward generative recursion occurs when observations from a bounded application contribute to wider methodological understanding or to investigation in other, potentially orthogonal, terrains. An application need not exhaust every implication in its own terrain before making a useful contribution elsewhere.
+
+Upward contribution is not automatic generalisation. Preserve its originating terrain, observer position, conditions, evidence, reasoning and limitations so that another terrain can examine the proposed correspondence rather than inherit it as a universal rule. Downward reconstruction and upward generation are complementary directions, neither an obligatory next step.
+
+Collection and coherent separation of observations precede categorisation. Loci may preserve recurring organisational features as provisional observational collections; they are not ontology. Collection precedes categorisation and observation precedes naming. A pattern language may develop as relationships between observations become discernible, but neither loci nor pattern language should predetermine what a terrain must reveal. See [MFHIS application, recursive investigation and cross-terrain generation](docs/mfhis-application-and-recursive-generation.md) for the fuller provisional synthesis.
 
 Perturbations include changed components, availability, room or placement conditions, acoustic targets, measurements, manufacturing constraints and newly visible possibilities. A perturbation is an investigative instrument: trace which dependencies and relationships it exposes, which remain stable, and which require reconstruction.
 
