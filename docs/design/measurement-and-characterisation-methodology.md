@@ -11,6 +11,14 @@ The aim is not to declare a fixed laboratory standard or a complete test specifi
 
 The methodology itself remains an object of investigation. A measurement may challenge a model, but it may also reveal that the measurement arrangement, calibration, parameter extraction or comparison procedure needs revision.
 
+## Requirement origin and fulfilment across projects
+
+A requirement identified by this loudspeaker investigation does not necessarily have to be implemented within the loudspeaker project, or fulfilled by a single instrument or subproject. Requirements may originate in one investigative context and be met, wholly or partly, by the affordances of another selected project, configuration, instrument or combination of resources. The relationship between the requirement and its possible fulfilment should remain explicit and revisable.
+
+For example, the loudspeaker investigation may need simultaneous acoustic observations at different positions. A paired-microphone arrangement could provide that capability, but the OpenRefMic project need not therefore absorb every loudspeaker measurement requirement or become responsible for the complete acquisition, synchronisation, processing and reconstruction chain. Those capabilities might be distributed across microphone hardware, an interface, software, fixtures or other projects. Conversely, a capability developed for OpenRefMic's own purpose may later be useful in the loudspeaker investigation without retroactively changing the purpose for which OpenRefMic was developed.
+
+When such a relationship matters to a decision, record what requirement is being addressed, where it originated, which selected affordance or combination is expected to fulfil it, what remains unsupported, and what constraints or dependencies that choice introduces. Partial fulfilment should not be represented as complete fulfilment, and an available affordance should not be mistaken for a requirement. This is a way to preserve the relationship between investigative contexts, not a fixed project taxonomy or mandatory schema.
+
 ## The correspondence loop
 
 The central concern is correspondence between a model and the physical object or configuration represented by that model. A useful traversal is:
@@ -78,6 +86,41 @@ Acoustic characterisation may include, as relevant to the investigation:
 The measurement arrangement should be chosen in relation to the modelled quantity. A gated free-field-like response, a ground-plane measurement, a near-field measurement and an in-room response are not interchangeable observations. If measurements are combined or transformed, preserve the individual source traces, the merge or correction method, and the frequency/domain over which the transformation is considered meaningful.
 
 For each run, record microphone position and orientation relative to a physical reference, distance, height, angle, driver polarity, excitation signal and level, acquisition window/gate, room and boundary conditions, and any applied corrections. The exact set of required fields can grow as practical experience reveals which conditions materially affect comparison.
+
+
+### Paired-microphone and multi-position measurement possibilities
+
+A second OpenRefMic v2 is a possible extension to the acoustic measurement arrangement. This is recorded as a problem-space exploration, not as a requirement to build two microphones, a prescribed measurement fixture, or a defined laboratory capability. A pair may support several distinct observational arrangements; they should not be conflated because their useful outputs and dependencies differ.
+
+#### Near-field mode compensation
+
+One candidate is the two-position near-field mode-compensation arrangement described by Reinhold Lutz in [“Measuring Loudspeaker SPL Response and Harmonic Distortion at Low Frequencies”](https://audioxpress.com/article/measuring-loudspeaker-spl-response-and-harmonic-distortion-at-low-frequencies) (audioXpress, October 2023). The article describes two microphones on the same axis, with the measurement microphone approximately 5 cm from the diaphragm and the mode microphone approximately 5 cm farther away. Both signals are acquired simultaneously. Their time-domain difference is used to suppress approximately common room modes, reflections and ambient noise while retaining the difference in direct driver signal.
+
+The nominal one-over-distance relationship gives a useful initial level difference for the stated arrangement, but the near field of a finite diaphragm is not generally reducible to a point-source distance law. Microphone spacing, relative sensitivity and phase, analogue paths, and the compensation adjustment all affect the result. The two-position subtraction also creates a frequency-dependent response: the published implementation applies an inverse low-pass correction to compensate for the spacing-related phase difference and resulting comb-filter behaviour. The article reports a particular implementation reaching approximately 0.1 dB response accuracy to 1 kHz, with long acquisition windows supporting 0.1 Hz frequency spacing down to 10 Hz. These are source-reported capabilities of that implementation, not performance claims for an OpenRefMic pair or an unprocessed two-channel recording.
+
+The article's references include Struck and Temme's earlier “Simulated Free Field Measurements”; that is a related but distinct reference, not the authorship of the 2023 mode-compensation article. A functional test of the AudioChiemgau implementation is also described in [“The AudioChiemgau ModeCompensator: A Quick Basic Test”](https://audioxpress.com/article/the-audiochiemgau-modecompensator-a-quick-basic-test). It highlights an important interpretation point: correct compensation preserves the direct-source difference; it is not an attempt to null the entire output to zero.
+
+This approach could make low-frequency driver response and distortion observations more useful in an ordinary room, where conventional time gating cannot provide both long low-frequency windows and reflection rejection. It does not make the room or measurement geometry irrelevant, and it does not by itself measure the complete open-baffle system response. The front/rear radiation, baffle, floor, other drivers and their interactions remain separate aspects of the physical configuration and model.
+
+#### Other paired and simultaneous observations
+
+A second microphone may also support other useful comparisons, independently of mode compensation:
+
+- **Cross-comparison of microphone units:** measure the same source and position with each microphone, or compare them under repeatable substitution. Agreement or divergence provides another observation of unit and channel differences. Agreement does not establish absolute correctness; shared capsule behaviour, common calibration errors, channel response and setup effects may remain.
+- **Relative substitution comparison:** placing each microphone successively in the same position can help expose relative sensitivity or response differences. This is a comparison between units under the conditions of the substitution, not an absolute SPL calibration or proof that either response is correct.
+- **Simultaneous spatial observations:** two fixed positions can be observed during the same excitation, for example on-axis and off-axis, or at two listening positions. This may be useful where repositioning would disturb geometry or repeatability. The two positions remain distinct observations, not a complete polar dataset.
+- **Simultaneous source observations:** separate microphones may observe different drivers, such as a woofer and tweeter, during a common excitation. This could help investigate timing and relative behaviour, provided the excitation, channel synchronisation, microphone positions, acoustic axes and source isolation/interpretation are suitable.
+- **Curved or segmented baffle alignment:** microphones at two relevant listening-direction positions, or moved in a controlled sequence, may help compare drivers whose mounting positions and axes follow a curved target surface or separate panels. The useful comparison is tied to the declared listener reference and actual microphone geometry; two microphones do not automatically represent the whole listening region.
+
+These configurations require different relationships between microphone position, driver axis, excitation and observation reference. A mode-compensation pair is a defined near-field geometry; an on-/off-axis pair or two-driver observation is a spatial comparison. They should remain separate candidate arrangements rather than being treated as interchangeable uses of a generic “stereo microphone” setup.
+
+#### Dependencies and open questions
+
+Potential dependencies include two suitable microphone assemblies; individual correction data; relative sensitivity and phase characterisation where the comparison requires it; synchronous acquisition through an appropriate multi-input interface; stable channel routing and gain; repeatable spacing and orientation; suitable mounting/supports; and processing that preserves the simultaneous raw channels as well as any derived difference or comparison.
+
+The OpenRefMic v2 design and acquisition path have not yet been established against these use cases. In particular, it remains open whether the intended capsule and analogue designs, power arrangements, connectors, interface inputs and Linux/REW workflow can support the required simultaneous capture and relative phase behaviour. The mode-compensation inverse filtering and adjustment could require a dedicated analogue stage or a separate digital processing path; ordinary dual-channel capture alone should not be assumed to reproduce the published ModeCompensator performance.
+
+No second microphone, circuit, spacing fixture, compensation processor, calibration method, acquisition software or acceptance criterion is selected here. The useful next step is to preserve these candidate configurations and revisit their practical value and dependencies when the first OpenRefMic build and measurement chain are better understood.
 
 ## Baffle, loading and configuration characterisation
 

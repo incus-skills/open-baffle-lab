@@ -1338,3 +1338,47 @@ Parameterise the loudspeaker, observation and environmental geometries separatel
 ### Resume from
 
 Retain the target-surface representation when defining the initial geometry parameters. Select a concrete curve/profile representation only when a bounded comparison requires it, and preserve the distinction between target geometry, driver-axis orientation and physical construction.
+
+
+## 2026-12-04 — Paired-microphone acoustic measurement possibilities
+
+### Work undertaken
+
+- Extended the working measurement methodology to describe a possible second OpenRefMic v2 as a distinct measurement capability, without making a pair a build requirement.
+- Recorded near-field mode compensation as one candidate arrangement, including its two-position geometry, simultaneous time-domain subtraction, spacing-related response correction and the distinction between the published implementation's reported performance and an unvalidated OpenRefMic implementation.
+- Corrected the source lineage: Reinhold Lutz authored the 2023 audioXpress mode-compensation article; Struck and Temme are cited there for a related but distinct “Simulated Free Field Measurements” reference.
+- Preserved other candidate uses: microphone-unit comparison and substitution, simultaneous on-/off-axis or listening-position observations, simultaneous observations of different drivers, and comparisons along a listening direction for curved or segmented baffles.
+- Updated project state and retained the distinction between candidate configurations, their dependencies and any future laboratory requirements.
+
+### Findings and boundaries
+
+- Agreement between microphones is useful comparative evidence, not proof of absolute correctness. Substitution can expose relative differences but does not establish absolute SPL calibration.
+- Mode compensation is not simply subtraction followed by an FFT: microphone spacing creates a frequency-dependent response, and the cited implementation uses compensation/correction processing. Its reported performance is not attributed to an OpenRefMic pair.
+- Simultaneous spatial/source observations are not interchangeable with the near-field mode-compensation geometry and do not constitute a complete polar or system measurement by themselves.
+- No second microphone, circuit, fixture, processing implementation, calibration method, acquisition workflow or acceptance criterion was selected.
+- No hardware was built and no acoustic measurement or validation was performed.
+
+### Resume from
+
+When the first OpenRefMic v2 design and acquisition path are established, examine whether two units and a synchronous multi-input interface are worthwhile. Keep the mode-compensation, unit-comparison, spatial-observation and multi-source configurations distinct, and only then decide which require further circuit or processing investigation.
+
+## 2026-12-04 — Requirement fulfilment across project boundaries
+
+### Work undertaken
+
+- Extended the paired-microphone documentation with a general distinction between the context in which a requirement originates and the project, configuration or combination of resources whose affordances may fulfil it.
+- Applied the distinction to the relationship between the loudspeaker investigation and OpenRefMic v2, without transferring the loudspeaker investigation's full measurement requirements into the microphone project's scope.
+- Recorded that capabilities may be distributed across hardware, acquisition interfaces, software, fixtures and other projects, and that later reuse does not retroactively redefine a project's original purpose.
+
+### Findings and boundaries
+
+- Requirement origin and fulfilment are related but need not be co-located.
+- Fulfilment may be partial or distributed. The relationship should make visible what is supported, what remains unsupported, and what constraints or dependencies the selected affordances introduce.
+- An available capability is not itself a requirement, and partial fulfilment should not be represented as complete.
+- This is a working architectural distinction, not a fixed project taxonomy, schema or mandatory documentation procedure.
+- No hardware, measurement, implementation or design decision was introduced.
+
+### Resume from
+
+When a requirement is assigned to a project or configuration, retain its originating context and examine whether the selected affordances meet it fully, partly or not at all. Revisit the relationship if the project boundary, configuration or available capabilities change.
+

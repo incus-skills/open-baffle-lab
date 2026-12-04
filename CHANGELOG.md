@@ -264,3 +264,17 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Documented the target baffle mounting surface independently of physical construction: the flat continuous-baffle reference is the planar, zero-curvature case; curved profiles can define driver mounting locations and nominal local surface orientations.
 - Distinguished continuous curved-baffle realisation from faceted separate panels approximating the same target, while retaining their different edge, seam, thickness, support and acoustic-interaction properties.
 - Kept driver-axis orientation independently adjustable and left curve family, radius, segmentation and construction method unresolved.
+
+
+## 2026-12-04 — Paired-microphone acoustic measurement possibilities
+
+- Extended the measurement methodology and project state with candidate dual-microphone arrangements: near-field mode compensation, unit comparison/substitution, simultaneous spatial observations, multi-driver observations and curved/segmented-baffle listening-direction comparisons.
+- Recorded the distinction between the Reinhold Lutz mode-compensation article and the related Struck–Temme reference it cites, together with implementation-specific correction and performance boundaries.
+- Kept the second microphone, synchronous interface, compensation processing, calibration arrangements and any laboratory requirements unresolved. No hardware, measurement or validation was introduced.
+
+## 2026-12-04 — Requirement fulfilment across project boundaries
+
+- Documented that requirements may originate in one investigative context and be fulfilled wholly or partly by affordances provided by another project, configuration or combination of resources.
+- Applied the distinction to the loudspeaker investigation and OpenRefMic v2 without making the microphone project responsible for the full loudspeaker measurement chain.
+- Preserved the need to record supported and unsupported aspects, plus constraints and dependencies, without imposing a fixed project taxonomy or schema.
+
