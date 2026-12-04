@@ -1403,3 +1403,22 @@ When a requirement is assigned to a project or configuration, retain its origina
 ### Resume from
 
 If useful, first investigate a non-feedback Alpha-15A motion-observation arrangement and its measurement disturbance and calibration requirements. Consider closed-loop control separately, only after the driver's motion, force limits, amplifier interface and candidate loop dynamics can be characterised.
+
+
+## 2026-12-04 — Separate system characterisation, driver diagnostics and motion control
+
+### PR #51 amendment
+
+Refined the Alpha-15A motion-observation record to distinguish three purposes:
+
+- routine system characterisation of the assembled loudspeaker, including acoustic and electrical observations;
+- occasional driver-level mechanical diagnostics, used to answer focused questions about motion in the assembled context;
+- active motion feedback, where sensing participates in a controller that modifies amplifier drive.
+
+The diagnostic sensor is now described by a technology-neutral interface contract rather than a selected sensor: compatible single-ended or balanced voltage output to an audio-interface line input; defined sensitivity in mV/g or mV/(m/s²); and a contact or non-contact coupling method that does not materially perturb the observed motion. Magnet/adhesive mounting and optical sensing are examples only. The record notes that reduced mechanical activity is not proof of negligible acoustic output, and that motion diagnostics do not replace acoustic characterisation or conventional T/S extraction.
+
+The routine measurement regime does not require an accelerometer or other motion sensor. Mode compensation remains within system-level acoustic characterisation. No sensor, mount, acquisition hardware, controller, control law, measurement procedure or performance claim has been selected or validated.
+
+### Resume from
+
+Review the amended [PR #51](https://github.com/incus-skills/open-baffle-lab/pull/51). The documentation change is ready for review; it has not been merged.
