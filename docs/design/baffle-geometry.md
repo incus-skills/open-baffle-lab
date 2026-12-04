@@ -54,6 +54,8 @@ Do not infer that a 6 dB/octave acoustic contribution automatically permits redu
 
 Likewise, a baffle feature cannot be assumed to “do phase work” in a way that guarantees cleaner time alignment. Phase must be evaluated from the resulting transfer functions.
 
+The current initial placement and observation references are recorded separately in [initial baffle placement and listening reference](initial-baffle-placement-and-listening-reference.md). In particular, the nominal Beta-12LTA ear-height reference, Alpha-15A floor-interaction objective, unresolved FT17H position and nominal stock information should not be mistaken for selected baffle dimensions or a completed layout.
+
 ## Candidate variables
 
 - Baffle width and height.
