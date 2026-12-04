@@ -38,6 +38,7 @@ Start with:
 12. [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md) — first analytical sphere calibration and OB-1 generalised radiation-impedance extraction, with interpretation limits.
 13. [docs/design/driver-models-and-parameter-provenance.md](docs/design/driver-models-and-parameter-provenance.md) — provisional architecture for idealised, published and currently specified driver parameter sets, with provenance and uncertainty.
 14. [docs/measurements/published-driver-charts/README.md](docs/measurements/published-driver-charts/README.md) — continuity index for published driver-chart evidence, digitisation and source records.
+15. [validation/three-driver-exploratory/README.md](validation/three-driver-exploratory/README.md) — preliminary three-driver electromechanical frequency sweep and operating-range evidence, explicitly separate from predictive acoustic/crossover modelling.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 
