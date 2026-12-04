@@ -1493,3 +1493,28 @@ Continue observing candidate skill emergence through actual applications. Preser
 ### Resume from
 
 Continue observing the boundary between methodological observations, patterns, instruments, capabilities, skills and profiles through actual applications. Preserve the originating terrain and evidence when proposing transfer or rebinding; do not assume generality or central ownership.
+
+
+## 2026-12-04 — Recursive re-entry, coherent separation and component-production discontinuity
+
+### Work undertaken
+
+- Extended the MFHIS application synthesis to record RSR as preserving the opportunity for recursive re-entry and traversal, rather than only acting as an end-of-traversal sufficiency check.
+- Applied coherent separation to the project state space: distinctions, relationships, asymmetries, differentials of magnitude and directions of travel maintain differentiated observer positions without treating the elements as isolated compartments.
+- Distinguished local stabilisation from exhaustion. A traversal may locally stabilise when no further relevant distinction is apparent from the current observer position and scope; re-entry becomes available when perturbation changes the system, relationships, evidence or observer position sufficiently for further distinctions to become apparent. Change alone need not trigger re-entry.
+- Recorded that TLR collection itself reveals terrain requirements by exposing what evidence permits, conceals or leaves confounded. Competing Beta-12LTA datasets and comparative microphone observations illustrate why apparent completeness or agreement does not establish sufficiency.
+- Clarified that where preserved lineage and evidence do not support a reconstruction required for a particular purpose, the local investigation is responsible for acquiring further observations appropriate to the unresolved question. Physical measurement of the actual drivers is a possible response, not a universal mandatory next step.
+- Recorded component availability and production discontinuity as a further perturbation. Existing measurements remain evidence about the particular units and conditions characterised; they do not establish the properties or behavioural equivalence of a future production batch.
+- Captured the project context of a prospective customised Eminence production run with a minimum order quantity of 50, while leaving the eventual specification, tolerances, batch variation and production evidence unestablished.
+- Distinguished contract continuity, lineage continuity and behavioural continuity in the context of a customised successor. A new component projection may preserve a relationship definition while changing its parameterisation and behaviour; equivalence requires observation.
+
+### Findings and boundaries
+
+- RSR is treated as an opportunity for re-entry and traversal, not a terminal completeness gate.
+- The absence of further apparent distinctions is local to observer position, purpose, scope and available evidence, not an absolute declaration that the terrain is exhausted.
+- Perturbation reopens traversal only when it changes what becomes observable or relevant; not every change necessarily does so.
+- Sufficiency remains purpose- and component-identity-dependent. No fixed sufficiency taxonomy, universal stopping rule, production specification, batch-equivalence claim, measurement procedure or loudspeaker design decision was established.
+
+### Resume from
+
+Continue the FT17H and driver evidence work while preserving source identity, acquisition conditions, transformations and unresolved confounders. When physical measurements of the project drivers become available, use them as new observations that may challenge or extend existing parameterisations. Treat any customised Beta-12LTA production as a distinct component projection until its specification and behaviour are evidenced. Revisit the interface contracts only where observations show that their required relationship or adequacy needs revision.

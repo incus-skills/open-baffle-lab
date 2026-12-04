@@ -319,3 +319,12 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Recorded the provisional relationship between general OE/MFHIS resources, oe-skills instruments and project-/domain-local resources without establishing a dependency or distribution hierarchy.
 - Preserved the unresolved relationship between perturbation instruments and importable interpretive structures, and the distinction between skills and profiles.
 - No skill architecture, taxonomy, publication criterion, project-local skill or oe-skills change was introduced.
+
+
+## 2026-12-04 — Recursive re-entry and component-production continuity
+
+- Extended the MFHIS application synthesis to distinguish local traversal stabilisation from exhaustion and to describe renewed traversal through perturbations that make further distinctions apparent.
+- Recorded coherent separation as maintaining the distinctions, relationships, asymmetries, magnitude differences and directions of travel needed for differentiated observer positions and recursive re-entry.
+- Clarified that TLR collection can reveal the terrain's reconstructive requirements and confounders, and that local evidence acquisition is responsive to the reconstruction question rather than a universal checklist.
+- Documented component-production discontinuity: evidence about measured units does not establish the properties of a future or customised batch; contract, lineage and behavioural continuity remain distinct.
+- Recorded the prospective customised Beta-12LTA production context and MOQ 50 without asserting an established production specification, batch equivalence or design decision.
