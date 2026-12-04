@@ -1447,3 +1447,26 @@ Review the amended [PR #51](https://github.com/incus-skills/open-baffle-lab/pull
 ### Resume from
 
 Use the new [MFHIS application and recursive-generation synthesis](docs/mfhis-application-and-recursive-generation.md) as a provisional load-bearing orientation. Continue collecting and coherently separating observations from distinct terrains before imposing a shared categorisation. When a candidate cross-terrain contribution is made, preserve its originating context and examine the correspondence in the receiving terrain rather than assuming transfer.
+
+## 2026-12-04 — Candidate AI skills and the OE resource relationship
+
+### Work undertaken
+
+- Added an explicitly open boundary between methodological observations/domain applications and AI skill stabilisation.
+- Distinguished emergence of a candidate skill from the separate decision to stabilise and publish it. Recurrence, naming or documentation alone does not establish that a skill is warranted.
+- Related the project's developing understanding to the current `oe-skills` distinctions among methodological context, pattern language, terrain and provisional instruments, without treating that repository as the owner of every OE/MFHIS-related skill or a mandatory project dependency.
+- Preserved the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures that bias agent trajectories toward deterministic-enough outcomes.
+- Distinguished terrain-local use, rebinding, extension and upward contribution to shared resources; retained provenance and transfer limitations.
+- Kept profiles conceptually distinct from skills as possible compositions of capabilities and obligations for particular observer positions or operational contexts.
+
+### Findings and boundaries
+
+- A locus, pattern, methodological distinction, domain application and candidate skill are possible forms of stabilisation, not mandatory stages in a pipeline.
+- A candidate skill may be investigated without being published. Its identifiable contribution, contextual applicability, distinctiveness, provenance and observable adequacy are considerations for judgement, not mandatory gates.
+- The compatibility between perturbation instruments and interpretive structures remains a productive question, not an established equivalence.
+- No skill catalogue, lifecycle, profile schema, repository dependency, central ownership model or new project-local skill was established.
+
+### Resume from
+
+Continue observing candidate skill emergence through actual applications. Preserve local context and provenance; examine proposed transfer in the receiving terrain. Do not turn the open questions into a skill architecture until application provides grounds for further stabilisation.
+
