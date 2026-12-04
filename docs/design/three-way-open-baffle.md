@@ -43,6 +43,12 @@ This is a design direction only. The network topology, frequency-dependent load,
 
 The longer-term direction is independent amplification and active crossover for each driver, potentially using DSP. Candidate hardware and processing architecture are not yet fixed.
 
+### Additional projection — Alpha-15A motion control
+
+A separate, non-sequential possibility is to investigate mechanical motion feedback for the Alpha-15A. A motion sensor, potentially a MEMS accelerometer, could provide a signal to a controller that modifies the driver's electrical drive. This is distinct from the T-Bass transformer/network, which changes the bass loading/amplification arrangement, and from an active crossover, which controls band allocation and driver integration. It may be considered alongside those system-level projections rather than treated as a mandatory fourth development stage.
+
+The feasibility and value are unknown. Relevant questions include how the sensor is coupled to the moving assembly and whether its mass or mounting changes the behaviour being observed; what motion the sensor actually represents; available motor force and amplifier current/voltage authority; excursion and thermal limits; controller delay, bandwidth, phase margin and stability; and how force-factor, suspension and other nonlinearities affect the loop. The Alpha-15A's published force factor alone does not establish adequate feedback authority. No sensor, controller, amplifier topology, control law, target bandwidth or performance benefit is selected or validated. This possibility is specific to the Alpha-15A investigation and is not presently proposed for the FT17H tweeter.
+
 ## Integration questions
 
 - What are the measured or defensible on- and off-axis acoustic responses of each driver in the intended mounting geometry?
@@ -50,6 +56,7 @@ The longer-term direction is independent amplification and active crossover for 
 - Where do directivity and acoustic output permit useful overlap?
 - What are the acoustic-centre offsets and required delay/polarity relationships?
 - What excursion, thermal and power limits apply in the intended bands?
+- Would an Alpha-15A motion-feedback arrangement provide useful control within its force, excursion, thermal and amplifier limits, and could its sensing and loop dynamics be made sufficiently stable?
 - How does the continuous baffle alter front/rear radiation and edge diffraction?
 - Does slot loading change the Alpha-15A response or introduce resonances that constrain the bass/midrange handoff?
 - Does the physical layout permit the desired vertical and horizontal polar response?
