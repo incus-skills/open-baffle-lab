@@ -279,7 +279,6 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Preserved the need to record supported and unsupported aspects, plus constraints and dependencies, without imposing a fixed project taxonomy or schema.
 
 
-
 ## 2026-12-04 — Alpha-15A motion observation and control possibilities
 
 - Recorded Alpha-15A motion feedback as an additional non-sequential system-level projection, distinct from T-Bass loading/amplification and active crossover.
