@@ -109,6 +109,8 @@ This component set is an initial means of investigating the ecology and establis
 
 The initial model uses **one continuous baffle carrying all three drivers**. This is the reference arrangement for the first complete-system model; dimensions, outline, driver coordinates, orientation and mounting details remain to be established.
 
+The geometry parameterisation is intended to describe the target mounting surface independently of its physical construction. The flat reference is the planar, zero-curvature case; a curved target can be represented by a profile/surface whose sampled positions and local orientations define driver mounting references. That target may be approximated by separate planar panels or realised as a continuously curved single baffle. Driver-axis orientation remains independently adjustable, and the physical realisations retain their own edge, seam, thickness and interaction effects. No curve, radius, panel count or construction method has been selected. See [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md) and [baffle geometry](docs/design/baffle-geometry.md).
+
 The initial bass comparison considers:
 - a conventional flat open-baffle mounting for the Alpha-15A; and
 - a slot-loaded bass variant integrated with the continuous-baffle concept.
