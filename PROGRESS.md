@@ -1422,3 +1422,28 @@ The routine measurement regime does not require an accelerometer or other motion
 ### Resume from
 
 Review the amended [PR #51](https://github.com/incus-skills/open-baffle-lab/pull/51). The documentation change is ready for review; it has not been merged.
+
+
+## 2026-12-04 — MFHIS application and upward recursive generation
+
+### Work undertaken
+
+- Recorded that applying MFHIS in the open-baffle project includes applying it recursively to the project's own documentation. Documentation participates in the observational ecology by preserving and exposing the conditions for observation, challenge, reconstruction and reorientation.
+- Added a provisional methodological synthesis distinguishing the terrain under investigation from observation of the methodology's application and adequacy within that terrain, while retaining their recursive relationship.
+- Preserved AOR, TLR, RSS and RSR as related to the common observational concern of how an observer observes, preserves and allows for reconstruction. No new definitions or mandatory sequence were imposed.
+- Distinguished downward recursion into finer examination within a terrain from upward generative recursion, through which bounded terrain observations can contribute to wider methodological understanding and other, potentially orthogonal, applications.
+- Recorded that upward contribution is not automatic generalisation: provenance, observer position, conditions, evidence, reasoning and limitations must remain available for examination in another terrain.
+- Recorded collection and coherent separation as preceding categorisation; loci as provisional observational collections of recurring organisational features rather than ontology; and pattern language as something that may develop from observed relationships.
+- Extended the interface-contract synthesis to distinguish interface relocation from contract redefinition and to separate contract continuity, lineage continuity and behavioural continuity.
+
+### Findings and boundaries
+
+- The open-baffle terrain is both an application of MFHIS and a source of observations through which the observational discipline can be examined and elaborated.
+- A bounded investigation can contribute upward without exhaustively pursuing every implication within its originating terrain.
+- Similarity of terminology or apparent correspondence across terrains does not establish equivalence or universal generality.
+- No EOP ontology, canonical loci taxonomy, universal pattern language, project-wide record schema, repository architecture or mandatory recursive workflow was established.
+- No loudspeaker design, physical implementation, measurement or simulation decision was changed.
+
+### Resume from
+
+Use the new [MFHIS application and recursive-generation synthesis](docs/mfhis-application-and-recursive-generation.md) as a provisional load-bearing orientation. Continue collecting and coherently separating observations from distinct terrains before imposing a shared categorisation. When a candidate cross-terrain contribution is made, preserve its originating context and examine the correspondence in the receiving terrain rather than assuming transfer.
