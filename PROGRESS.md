@@ -1295,3 +1295,39 @@ Capture and inspect the five original FT17H chart images individually. Establish
 ### Resume from
 
 Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°, 30°, 60° and impedance traces separately. Inspect the April 2024 catalogue graph as a separate edition before deciding whether it duplicates the product-page graph. Then resume the five third-party chart captures without merging source layers.
+
+
+## 2026-12-04 — FT17H published chart evidence and continuity reconciliation
+
+### Work undertaken
+
+- Reconciled the FT17H parameter/model-input inventory with the chart records now present in the published-measurement workstream.
+- Distinguished source-image capture, visual inspection, digitisation and acceptance of a quantitative observable as separate states.
+- Recorded the ARTA spectrum-magnitude chart as digitised to 120 interpolated samples, retaining its stated dB re 20 µPa reference and unknown microphone/calibration/geometry conditions.
+- Recorded the ARTA magnitude/phase chart as having 66 visible magnitude samples above its 100 dB display floor; quantitative phase extraction remains unaccepted, with the 20.1 Hz / 146.5° cursor transcription retained as a direct source observation.
+- Recorded the supplied ARTA harmonic-distortion chart as captured and inspected, with D2/D3/D4 digitisation still pending and the numeric test level unknown.
+- Renamed the empty phase column in the magnitude/phase CSV to `phase_deg_not_extracted` so its schema does not imply that phase digitisation has occurred.
+- Updated the FT17H published-chart index, per-driver continuity record and project-state summary to match these evidence states.
+
+### Findings and boundaries
+
+- The Fostex manufacturer graph, independent LIMP impedance chart and separate ARTA charts remain distinct source layers; none silently overwrites another.
+- The two ARTA magnitude charts use different stated references: dB re 20 µPa and dB re 20 µPa/V. Their absolute levels must not be combined or compared until the measurement scaling and conditions are established.
+- 1/12-octave CSV sampling of 1/6-octave-smoothed displays remains an interpolated representation of rendered traces, not independent measurement resolution.
+- The harmonic-distortion screenshot visibly identifies D2, D3 and D4 curves, but “à niveau moyen +” does not establish a numeric test level.
+- Direct public image URLs have not yet been established for the supplied ARTA screenshots. The article URL is retained as a general retrieval route; recorded checksums identify the supplied attachments but cannot reconstruct them. Source-image recoverability therefore remains an open issue, not a resolved one.
+- Group delay and burst-decay/sonogram images remain to be supplied and inspected.
+- No image digitisation was independently numerically validated in this continuity-only pass. No physical FT17H measurement, fitted model, crossover or design decision is established.
+
+### State changes
+
+- Updated `parameter-record.md`, the published-chart index, the per-driver README, the magnitude/phase record and its CSV header, and the FT17H section of `PROJECT-STATE.md`.
+- No rebase or merge with `main` was performed. The branch remains 34 commits ahead and 5 behind at the time of this entry; preserve its investigation history and reconcile the five mainline commits separately before PR integration.
+
+### Resume from
+
+- Digitise the already captured harmonic-distortion chart, retaining each harmonic order and the unknown numeric test level.
+- Obtain and inspect the group-delay and burst-decay/sonogram images.
+- Establish recoverable source-image URLs or accessible archival artifacts for the supplied ARTA screenshots.
+- Audit the LIMP phase and ARTA magnitude/phase extraction against their source images before accepting quantitative phase data.
+- Before opening a PR, reconcile the branch with current `main` without discarding the chart-capture history, then review the parameter and project continuity records again.
