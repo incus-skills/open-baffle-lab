@@ -125,7 +125,9 @@ Separate baffles and an Alpha-15A H-frame are alternative implementations to rev
 2. **Hybrid:** Alpha-15A on a dedicated T-Bass transformer/network and TPA3255 amplifier; EL34 continues to drive Beta-12LTA and FT17H through a passive network.
 3. **Active:** independently amplified drivers with active crossover, potentially DSP-based.
 
-These stages describe an intended progression. The T-Bass topology, amplifier interfaces, loading, crossover alignments and acoustic performance are not yet validated. They are possible development projections, not mandatory lifecycle stages.
+These stages describe possible development projections, not mandatory lifecycle stages. The T-Bass topology, amplifier interfaces, loading, crossover alignments and acoustic performance are not yet validated.
+
+An additional, non-sequential **Alpha-15A motion-control projection** may investigate sensing the driver's mechanical motion and returning that signal through a feedback controller to influence its drive. MEMS accelerometer sensing is one candidate, not a selected sensor or implementation. This is distinct from the T-Bass loading/amplification option and from active crossover: motion feedback concerns the driver's mechanical behaviour, while crossover concerns the allocation and integration of acoustic bands. Its usefulness depends on sensor coupling and disturbance, the driver's force and excursion limits, amplifier authority, controller bandwidth and stability, and the relevant nonlinear behaviour. No feasibility or performance claim has been established, and this possibility does not extend to the FT17H tweeter at present.
 
 ## Research lineage
 
@@ -176,6 +178,8 @@ An initial, revisable [measurement and characterisation methodology](docs/design
 - Establish candidate dimensions and driver coordinates without assuming them from inherited simplified estimates.
 - Check that the modelling workflow represents two-sided radiation, finite baffle geometry and any slot/cavity surfaces adequately.
 - Characterise driver integration before committing crossover targets or topology.
+- Preserve Alpha-15A motion control as an additional possible system-level projection, separate from crossover and bass-loading choices; investigate feasibility before selecting any sensor or feedback implementation.
+- Consider MEMS accelerometer-based Alpha-15A motion observation as a possible extension to the acoustic measurement regime, while keeping mechanical observation distinct from microphone-based acoustic measurement and from closed-loop control.
 
 ## Decisions and boundaries
 
