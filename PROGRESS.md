@@ -1357,3 +1357,26 @@ Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°,
 ### Continuity
 
 Next: complete the file-by-file reconciliation map for the six mainline commits against this branch before further broad documentation consolidation. Then review the updated FT17H records and the measurement-regime capability-design addition. Archive the seven identified JPGs in a durable project-controlled store when a suitable binary transfer path is available. Do not begin equipment selection until the top-level requirements have developed sufficiently to evaluate candidate affordances.
+
+
+## 2026-12-05 — FT17H published chart images committed and embedded
+
+### Work undertaken
+
+- Committed the seven distinct original published chart JPGs under `docs/measurements/published-driver-charts/fostex-ft17h/source-images/` in commit `b715840`.
+- Verified the committed image bytes against the SHA-256 identities previously calculated from the recovered Library copies; all seven expected hashes match.
+- Embedded each image in its corresponding FT17H record: LIMP impedance, ARTA spectrum magnitude, ARTA magnitude/phase, harmonic distortion, group delay, burst decay and sonogram.
+- Updated the source-image inventory and directory README to describe repository availability rather than pending archival.
+- Reconciled the FT17H overview and parameter record so source-image recovery is no longer described as outstanding.
+
+### Evidence boundaries
+
+- The seven JPGs are original published chart representations, not native ARTA/LIMP numerical acquisition files.
+- Existing CSVs remain chart-derived digitisation outputs; no new trace digitisation or quantitative extraction was performed in this work.
+- The three additional `tp` images were datasheet crops (driver photograph, T/S graph/parameters, crossover/dimensions) and were excluded because no current record references them.
+- The duplicate distortion JPG was not committed because it was byte-identical to the retained image.
+- No physical FT17H measurement, calibration claim, fitted model, crossover conclusion or design decision was introduced.
+
+### Continuity
+
+Audit existing digitisations against the now-embedded source images where useful, retaining the current distinction between image inspection, digitised observations and accepted quantitative data. Continue to seek native numerical exports without treating their absence from the article page as proof that the original data no longer exists.
