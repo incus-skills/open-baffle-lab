@@ -1331,3 +1331,20 @@ Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°,
 - Establish recoverable source-image URLs or accessible archival artifacts for the supplied ARTA screenshots.
 - Audit the LIMP phase and ARTA magnitude/phase extraction against their source images before accepting quantitative phase data.
 - Before opening a PR, reconcile the branch with current `main` without discarding the chart-capture history, then review the parameter and project continuity records again.
+
+
+## 2026-12-05 — FT17H image-set inspection and measurement-regime requirements perturbation
+
+- Completed qualitative inspection of the supplied group-delay, burst-decay and sonogram images and created separate records for each representation. This completes visual coverage of the published third-party FT17H chart set; it does not complete quantitative digitisation or recover the native acquisition data.
+- Added the group-delay cursor transcription (20.1 Hz / 4.626 ms) while keeping the author's approximately 0.4 ms conclusion distinct from our observation of the full curve.
+- Recorded the burst-decay waterfall's visible 2.78 ms gating annotation and period extent, and the sonogram's period and logarithmic intensity/colour scales. Their common acquisition/processing relationship remains unestablished.
+- Rechecked harmonic-distortion cursor values against their separate axes: 70.13 dB is consistent with the 70 dB magnitude-axis floor; D3 = 110.80562% exceeds the displayed 100% distortion-axis maximum. The D3 value remains transcribed and unresolved.
+- Recorded that the FT17H article page has no identified downloadable numerical exports, while the author reportedly supplies `.ZMA`/`.FRD` files for some other drivers. This is a publication availability finding, not proof that the original acquisition data no longer exists.
+- Added native-data preservation, machine-readable export and interoperability as candidate affordances for the project's top-level measurement-regime design. No equipment, software, format or procedure has been selected.
+- Added interpretation-source distinctions (author's conclusion, our observation from a source representation, our independent measurement) to the general methodology.
+- Recorded image-processing-assisted trace geometry recovery as investigated, not adopted. Direct visual digitisation remains the method used in the present FT17H work.
+- No physical FT17H measurement, full harmonic/group-delay digitisation, sonogram matrix extraction, calibration claim, fitted model or design decision was introduced.
+
+### Continuity
+
+Next: complete the file-by-file reconciliation map for the six mainline commits against this branch before further broad documentation consolidation. Then review the updated FT17H records and the measurement-regime capability-design addition. Do not begin equipment selection until the top-level requirements have developed sufficiently to evaluate candidate affordances.
