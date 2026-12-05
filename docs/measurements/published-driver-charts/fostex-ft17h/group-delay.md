@@ -14,6 +14,8 @@ The image is a published representation, not the underlying numerical acquisitio
 
 ## Direct observations and transcription
 
+![Original published ARTA group-delay screenshot](source-images/ob_4eb403_grp-del-tw2.jpg)
+
 The chart displays group delay in milliseconds over frequency. The cursor readout is transcribed as:
 
 - Frequency: 20.1 Hz
@@ -39,7 +41,7 @@ No numerical trace dataset has been extracted or accepted. The cursor transcript
 
 ## Continuity
 
-1. Archive the identified JPG in a durable project-controlled source-artifact store and verify its checksum after transfer; see the [source-image inventory](source-image-inventory.md).
+1. Preserve the committed JPG and its checksum; see the [source-image inventory](source-image-inventory.md).
 2. If numerical digitisation is later undertaken, retain axis calibration, sampling method, uncertainty and ambiguous regions.
 3. Recover phase-reference, gating and acquisition conditions if the source makes them available.
 4. Compare with project measurements only after establishing sufficiently corresponding measurement conditions.
