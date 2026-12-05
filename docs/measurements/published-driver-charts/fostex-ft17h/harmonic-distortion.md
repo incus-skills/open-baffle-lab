@@ -7,7 +7,7 @@
 - Original chart title: `Frequency Response and Distortions (Untitled)`
 - French source caption: `Mesure des taux de distorsion des harmoniques (à niveau moyen +)`
 - Source language: French; repository documentation is in English.
-- Image supplied in this investigation as a conversation attachment; a direct public image URL and checksum have not yet been established.
+- Supplied image preserved in the repository as `source-images/ob_c15c1d_distor-tw-2.jpg`; a direct public image URL has not yet been established.
 - Software visible: ARTA
 - Screenshot date/time visible: 17/08/2019, 16:40
 - Frequency span: approximately 20 Hz–20 kHz
@@ -16,9 +16,11 @@
 - Distortion axis: `D(%)`, logarithmic, displayed from approximately 0.0001% to 100%.
 - Visible legend: Mg (green), D2 (light green), D3 (pink), D4 (red).
 
-The article URL is the known external retrieval route. The supplied image itself has not been committed to the repository. The exact direct image URL remains to be established; the article link alone may require manual retrieval of the individual image. Do not treat an image checksum, if later recorded, as a substitute for preserving or recovering the image.
+The supplied original image is preserved in the repository at `source-images/ob_c15c1d_distor-tw-2.jpg`. The exact direct public image URL remains to be established; the article link is the known source context.
 
 ## Directly visible observations
+
+![Original published ARTA harmonic-distortion screenshot](source-images/ob_c15c1d_distor-tw-2.jpg)
 
 The chart overlays a magnitude trace with three harmonic-distortion traces:
 
