@@ -276,3 +276,12 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Verified the two distortion-image filenames are byte-identical and recorded SHA-256 identities and common 1200 × 749 dimensions in `source-image-inventory.md`.
 - Updated the FT17H README, group-delay, burst-decay and sonogram records, and parameter inventory to distinguish recoverable Library copies from repository-archived source artifacts.
 - The JPG bytes remain in the user's Library and have not yet been committed to the repository; the inventory is an identity bridge, not a substitute for archival. No native numerical exports or new quantitative extraction were obtained.
+
+
+## 2026-12-05 — FT17H published chart images committed and embedded
+
+- Committed seven distinct original published chart JPGs under the FT17H `source-images/` directory and verified their SHA-256 hashes against the recovered Library copies.
+- Embedded each image in its corresponding impedance, spectrum magnitude, magnitude/phase, harmonic-distortion, group-delay, burst-decay or sonogram record.
+- Updated the source-image inventory, directory README, FT17H overview, parameter record and project continuity state to reflect repository archival.
+- Excluded the three unreferenced datasheet crops and the byte-identical duplicate distortion image.
+- No native ARTA/LIMP numerical exports, new digitisation, physical measurement, calibration claim, fitted model or design decision was introduced.
