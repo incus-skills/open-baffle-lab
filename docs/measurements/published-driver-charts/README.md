@@ -39,7 +39,7 @@ The screenshots are separate observations. Do not assume that they share acquisi
 
 ## Current limitations and next work
 
-All five third-party chart groups have now been supplied and visually inspected. This does not mean that all have been quantitatively digitised, validated or recovered as native acquisition data. For each image:
+All six third-party chart groups have now been supplied and visually inspected. This does not mean that all have been quantitatively digitised, validated or recovered as native acquisition data. For each image:
 
 1. Preserve the original image and source identity.
 2. Establish what the axes, units, scales, legend and acquisition annotations actually show.
