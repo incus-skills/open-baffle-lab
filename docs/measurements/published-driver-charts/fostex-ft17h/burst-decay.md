@@ -13,6 +13,8 @@ This is a published representation, not the underlying numerical acquisition dat
 
 ## Direct observations
 
+![Original published ARTA burst-decay screenshot](source-images/ob_4f9a53_burst-dec-tw2.jpg)
+
 The supplied image presents a waterfall-style burst-decay display over frequency and period. A 2.78 ms gating annotation is visible. The display includes a period range extending to 30 periods.
 
 These are observations of the displayed chart and its annotations. The period coordinate must not be treated as elapsed time without establishing the frequency-dependent relationship and the software's display convention.
@@ -32,7 +34,7 @@ No numerical trace or surface dataset has been extracted. The image is retained 
 
 ## Continuity
 
-1. Archive the identified JPG in a durable project-controlled source-artifact store and verify its checksum after transfer; see the [source-image inventory](source-image-inventory.md).
+1. Preserve the committed JPG and its checksum; see the [source-image inventory](source-image-inventory.md).
 2. Recover the ARTA acquisition and display settings where possible.
 3. Do not convert the period axis into time without a documented interpretation of its coordinate convention.
 4. Compare with project measurements only where acquisition and processing conditions are sufficiently corresponding.
