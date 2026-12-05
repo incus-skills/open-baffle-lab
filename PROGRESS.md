@@ -1345,6 +1345,15 @@ Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°,
 - Recorded image-processing-assisted trace geometry recovery as investigated, not adopted. Direct visual digitisation remains the method used in the present FT17H work.
 - No physical FT17H measurement, full harmonic/group-delay digitisation, sonogram matrix extraction, calibration claim, fitted model or design decision was introduced.
 
+### Source-image recovery follow-up
+
+- Located and inspected eight `ob_`-prefixed JPG files in the user's Library, representing seven distinct chart images across the FT17H third-party chart set.
+- Verified that the two distortion filenames are byte-identical and calculated SHA-256 hashes for all seven distinct files.
+- Added `source-image-inventory.md` and linked the image identities/checksums from the FT17H README and the group-delay, burst-decay and sonogram records.
+- Reconciled the FT17H parameter inventory: group-delay, burst-decay and sonogram images are captured and qualitatively inspected, not pending capture.
+- The image bytes remain in the user's Library and have not yet been committed to the repository. The inventory is an identity bridge, not an archive; a project-controlled archival copy remains outstanding.
+- No native ARTA/LIMP numerical exports were recovered, and no additional digitisation or physical measurement was introduced.
+
 ### Continuity
 
-Next: complete the file-by-file reconciliation map for the six mainline commits against this branch before further broad documentation consolidation. Then review the updated FT17H records and the measurement-regime capability-design addition. Do not begin equipment selection until the top-level requirements have developed sufficiently to evaluate candidate affordances.
+Next: complete the file-by-file reconciliation map for the six mainline commits against this branch before further broad documentation consolidation. Then review the updated FT17H records and the measurement-regime capability-design addition. Archive the seven identified JPGs in a durable project-controlled store when a suitable binary transfer path is available. Do not begin equipment selection until the top-level requirements have developed sufficiently to evaluate candidate affordances.
