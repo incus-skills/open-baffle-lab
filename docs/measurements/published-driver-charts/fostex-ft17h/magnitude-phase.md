@@ -14,9 +14,11 @@
 - Smoothing shown: 1/6 octave
 - Displayed frequency range: approximately 20 Hz–20 kHz
 
-The source image was supplied as a conversation attachment. Its checksum is recorded above for identity, but the image binary has not been added to this repository branch. The article URL above is the known external retrieval route; a direct public URL for this exact image has not been independently established. A checksum identifies the supplied artifact but cannot reconstruct it. Do not infer any measurement setup not visible in the screenshot.
+The original supplied image is preserved in the repository at `source-images/ob_2ee6ac_m-ph-tw2.jpg`. The article URL above remains the source context; a direct public URL for this exact image has not been independently established. Do not infer any measurement setup not visible in the screenshot.
 
 ## Directly visible source observations
+
+![Original published ARTA magnitude-and-phase screenshot](source-images/ob_2ee6ac_m-ph-tw2.jpg)
 
 The screenshot presents a green magnitude trace and a pale phase trace against a logarithmic frequency axis.
 
