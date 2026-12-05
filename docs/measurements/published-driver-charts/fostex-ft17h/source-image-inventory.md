@@ -1,8 +1,8 @@
 # FT17H published-chart image inventory
 
-This inventory identifies the supplied JPG image artifacts currently recoverable from the user's ChatGPT Library. It records file identity and integrity without treating the image files as numerical acquisition exports.
+This inventory identifies the seven distinct published chart JPGs committed in [`source-images/`](source-images/). It records file identity and integrity without treating the image files as numerical acquisition exports.
 
-All seven distinct images are 1200 × 749 pixels. The two distortion filenames are byte-identical; only one logical source image is counted.
+All seven distinct images are 1200 × 749 pixels. The two distortion filenames recovered from the Library were byte-identical; only one copy is committed and counted.
 
 | Chart / role | Library filename | SHA-256 |
 |---|---|---|
@@ -16,12 +16,12 @@ All seven distinct images are 1200 × 749 pixels. The two distortion filenames a
 
 The Library also contains `ob_c15c1d_distor-tw-2(1).jpg`; its SHA-256 is identical to the unsuffixed distortion file. It is a duplicate, not an eighth distinct chart.
 
-## Repository availability boundary
+## Repository availability
 
-The image bytes have been located and inspected from the Library, but are **not yet committed in this repository**. This manifest therefore does not make them available to repository clones and is not a substitute for archiving the JPGs in the project. The filenames and checksums provide a verifiable identity bridge to the Library copies while repository archival remains outstanding.
+The seven original JPG byte streams are committed in this directory's `source-images/` subdirectory under their recovered filenames. Repository clones can therefore retrieve the same image artifacts. The checksums below provide an integrity check against the recovered Library copies.
 
 The JPGs are rendered chart representations. They are not the original ARTA/LIMP numerical acquisition files. Existing CSVs remain chart digitisation outputs, not recovered native exports.
 
 ## Provenance
 
-The checksums were calculated from the Library JPG bytes after materialisation for inspection. Preserve the source filename and checksum if the image is copied into the repository later; verify the checksum after transfer. Do not silently recompress or resave the source image.
+The checksums were calculated from the recovered Library JPG bytes and verified against the files committed to the repository. Preserve the source filenames and bytes; do not silently recompress or resave the source images.
