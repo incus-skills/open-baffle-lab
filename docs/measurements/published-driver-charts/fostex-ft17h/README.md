@@ -64,17 +64,21 @@ No equivalent-circuit parameters have been fitted or accepted. No crossover valu
 
 The frequency-response, magnitude/phase, harmonic-distortion, group-delay, burst-decay and sonogram images are now supplied and visually inspected, with separate records where appropriate. The harmonic and group-delay cursor transcriptions are not full trace digitisation. The current state is tracked in the [published driver-measurement charts index](../README.md). The impedance screenshot does not establish the acquisition conditions or data quality of the other charts.
 
+## Source-image preservation
+
+Seven distinct supplied JPG chart images have now been located in the user's Library, inspected and checksummed. Their filenames, dimensions and SHA-256 identities are recorded in the [FT17H source-image inventory](source-image-inventory.md). The distortion image has two Library filenames but the files are byte-identical. These are recoverable chart-image copies, not native ARTA/LIMP numerical exports. The image bytes have not yet been committed to this repository; the inventory makes that boundary explicit.
+
 ## Continuity / next action
 
 The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the current state of each chart group, and describes how future provisional scenarios should remain separate from source evidence.
 
-1. Continue to establish durable retrieval routes for the original chart images; the article URL is currently the general retrieval route, while a direct image URL is recorded for the LIMP screenshot.
+1. Archive the seven identified JPGs in the repository or another durable project-controlled source-artifact store, verifying their SHA-256 hashes after transfer; see the [source-image inventory](source-image-inventory.md).
 2. Digitise the harmonic-distortion and group-delay traces only where trace/axis separation and calibration support it; retain unknown test conditions.
 3. Revisit the LIMP phase extraction against the original pixels.
-4. Continue to seek recoverable source images and any original numerical exports; if native data becomes available, retain it alongside—not in place of—the chart-derived reconstruction.
+4. Continue to seek original numerical exports; if native data becomes available, retain it alongside—not in place of—the chart-derived reconstruction.
 5. Only after the observations are stable, consider fitting a candidate electrical model. Keep fitted parameters and residuals in a separate derived-analysis record.
 
 
 ## FT17H numerical source-data availability
 
-The FT17H article page has no identified downloadable `.ZMA`, `.FRD` or other numerical measurement files. The author does provide `.ZMA`/`.FRD` files on some other driver pages (reported examples: Dynaudio Esotar T330D and SEAS Excel W21EX001). This is a publication-level availability finding, not proof that the author no longer possesses the FT17H acquisition data. The chart images and article text are the available source artifacts for this reconstruction; project CSVs are derived digitisation outputs, not recovered native exports.
+The FT17H article page has no identified downloadable `.ZMA`, `.FRD` or other numerical measurement files. The author does provide `.ZMA`/`.FRD` files on some other driver pages (reported examples: Dynaudio Esotar T330D and SEAS Excel W21EX001). This is a publication-level availability finding, not proof that the author no longer possesses the FT17H acquisition data. The chart images and article text are the available source artifacts for this reconstruction. Seven distinct supplied chart-image copies are now located in the user's Library and identified by checksum in the [source-image inventory](source-image-inventory.md); the JPG bytes are not yet committed to this repository. Project CSVs are derived digitisation outputs, not recovered native exports.
