@@ -7,7 +7,7 @@
 - Source caption: `Visualisation Burst Decay et Sonogram`
 - Software visible: ARTA
 - Representation: burst-decay waterfall
-- Image supplied in this investigation and visually inspected; a direct public image URL and checksum have not yet been established.
+- Supplied JPG: `ob_4f9a53_burst-dec-tw2.jpg` (1200 × 749 pixels). SHA-256: `56a27ecdf7f8640373a5c891861841cffcb531372c8802779c2af4260a79f380`. See the [source-image inventory](source-image-inventory.md).
 
 This is a published representation, not the underlying numerical acquisition data. No native ARTA export has been located.
 
@@ -32,7 +32,7 @@ No numerical trace or surface dataset has been extracted. The image is retained 
 
 ## Continuity
 
-1. Preserve or establish a recoverable copy of the supplied original image.
+1. Archive the identified JPG in a durable project-controlled source-artifact store and verify its checksum after transfer; see the [source-image inventory](source-image-inventory.md).
 2. Recover the ARTA acquisition and display settings where possible.
 3. Do not convert the period axis into time without a documented interpretation of its coordinate convention.
 4. Compare with project measurements only where acquisition and processing conditions are sufficiently corresponding.
