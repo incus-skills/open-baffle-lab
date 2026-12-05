@@ -7,7 +7,7 @@
 - Source caption: `Visualisation Burst Decay et Sonogram`
 - Software visible: ARTA
 - Representation: sonogram / time-frequency intensity display
-- Image supplied in this investigation and visually inspected; a direct public image URL and checksum have not yet been established.
+- Supplied JPG: `ob_b72aef_sonogram-tw2.jpg` (1200 × 749 pixels). SHA-256: `1149d82e3e57ad104cd569ee2b9ecdb3d0d416eed0c023f773cd8706252c3577`. See the [source-image inventory](source-image-inventory.md).
 
 This is a published representation, not the underlying numerical acquisition data. No native ARTA export has been located.
 
@@ -32,7 +32,7 @@ No numerical sonogram matrix or trace dataset has been extracted. This is a qual
 
 ## Continuity
 
-1. Preserve or establish a recoverable copy of the supplied original image.
+1. Archive the identified JPG in a durable project-controlled source-artifact store and verify its checksum after transfer; see the [source-image inventory](source-image-inventory.md).
 2. Recover the ARTA acquisition and display settings where possible.
 3. Establish the meaning and calibration of the colour/intensity scale before quantitative comparison.
 4. Compare with project measurements only where acquisition and processing conditions are sufficiently corresponding.
