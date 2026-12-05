@@ -8,7 +8,7 @@
 - Software visible: ARTA
 - Representation: group delay against logarithmic frequency
 - Smoothing/averaging visible: 1/6 octave
-- Image supplied in this investigation and visually inspected; a direct public image URL and checksum have not yet been established.
+- Supplied JPG: `ob_4eb403_grp-del-tw2.jpg` (1200 × 749 pixels). SHA-256: `854a9d30d5df8ed5f86685702318a03fcba4e944142f22ae3e3a59bfd1b3c11a`. See the [source-image inventory](source-image-inventory.md).
 
 The image is a published representation, not the underlying numerical acquisition data. The original numerical export has not been located.
 
@@ -39,7 +39,7 @@ No numerical trace dataset has been extracted or accepted. The cursor transcript
 
 ## Continuity
 
-1. Preserve or establish a recoverable copy of the original supplied image and its source identity.
+1. Archive the identified JPG in a durable project-controlled source-artifact store and verify its checksum after transfer; see the [source-image inventory](source-image-inventory.md).
 2. If numerical digitisation is later undertaken, retain axis calibration, sampling method, uncertainty and ambiguous regions.
 3. Recover phase-reference, gating and acquisition conditions if the source makes them available.
 4. Compare with project measurements only after establishing sufficiently corresponding measurement conditions.
