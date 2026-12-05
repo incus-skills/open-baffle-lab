@@ -68,7 +68,7 @@ The numeric test level is unknown, and no physical FT17H unit has been measured 
 
 ## Continuity / next action
 
-1. Establish a recoverable direct image URL or preserve the supplied original image in an appropriately accessible archive.
+1. Retain the committed original image and its source attribution; continue to seek a direct public image URL if useful.
 2. Digitise D2, D3 and D4 separately against the logarithmic percentage axis, with trace identity and ambiguous regions visually audited.
 3. Recover the numeric stimulus/output level and any additional measurement conditions from the article or adjacent source material if available.
 4. Keep the fundamental magnitude trace separate from the harmonic percentage traces.
