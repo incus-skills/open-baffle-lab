@@ -27,6 +27,8 @@ These are published source observations, not measurements made by the Open Baffl
 
 ## Frequency-response screenshot: direct observations
 
+![Original published ARTA spectrum-magnitude screenshot](source-images/ob_5d6179_rep-tw-2.jpg)
+
 The chart title reads `Spectrum magnitude dB re 20uPa (1/6 oct)`. The displayed trace rises gradually from around 80 dB at the low-frequency edge, rises more steeply through the upper midrange, and forms a broad high-level region between approximately 3.5 and 7 kHz. It then trends downward, with visible local irregularities in the upper treble and a pronounced decline toward 20 kHz.
 
 These are descriptions of the displayed trace only. They do not establish why the response has this shape or whether it represents a calibrated free-field response.
@@ -71,17 +73,15 @@ The curve may still provide useful qualitative evidence about the response shape
 
 No response equalisation, crossover values or design decisions follow from this record alone.
 
-## Remaining source images
+## Other chart records
 
-The other chart groups have different capture states; they are not all awaiting initial processing. The magnitude trace from `Mesures Magnitude et Phase` has been digitised, while quantitative phase extraction remains unaccepted. The harmonic-distortion image has been captured and inspected, but its D2/D3/D4 curves have not yet been digitised. Group-delay and burst-decay/sonogram images remain to be supplied and inspected. The [published driver-measurement charts index](../README.md) is the authoritative current inventory.
+The other six published chart images are preserved in `source-images/` and embedded in their corresponding records. Their capture, digitisation and interpretation states remain distinct; see the [published driver-measurement charts index](../README.md).
 
 Do not assume these observations share the ARTA spectrum screenshot's acquisition setup or the LIMP impedance screenshot's measurement conditions.
 
 ## Continuity / next action
 
-1. Obtain and preserve the original-size group-delay and burst-decay/sonogram images when available.
-2. Establish recoverable direct image URLs or other accessible source artifacts for the already supplied ARTA screenshots; a checksum alone does not make an image recoverable.
-3. Inspect each remaining chart's axes, scales, annotations and conditions before deciding whether digitisation is worthwhile.
-4. Revisit the phase extraction in the impedance record against its original pixels.
-5. If raw ARTA/LIMP data or native exports can be obtained, prefer them over chart digitisation and retain both with provenance.
-6. Only after the observations are stable, consider derived modelling. Keep fitted parameters and residuals separate from source observations.
+1. Revisit the phase extraction in the magnitude/phase record with explicit wrap detection and visual audit.
+2. Digitise the harmonic-distortion and group-delay traces only where trace/axis separation and calibration support it; retain ambiguous regions and unknown test conditions.
+3. If raw ARTA/LIMP data or native exports can be obtained, retain them alongside—not in place of—the chart images and chart-derived digitisation.
+4. Only after the observations are stable, consider derived modelling. Keep fitted parameters and residuals separate from source observations.
