@@ -37,7 +37,7 @@ The ARTA cursor readout at the bottom of the screenshot is transcribed as:
 - D3: 110.80562%
 - D4: 93.75046%
 
-These are direct transcriptions of the displayed cursor values, not pixel-derived estimates. The unusually large percentages are retained as displayed; they are not corrected or interpreted here.
+These are direct transcriptions of the displayed cursor values, not pixel-derived estimates. The unusually large percentages are retained as displayed; they are not corrected or interpreted here. A subsequent comparison with the visible axes identifies a specific unresolved discrepancy: the D3 cursor value (110.80562%) exceeds the displayed distortion-axis maximum (100%). D3 cannot therefore be independently located within the displayed scale at that cursor position. Preserve the transcription and flag the discrepancy; do not silently clamp, rescale or correct it. The D2 (20.80288%) and D4 (93.75046%) values are within the displayed percentage range.
 
 ## Acquisition and interpretation limits
 
@@ -71,3 +71,8 @@ The numeric test level is unknown, and no physical FT17H unit has been measured 
 3. Recover the numeric stimulus/output level and any additional measurement conditions from the article or adjacent source material if available.
 4. Keep the fundamental magnitude trace separate from the harmonic percentage traces.
 5. Do not convert this chart into a level-independent driver model or crossover limit without additional evidence.
+
+
+## Cursor/axis validation follow-up
+
+The magnitude axis begins at 70 dB, so the cursor magnitude of 70.13 dB is consistent with the lower end of the displayed magnitude scale. This corrects an earlier concern based on mistakenly assuming a 100 dB magnitude-axis floor. The D3 value remains discrepant with the right-hand distortion-axis maximum, as described above. These are independent checks against separate axes.
