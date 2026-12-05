@@ -259,3 +259,13 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Renamed the empty magnitude/phase CSV field to `phase_deg_not_extracted` to avoid implying a completed phase digitisation.
 - Recorded source-image recoverability as unresolved where only a checksum and article-level retrieval route are currently available.
 - Preserved the distinction between manufacturer data, independent LIMP data and the separate ARTA chart observations. No physical characterisation, fitted model, calibration claim or design decision was introduced.
+
+
+## 2026-12-05 — FT17H published chart inspection and measurement-regime evidence requirements
+
+- Added separate qualitative records for the supplied group-delay, burst-decay and sonogram images; updated the FT17H inventory to distinguish image inspection from numerical extraction.
+- Added the harmonic-distortion cursor/axis discrepancy and corrected the interpretation of the 70.13 dB magnitude cursor against the displayed 70 dB axis floor.
+- Recorded the absence of identified FT17H numerical downloads, contrasted with the author's reported `.ZMA`/`.FRD` downloads for other drivers, without claiming the original acquisition data no longer exists.
+- Added interpretation provenance and candidate native-data/export/interoperability affordances to the measurement methodology. Began framing the project's own measurement regime as a capability-oriented design, not an equipment selection or fixed procedure.
+- Recorded the alternative image-processing-assisted trace-recovery method as investigated, not adopted.
+- No physical FT17H measurement, quantitative extraction of the newly inspected images, calibration claim, fitted model or design decision was introduced.
