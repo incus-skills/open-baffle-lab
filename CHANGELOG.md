@@ -269,3 +269,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added interpretation provenance and candidate native-data/export/interoperability affordances to the measurement methodology. Began framing the project's own measurement regime as a capability-oriented design, not an equipment selection or fixed procedure.
 - Recorded the alternative image-processing-assisted trace-recovery method as investigated, not adopted.
 - No physical FT17H measurement, quantitative extraction of the newly inspected images, calibration claim, fitted model or design decision was introduced.
+
+## 2026-12-05 — FT17H source-image recovery and identity inventory
+
+- Located eight `ob_`-prefixed JPG files in the user's Library, representing seven distinct chart images across the FT17H third-party chart set.
+- Verified the two distortion-image filenames are byte-identical and recorded SHA-256 identities and common 1200 × 749 dimensions in `source-image-inventory.md`.
+- Updated the FT17H README, group-delay, burst-decay and sonogram records, and parameter inventory to distinguish recoverable Library copies from repository-archived source artifacts.
+- The JPG bytes remain in the user's Library and have not yet been committed to the repository; the inventory is an identity bridge, not a substitute for archival. No native numerical exports or new quantitative extraction were obtained.
