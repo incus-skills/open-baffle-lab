@@ -306,3 +306,48 @@ Tests assert both satisfied protocol contracts and deliberately unresolved
 gaps. A future configuration layer should consume these protocols and report
 unresolved composition rather than treating missing frame or relationship
 information as an implicit default.
+
+## Flat configuration composition
+
+`configuration.py` introduces a configuration as two peer collections:
+`components` and `relationships`. There is no parent/child scene tree and no
+implicit ownership. Each `ConfigurationComponent` supplies the
+`ComposableGeometry` contract: its `component_id` is the stable
+`geometry_id`, and its `coordinate_frame` is an instance-specific frame
+identity. Geometry-level labels such as `baffle_local` describe a frame role
+and are not mistaken for globally unique frame identities. A component
+wrapping a curve must also retain that curve's intrinsic `parameter_domain`;
+the configuration layer does not flatten or discard the underlying geometry
+interface.
+
+The initial relationship vocabulary is deliberately narrow:
+
+- `mounted_on(driver, surface, at, axis)` declares one driver's placement
+  relative to one explicit surface. Its parameter location and mounting axis
+  must agree with the referenced `DriverMount`; one driver has at most one
+  mounting relationship in a configuration.
+- `realises_target(realisation, target)` declares the correspondence between
+  one physical realisation and one target surface.
+- `shares_target(component_a, component_b, target)` relates two physical
+  realisations only when both independently declare that same target.
+- `spatially_related(a, b, relationship, status)` preserves a more general
+  relationship, including one whose status remains unresolved.
+
+Relationship references are validated after the complete flat collection is
+available, so tuple ordering does not change meaning. Unknown references,
+wrong component kinds, duplicate identifiers, duplicate driver mounting,
+conflicting placement data, and undeclared shared-target correspondence are
+rejected. A world transform is accepted only with an explicit configuration
+world-frame identity; no transform or parent is inferred.
+
+The executable worked examples in `test_configuration.py` cover a single
+continuous baffle with one driver, a split baffle with two drivers and two
+physical panels sharing one target, a faceted realisation of one target, and
+drivers mounted on distinct surface components. They are abstract structural
+examples, not selected baffle dimensions or driver measurements.
+
+Room and listener geometry can be represented as independent components and
+related explicitly; the configuration does not merge observation geometry
+into loudspeaker geometry. General frame-graph resolution, panel-to-target
+correspondence beyond the declared relation, CAD export, and portable geometry
+serialisation remain outside this increment.
