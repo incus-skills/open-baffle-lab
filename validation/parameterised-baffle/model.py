@@ -600,6 +600,65 @@ class BaffleGeometry:
             driver_id, radiator.reference_axis_driver)
 
 
+# Runtime-checkable composition contracts. These describe what a configuration
+# may rely on; they do not claim that every existing geometry object is ready
+# to be placed or serialised.
+from typing import Protocol, runtime_checkable
+
+
+@runtime_checkable
+class CoordinateFramed(Protocol):
+    """Geometry whose coordinates are explicitly associated with a frame."""
+
+    @property
+    def coordinate_frame(self) -> str | None: ...
+
+
+@runtime_checkable
+class ParameterisedGeometry(Protocol):
+    """One-dimensional geometry with an intrinsic finite parameter domain."""
+
+    @property
+    def parameter_domain(self) -> "Interval": ...
+
+
+@runtime_checkable
+class ComposableGeometry(CoordinateFramed, Protocol):
+    """Minimum contract for geometry referenced by a configuration."""
+
+    @property
+    def geometry_id(self) -> str: ...
+
+
+def composability_gaps(geometry: object) -> tuple[str, ...]:
+    """Return missing composition requirements without inferring frame identity."""
+    gaps = []
+    frame = getattr(geometry, "coordinate_frame", None)
+    if not isinstance(frame, str) or not frame.strip():
+        gaps.append("coordinate_frame")
+    if isinstance(geometry, (ParametricCurve3D, LineSegment, CircularArc)):
+        domain = getattr(geometry, "parameter_domain", None)
+        if not isinstance(domain, Interval):
+            gaps.append("parameter_domain")
+    geometry_id = getattr(geometry, "geometry_id", None)
+    if not isinstance(geometry_id, str) or not geometry_id.strip():
+        gaps.append("geometry_id")
+    return tuple(gaps)
+
+
+# Deliberate, executable inventory of gaps before configuration composition.
+# Entries are capability boundaries, not a declaration that the model is wrong.
+KNOWN_GAPS = (
+    "stable_geometry_identifiers",
+    "explicit_coordinate_frame_identity_for_all_geometry",
+    "portable_declarative_geometry_descriptions",
+    "configuration_relationship_cardinality_and_validation",
+    "cross_frame_transform_resolution_for_relationships",
+    "physical_realisation_to_target_correspondence",
+    "world_frame_relationships_for_panels_and_independent_baffles",
+)
+
+
 # Specialised topology primitives extend, rather than replace, evaluator curves.
 from enum import Enum
 
