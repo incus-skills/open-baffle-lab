@@ -159,6 +159,33 @@ class ConfigurationCompositionTests(unittest.TestCase):
         self.assertEqual(config.relationships[0].status, "unresolved")
         self.assertEqual(config.relationships[0].evidence.status, "unresolved")
 
+    def test_room_and_listener_remain_separate_components_and_frames(self):
+        target = component("baffle-target", "target_surface", TargetSurface.flat(),
+                           "frame:baffle")
+        room = component("room", "room", object(), "frame:room",
+                         world=IDENTITY_4)
+        listener = component("listener", "listener", object(), "frame:listener",
+                             world=IDENTITY_4)
+        relation = spatially_related(
+            "baffle-target", "listener",
+            relationship="listening_observation_relation",
+            relationship_id="listener-relation")
+        config = Configuration(
+            "speaker-room-listener",
+            (target, room, listener), (relation,), world_frame_id="world")
+        self.assertNotEqual(config.component("room").coordinate_frame,
+                            config.component("listener").coordinate_frame)
+        self.assertEqual(config.relationships[0].status, "unresolved")
+        self.assertIs(config.component("room").geometry.__class__, object)
+
+    def test_mounted_on_rejects_non_surface_location_and_non_three_vector(self):
+        with self.assertRaisesRegex(ValueError, "SurfaceLocation"):
+            MountedOn("bad-location", "driver", "surface", (0.2, 0.3),
+                      (0, 0, 1))
+        with self.assertRaisesRegex(ValueError, "three components"):
+            MountedOn("bad-axis", "driver", "surface",
+                      SurfaceLocation(0.2, 0.3), (1, 0))
+
     def test_world_transform_requires_named_world_frame(self):
         placed = component("target", "target_surface", TargetSurface.flat(),
                            world=IDENTITY_4)
