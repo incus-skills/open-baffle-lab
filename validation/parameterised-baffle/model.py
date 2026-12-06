@@ -318,6 +318,99 @@ class PointPattern3D:
 
 
 @dataclass(frozen=True)
+class ProximityAssessment:
+    """Sampled geometric proximity, not a topological intersection proof."""
+    minimum_distance_m: float
+    tolerance_m: float
+    relation: str
+    sample_count_a: int
+    sample_count_b: int
+
+    def __post_init__(self) -> None:
+        _finite((self.minimum_distance_m, self.tolerance_m), "proximity distances")
+        if self.minimum_distance_m < 0 or self.tolerance_m < 0:
+            raise ValueError("distances and tolerance must be non-negative")
+        if self.relation not in {"within_tolerance", "separated"}:
+            raise ValueError("unsupported proximity relation")
+        if self.sample_count_a < 1 or self.sample_count_b < 1:
+            raise ValueError("sample counts must be positive")
+
+
+def _distance(a: Vector3, b: Vector3) -> float:
+    return sqrt(sum((a[i] - b[i]) ** 2 for i in range(3)))
+
+
+def _sample_curve(curve: ParametricCurve3D, count: int) -> tuple[Vector3, ...]:
+    if count < 2:
+        raise ValueError("curve sample count must be at least two")
+    start, end = curve.domain
+    return tuple(curve.evaluate(start + (end-start)*i/(count-1))[0]
+                 for i in range(count))
+
+
+def _sample_surface(surface: ParametricSurface3D,
+                    count_u: int, count_v: int) -> tuple[Vector3, ...]:
+    if count_u < 2 or count_v < 2:
+        raise ValueError("surface sample counts must each be at least two")
+    u0, u1 = surface.u_domain
+    v0, v1 = surface.v_domain
+    return tuple(surface.evaluate(
+        u0 + (u1-u0)*i/(count_u-1),
+        v0 + (v1-v0)*j/(count_v-1))[0]
+        for i in range(count_u) for j in range(count_v))
+
+
+def assess_curve_curve_proximity(curve_a: ParametricCurve3D,
+                                 curve_b: ParametricCurve3D,
+                                 tolerance_m: float,
+                                 samples: int = 101) -> ProximityAssessment:
+    """Estimate separation by uniform parameter sampling of both curves."""
+    _finite((tolerance_m,), "tolerance_m")
+    if tolerance_m < 0:
+        raise ValueError("tolerance_m must be non-negative")
+    a, b = _sample_curve(curve_a, samples), _sample_curve(curve_b, samples)
+    minimum = min(_distance(p, q) for p in a for q in b)
+    return ProximityAssessment(minimum, tolerance_m,
+        "within_tolerance" if minimum <= tolerance_m else "separated",
+        len(a), len(b))
+
+
+def assess_curve_surface_proximity(curve: ParametricCurve3D,
+                                   surface: ParametricSurface3D,
+                                   tolerance_m: float,
+                                   curve_samples: int = 101,
+                                   surface_samples_u: int = 41,
+                                   surface_samples_v: int = 41) -> ProximityAssessment:
+    """Estimate curve-to-surface separation in their shared datum frame."""
+    _finite((tolerance_m,), "tolerance_m")
+    if tolerance_m < 0:
+        raise ValueError("tolerance_m must be non-negative")
+    a = _sample_curve(curve, curve_samples)
+    b = _sample_surface(surface, surface_samples_u, surface_samples_v)
+    minimum = min(_distance(p, q) for p in a for q in b)
+    return ProximityAssessment(minimum, tolerance_m,
+        "within_tolerance" if minimum <= tolerance_m else "separated",
+        len(a), len(b))
+
+
+def assess_point_surface_proximity(point: Vector3,
+                                   surface: ParametricSurface3D,
+                                   tolerance_m: float,
+                                   samples_u: int = 41,
+                                   samples_v: int = 41) -> ProximityAssessment:
+    """Estimate point-to-surface separation using a parameter-grid sample."""
+    _finite(point, "point")
+    _finite((tolerance_m,), "tolerance_m")
+    if tolerance_m < 0:
+        raise ValueError("tolerance_m must be non-negative")
+    b = _sample_surface(surface, samples_u, samples_v)
+    minimum = min(_distance(point, q) for q in b)
+    return ProximityAssessment(minimum, tolerance_m,
+        "within_tolerance" if minimum <= tolerance_m else "separated",
+        1, len(b))
+
+
+@dataclass(frozen=True)
 class MountingInterface:
     """Mechanical interface between a driver and the baffle.
 
