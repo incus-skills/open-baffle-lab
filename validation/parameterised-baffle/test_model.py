@@ -2,6 +2,7 @@ import math
 import unittest
 
 from model import (
+    CircularArc, Interval, point_arc_min_distance, circular_arc_min_distance,
     BaffleGeometry, BaffleRealisation, DriverMount, GeometryEvidence,
     SharedPoint, LineSegment, ClosedLoop, Winding, ReferencePlane,
     point_in_loop, loop_contains_loop, line_line_min_distance, loop_min_distance,
@@ -390,6 +391,61 @@ class ClosedLoopTopologyTests(unittest.TestCase):
         spatial=ClosedLoop(planar.segments,Winding.CCW,(0,0,1),None)
         self.assertIsNone(spatial.reference_plane)
         self.assertEqual(point_in_loop(spatial,(.5,.5,0)).relation,"unresolved")
+
+
+class CircularArcTests(unittest.TestCase):
+    @staticmethod
+    def arc(centre=(0,0,0), radius=1.0, start=0.0, end=math.pi/2, plane=None):
+        plane=plane or ReferencePlane((0,0,0),(0,0,1),(1,0,0))
+        def point(angle):
+            return tuple(centre[i]+radius*(plane.u_axis[i]*math.cos(angle)+
+                plane.v_axis[i]*math.sin(angle)) for i in range(3))
+        return CircularArc(centre,radius,plane,SharedPoint(point(start)),
+                           SharedPoint(point(end)),Interval(start,end))
+
+    def test_parameter_domain_is_intrinsic_and_validated(self):
+        arc=self.arc(start=.2,end=1.2)
+        self.assertEqual(arc.parameter_domain,Interval(.2,1.2))
+        with self.assertRaises(ValueError):
+            Interval(1,1)
+
+    def test_analytic_arc_endpoints_are_checked(self):
+        with self.assertRaises(ValueError):
+            CircularArc((0,0,0),1,ReferencePlane((0,0,0),(0,0,1),(1,0,0)),
+                        SharedPoint((2,0,0)),SharedPoint((0,1,0)),Interval(0,math.pi/2))
+
+    def test_point_to_arc_projection(self):
+        result=point_arc_min_distance((2,0,0),self.arc())
+        self.assertEqual(result.status,"exact")
+        self.assertAlmostEqual(result.minimum_distance_m,1.0)
+
+    def test_coplanar_arc_intersection_is_zero(self):
+        result=circular_arc_min_distance(self.arc(),
+            self.arc((1,0,0),1,math.pi/2,math.pi))
+        self.assertEqual(result.status,"exact")
+        self.assertAlmostEqual(result.minimum_distance_m,0.0)
+
+    def test_line_of_centres_interior_candidate(self):
+        result=circular_arc_min_distance(
+            self.arc(start=-.2,end=.2),
+            self.arc((3,0,0),1,math.pi-.2,math.pi+.2))
+        self.assertEqual(result.status,"exact")
+        self.assertAlmostEqual(result.minimum_distance_m,1.0)
+
+    def test_non_coplanar_arcs_are_unresolved(self):
+        tilted=ReferencePlane((0,0,0),(0,1,0),(1,0,0))
+        result=circular_arc_min_distance(self.arc(),self.arc(plane=tilted))
+        self.assertEqual(result.status,"unresolved")
+
+    def test_composite_distance_propagates_unsupported_pairs(self):
+        line=LineSegment(SharedPoint((0,0,0)),SharedPoint((1,0,0)))
+        arc=self.arc()
+        a=ClosedLoop((line,line,line),Winding.CCW,(0,0,1))
+        b=ClosedLoop((arc,arc,arc),Winding.CCW,(0,0,1))
+        result=loop_min_distance(a,b)
+        self.assertEqual(result.status,"unresolved")
+        self.assertEqual(result.method,"partial_candidate_upper_bound")
+
 
 
 if __name__ == "__main__":
