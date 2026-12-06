@@ -820,10 +820,20 @@ def line_line_min_distance(a, b):
     return DistanceAssessment(distance, "exact", "finite_line_segment_pair")
 
 
+def _lift_angle_to_arc(angle, arc):
+    """Return the equivalent 2pi-shifted angle inside this unwrapped domain."""
+    from math import ceil, floor, pi
+    tau=2*pi
+    lo=arc.parameter_domain.start
+    hi=arc.parameter_domain.end
+    first=ceil((lo-angle-1e-10)/tau)
+    last=floor((hi-angle+1e-10)/tau)
+    if first>last: return None
+    return angle+first*tau
+
+
 def _angle_in_arc(angle, arc):
-    from math import pi
-    while angle < arc.parameter_domain.start-1e-10: angle += 2*pi
-    return angle <= arc.parameter_domain.end+1e-10
+    return _lift_angle_to_arc(angle,arc) is not None
 
 
 def _arc_angle(point, arc):
@@ -836,8 +846,8 @@ def _point_arc_distance(point, arc):
     candidates=[arc.start.point,arc.end.point]
     v=tuple(point[i]-arc.centre[i] for i in range(3))
     if _dot(v,arc.plane.u_axis)**2+_dot(v,arc.plane.v_axis)**2>1e-28:
-        angle=_arc_angle(point,arc)
-        if _angle_in_arc(angle,arc): candidates.append(arc.point_at(angle))
+        angle=_lift_angle_to_arc(_arc_angle(point,arc),arc)
+        if angle is not None: candidates.append(arc.point_at(angle))
     return min(_distance(point,p) for p in candidates)
 
 
