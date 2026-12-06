@@ -11,24 +11,58 @@ The model keeps five concerns distinct:
 
 1. **Target surface** — intended mounting surface in baffle-local space.
 2. **Physical realisation** — continuous or faceted construction.
-3. **Driver mounting** — mounting position and mounting axis.
+3. **Driver mounting** — location and mounting orientation on the target.
 4. **Source reference** — separate provenance-bearing pointer to an acoustic
    source representation.
 5. **World placement** — rigid transform from baffle-local to world space.
 
-The acoustic axis is independent of the target-surface normal and mounting
-axis. These are separate relationships, not aliases for one another.
+## General target-surface parameterisation
 
-## Initial target-surface profile
+The target is a regular parametric surface patch
 
-The first evaluable profile is a quadratic height field:
+`S(u,v) = (x(u,v), y(u,v), z(u,v))`
 
-`z = c00 + c10*x + c01*y + c20*x² + c11*x*y + c02*y²`
+in baffle-local coordinates. Its evaluator supplies the position and both
+partial derivatives `dS/du` and `dS/dv` at a parameter pair. This supports
+general curved surfaces, including surfaces that cannot be represented as a
+single-valued height field `z=f(x,y)`. The evaluator is currently a Python
+callable; a portable serialisation/schema for analytic, spline, NURBS, and
+sampled surface definitions remains open.
 
-Coordinates and coefficients are in SI units. The flat reference is the
-zero-coefficient case. This profile is an initial implementation convenience,
-not a commitment to quadratic surfaces as the only possible representation.
-Spline, sampled, and general parametric surfaces remain possible extensions.
+The flat XY plane is a convenience case `S(u,v)=(u,v,0)`, not a base
+assumption or a restriction on the model. Curvature in either or both
+directions, and parameterisations that wrap or overhang in Cartesian space,
+are permitted wherever the supplied surface patch is regular.
+
+At each parameter location the model derives a local right-handed frame:
+- local u tangent;
+- local v tangent, orthogonalised against the u tangent;
+- oriented surface normal from the cross product of the surface derivatives.
+
+A degenerate parameterisation (parallel or zero derivatives) is rejected at
+the point where its frame is evaluated. Surface domains, singularity
+boundaries, patch continuity, and self-intersection analysis are not yet
+implemented.
+
+## Driver location and orientation
+
+A driver mount is located by surface parameters `(u,v)`, not by assuming
+that the target is a height field. Its optional surface offset is measured
+along the local surface normal.
+
+Both mounting orientation and acoustic/radiation orientation are expressed
+as components in the local surface frame:
+`(u-tangent, v-tangent, normal)`. The default points along the local normal.
+The mounting axis and acoustic axis remain independent, and either can be
+tilted relative to the local surface at each driver's own location. The
+model maps these local components into baffle coordinates before applying
+the baffle-to-world transform.
+
+This makes driver orientation follow the changing local frame only as a
+reference convention; it does not force a driver to be normal to the surface.
+The distinction between mounting-interface orientation, driver mechanical
+axis, and acoustic reference axis may be refined as physical driver/interface
+geometry is introduced.
 
 ## Physical realisation
 
@@ -41,18 +75,12 @@ Thickness is optional. No material, structural behaviour, or construction
 recommendation is implied. The target surface is not altered when the
 realisation changes.
 
-## Driver mounting and source
-
-Mounting positions use baffle-local `(x, y)` coordinates and an offset along
-the target-surface normal. Positions can be queried in baffle-local or world
-coordinates. Mounting and acoustic axes are independently represented.
+## Source reference and coordinate frames
 
 A source reference has an explicit status: unresolved, provisional, measured,
 or validated. The initial driver identifiers may be Alpha-15A, Beta-12LTA,
 and FT17H, but this model assigns none of them a selected position or
 radiating geometry.
-
-## Coordinate frames
 
 The baffle-local frame describes the target and mounts. The world frame
 locates and orients the baffle relative to its environment. Observation and
