@@ -7,7 +7,7 @@ from model import (
     SharedPoint, LineSegment, ClosedLoop, Winding, ReferencePlane,
     point_in_loop, loop_contains_loop, line_line_min_distance, loop_min_distance,
     MountingInterface, Panel, RadiatingSurface, SourceReference,
-    TargetSurface, transform_direction, transform_point,
+    TargetSurface, transform_direction, transform_point, composability_gaps,
 )
 
 
@@ -446,6 +446,50 @@ class CircularArcTests(unittest.TestCase):
         self.assertEqual(result.status,"unresolved")
         self.assertEqual(result.method,"partial_candidate_upper_bound")
 
+
+
+class ComposabilityContractTests(unittest.TestCase):
+    def test_parametric_curve_exposes_uniform_intrinsic_domain(self):
+        from model import ParametricCurve3D, ParameterisedGeometry
+        curve = ParametricCurve3D(
+            lambda t: ((t, 0.0, 0.0), (1.0, 0.0, 0.0)),
+            domain=(-2.0, 3.0), description="test_curve")
+        self.assertIsInstance(curve, ParameterisedGeometry)
+        self.assertEqual(curve.parameter_domain, Interval(-2.0, 3.0))
+        self.assertEqual(curve.coordinate_frame, "driver_local")
+
+    def test_known_frame_geometry_satisfies_minimum_composable_protocol(self):
+        from model import ComposableGeometry, TargetSurface, ParametricSurface3D
+        target = TargetSurface.flat()
+        driver_surface = ParametricSurface3D(
+            lambda u, v: ((u, v, 0.0), (1, 0, 0), (0, 1, 0)),
+            description="driver_seating_surface")
+        self.assertIsInstance(target, ComposableGeometry)
+        self.assertIsInstance(driver_surface, ComposableGeometry)
+        self.assertEqual(target.coordinate_frame, "baffle_local")
+        self.assertEqual(driver_surface.coordinate_frame, "driver_local")
+        self.assertEqual(composability_gaps(target), ())
+        self.assertEqual(composability_gaps(driver_surface), ())
+
+    def test_topology_without_declared_frame_or_stable_id_is_reported_as_gap(self):
+        from model import LineSegment, SharedPoint, composability_gaps
+        segment = LineSegment(SharedPoint((0, 0, 0)), SharedPoint((1, 0, 0)))
+        self.assertEqual(
+            composability_gaps(segment),
+            ("coordinate_frame", "geometry_id"))
+
+    def test_curve_domain_gap_is_not_hidden_by_coordinate_frame(self):
+        from model import ParametricCurve3D, composability_gaps
+        curve = ParametricCurve3D(
+            lambda t: ((t, 0, 0), (1, 0, 0)), description="curve")
+        self.assertEqual(composability_gaps(curve), ())
+
+    def test_known_gaps_are_explicit_and_unique(self):
+        from model import KNOWN_GAPS
+        self.assertEqual(len(KNOWN_GAPS), len(set(KNOWN_GAPS)))
+        self.assertIn("stable_geometry_identifiers", KNOWN_GAPS)
+        self.assertIn("explicit_coordinate_frame_identity_for_all_geometry",
+                      KNOWN_GAPS)
 
 
 if __name__ == "__main__":
