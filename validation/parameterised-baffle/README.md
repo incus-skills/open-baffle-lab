@@ -265,3 +265,41 @@ translation (vertex, edge, wire, face), but the model does not depend on
 either kernel. Translation must not discard provenance, evidence status, or
 the distinction between structural and assessed closure in the investigation
 record.
+
+## Executable composition contract
+
+The model now distinguishes geometry that can be evaluated from geometry that
+is ready to be composed into a higher-level configuration. Runtime-checkable
+protocols define the minimum type-level interfaces:
+
+- `CoordinateFramed`: exposes an explicit coordinate-frame identity.
+- `ParameterisedGeometry`: exposes one intrinsic finite
+  `parameter_domain`.
+- `ComposableGeometry`: combines coordinate-frame identity with a stable
+  geometry identifier.
+
+The evaluator-based `ParametricCurve3D` exposes the same
+`parameter_domain` interface as `LineSegment` and `CircularArc`, while
+retaining its existing `domain` constructor field for compatibility.
+Currently known driver-local and baffle-local parametric surfaces and point
+patterns expose their declared frame identities. The model does not infer a
+frame for topology objects whose frame has not been declared.
+
+`composability_gaps(geometry)` reports missing requirements without
+normalising, transforming, or repairing the object. This is a readiness
+assessment, not a geometric-validity proof. In particular, a segment may have
+a valid intrinsic domain while remaining uncomposable because its coordinate
+frame or stable identifier is absent.
+
+`KNOWN_GAPS` is the executable inventory to be retired or refined as
+configuration composition develops. It currently records the absence of
+stable identifiers across all geometry, complete explicit frame identity,
+portable declarative descriptions, relationship cardinality/validation,
+cross-frame relationship resolution, target-to-realisation correspondence,
+and world-frame relationships for panels and independent baffles. These are
+not silently supplied by container membership or by a future scene hierarchy.
+
+Tests assert both satisfied protocol contracts and deliberately unresolved
+gaps. A future configuration layer should consume these protocols and report
+unresolved composition rather than treating missing frame or relationship
+information as an implicit default.
