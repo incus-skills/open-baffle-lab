@@ -2,7 +2,8 @@ import math
 import unittest
 
 from model import (
-    BaffleGeometry, BaffleRealisation, DriverMount, Panel, SourceReference,
+    BaffleGeometry, BaffleRealisation, DriverMount, GeometryEvidence,
+    MountingInterface, Panel, RadiatingSurface, SourceReference,
     TargetSurface, transform_direction, transform_point,
 )
 
@@ -68,6 +69,49 @@ class TargetSurfaceTests(unittest.TestCase):
                             acoustic_axis_surface=(0, 0.1, 1))
         self.assertNotEqual(mount.mounting_axis_baffle(surface),
                             mount.acoustic_axis_baffle(surface))
+
+
+
+class DriverGeometrySeparationTests(unittest.TestCase):
+    def test_mounting_interface_and_radiating_surface_are_distinct_records(self):
+        interface = MountingInterface(
+            interface_type="flanged",
+            seating_surface=GeometryEvidence("datasheet:front-flange", "provisional"),
+            baffle_cutout=GeometryEvidence(status="unresolved"),
+            fastener_pattern=GeometryEvidence("measured:bolt-circle", "measured"),
+            sealing_boundary=GeometryEvidence(status="unresolved"),
+            status="provisional",
+        )
+        radiator = RadiatingSurface(
+            radiator_type="cone",
+            geometry=GeometryEvidence("measurement:cone-profile", "provisional"),
+            reference_point_driver=(0.0, 0.0, 0.012),
+            reference_axis_driver=(0.0, 0.0, 1.0),
+            status="provisional",
+        )
+        mount = DriverMount(
+            "Beta-12LTA", 0.1, 0.2,
+            mounting_interface=interface,
+            radiating_surface=radiator,
+        )
+        self.assertIs(mount.mounting_interface, interface)
+        self.assertIs(mount.radiating_surface, radiator)
+        self.assertNotEqual(mount.mounting_interface.seating_surface,
+                            mount.radiating_surface.geometry)
+
+    def test_unknown_interface_and_radiator_geometry_remain_explicitly_unresolved(self):
+        mount = DriverMount("FT17H", 0.0, 0.0)
+        self.assertEqual(mount.mounting_interface.status, "unresolved")
+        self.assertEqual(mount.mounting_interface.baffle_cutout.status, "unresolved")
+        self.assertEqual(mount.radiating_surface.status, "unresolved")
+        self.assertIsNone(mount.radiating_surface.reference_point_driver)
+        self.assertIsNone(mount.radiating_surface.reference_axis_driver)
+
+    def test_invalid_geometry_evidence_status_rejected(self):
+        with self.assertRaises(ValueError):
+            GeometryEvidence(reference="source", status="assumed")
+        with self.assertRaises(ValueError):
+            RadiatingSurface(reference_axis_driver=(0.0, 0.0, 0.0))
 
 
 class RealisationAndFrameTests(unittest.TestCase):
