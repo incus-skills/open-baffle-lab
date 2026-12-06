@@ -236,6 +236,48 @@ class MountingInterfaceGeometryTests(unittest.TestCase):
         self.assertEqual(interface.baffle_cutout_boundaries, ())
 
 
+class GeometricRelationshipTests(unittest.TestCase):
+    def test_cutout_curve_proximity_to_seating_surface(self):
+        from model import ParametricCurve3D, ParametricSurface3D, assess_curve_surface_proximity
+        seat = ParametricSurface3D(
+            lambda u, v: ((u, v, 0.0), (1, 0, 0), (0, 1, 0)),
+            (0, 1), (0, 1))
+        boundary = ParametricCurve3D(
+            lambda t: ((t, 0.5, 0.002), (1, 0, 0)), (0, 1))
+        result = assess_curve_surface_proximity(
+            boundary, seat, 0.003, 11, 11, 11)
+        self.assertEqual(result.relation, "within_tolerance")
+        self.assertAlmostEqual(result.minimum_distance_m, 0.002)
+        self.assertEqual(result.sample_count_a, 11)
+        self.assertEqual(result.sample_count_b, 121)
+
+    def test_sealing_and_cutout_curve_separation(self):
+        from model import ParametricCurve3D, assess_curve_curve_proximity
+        seal = ParametricCurve3D(lambda t: ((t, 0.0, 0.0), (1, 0, 0)))
+        cutout = ParametricCurve3D(lambda t: ((t, 0.0, 0.005), (1, 0, 0)))
+        result = assess_curve_curve_proximity(seal, cutout, 0.001, 9)
+        self.assertEqual(result.relation, "separated")
+        self.assertAlmostEqual(result.minimum_distance_m, 0.005)
+
+    def test_fastener_point_proximity_to_seating_surface(self):
+        from model import ParametricSurface3D, assess_point_surface_proximity
+        seat = ParametricSurface3D(
+            lambda u, v: ((u, v, 0.0), (1, 0, 0), (0, 1, 0)),
+            (0, 1), (0, 1))
+        result = assess_point_surface_proximity(
+            (0.5, 0.5, 0.01), seat, 0.011, 3, 3)
+        self.assertEqual(result.relation, "within_tolerance")
+        self.assertAlmostEqual(result.minimum_distance_m, 0.01)
+
+    def test_invalid_tolerance_and_sampling_are_rejected(self):
+        from model import ParametricCurve3D, assess_curve_curve_proximity
+        curve = ParametricCurve3D(lambda t: ((t, 0, 0), (1, 0, 0)))
+        with self.assertRaises(ValueError):
+            assess_curve_curve_proximity(curve, curve, -0.1)
+        with self.assertRaises(ValueError):
+            assess_curve_curve_proximity(curve, curve, 0.1, 1)
+
+
 class RealisationAndFrameTests(unittest.TestCase):
     def test_faceted_realisation_keeps_target_independent(self):
         target = TargetSurface(
