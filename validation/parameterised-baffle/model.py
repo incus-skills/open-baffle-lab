@@ -1,17 +1,21 @@
 """Dependency-free descriptive model for parameterised open-baffle geometry.
 
-This layer records design intent and reference relationships. It deliberately
-does not generate CAD, meshes, acoustic source surfaces, or BEM results.
+Target surfaces are regular parametric 2-manifolds S(u, v), not restricted to
+height fields. A surface evaluator supplies position and both parameter
+tangents. Driver orientations are expressed in the local surface frame.
+This layer does not generate CAD, meshes, acoustic source surfaces, or BEM.
 Lengths are SI metres; transforms are right-handed homogeneous transforms.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from math import isfinite, sqrt
-from typing import TypeAlias
+from typing import Callable, TypeAlias
 
 Vector3: TypeAlias = tuple[float, float, float]
 Matrix4: TypeAlias = tuple[tuple[float, float, float, float], ...]
+SurfaceEvaluation: TypeAlias = tuple[Vector3, Vector3, Vector3]
+SurfaceEvaluator: TypeAlias = Callable[[float, float], SurfaceEvaluation]
 
 
 def _finite(values: tuple[float, ...], name: str) -> None:
@@ -34,6 +38,10 @@ def _dot(a: Vector3, b: Vector3) -> float:
 def _cross(a: Vector3, b: Vector3) -> Vector3:
     return (a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2],
             a[0]*b[1]-a[1]*b[0])
+
+
+def _add_scaled(a: Vector3, b: Vector3, scale: float) -> Vector3:
+    return tuple(a[i] + scale*b[i] for i in range(3))  # type: ignore[return-value]
 
 
 def validate_rigid_transform(m: Matrix4, name: str = "transform") -> None:
@@ -76,36 +84,66 @@ def transform_direction(m: Matrix4, direction: Vector3) -> Vector3:
 
 
 @dataclass(frozen=True)
-class TargetSurface:
-    """Initial quadratic height-field profile z=f(x,y), in baffle-local space.
+class SurfaceFrame:
+    """Right-handed orthonormal frame at one parameter-space location."""
 
-    Coefficients are ordered (c00,c10,c01,c20,c11,c02):
-    z=c00+c10*x+c01*y+c20*x²+c11*x*y+c02*y².
-    This is an initial evaluable profile, not a universal surface constraint.
+    point: Vector3
+    tangent_u: Vector3
+    tangent_v: Vector3
+    normal: Vector3
+
+    def direction_to_surface(self, components: Vector3) -> Vector3:
+        """Map (u-tangent, v-tangent, normal) components into baffle space."""
+        _finite(components, "surface-frame direction")
+        return _normalise(tuple(
+            components[0]*self.tangent_u[i]
+            + components[1]*self.tangent_v[i]
+            + components[2]*self.normal[i]
+            for i in range(3)), "surface-frame direction")
+
+
+@dataclass(frozen=True)
+class TargetSurface:
+    """A regular parametric surface S(u,v) in baffle-local coordinates.
+
+    The evaluator returns (position, partial derivative dS/du, partial
+    derivative dS/dv), all in metres. Any differentiable surface patch can be
+    supplied; it need not be representable as z=f(x,y). The evaluator is an
+    executable model object, not yet a portable/serialised surface schema.
     """
 
-    coefficients_m: tuple[float, float, float, float, float, float] = (
-        0.0, 0.0, 0.0, 0.0, 0.0, 0.0
-    )
-    profile: str = "quadratic_height_field"
+    evaluator: SurfaceEvaluator
+    description: str = "user_defined_parametric_surface"
 
     def __post_init__(self) -> None:
-        if self.profile != "quadratic_height_field":
-            raise ValueError(f"unsupported profile: {self.profile}")
-        if len(self.coefficients_m) != 6:
-            raise ValueError("six height-field coefficients are required")
-        _finite(self.coefficients_m, "surface coefficients")
+        if not callable(self.evaluator):
+            raise ValueError("surface evaluator must be callable")
+        if not self.description.strip():
+            raise ValueError("surface description must be non-empty")
 
     @classmethod
     def flat(cls) -> "TargetSurface":
-        return cls()
+        """Convenience plane S(u,v)=(u,v,0); not the default constraint."""
+        def evaluate(u: float, v: float) -> SurfaceEvaluation:
+            return (u, v, 0.0), (1.0, 0.0, 0.0), (0.0, 1.0, 0.0)
+        return cls(evaluate, "flat_xy_plane")
 
-    def point_and_normal(self, x_m: float, y_m: float) -> tuple[Vector3, Vector3]:
-        _finite((x_m, y_m), "surface coordinates")
-        a, b, c, d, e, f = self.coefficients_m
-        z = a+b*x_m+c*y_m+d*x_m*x_m+e*x_m*y_m+f*y_m*y_m
-        dzdx, dzdy = b+2*d*x_m+e*y_m, c+e*x_m+2*f*y_m
-        return (x_m, y_m, z), _normalise((-dzdx, -dzdy, 1.0), "surface normal")
+    def frame_at(self, u: float, v: float) -> SurfaceFrame:
+        _finite((u, v), "surface parameters")
+        point, derivative_u, derivative_v = self.evaluator(u, v)
+        _finite(point, "surface point")
+        _finite(derivative_u, "surface derivative_u")
+        _finite(derivative_v, "surface derivative_v")
+        tangent_u = _normalise(derivative_u, "surface derivative_u")
+        normal = _normalise(_cross(derivative_u, derivative_v),
+                            "surface normal (degenerate parameterisation)")
+        tangent_v = _normalise(_cross(normal, tangent_u), "surface tangent_v")
+        return SurfaceFrame(point, tangent_u, tangent_v, normal)
+
+    def point_and_normal(self, u: float, v: float) -> tuple[Vector3, Vector3]:
+        """Return the surface point and its oriented unit normal."""
+        frame = self.frame_at(u, v)
+        return frame.point, frame.normal
 
 
 @dataclass(frozen=True)
@@ -167,28 +205,42 @@ class SourceReference:
 
 @dataclass(frozen=True)
 class DriverMount:
-    """Mounting point and axes; acoustic axis is not constrained to panel normal."""
+    """Driver location and axes expressed relative to its local surface frame.
+
+    u/v locate the mount in the target surface parameter domain. The three
+    components of each axis are (local u-tangent, local v-tangent, normal).
+    Thus the default mounting and acoustic axes follow the local normal, while
+    either can be independently tilted at every point on an arbitrary curve.
+    """
 
     driver_id: str
-    x_m: float
-    y_m: float
+    u: float
+    v: float
     surface_offset_m: float = 0.0
-    mounting_axis_local: Vector3 = (0.0, 0.0, 1.0)
-    acoustic_axis_local: Vector3 = (0.0, 0.0, 1.0)
+    mounting_axis_surface: Vector3 = (0.0, 0.0, 1.0)
+    acoustic_axis_surface: Vector3 = (0.0, 0.0, 1.0)
     source: SourceReference = field(default_factory=SourceReference)
 
     def __post_init__(self) -> None:
         if not self.driver_id.strip():
             raise ValueError("driver_id must be non-empty")
-        _finite((self.x_m, self.y_m, self.surface_offset_m), "driver coordinates")
-        object.__setattr__(self, "mounting_axis_local",
-                           _normalise(self.mounting_axis_local, "mounting axis"))
-        object.__setattr__(self, "acoustic_axis_local",
-                           _normalise(self.acoustic_axis_local, "acoustic axis"))
+        _finite((self.u, self.v, self.surface_offset_m), "driver surface parameters")
+        object.__setattr__(self, "mounting_axis_surface",
+                           _normalise(self.mounting_axis_surface, "mounting axis"))
+        object.__setattr__(self, "acoustic_axis_surface",
+                           _normalise(self.acoustic_axis_surface, "acoustic axis"))
 
     def position_on(self, surface: TargetSurface) -> Vector3:
-        p, n = surface.point_and_normal(self.x_m, self.y_m)
-        return tuple(p[i]+self.surface_offset_m*n[i] for i in range(3))
+        frame = surface.frame_at(self.u, self.v)
+        return _add_scaled(frame.point, frame.normal, self.surface_offset_m)
+
+    def mounting_axis_baffle(self, surface: TargetSurface) -> Vector3:
+        return surface.frame_at(self.u, self.v).direction_to_surface(
+            self.mounting_axis_surface)
+
+    def acoustic_axis_baffle(self, surface: TargetSurface) -> Vector3:
+        return surface.frame_at(self.u, self.v).direction_to_surface(
+            self.acoustic_axis_surface)
 
 
 @dataclass(frozen=True)
@@ -219,6 +271,12 @@ class BaffleGeometry:
         return transform_point(self.world_from_baffle,
                                self.driver_position_baffle(driver_id))
 
+    def driver_mounting_axis_world(self, driver_id: str) -> Vector3:
+        return transform_direction(
+            self.world_from_baffle,
+            self._driver(driver_id).mounting_axis_baffle(self.target_surface))
+
     def driver_acoustic_axis_world(self, driver_id: str) -> Vector3:
-        return transform_direction(self.world_from_baffle,
-                                    self._driver(driver_id).acoustic_axis_local)
+        return transform_direction(
+            self.world_from_baffle,
+            self._driver(driver_id).acoustic_axis_baffle(self.target_surface))
