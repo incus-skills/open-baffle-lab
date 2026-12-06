@@ -849,7 +849,8 @@ def point_arc_min_distance(point,arc):
 def circular_arc_min_distance(a,b):
     """Exact coplanar circular-arc distance; non-coplanar case unresolved."""
     if (abs(_dot(a.plane.normal,b.plane.normal))<1-1e-8 or
-        abs(_dot(tuple(b.centre[i]-a.plane.origin[i] for i in range(3)),a.plane.normal))>1e-8):
+        abs(_dot(tuple(b.centre[i]-a.plane.origin[i] for i in range(3)),a.plane.normal))>1e-8 or
+        abs(_dot(tuple(a.centre[i]-b.plane.origin[i] for i in range(3)),b.plane.normal))>1e-8):
         return DistanceAssessment(0.0,"unresolved","non_coplanar_arcs")
     from math import sqrt
     c=[]
@@ -871,7 +872,7 @@ def circular_arc_min_distance(a,b):
             x=(a.radius_m*a.radius_m-b.radius_m*b.radius_m+dist*dist)/(2*dist)
             h=sqrt(max(0,a.radius_m*a.radius_m-x*x))
             base=tuple(a.centre[i]+x*e[i] for i in range(3))
-            perp=(-e[1],e[0],0.0)
+            perp=_cross(a.plane.normal,e)
             for sign in (-1,1):
                 p=tuple(base[i]+sign*h*perp[i] for i in range(3))
                 if _angle_in_arc(_arc_angle(p,a),a) and _angle_in_arc(_arc_angle(p,b),b): c.append(0.0)
