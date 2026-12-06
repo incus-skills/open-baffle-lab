@@ -54,6 +54,26 @@ Do not infer that a 6 dB/octave acoustic contribution automatically permits redu
 
 Likewise, a baffle feature cannot be assumed to “do phase work” in a way that guarantees cleaner time alignment. Phase must be evaluated from the resulting transfer functions.
 
+The current initial placement and observation references are recorded separately in [initial baffle placement and listening reference](initial-baffle-placement-and-listening-reference.md). In particular, the nominal Beta-12LTA ear-height reference, Alpha-15A floor-interaction objective, unresolved FT17H position and nominal stock information should not be mistaken for selected baffle dimensions or a completed layout.
+
+## Intended surface versus physical realisation
+
+The geometry description should distinguish the intended mounting surface from the way it is manufactured.
+
+A useful parameterisation defines a target surface/profile in the baffle coordinate system, then locates each driver's mounting reference on that surface. The flat continuous-baffle reference is the planar, zero-curvature case: the mounting references share one plane and their nominal surface orientations are parallel.
+
+A curved target is described by changing the profile/surface parameters. Driver mounting positions sample the target surface; nominal local panel orientations may be derived from its tangent or normal. The driver acoustic/radiation axis remains independently adjustable rather than being forced to follow the panel normal.
+
+The same target may be realised by a continuously curved single baffle or approximated by multiple planar panels. For the latter, panel positions and orientations approximate the target surface at chosen segments or driver locations. These realisations are not acoustically interchangeable by definition: panel edges, seams, gaps, finite thickness, front/rear geometry, supports and mutual interactions remain properties of the realised construction.
+
+No particular curve family is prescribed. A radius, spline, control points or sampled profile may be appropriate depending on the geometry being investigated. Nor is curvature necessarily restricted to one axis; horizontal and vertical profile changes can be kept separate where useful.
+
+This separation permits comparisons to ask two different questions:
+- What changes when the intended surface itself changes from flat to curved?
+- What changes when a given target surface is realised continuously or as a faceted set of panels?
+
+The initial flat continuous baffle remains the reference. Curvature, segmentation and construction method are open perturbations, not adopted design decisions.
+
 ## Candidate variables
 
 - Baffle width and height.

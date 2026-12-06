@@ -1296,6 +1296,205 @@ Capture and inspect the five original FT17H chart images individually. Establish
 
 Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°, 30°, 60° and impedance traces separately. Inspect the April 2024 catalogue graph as a separate edition before deciding whether it duplicates the product-page graph. Then resume the five third-party chart captures without merging source layers.
 
+## 2026-12-04 — Initial baffle placement and listening reference
+
+### Work undertaken
+
+- Added [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md) to preserve the current physical placement hypotheses, seated listening reference, listener-distance parameter and anticipated baffle stock information.
+- Recorded the Beta-12LTA physical centre at 1,020 mm nominal height, with a 960–1,070 mm estimated observation-height interval derived from the supplied 6-foot listener / Stressless Large mid-recline context.
+- Recorded the Alpha-15A floor-interaction objective without selecting its height, and left FT17H placement open relative to the Beta-12LTA.
+- Made listener distance an explicit free-field observation parameter without inventing a numerical value; separated it from toe-in and from later room/environment parameters.
+- Recorded hardwood plywood 2,440 × 1,220 × 18 mm as nominal anticipated stock information, explicitly not hard constraints or final baffle dimensions/thickness.
+- Linked the record from project navigation and current project state.
+
+### Boundaries
+
+- No baffle dimensions, driver coordinates beyond the Beta vertical reference, horizontal symmetry arrangement, toe-in, listener distance, final material thickness or room configuration was selected.
+- Ear-height and stock dimensions remain approximate / nominal, not measured constraints.
+- No acoustic placement simulation or physical measurement was performed. The existing three-driver exploratory sweep did not include baffle placement or coherent acoustic summation.
+
+### Resume from
+
+Parameterise the loudspeaker, observation and environmental geometries separately. When useful, select a provisional listener-distance value for finite-distance free-field observations and compare it as an observation variable; investigate Alpha floor interaction and FT17H/Beta relative placement without treating the current reference as an optimum.
+
+## 2026-12-04 — Separate intended baffle surface from physical construction
+
+### Work undertaken
+
+- Extended the initial placement reference and baffle-geometry note with a parameterisation that describes the intended mounting surface independently of its physical realisation.
+- Carried the same distinction into `docs/design/driver-models-and-parameter-provenance.md`, where target-surface geometry and physical realisation are represented as acoustic-environment parameters rather than intrinsic driver parameters.
+- Defined the flat continuous-baffle reference as the planar, zero-curvature case.
+- Recorded how a curved target can locate driver mounting references and provide nominal local surface orientations, while keeping driver-axis orientation independently adjustable.
+- Distinguished a continuously curved single baffle from separate planar panels approximating the same target surface.
+
+### Findings and boundaries
+
+- The two construction approaches may approximate the same intended surface but are not assumed acoustically equivalent: panel edges, seams, gaps, finite thickness, supports and front/rear interactions remain distinct.
+- No curve family, radius, control points, panel count, panel angles or construction method has been selected.
+- The initial flat continuous baffle remains the reference; curved and faceted configurations are future geometry perturbations.
+- No simulation, measurement or physical design decision was made.
+
+### Resume from
+
+Retain the target-surface representation when defining the initial geometry parameters. Select a concrete curve/profile representation only when a bounded comparison requires it, and preserve the distinction between target geometry, driver-axis orientation and physical construction.
+
+
+## 2026-12-04 — Paired-microphone acoustic measurement possibilities
+
+### Work undertaken
+
+- Extended the working measurement methodology to describe a possible second OpenRefMic v2 as a distinct measurement capability, without making a pair a build requirement.
+- Recorded near-field mode compensation as one candidate arrangement, including its two-position geometry, simultaneous time-domain subtraction, spacing-related response correction and the distinction between the published implementation's reported performance and an unvalidated OpenRefMic implementation.
+- Corrected the source lineage: Reinhold Lutz authored the 2023 audioXpress mode-compensation article; Struck and Temme are cited there for a related but distinct “Simulated Free Field Measurements” reference.
+- Preserved other candidate uses: microphone-unit comparison and substitution, simultaneous on-/off-axis or listening-position observations, simultaneous observations of different drivers, and comparisons along a listening direction for curved or segmented baffles.
+- Updated project state and retained the distinction between candidate configurations, their dependencies and any future laboratory requirements.
+
+### Findings and boundaries
+
+- Agreement between microphones is useful comparative evidence, not proof of absolute correctness. Substitution can expose relative differences but does not establish absolute SPL calibration.
+- Mode compensation is not simply subtraction followed by an FFT: microphone spacing creates a frequency-dependent response, and the cited implementation uses compensation/correction processing. Its reported performance is not attributed to an OpenRefMic pair.
+- Simultaneous spatial/source observations are not interchangeable with the near-field mode-compensation geometry and do not constitute a complete polar or system measurement by themselves.
+- No second microphone, circuit, fixture, processing implementation, calibration method, acquisition workflow or acceptance criterion was selected.
+- No hardware was built and no acoustic measurement or validation was performed.
+
+### Resume from
+
+When the first OpenRefMic v2 design and acquisition path are established, examine whether two units and a synchronous multi-input interface are worthwhile. Keep the mode-compensation, unit-comparison, spatial-observation and multi-source configurations distinct, and only then decide which require further circuit or processing investigation.
+
+## 2026-12-04 — Requirement fulfilment across project boundaries
+
+### Work undertaken
+
+- Extended the paired-microphone documentation with a general distinction between the context in which a requirement originates and the project, configuration or combination of resources whose affordances may fulfil it.
+- Applied the distinction to the relationship between the loudspeaker investigation and OpenRefMic v2, without transferring the loudspeaker investigation's full measurement requirements into the microphone project's scope.
+- Recorded that capabilities may be distributed across hardware, acquisition interfaces, software, fixtures and other projects, and that later reuse does not retroactively redefine a project's original purpose.
+
+### Findings and boundaries
+
+- Requirement origin and fulfilment are related but need not be co-located.
+- Fulfilment may be partial or distributed. The relationship should make visible what is supported, what remains unsupported, and what constraints or dependencies the selected affordances introduce.
+- An available capability is not itself a requirement, and partial fulfilment should not be represented as complete.
+- This is a working architectural distinction, not a fixed project taxonomy, schema or mandatory documentation procedure.
+- No hardware, measurement, implementation or design decision was introduced.
+
+### Resume from
+
+When a requirement is assigned to a project or configuration, retain its originating context and examine whether the selected affordances meet it fully, partly or not at all. Revisit the relationship if the project boundary, configuration or available capabilities change.
+
+
+## 2026-12-04 — Alpha-15A motion observation and control possibilities
+
+### Work undertaken
+
+- Recorded Alpha-15A motion control as an additional, non-sequential system-level projection alongside the existing T-Bass/hybrid and active-crossover possibilities.
+- Distinguished closed-loop motion control from T-Bass loading/amplification and from active crossover: it concerns feedback from the driver's mechanical motion, not bass loading or band allocation.
+- Added MEMS accelerometer-based motion observation as a possible extension to the measurement regime, at the same exploratory level as the paired-microphone possibilities.
+- Kept mechanical observation, microphone-based acoustic observation and closed-loop control distinct, while allowing a future synchronous acquisition arrangement to relate them.
+
+### Findings and boundaries
+
+- An accelerometer measures local acceleration; it does not directly provide complete diaphragm motion, displacement, volume velocity or acoustic output.
+- Sensor mounting, mass, location, orientation, calibration, bandwidth, noise and synchronous acquisition may affect both the observation and the system being observed.
+- Feedback feasibility depends on the complete sensor/controller/driver/amplifier loop, including force authority, excursion and thermal limits, nonlinearities, delay, bandwidth and stability. Published `BL` or `Qts` alone does not establish suitability.
+- No accelerometer, mounting, acquisition path, controller, control law, amplifier arrangement, bandwidth, performance benefit or implementation was selected. No measurement, simulation or validation was performed.
+- The proposal is specific to the Alpha-15A; no corresponding tweeter implementation is currently proposed.
+
+### Resume from
+
+If useful, first investigate a non-feedback Alpha-15A motion-observation arrangement and its measurement disturbance and calibration requirements. Consider closed-loop control separately, only after the driver's motion, force limits, amplifier interface and candidate loop dynamics can be characterised.
+
+
+## 2026-12-04 — Separate system characterisation, driver diagnostics and motion control
+
+### PR #51 amendment
+
+Refined the Alpha-15A motion-observation record to distinguish three purposes:
+
+- routine system characterisation of the assembled loudspeaker, including acoustic and electrical observations;
+- occasional driver-level mechanical diagnostics, used to answer focused questions about motion in the assembled context;
+- active motion feedback, where sensing participates in a controller that modifies amplifier drive.
+
+The diagnostic sensor is now described by a technology-neutral interface contract rather than a selected sensor: compatible single-ended or balanced voltage output to an audio-interface line input; defined sensitivity in mV/g or mV/(m/s²); and a contact or non-contact coupling method that does not materially perturb the observed motion. Magnet/adhesive mounting and optical sensing are examples only. The record notes that reduced mechanical activity is not proof of negligible acoustic output, and that motion diagnostics do not replace acoustic characterisation or conventional T/S extraction.
+
+The routine measurement regime does not require an accelerometer or other motion sensor. Mode compensation remains within system-level acoustic characterisation. No sensor, mount, acquisition hardware, controller, control law, measurement procedure or performance claim has been selected or validated.
+
+### Resume from
+
+Review the amended [PR #51](https://github.com/incus-skills/open-baffle-lab/pull/51). The documentation change is ready for review; it has not been merged.
+
+
+## 2026-12-04 — MFHIS application and upward recursive generation
+
+### Work undertaken
+
+- Recorded that applying MFHIS in the open-baffle project includes applying it recursively to the project's own documentation. Documentation participates in the observational ecology by preserving and exposing the conditions for observation, challenge, reconstruction and reorientation.
+- Added a provisional methodological synthesis distinguishing the terrain under investigation from observation of the methodology's application and adequacy within that terrain, while retaining their recursive relationship.
+- Preserved AOR, TLR, RSS and RSR as related to the common observational concern of how an observer observes, preserves and allows for reconstruction. No new definitions or mandatory sequence were imposed.
+- Distinguished downward recursion into finer examination within a terrain from upward generative recursion, through which bounded terrain observations can contribute to wider methodological understanding and other, potentially orthogonal, applications.
+- Recorded that upward contribution is not automatic generalisation: provenance, observer position, conditions, evidence, reasoning and limitations must remain available for examination in another terrain.
+- Recorded collection and coherent separation as preceding categorisation; loci as provisional observational collections of recurring organisational features rather than ontology; and pattern language as something that may develop from observed relationships.
+- Extended the interface-contract synthesis to distinguish interface relocation from contract redefinition and to separate contract continuity, lineage continuity and behavioural continuity.
+
+### Findings and boundaries
+
+- The open-baffle terrain is both an application of MFHIS and a source of observations through which the observational discipline can be examined and elaborated.
+- A bounded investigation can contribute upward without exhaustively pursuing every implication within its originating terrain.
+- Similarity of terminology or apparent correspondence across terrains does not establish equivalence or universal generality.
+- No EOP ontology, canonical loci taxonomy, universal pattern language, project-wide record schema, repository architecture or mandatory recursive workflow was established.
+- No loudspeaker design, physical implementation, measurement or simulation decision was changed.
+
+### Resume from
+
+Use the new [MFHIS application and recursive-generation synthesis](docs/mfhis-application-and-recursive-generation.md) as a provisional load-bearing orientation. Continue collecting and coherently separating observations from distinct terrains before imposing a shared categorisation. When a candidate cross-terrain contribution is made, preserve its originating context and examine the correspondence in the receiving terrain rather than assuming transfer.
+
+## 2026-12-04 — Candidate AI skills and the OE resource relationship
+
+### Work undertaken
+
+- Added an explicitly open boundary between methodological observations/domain applications and AI skill stabilisation.
+- Distinguished emergence of a candidate skill from the separate decision to stabilise, maintain or publish it. Recurrence, naming, a locus, a pattern, a methodological distinction or a successful domain application alone does not establish that a skill is warranted.
+- Related the project's developing understanding to the current `oe-skills` distinctions among methodological context, developing pattern language, terrain and provisional instruments, without treating that repository as the owner of every OE/MFHIS-related skill or as a mandatory project dependency.
+- Preserved the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures that bias agent trajectories toward deterministic-enough outcomes.
+- Distinguished terrain-local use, rebinding, extension and upward contribution to shared resources; retained provenance and transfer limitations.
+- Kept profiles conceptually distinct from skills as possible compositions of capabilities and obligations for particular observer positions or operational contexts.
+- Preserved as open the scope relationship between general OE/MFHIS resources, domain- and project-local skills, and possible terrain-independent resources.
+
+### Findings and boundaries
+
+- Loci, patterns, methodological distinctions, domain applications and candidate skills may each become locally stabilised, but they are not mandatory stages in a pipeline or automatic warrants for further encapsulation.
+- A candidate skill may be investigated without being published. Its identifiable contribution, contextual applicability, distinctiveness, provenance and observable adequacy may inform judgement, without constituting a fixed or exhaustive set of acceptance criteria.
+- Skill encapsulation is a possible stabilisation where an identifiable agent-facing contribution can be observed; recurrence alone is insufficient.
+- The scope and generality of a resource should be discovered through application rather than assigned in advance.
+- The compatibility between perturbation instruments and interpretive structures remains a productive question, not an established equivalence or replacement definition.
+- No skill catalogue, lifecycle, profile schema, repository dependency, central ownership model, universal skill taxonomy, publication criterion or new project-local skill was established. No open-baffle AI skill or profile system was created. No change was made to `oe-skills`.
+
+### Resume from
+
+Continue observing the boundary between methodological observations, patterns, instruments, capabilities, skills and profiles through actual applications. Preserve local context and provenance; examine proposed transfer in the receiving terrain. Do not turn the open questions into a skill architecture until application provides grounds for further stabilisation.
+
+## 2026-12-04 — Recursive re-entry, coherent separation and component-production discontinuity
+
+### Work undertaken
+
+- Extended the MFHIS application synthesis to record RSR as preserving the opportunity for recursive re-entry and traversal, rather than only acting as an end-of-traversal sufficiency check.
+- Applied coherent separation to the project state space: distinctions, relationships, asymmetries, differentials of magnitude and directions of travel maintain differentiated observer positions without treating the elements as isolated compartments.
+- Distinguished local stabilisation from exhaustion. A traversal may locally stabilise when no further relevant distinction is apparent from the current observer position and scope; re-entry becomes available when perturbation changes the system, relationships, evidence or observer position sufficiently for further distinctions to become apparent. Change alone need not trigger re-entry.
+- Recorded that TLR collection itself reveals terrain requirements by exposing what evidence permits, conceals or leaves confounded. Competing Beta-12LTA datasets and comparative microphone observations illustrate why apparent completeness or agreement does not establish sufficiency.
+- Clarified that where preserved lineage and evidence do not support a reconstruction required for a particular purpose, the local investigation is responsible for acquiring further observations appropriate to the unresolved question. Physical measurement of the actual drivers is a possible response, not a universal mandatory next step.
+- Recorded component availability and production discontinuity as a further perturbation. Existing measurements remain evidence about the particular units and conditions characterised; they do not establish the properties or behavioural equivalence of a future production batch.
+- Captured the project context of a prospective customised Eminence production run with a minimum order quantity of 50, while leaving the eventual specification, tolerances, batch variation and production evidence unestablished.
+- Distinguished contract continuity, lineage continuity and behavioural continuity in the context of a customised successor. A new component projection may preserve a relationship definition while changing its parameterisation and behaviour; equivalence requires observation.
+
+### Findings and boundaries
+
+- RSR is treated as an opportunity for re-entry and traversal, not a terminal completeness gate.
+- The absence of further apparent distinctions is local to observer position, purpose, scope and available evidence, not an absolute declaration that the terrain is exhausted.
+- Perturbation reopens traversal only when it changes what becomes observable or relevant; not every change necessarily does so.
+- Sufficiency remains purpose- and component-identity-dependent. No fixed sufficiency taxonomy, universal stopping rule, production specification, batch-equivalence claim, measurement procedure or loudspeaker design decision was established.
+
+### Resume from
+
+Continue the FT17H and driver evidence work while preserving source identity, acquisition conditions, transformations and unresolved confounders. When physical measurements of the project drivers become available, use them as new observations that may challenge or extend existing parameterisations. Treat any customised Beta-12LTA production as a distinct component projection until its specification and behaviour are evidenced. Revisit the interface contracts only where observations show that their required relationship or adequacy needs revision.
 
 ## 2026-12-04 — FT17H published chart evidence and continuity reconciliation
 

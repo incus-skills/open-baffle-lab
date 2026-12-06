@@ -58,6 +58,24 @@ A contract may remain invariant at a chosen level of abstraction while its param
 
 The contract also constrains component suitability: a candidate cannot be judged independently of the other source and the interface it must participate in. If a particular implementation cannot satisfy the contract, the architecture and mechanisms should first be reconsidered. The contract itself should be revised only when observations or a clarified objective provide grounds to do so; it should not be treated as either universally immutable or casually disposable.
 
+## Interface relocation and distinct forms of continuity
+
+A change in component affordances may relocate the realisation of an interface without necessarily redefining the relationship expressed by its contract. Relocation here does not mean only physical movement. It can mean that the interface is realised elsewhere in the design space through changed parameterisation, geometry, orientation, crossover, allocation of responsibility or a different combination of capabilities.
+
+For example, replacing a driver with one having different bandwidth, impedance, directivity or sensitivity may require a different overlap region, crossover function, relative level, phase adjustment or physical arrangement. The original contract may remain a useful statement of the required relationship while its interface state and means of realisation change.
+
+Keep three forms of continuity distinct:
+
+- **Contract continuity:** the required relationship remains identifiable.
+- **Lineage continuity:** the transformation between design projections and interface realisations remains reconstructable.
+- **Behavioural continuity:** relevant observed behaviour remains sufficiently similar for a stated purpose.
+
+These are not interchangeable and need not coincide. A substitution may preserve contract and lineage while producing materially different behaviour. Conversely, two configurations may produce similar observed behaviour without sharing the same architecture or lineage. Preserving the relationship definition does not establish performance equivalence.
+
+A substitution may preserve some contracts, require new parameterisations, render other contracts irrelevant, expose a previously implicit interface, or show that the existing contract was insufficient. The adequacy of a relocated interface must be re-established through observation. If observations show that the required relationship itself has changed, that is contract redefinition rather than mere relocation.
+
+This distinction is useful beyond the loudspeaker example, but correspondence in another terrain must be observed rather than presumed. See [MFHIS application, recursive investigation and cross-terrain generation](mfhis-application-and-recursive-generation.md) for the wider provisional methodological context.
+
 ## Subsidiarity of compensation
 
 A provisional design principle emerging from the discussion is **subsidiarity of compensation**:
@@ -145,3 +163,13 @@ See [Investigative sufficiency: bounded comparison and reconstructability](inves
 Continue developing the segmentation strategy as an analytical instrument for the loudspeaker terrain. The next work is to make the relevant nodes, affordances, interface contracts, physical and electrical mechanisms, system-level observations and model-to-model relationships sufficiently explicit that alternative projections can be investigated and compared. The immediate output is not a replacement-driver decision; it is a structured environment in which successive models and the transformations between them remain visible and reconstructable.
 
 Use the current Alpha-15A / Beta-12LTA / FT17H arrangement as one available model projection. The fact that these drivers are available to the user means a physical pair remains a worthwhile possible outcome, but construction is not the organising goal of the investigation. Driver upgrades, H-frame loading, split-baffle arrangements, changes in driver count and crossover implementation can all be introduced as perturbations when they help expose the ecology. Preserve their distinct model states and do not silently rewrite one model's lineage as another's.
+
+## Component discontinuity and renewed interface investigation
+
+A component's characterisation is bounded by the particular units, production identity, conditions and evidence represented. Sufficient measurements of existing units may support reconstruction and a design comparison without establishing that a future production batch will share the same characteristics. If the part is discontinued, its measurements remain evidence about those units; they do not become a specification for a successor by default.
+
+The current Beta-12LTA investigation includes a prospective customised production route described as an Eminence production run with a minimum order quantity of 50. The eventual specification, tolerances, batch variation and production evidence have not been established in this record. A customised successor should therefore be treated as a new component projection, not presumed equivalent to the original units.
+
+This change can perturb the component–affordance relationship and reopen interface investigation. The relevant questions include which characteristics are essential to the contract, which are incidental to the original part, which may be deliberately changed, and what evidence would establish that the new component can fulfil the intended interface. Contract continuity and lineage continuity do not establish behavioural continuity. A new realisation may preserve the relationship definition while changing its parameterisation and observed behaviour; equivalence must be investigated rather than inferred from nominal similarity.
+
+The minimum order quantity is also a contextual constraint on the viability of a design projection. It may alter procurement, cost, quantity and future availability considerations, but it does not by itself determine whether the acoustic or interface requirements are met. These manufacturing and economic pressures belong in the evolving ecology without being collapsed into the acoustic contract.
