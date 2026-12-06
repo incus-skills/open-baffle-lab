@@ -598,3 +598,230 @@ class BaffleGeometry:
             return None
         return self.driver_local_direction_baffle(
             driver_id, radiator.reference_axis_driver)
+
+
+# Specialised topology primitives extend, rather than replace, evaluator curves.
+from enum import Enum
+
+
+@dataclass(frozen=True, eq=False)
+class SharedPoint:
+    """Immutable endpoint object; identity defines structural connectivity."""
+    point: Vector3
+    name: str = "connection"
+
+    def __post_init__(self):
+        _finite(self.point, "shared point")
+        if not self.name.strip():
+            raise ValueError("shared-point name must be non-empty")
+
+
+@dataclass(frozen=True)
+class LineSegment:
+    """Oriented finite 3D line segment with shared endpoint references."""
+    start: SharedPoint
+    end: SharedPoint
+
+    def __post_init__(self):
+        if self.start is self.end or _distance(self.start.point, self.end.point) <= 1e-12:
+            raise ValueError("line segment endpoints must be distinct and non-coincident")
+
+    def endpoints(self):
+        return self.start.point, self.end.point
+
+
+class Winding(str, Enum):
+    CCW = "ccw"
+    CW = "cw"
+
+
+@dataclass(frozen=True)
+class ReferencePlane:
+    origin: Vector3
+    normal: Vector3
+    u_axis: Vector3
+
+    def __post_init__(self):
+        _finite(self.origin, "plane origin")
+        n = _normalise(self.normal, "plane normal")
+        u = _normalise(self.u_axis, "plane u axis")
+        if abs(_dot(n, u)) > 1e-7:
+            raise ValueError("plane u axis must be perpendicular to its normal")
+        object.__setattr__(self, "normal", n)
+        object.__setattr__(self, "u_axis", u)
+
+    @property
+    def v_axis(self):
+        return _normalise(_cross(self.normal, self.u_axis), "plane v axis")
+
+    def coordinates(self, point):
+        delta = tuple(point[i] - self.origin[i] for i in range(3))
+        return _dot(delta, self.u_axis), _dot(delta, self.v_axis), _dot(delta, self.normal)
+
+
+@dataclass(frozen=True)
+class ClosedLoop:
+    """Ordered oriented segments; optional plane is instance metadata, not a type constraint."""
+    segments: tuple[LineSegment, ...]
+    winding: Winding
+    reference_normal: Vector3
+    reference_plane: ReferencePlane | None = None
+
+    def __post_init__(self):
+        if len(self.segments) < 3:
+            raise ValueError("a closed loop requires at least three segments")
+        object.__setattr__(self, "reference_normal",
+                           _normalise(self.reference_normal, "loop reference normal"))
+        if self.winding not in (Winding.CCW, Winding.CW):
+            raise ValueError("loop winding must be CCW or CW")
+        if self.reference_plane is not None and abs(
+                _dot(self.reference_normal, self.reference_plane.normal)) < 1.0 - 1e-7:
+            raise ValueError("loop reference normal must align with reference-plane normal")
+
+    @property
+    def closure(self):
+        return ("connected" if all(
+            a.end is b.start for a, b in
+            zip(self.segments, self.segments[1:] + self.segments[:1]))
+            else "not_connected")
+
+    def assess_closure(self, tolerance_m):
+        _finite((tolerance_m,), "closure tolerance")
+        if tolerance_m < 0:
+            raise ValueError("closure tolerance must be non-negative")
+        gaps = tuple(_distance(a.end.point, b.start.point) for a, b in
+                     zip(self.segments, self.segments[1:] + self.segments[:1]))
+        maximum = max(gaps)
+        return ClosureAssessment(
+            "coincident_within_tolerance" if maximum <= tolerance_m
+            else "not_coincident_within_tolerance",
+            maximum, tolerance_m, len(gaps), self.closure)
+
+
+@dataclass(frozen=True)
+class ClosureAssessment:
+    assessed_closure: str
+    maximum_endpoint_gap_m: float
+    tolerance_m: float
+    joint_count: int
+    structural_closure: str
+
+
+@dataclass(frozen=True)
+class ContainmentAssessment:
+    relation: str
+    method: str
+    reason: str | None = None
+
+
+@dataclass(frozen=True)
+class DistanceAssessment:
+    minimum_distance_m: float
+    status: str
+    method: str
+    pair_count: int = 1
+
+
+def _point_segment_distance(point, a, b):
+    ab = tuple(b[i] - a[i] for i in range(3))
+    denom = _dot(ab, ab)
+    t = max(0.0, min(1.0, _dot(tuple(point[i]-a[i] for i in range(3)), ab) / denom))
+    return _distance(point, tuple(a[i] + t*ab[i] for i in range(3)))
+
+
+def line_line_min_distance(a, b):
+    """Exact finite 3D line-segment minimum distance."""
+    p1, q1 = a.endpoints()
+    p2, q2 = b.endpoints()
+    u = tuple(q1[i]-p1[i] for i in range(3))
+    v = tuple(q2[i]-p2[i] for i in range(3))
+    w = tuple(p1[i]-p2[i] for i in range(3))
+    aa, bb, cc = _dot(u, u), _dot(u, v), _dot(v, v)
+    dd, ee = _dot(u, w), _dot(v, w)
+    denom = aa*cc - bb*bb
+    if denom <= 1e-14*aa*cc:
+        distance = min(_point_segment_distance(p1,p2,q2),
+                       _point_segment_distance(q1,p2,q2),
+                       _point_segment_distance(p2,p1,q1),
+                       _point_segment_distance(q2,p1,q1))
+    else:
+        s = max(0.0, min(1.0, (bb*ee-cc*dd)/denom))
+        t = max(0.0, min(1.0, (bb*s+ee)/cc))
+        s = max(0.0, min(1.0, (bb*t-dd)/aa))
+        c1 = tuple(p1[i]+s*u[i] for i in range(3))
+        c2 = tuple(p2[i]+t*v[i] for i in range(3))
+        distance = min(_distance(c1,c2),
+                       _point_segment_distance(p1,p2,q2),
+                       _point_segment_distance(q1,p2,q2),
+                       _point_segment_distance(p2,p1,q1),
+                       _point_segment_distance(q2,p1,q1))
+    return DistanceAssessment(distance, "exact", "finite_line_segment_pair")
+
+
+def loop_min_distance(a, b):
+    """Composite line-loop distance; all segment pairs are evaluated exactly."""
+    results = [line_line_min_distance(sa,sb) for sa in a.segments for sb in b.segments]
+    return DistanceAssessment(min(x.minimum_distance_m for x in results),
+                              "exact", "all_line_segment_pairs", len(results))
+
+
+def _require_planar_loop(loop):
+    if loop.reference_plane is None:
+        raise ValueError("planar containment requires an explicit reference plane")
+    if loop.closure != "connected":
+        raise ValueError("planar containment requires structural closure")
+    return loop.reference_plane
+
+
+def point_in_loop(loop, point, plane_tolerance_m=1e-8, boundary_tolerance_m=1e-9):
+    """Winding-number containment for structurally closed planar line loops."""
+    _finite(point, "containment point")
+    _finite((plane_tolerance_m,boundary_tolerance_m), "containment tolerances")
+    if plane_tolerance_m < 0 or boundary_tolerance_m < 0:
+        raise ValueError("containment tolerances must be non-negative")
+    try:
+        plane = _require_planar_loop(loop)
+    except ValueError as exc:
+        return ContainmentAssessment("unresolved", "winding_number", str(exc))
+    coords = [plane.coordinates(s.start.point) for s in loop.segments]
+    px, py, pz = plane.coordinates(point)
+    if abs(pz) > plane_tolerance_m or any(abs(z) > plane_tolerance_m for _,_,z in coords):
+        return ContainmentAssessment("unresolved", "winding_number",
+                                     "point or loop is outside the reference plane")
+    wn = 0
+    for (ax,ay,_),(bx,by,_) in zip(coords, coords[1:]+coords[:1]):
+        dx,dy = bx-ax,by-ay
+        denom = dx*dx+dy*dy
+        t = 0.0 if denom == 0 else max(0.0,min(1.0,((px-ax)*dx+(py-ay)*dy)/denom))
+        if sqrt((px-ax-t*dx)**2+(py-ay-t*dy)**2) <= boundary_tolerance_m:
+            return ContainmentAssessment("boundary","winding_number")
+        cross = dx*(py-ay)-dy*(px-ax)
+        if ay <= py < by and cross > 0: wn += 1
+        elif by <= py < ay and cross < 0: wn -= 1
+    area2 = sum(coords[i][0]*coords[(i+1)%len(coords)][1]
+                -coords[(i+1)%len(coords)][0]*coords[i][1]
+                for i in range(len(coords)))
+    actual = Winding.CCW if area2 > 0 else Winding.CW
+    if actual != loop.winding:
+        return ContainmentAssessment("unresolved","winding_number",
+                                     "declared winding disagrees with segment order")
+    return ContainmentAssessment("inside" if wn else "outside","winding_number")
+
+
+def loop_contains_loop(outer, inner, plane_tolerance_m=1e-8):
+    """Containment requires a common explicit plane; no implicit projection."""
+    if outer.reference_plane is None or inner.reference_plane is None:
+        return ContainmentAssessment("unresolved","vertex_containment",
+                                     "both loops require explicit reference planes")
+    a,b = outer.reference_plane,inner.reference_plane
+    if (_distance(a.origin,b.origin)>plane_tolerance_m
+            or _distance(a.normal,b.normal)>1e-7
+            or _distance(a.u_axis,b.u_axis)>1e-7):
+        return ContainmentAssessment("unresolved","vertex_containment",
+                                     "loops do not share the same reference plane")
+    results = [point_in_loop(outer,s.start.point,plane_tolerance_m) for s in inner.segments]
+    if any(x.relation in {"unresolved","boundary"} for x in results):
+        return ContainmentAssessment("unresolved","vertex_containment",
+                                     "inner loop vertices are not wholly classifiable")
+    return ContainmentAssessment("inside" if all(x.relation=="inside" for x in results)
+                                 else "outside","vertex_containment")
