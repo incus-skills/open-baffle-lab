@@ -335,7 +335,7 @@ class ClosedLoopTopologyTests(unittest.TestCase):
         pts=[SharedPoint((x,y,0)),SharedPoint((x+size,y,0)),
              SharedPoint((x+size,y+size,0)),SharedPoint((x,y+size,0))]
         if reverse: pts.reverse()
-        segs=tuple(LineSegment(pts[i],pts[(i+1)%4]) for i in range(4))
+        segs=tuple(LineSegment(pts[i],pts[(i+1)%4],reversed=reverse) for i in range(4))
         return ClosedLoop(segs,Winding.CW if reverse else Winding.CCW,(0,0,1),
                           plane or ReferencePlane((0,0,0),(0,0,1),(1,0,0)))
 
