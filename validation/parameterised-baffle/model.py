@@ -82,6 +82,28 @@ def transform_direction(m: Matrix4, direction: Vector3) -> Vector3:
     return _normalise(tuple(sum(m[r][c]*d[c] for c in range(3))
                             for r in range(3)), "transformed direction")
 
+def compose_rigid_transforms(parent_from_intermediate: Matrix4,
+                             intermediate_from_local: Matrix4) -> Matrix4:
+    """Compose transforms: parent_from_intermediate * intermediate_from_local."""
+    validate_rigid_transform(parent_from_intermediate, "parent transform")
+    validate_rigid_transform(intermediate_from_local, "local transform")
+    return tuple(tuple(
+        sum(parent_from_intermediate[r][k] * intermediate_from_local[k][c]
+            for k in range(4))
+        for c in range(4)) for r in range(4))  # type: ignore[return-value]
+
+
+def _surface_frame_transform(frame: "SurfaceFrame",
+                             offset_m: float) -> Matrix4:
+    """Map surface-frame coordinates into baffle-local coordinates."""
+    origin = _add_scaled(frame.point, frame.normal, offset_m)
+    return (
+        (frame.tangent_u[0], frame.tangent_v[0], frame.normal[0], origin[0]),
+        (frame.tangent_u[1], frame.tangent_v[1], frame.normal[1], origin[1]),
+        (frame.tangent_u[2], frame.tangent_v[2], frame.normal[2], origin[2]),
+        (0.0, 0.0, 0.0, 1.0),
+    )
+
 
 @dataclass(frozen=True)
 class SurfaceFrame:
@@ -290,6 +312,9 @@ class DriverMount:
     source: SourceReference = field(default_factory=SourceReference)
     mounting_interface: MountingInterface = field(default_factory=MountingInterface)
     radiating_surface: RadiatingSurface = field(default_factory=RadiatingSurface)
+    # Maps the driver mechanical datum frame into the local surface frame.
+    # None means roll/orientation about the named axes is not yet established.
+    driver_datum_to_surface: Matrix4 | None = None
 
     def __post_init__(self) -> None:
         if not self.driver_id.strip():
@@ -299,6 +324,9 @@ class DriverMount:
                            _normalise(self.mounting_axis_surface, "mounting axis"))
         object.__setattr__(self, "acoustic_axis_surface",
                            _normalise(self.acoustic_axis_surface, "acoustic axis"))
+        if self.driver_datum_to_surface is not None:
+            validate_rigid_transform(self.driver_datum_to_surface,
+                                     "driver_datum_to_surface")
 
     def position_on(self, surface: TargetSurface) -> Vector3:
         frame = surface.frame_at(self.u, self.v)
@@ -311,6 +339,21 @@ class DriverMount:
     def acoustic_axis_baffle(self, surface: TargetSurface) -> Vector3:
         return surface.frame_at(self.u, self.v).direction_to_surface(
             self.acoustic_axis_surface)
+
+    def datum_transform_baffle(self, surface: TargetSurface) -> Matrix4:
+        """Map driver-local datum coordinates into baffle-local coordinates.
+
+        The explicit driver datum transform is composed with the local surface
+        frame and mount offset. No roll is inferred from mounting/acoustic axes.
+        """
+        if self.driver_datum_to_surface is None:
+            raise ValueError(
+                f"driver datum transform is unresolved for {self.driver_id}")
+        surface_from_datum = self.driver_datum_to_surface
+        baffle_from_surface = _surface_frame_transform(
+            surface.frame_at(self.u, self.v), self.surface_offset_m)
+        return compose_rigid_transforms(baffle_from_surface,
+                                        surface_from_datum)
 
 
 @dataclass(frozen=True)
@@ -350,3 +393,31 @@ class BaffleGeometry:
         return transform_direction(
             self.world_from_baffle,
             self._driver(driver_id).acoustic_axis_baffle(self.target_surface))
+
+    def driver_datum_transform_baffle(self, driver_id: str) -> Matrix4:
+        """Return the explicit driver-local-to-baffle transform."""
+        return self._driver(driver_id).datum_transform_baffle(self.target_surface)
+
+    def driver_local_point_baffle(self, driver_id: str,
+                                  point: Vector3) -> Vector3:
+        return transform_point(self.driver_datum_transform_baffle(driver_id),
+                               point)
+
+    def driver_local_direction_baffle(self, driver_id: str,
+                                      direction: Vector3) -> Vector3:
+        return transform_direction(self.driver_datum_transform_baffle(driver_id),
+                                   direction)
+
+    def radiator_reference_point_baffle(self, driver_id: str) -> Vector3 | None:
+        radiator = self._driver(driver_id).radiating_surface
+        if radiator.reference_point_driver is None:
+            return None
+        return self.driver_local_point_baffle(
+            driver_id, radiator.reference_point_driver)
+
+    def radiator_reference_axis_baffle(self, driver_id: str) -> Vector3 | None:
+        radiator = self._driver(driver_id).radiating_surface
+        if radiator.reference_axis_driver is None:
+            return None
+        return self.driver_local_direction_baffle(
+            driver_id, radiator.reference_axis_driver)
