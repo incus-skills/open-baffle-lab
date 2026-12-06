@@ -15,7 +15,6 @@ from model import (
 )
 
 ComponentKind: TypeAlias = str
-Relationship: TypeAlias = "MountedOn | SharesTarget | SpatiallyRelated"
 
 
 def _non_empty(value: str, name: str) -> None:
@@ -78,6 +77,25 @@ class MountedOn:
 
 
 @dataclass(frozen=True)
+class RealisesTarget:
+    """One physical realisation explicitly corresponds to one target surface."""
+
+    relationship_id: str
+    realisation_id: str
+    target_id: str
+
+    def __post_init__(self) -> None:
+        for value, name in (
+            (self.relationship_id, "relationship_id"),
+            (self.realisation_id, "realisation_id"),
+            (self.target_id, "target_id"),
+        ):
+            _non_empty(value, name)
+        if self.realisation_id == self.target_id:
+            raise ValueError("a realisation and its target must be distinct components")
+
+
+@dataclass(frozen=True)
 class SharesTarget:
     """Two physical realisations/components refer to one declared target."""
 
@@ -123,6 +141,9 @@ class SpatiallyRelated:
             raise ValueError("unsupported spatial relationship status")
 
 
+Relationship: TypeAlias = MountedOn | RealisesTarget | SharesTarget | SpatiallyRelated
+
+
 @dataclass(frozen=True)
 class Configuration:
     """Flat component and relationship collections for one candidate projection."""
@@ -149,6 +170,7 @@ class Configuration:
 
         by_id = {component.component_id: component for component in self.components}
         mounted_drivers: set[str] = set()
+        realised_targets: dict[str, str] = {}
         for relation in self.relationships:
             if isinstance(relation, MountedOn):
                 driver = by_id.get(relation.driver_id)
@@ -172,6 +194,18 @@ class Configuration:
                 if any(abs(a-b) > 1e-9 for a, b in
                        zip(mount.mounting_axis_surface, relation.axis)):
                     raise ValueError("mounted_on axis conflicts with DriverMount mounting axis")
+            elif isinstance(relation, RealisesTarget):
+                realisation = by_id.get(relation.realisation_id)
+                target = by_id.get(relation.target_id)
+                if realisation is None or target is None:
+                    raise ValueError("realises_target references an unknown component")
+                if realisation.kind != "physical_realisation":
+                    raise ValueError("realises_target requires a physical_realisation")
+                if target.kind != "target_surface" or not isinstance(target.geometry, TargetSurface):
+                    raise ValueError("realises_target target must be a target_surface")
+                if relation.realisation_id in realised_targets:
+                    raise ValueError("a physical realisation may refer to only one target")
+                realised_targets[relation.realisation_id] = relation.target_id
             elif isinstance(relation, SharesTarget):
                 a = by_id.get(relation.component_a_id)
                 b = by_id.get(relation.component_b_id)
@@ -182,6 +216,9 @@ class Configuration:
                     raise ValueError("shares_target requires two physical_realisation components")
                 if target.kind != "target_surface" or not isinstance(target.geometry, TargetSurface):
                     raise ValueError("shares_target target must be a target_surface")
+                if (realised_targets.get(relation.component_a_id) != relation.target_id
+                        or realised_targets.get(relation.component_b_id) != relation.target_id):
+                    raise ValueError("shares_target requires both components to realise the declared target")
             elif isinstance(relation, SpatiallyRelated):
                 if relation.component_a_id not in by_id or relation.component_b_id not in by_id:
                     raise ValueError("spatially_related references an unknown component")
@@ -198,6 +235,11 @@ class Configuration:
 def mounted_on(driver_id: str, surface_id: str, *, at: SurfaceLocation,
                axis: Vector3, relationship_id: str) -> MountedOn:
     return MountedOn(relationship_id, driver_id, surface_id, at, axis)
+
+
+def realises_target(realisation_id: str, target_id: str, *,
+                    relationship_id: str) -> RealisesTarget:
+    return RealisesTarget(relationship_id, realisation_id, target_id)
 
 
 def shares_target(component_a_id: str, component_b_id: str, *, target_id: str,
