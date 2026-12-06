@@ -110,7 +110,8 @@ class ConfigurationCompositionTests(unittest.TestCase):
         surface_b = component("surface-b", "surface", TargetSurface.flat(),
                               "frame:surface-b")
         driver_a = component("driver-a", "driver", driver("driver-a", 0.2, 0.3))
-        driver_b = component("driver-b", "driver", DriverMount(\n            "driver-b", 0.7, 0.6, mounting_axis_surface=(0, 1, 0)))
+        driver_b = component("driver-b", "driver", DriverMount(
+            "driver-b", 0.7, 0.6, mounting_axis_surface=(0, 1, 0)))
         config = Configuration(
             "drivers-on-independent-surfaces",
             (surface_a, surface_b, driver_a, driver_b),
