@@ -204,6 +204,74 @@ class SourceReference:
 
 
 @dataclass(frozen=True)
+class GeometryEvidence:
+    """Provenance-bearing reference to geometry not necessarily modelled yet."""
+
+    reference: str | None = None
+    status: str = "unresolved"
+    note: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.status not in {"unresolved", "provisional", "measured", "validated"}:
+            raise ValueError("unsupported geometry evidence status")
+        if self.reference is not None and not self.reference.strip():
+            raise ValueError("geometry reference must be non-empty when supplied")
+
+
+@dataclass(frozen=True)
+class MountingInterface:
+    """Mechanical interface between a driver and the baffle.
+
+    These references distinguish the seating datum, baffle cut-out, fastener
+    pattern, and sealing boundary. They are not assumed to be coincident, and
+    unresolved references do not imply nominal dimensions or geometry.
+    """
+
+    interface_type: str = "unresolved"
+    seating_surface: GeometryEvidence = field(default_factory=GeometryEvidence)
+    baffle_cutout: GeometryEvidence = field(default_factory=GeometryEvidence)
+    fastener_pattern: GeometryEvidence = field(default_factory=GeometryEvidence)
+    sealing_boundary: GeometryEvidence = field(default_factory=GeometryEvidence)
+    clearance: GeometryEvidence = field(default_factory=GeometryEvidence)
+    status: str = "unresolved"
+
+    def __post_init__(self) -> None:
+        if not self.interface_type.strip():
+            raise ValueError("interface_type must be non-empty")
+        if self.status not in {"unresolved", "provisional", "measured", "validated"}:
+            raise ValueError("unsupported mounting-interface status")
+
+
+@dataclass(frozen=True)
+class RadiatingSurface:
+    """Acoustic radiator geometry/reference, distinct from mounting geometry.
+
+    The geometry reference may identify a measured or published surface model.
+    The reference point and axis are in the driver's own mechanical datum
+    frame, not implicitly the baffle surface frame. No cone/piston shape,
+    effective radiating area, or acoustic-centre location is inferred.
+    """
+
+    radiator_type: str = "unresolved"
+    geometry: GeometryEvidence = field(default_factory=GeometryEvidence)
+    reference_point_driver: Vector3 | None = None
+    reference_axis_driver: Vector3 | None = None
+    status: str = "unresolved"
+
+    def __post_init__(self) -> None:
+        if not self.radiator_type.strip():
+            raise ValueError("radiator_type must be non-empty")
+        if self.reference_point_driver is not None:
+            _finite(self.reference_point_driver, "radiator reference point")
+        if self.reference_axis_driver is not None:
+            object.__setattr__(self, "reference_axis_driver",
+                               _normalise(self.reference_axis_driver,
+                                          "radiator reference axis"))
+        if self.status not in {"unresolved", "provisional", "measured", "validated"}:
+            raise ValueError("unsupported radiating-surface status")
+
+
+@dataclass(frozen=True)
 class DriverMount:
     """Driver location and axes expressed relative to its local surface frame.
 
@@ -220,6 +288,8 @@ class DriverMount:
     mounting_axis_surface: Vector3 = (0.0, 0.0, 1.0)
     acoustic_axis_surface: Vector3 = (0.0, 0.0, 1.0)
     source: SourceReference = field(default_factory=SourceReference)
+    mounting_interface: MountingInterface = field(default_factory=MountingInterface)
+    radiating_surface: RadiatingSurface = field(default_factory=RadiatingSurface)
 
     def __post_init__(self) -> None:
         if not self.driver_id.strip():
