@@ -166,10 +166,6 @@ class TargetSurface:
     def coordinate_frame(self) -> str | None:
         return "baffle_local"
 
-    @property
-    def geometry_id(self) -> str:
-        return self.description
-
     def point_and_normal(self, u: float, v: float) -> tuple[Vector3, Vector3]:
         """Return the surface point and its oriented unit normal."""
         frame = self.frame_at(u, v)
@@ -275,10 +271,6 @@ class ParametricCurve3D:
     def coordinate_frame(self) -> str | None:
         return "driver_local"
 
-    @property
-    def geometry_id(self) -> str:
-        return self.description
-
     def evaluate(self, parameter: float) -> tuple[Vector3, Vector3]:
         _finite((parameter,), "curve parameter")
         if not self.domain[0] <= parameter <= self.domain[1]:
@@ -313,10 +305,6 @@ class ParametricSurface3D:
     def coordinate_frame(self) -> str | None:
         return "driver_local"
 
-    @property
-    def geometry_id(self) -> str:
-        return self.description
-
     def evaluate(self, u: float, v: float) -> SurfaceEvaluation:
         _finite((u, v), "surface parameters")
         if not (self.u_domain[0] <= u <= self.u_domain[1]
@@ -340,10 +328,6 @@ class PointPattern3D:
     @property
     def coordinate_frame(self) -> str | None:
         return "driver_local"
-
-    @property
-    def geometry_id(self) -> str:
-        return self.description
 
     def __post_init__(self) -> None:
         if not self.description.strip():
@@ -648,7 +632,7 @@ class CoordinateFramed(Protocol):
     """Geometry whose coordinates are explicitly associated with a frame."""
 
     @property
-    def coordinate_frame(self) -> str | None: ...
+    def coordinate_frame(self) -> str: ...
 
 
 @runtime_checkable
