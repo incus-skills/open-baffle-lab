@@ -281,9 +281,12 @@ protocols define the minimum type-level interfaces:
 The evaluator-based `ParametricCurve3D` exposes the same
 `parameter_domain` interface as `LineSegment` and `CircularArc`, while
 retaining its existing `domain` constructor field for compatibility.
-Currently known driver-local and baffle-local parametric surfaces and point
-patterns expose their declared frame identities. The model does not infer a
-frame for topology objects whose frame has not been declared.
+Currently known driver-local and baffle-local parametric surfaces, curves and
+point patterns expose their declared frame identities. The model does not infer
+a frame for topology objects whose frame has not been declared. Descriptive
+labels are not treated as stable identifiers: no existing geometry object is
+silently promoted to the full `ComposableGeometry` contract until it carries
+an explicit stable identifier.
 
 `composability_gaps(geometry)` reports missing requirements without
 normalising, transforming, or repairing the object. This is a readiness
