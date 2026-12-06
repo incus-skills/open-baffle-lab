@@ -64,6 +64,41 @@ The distinction between mounting-interface orientation, driver mechanical
 axis, and acoustic reference axis may be refined as physical driver/interface
 geometry is introduced.
 
+## Driver mounting interface versus radiating surface
+
+The driver record keeps the mechanical mounting interface separate from the
+acoustic radiator. They are related through the driver's own mechanical datum,
+but they are not treated as the same geometry.
+
+The mounting interface has separate provenance/status references for:
+- the seating surface or datum;
+- the baffle cut-out;
+- the fastener pattern;
+- the sealing boundary; and
+- installation clearance.
+
+These may be coincident or related in a particular driver, but the model does
+not assume that they are. For example, a frame flange, gasket, rebate and
+baffle aperture describe different physical boundaries.
+
+The radiating-surface record separately identifies the radiator type and
+geometry source. Its optional reference point and axis are expressed in a
+driver-local mechanical datum frame. They are not inferred from the baffle
+mounting location, flange centre, mounting axis, or acoustic axis. In
+particular, no piston diameter, cone profile, effective radiating area or
+acoustic-centre position is inferred from a driver name.
+
+At this stage these are provenance-bearing geometry records, not complete
+shape definitions. The next refinement can add actual parametric boundaries
+and surfaces once source drawings or measurements support them. The records
+allow partial knowledge: a measured bolt pattern can coexist with an
+unresolved cut-out or radiating profile without forcing the entire driver
+geometry to one confidence state.
+
+No driver-specific dimensions are assigned by the example. Alpha-15A,
+Beta-12LTA and FT17H mounting and radiating geometry remain unresolved unless
+a source is explicitly attached.
+
 ## Physical realisation
 
 A continuous realisation is represented without panel decomposition. A
