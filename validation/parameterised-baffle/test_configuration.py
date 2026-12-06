@@ -92,6 +92,31 @@ class ConfigurationCompositionTests(unittest.TestCase):
         self.assertTrue(any(isinstance(r, SharesTarget) for r in config.relationships))
 
 
+    def test_drivers_can_mount_on_distinct_surface_components(self):
+        surface_a = component("surface-a", "surface", TargetSurface.flat(),
+                              "frame:surface-a")
+        surface_b = component("surface-b", "surface", TargetSurface.flat(),
+                              "frame:surface-b")
+        driver_a = component("driver-a", "driver", driver("driver-a", 0.2, 0.3))
+        driver_b = component("driver-b", "driver", driver("driver-b", 0.7, 0.6))
+        config = Configuration(
+            "drivers-on-independent-surfaces",
+            (surface_a, surface_b, driver_a, driver_b),
+            (
+                mounted_on("driver-a", "surface-a",
+                           at=SurfaceLocation(0.2, 0.3), axis=(0, 0, 1),
+                           relationship_id="mount-a"),
+                mounted_on("driver-b", "surface-b",
+                           at=SurfaceLocation(0.7, 0.6), axis=(0, 1, 0),
+                           relationship_id="mount-b"),
+            ),
+        )
+        self.assertEqual(config.component("surface-a").coordinate_frame,
+                         "frame:surface-a")
+        self.assertEqual(config.component("surface-b").coordinate_frame,
+                         "frame:surface-b")
+        self.assertEqual(len(config.relationships), 2)
+
     def test_faceted_realisation_references_same_target_without_parent_tree(self):
         target = component("target", "target_surface", TargetSurface.flat(),
                            "frame:target")
