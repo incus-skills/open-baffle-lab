@@ -114,6 +114,70 @@ class DriverGeometrySeparationTests(unittest.TestCase):
             RadiatingSurface(reference_axis_driver=(0.0, 0.0, 0.0))
 
 
+class DriverDatumTransformTests(unittest.TestCase):
+    def test_driver_local_roll_is_explicit_and_maps_local_geometry(self):
+        # A quarter-turn about the driver datum's normal is not recoverable
+        # from a mounting axis alone; the full datum transform records it.
+        rolled = (
+            (0.0, -1.0, 0.0, 0.01),
+            (1.0,  0.0, 0.0, 0.02),
+            (0.0,  0.0, 1.0, 0.03),
+            (0.0,  0.0, 0.0, 1.0),
+        )
+        radiator = RadiatingSurface(
+            reference_point_driver=(1.0, 0.0, 0.0),
+            reference_axis_driver=(0.0, 0.0, 1.0),
+        )
+        mount = DriverMount(
+            "driver", 0.2, 0.3, surface_offset_m=0.005,
+            radiating_surface=radiator,
+            driver_datum_to_surface=rolled,
+        )
+        geometry = BaffleGeometry(
+            target_surface=TargetSurface.flat(), drivers=(mount,))
+        self.assertEqual(
+            geometry.radiator_reference_point_baffle("driver"),
+            (0.01, 1.02, 0.035))
+        self.assertEqual(
+            geometry.radiator_reference_axis_baffle("driver"),
+            (0.0, 0.0, 1.0))
+
+    def test_driver_datum_transform_follows_curved_surface_frame(self):
+        radius = 0.5
+
+        def cylinder(u, v):
+            return ((radius*math.cos(u), radius*math.sin(u), v),
+                    (-radius*math.sin(u), radius*math.cos(u), 0.0),
+                    (0.0, 0.0, 1.0))
+
+        mount = DriverMount(
+            "driver", 0.0, 0.2,
+            driver_datum_to_surface=(
+                (1, 0, 0, 0), (0, 1, 0, 0),
+                (0, 0, 1, 0), (0, 0, 0, 1)),
+        )
+        geometry = BaffleGeometry(
+            target_surface=TargetSurface(cylinder), drivers=(mount,))
+        self.assertAlmostEqual(
+            geometry.driver_local_point_baffle("driver", (0, 0, 0))[0],
+            radius)
+        self.assertAlmostEqual(
+            geometry.driver_local_direction_baffle("driver", (0, 0, 1))[0],
+            1.0)
+
+    def test_driver_local_geometry_not_transformed_without_explicit_datum(self):
+        geometry = BaffleGeometry(
+            drivers=(DriverMount("unresolved", 0.0, 0.0),))
+        with self.assertRaisesRegex(ValueError, "datum transform is unresolved"):
+            geometry.driver_local_point_baffle("unresolved", (0, 0, 0))
+
+    def test_invalid_driver_datum_transform_rejected(self):
+        with self.assertRaises(ValueError):
+            DriverMount(
+                "bad", 0.0, 0.0,
+                driver_datum_to_surface=((1, 0, 0, 0),) * 4)
+
+
 class RealisationAndFrameTests(unittest.TestCase):
     def test_faceted_realisation_keeps_target_independent(self):
         target = TargetSurface(
