@@ -5,6 +5,12 @@ on:
     paths:
       - "validation/parameterised-baffle/**"
       - ".github/workflows/parameterised-baffle-model.yml"
+  push:
+    branches:
+      - "**"
+    paths:
+      - "validation/parameterised-baffle/**"
+      - ".github/workflows/parameterised-baffle-model.yml"
   workflow_dispatch:
 
 permissions:
