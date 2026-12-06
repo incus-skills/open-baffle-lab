@@ -3,6 +3,8 @@ import unittest
 
 from model import (
     BaffleGeometry, BaffleRealisation, DriverMount, GeometryEvidence,
+    SharedPoint, LineSegment, ClosedLoop, Winding, ReferencePlane,
+    point_in_loop, loop_contains_loop, line_line_min_distance, loop_min_distance,
     MountingInterface, Panel, RadiatingSurface, SourceReference,
     TargetSurface, transform_direction, transform_point,
 )
@@ -325,6 +327,69 @@ class RealisationAndFrameTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             BaffleGeometry(drivers=(DriverMount("same", 0, 0),
                                     DriverMount("same", 1, 0)))
+
+
+class ClosedLoopTopologyTests(unittest.TestCase):
+    @staticmethod
+    def square(x=0.0,y=0.0,size=1.0,reverse=False,plane=None):
+        pts=[SharedPoint((x,y,0)),SharedPoint((x+size,y,0)),
+             SharedPoint((x+size,y+size,0)),SharedPoint((x,y+size,0))]
+        if reverse: pts.reverse()
+        segs=tuple(LineSegment(pts[i],pts[(i+1)%4]) for i in range(4))
+        return ClosedLoop(segs,Winding.CW if reverse else Winding.CCW,(0,0,1),
+                          plane or ReferencePlane((0,0,0),(0,0,1),(1,0,0)))
+
+    def test_structural_and_assessed_closure_are_distinct(self):
+        loop=self.square()
+        self.assertEqual(loop.closure,"connected")
+        self.assertEqual(loop.assess_closure(0).assessed_closure,"coincident_within_tolerance")
+        p=[SharedPoint((0,0,0)),SharedPoint((1,0,0)),SharedPoint((1,1,0)),SharedPoint((0,1,0))]
+        detached=SharedPoint((1,0,0))
+        broken=ClosedLoop((LineSegment(p[0],p[1]),LineSegment(detached,p[2]),
+                           LineSegment(p[2],p[3]),LineSegment(p[3],p[0])),
+                          Winding.CCW,(0,0,1),ReferencePlane((0,0,0),(0,0,1),(1,0,0)))
+        self.assertEqual(broken.closure,"not_connected")
+        self.assertEqual(broken.assess_closure(0).assessed_closure,"coincident_within_tolerance")
+
+    def test_gap_assessment_and_reverse_winding(self):
+        p=[SharedPoint((0,0,0)),SharedPoint((1,0,0)),SharedPoint((1,1,0)),SharedPoint((0,1,0))]
+        gap=SharedPoint((1.01,0,0))
+        loop=ClosedLoop((LineSegment(p[0],p[1]),LineSegment(gap,p[2]),
+                         LineSegment(p[2],p[3]),LineSegment(p[3],p[0])),
+                        Winding.CCW,(0,0,1))
+        self.assertEqual(loop.assess_closure(.001).assessed_closure,"not_coincident_within_tolerance")
+        rev=self.square(reverse=True)
+        self.assertEqual(point_in_loop(rev,(.5,.5,0)).relation,"inside")
+
+    def test_point_containment_inside_outside_and_boundary(self):
+        loop=self.square()
+        self.assertEqual(point_in_loop(loop,(.5,.5,0)).relation,"inside")
+        self.assertEqual(point_in_loop(loop,(1.5,.5,0)).relation,"outside")
+        self.assertEqual(point_in_loop(loop,(0,.5,0)).relation,"boundary")
+
+    def test_loop_containment_requires_same_plane(self):
+        outer=self.square()
+        plane=ReferencePlane((0,0,.01),(0,0,1),(1,0,0))
+        inner=self.square(.2,.2,.2,plane=plane)
+        result=loop_contains_loop(outer,inner,1e-5)
+        self.assertEqual(result.relation,"unresolved")
+        self.assertIn("same reference plane",result.reason)
+
+    def test_inner_loop_containment(self):
+        self.assertEqual(loop_contains_loop(self.square(),self.square(.2,.2,.2)).relation,"inside")
+        self.assertEqual(loop_contains_loop(self.square(),self.square(2,2,.2)).relation,"outside")
+
+    def test_exact_line_and_loop_distance(self):
+        a=LineSegment(SharedPoint((0,0,0)),SharedPoint((1,0,0)))
+        b=LineSegment(SharedPoint((0,0,.25)),SharedPoint((1,0,.25)))
+        self.assertAlmostEqual(line_line_min_distance(a,b).minimum_distance_m,.25)
+        self.assertEqual(loop_min_distance(self.square(),self.square(2,0)).status,"exact")
+
+    def test_spatial_loop_does_not_require_reference_plane(self):
+        planar=self.square()
+        spatial=ClosedLoop(planar.segments,Winding.CCW,(0,0,1),None)
+        self.assertIsNone(spatial.reference_plane)
+        self.assertEqual(point_in_loop(spatial,(.5,.5,0)).relation,"unresolved")
 
 
 if __name__ == "__main__":
