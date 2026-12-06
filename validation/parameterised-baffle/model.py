@@ -616,18 +616,72 @@ class SharedPoint:
             raise ValueError("shared-point name must be non-empty")
 
 
+@dataclass(frozen=True, order=True)
+class Interval:
+    """Intrinsic closed parameter domain of a geometric segment."""
+    start: float
+    end: float
+    def __post_init__(self):
+        _finite((self.start,self.end),"parameter interval")
+        if self.end <= self.start: raise ValueError("parameter interval must increase")
+
+
+class Segment:
+    parameter_domain: Interval
+    reversed: bool
+
+
 @dataclass(frozen=True)
-class LineSegment:
-    """Oriented finite 3D line segment with shared endpoint references."""
+class LineSegment(Segment):
+    """Finite line edge with identity-bearing endpoint vertices."""
     start: SharedPoint
     end: SharedPoint
-
+    parameter_domain: Interval = field(default_factory=lambda: Interval(0.0,1.0))
+    reversed: bool = False
     def __post_init__(self):
-        if self.start is self.end or _distance(self.start.point, self.end.point) <= 1e-12:
+        if self.start is self.end or _distance(self.start.point,self.end.point)<=1e-12:
             raise ValueError("line segment endpoints must be distinct and non-coincident")
+    def endpoints(self): return self.start.point,self.end.point
+    def evaluate(self,t):
+        if not self.parameter_domain.start<=t<=self.parameter_domain.end:
+            raise ValueError("line parameter outside domain")
+        f=(t-self.parameter_domain.start)/(self.parameter_domain.end-self.parameter_domain.start)
+        a,b=self.endpoints()
+        return tuple(a[i]+f*(b[i]-a[i]) for i in range(3))
 
-    def endpoints(self):
-        return self.start.point, self.end.point
+
+@dataclass(frozen=True)
+class CircularArc(Segment):
+    """Circular edge; parameter domain is an unwrapped angular interval (radians)."""
+    centre: Vector3
+    radius_m: float
+    plane: ReferencePlane
+    start: SharedPoint
+    end: SharedPoint
+    parameter_domain: Interval
+    reversed: bool = False
+    endpoint_tolerance_m: float = 1e-9
+    def __post_init__(self):
+        _finite(self.centre,"arc centre")
+        _finite((self.radius_m,self.endpoint_tolerance_m),"arc dimensions")
+        if self.radius_m<=0 or self.endpoint_tolerance_m<0:
+            raise ValueError("arc radius must be positive and tolerance non-negative")
+        tau=2*3.141592653589793
+        sweep=self.parameter_domain.end-self.parameter_domain.start
+        if sweep>tau+1e-10: raise ValueError("arc sweep exceeds one revolution")
+        if self.start is self.end and abs(sweep-tau)>1e-10:
+            raise ValueError("shared identical endpoints require a full circle")
+        if _distance(self.start.point,self.point_at(self.parameter_domain.start))>self.endpoint_tolerance_m:
+            raise ValueError("arc start endpoint disagrees with analytic geometry")
+        if _distance(self.end.point,self.point_at(self.parameter_domain.end))>self.endpoint_tolerance_m:
+            raise ValueError("arc end endpoint disagrees with analytic geometry")
+    def point_at(self,t):
+        if not self.parameter_domain.start-1e-12<=t<=self.parameter_domain.end+1e-12:
+            raise ValueError("arc parameter outside domain")
+        from math import cos,sin
+        return tuple(self.centre[i]+self.radius_m*(self.plane.u_axis[i]*cos(t)+
+            self.plane.v_axis[i]*sin(t)) for i in range(3))
+    def endpoints(self): return self.start.point,self.end.point
 
 
 class Winding(str, Enum):
@@ -662,7 +716,7 @@ class ReferencePlane:
 @dataclass(frozen=True)
 class ClosedLoop:
     """Ordered oriented segments; optional plane is instance metadata, not a type constraint."""
-    segments: tuple[LineSegment, ...]
+    segments: tuple[Segment, ...]
     winding: Winding
     reference_normal: Vector3
     reference_plane: ReferencePlane | None = None
@@ -678,19 +732,27 @@ class ClosedLoop:
                 _dot(self.reference_normal, self.reference_plane.normal)) < 1.0 - 1e-7:
             raise ValueError("loop reference normal must align with reference-plane normal")
 
+    def _effective_reversed(self, segment):
+        return bool(segment.reversed) ^ (self.winding == Winding.CW)
+
+    def traversal_endpoints(self, segment):
+        a,b=segment.start,segment.end
+        return (b,a) if self._effective_reversed(segment) else (a,b)
+
     @property
     def closure(self):
         return ("connected" if all(
-            a.end is b.start for a, b in
-            zip(self.segments, self.segments[1:] + self.segments[:1]))
+            self.traversal_endpoints(a)[1] is self.traversal_endpoints(b)[0]
+            for a,b in zip(self.segments,self.segments[1:]+self.segments[:1]))
             else "not_connected")
 
     def assess_closure(self, tolerance_m):
         _finite((tolerance_m,), "closure tolerance")
         if tolerance_m < 0:
             raise ValueError("closure tolerance must be non-negative")
-        gaps = tuple(_distance(a.end.point, b.start.point) for a, b in
-                     zip(self.segments, self.segments[1:] + self.segments[:1]))
+        gaps = tuple(_distance(self.traversal_endpoints(a)[1].point,
+                               self.traversal_endpoints(b)[0].point) for a,b in
+                     zip(self.segments,self.segments[1:]+self.segments[:1]))
         maximum = max(gaps)
         return ClosureAssessment(
             "coincident_within_tolerance" if maximum <= tolerance_m
@@ -758,11 +820,82 @@ def line_line_min_distance(a, b):
     return DistanceAssessment(distance, "exact", "finite_line_segment_pair")
 
 
-def loop_min_distance(a, b):
-    """Composite line-loop distance; all segment pairs are evaluated exactly."""
-    results = [line_line_min_distance(sa,sb) for sa in a.segments for sb in b.segments]
-    return DistanceAssessment(min(x.minimum_distance_m for x in results),
-                              "exact", "all_line_segment_pairs", len(results))
+def _angle_in_arc(angle, arc):
+    from math import pi
+    while angle < arc.parameter_domain.start-1e-10: angle += 2*pi
+    return angle <= arc.parameter_domain.end+1e-10
+
+
+def _arc_angle(point, arc):
+    from math import atan2
+    v=tuple(point[i]-arc.centre[i] for i in range(3))
+    return atan2(_dot(v,arc.plane.v_axis),_dot(v,arc.plane.u_axis))
+
+
+def _point_arc_distance(point, arc):
+    candidates=[arc.start.point,arc.end.point]
+    v=tuple(point[i]-arc.centre[i] for i in range(3))
+    if _dot(v,arc.plane.u_axis)**2+_dot(v,arc.plane.v_axis)**2>1e-28:
+        angle=_arc_angle(point,arc)
+        if _angle_in_arc(angle,arc): candidates.append(arc.point_at(angle))
+    return min(_distance(point,p) for p in candidates)
+
+
+def point_arc_min_distance(point,arc):
+    _finite(point,"point")
+    return DistanceAssessment(_point_arc_distance(point,arc),"exact","point_to_arc")
+
+
+def circular_arc_min_distance(a,b):
+    """Exact coplanar circular-arc distance; non-coplanar case unresolved."""
+    if (abs(_dot(a.plane.normal,b.plane.normal))<1-1e-8 or
+        abs(_dot(tuple(b.centre[i]-a.plane.origin[i] for i in range(3)),a.plane.normal))>1e-8):
+        return DistanceAssessment(0.0,"unresolved","non_coplanar_arcs")
+    from math import sqrt
+    c=[]
+    for p in (a.start.point,a.end.point):
+        c.extend((_distance(p,b.start.point),_distance(p,b.end.point),_point_arc_distance(p,b)))
+    for p in (b.start.point,b.end.point): c.append(_point_arc_distance(p,a))
+    delta=tuple(b.centre[i]-a.centre[i] for i in range(3)); dist=sqrt(_dot(delta,delta))
+    if dist>1e-14:
+        e=tuple(x/dist for x in delta)
+        # Interior stationary points on the line of centres, all sign combinations.
+        for sa in (-1,1):
+            pa=tuple(a.centre[i]+sa*a.radius_m*e[i] for i in range(3))
+            if not _angle_in_arc(_arc_angle(pa,a),a): continue
+            for sb in (-1,1):
+                pb=tuple(b.centre[i]+sb*b.radius_m*e[i] for i in range(3))
+                if _angle_in_arc(_arc_angle(pb,b),b): c.append(_distance(pa,pb))
+        # Circle-circle intersections are interior candidates at zero distance.
+        if abs(a.radius_m-b.radius_m)<=dist<=a.radius_m+b.radius_m:
+            x=(a.radius_m*a.radius_m-b.radius_m*b.radius_m+dist*dist)/(2*dist)
+            h=sqrt(max(0,a.radius_m*a.radius_m-x*x))
+            base=tuple(a.centre[i]+x*e[i] for i in range(3))
+            perp=(-e[1],e[0],0.0)
+            for sign in (-1,1):
+                p=tuple(base[i]+sign*h*perp[i] for i in range(3))
+                if _angle_in_arc(_arc_angle(p,a),a) and _angle_in_arc(_arc_angle(p,b),b): c.append(0.0)
+    elif any(_angle_in_arc(t,a) and _angle_in_arc(t,b) for t in
+             (a.parameter_domain.start,b.parameter_domain.start,
+              a.parameter_domain.end,b.parameter_domain.end)):
+        c.append(abs(a.radius_m-b.radius_m))
+    return DistanceAssessment(min(c),"exact","coplanar_arc_pair")
+
+
+def segment_min_distance(a,b):
+    if isinstance(a,LineSegment) and isinstance(b,LineSegment): return line_line_min_distance(a,b)
+    if isinstance(a,CircularArc) and isinstance(b,CircularArc): return circular_arc_min_distance(a,b)
+    return DistanceAssessment(0.0,"unresolved","mixed_line_arc_unsupported")
+
+
+def loop_min_distance(a,b):
+    """All pairs are assessed; one unresolved pair prevents an exact global claim."""
+    results=[segment_min_distance(x,y) for x in a.segments for y in b.segments]
+    known=[x.minimum_distance_m for x in results if x.status=="exact"]
+    exact=all(x.status=="exact" for x in results)
+    return DistanceAssessment(min(known) if known else 0.0,
+        "exact" if exact else "unresolved",
+        "all_segment_pairs" if exact else "partial_candidate_upper_bound",len(results))
 
 
 def _require_planar_loop(loop):
@@ -783,7 +916,11 @@ def point_in_loop(loop, point, plane_tolerance_m=1e-8, boundary_tolerance_m=1e-9
         plane = _require_planar_loop(loop)
     except ValueError as exc:
         return ContainmentAssessment("unresolved", "winding_number", str(exc))
-    coords = [plane.coordinates(s.start.point) for s in loop.segments]
+    if any(not isinstance(s,LineSegment) for s in loop.segments):
+        return ContainmentAssessment("unresolved","winding_number",
+                                     "arc-aware containment is not implemented")
+    coords = [plane.coordinates(loop.traversal_endpoints(s)[0].point)
+              for s in loop.segments]
     px, py, pz = plane.coordinates(point)
     if abs(pz) > plane_tolerance_m or any(abs(z) > plane_tolerance_m for _,_,z in coords):
         return ContainmentAssessment("unresolved", "winding_number",
