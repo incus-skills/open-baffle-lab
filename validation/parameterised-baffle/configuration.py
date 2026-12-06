@@ -177,8 +177,8 @@ class Configuration:
                 surface = by_id.get(relation.surface_id)
                 if driver is None or surface is None:
                     raise ValueError("mounted_on references an unknown component")
-                if driver.kind != "driver" or surface.kind != "target_surface":
-                    raise ValueError("mounted_on requires a driver and a target_surface")
+                if driver.kind != "driver" or surface.kind not in {"target_surface", "surface"}:
+                    raise ValueError("mounted_on requires a driver and a surface component")
                 if not isinstance(driver.geometry, DriverMount):
                     raise ValueError("driver component must reference a DriverMount")
                 if not isinstance(surface.geometry, TargetSurface):
