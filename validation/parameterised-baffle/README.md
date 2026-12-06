@@ -14,7 +14,9 @@ The model keeps five concerns distinct:
 3. **Driver mounting** — location and mounting orientation on the target.
 4. **Source reference** — separate provenance-bearing pointer to an acoustic
    source representation.
-5. **World placement** — rigid transform from baffle-local to world space.
+5. **Driver mechanical datum** — explicit rigid transform from driver-local
+   coordinates into the local surface frame, when known.
+6. **World placement** — rigid transform from baffle-local to world space.
 
 ## General target-surface parameterisation
 
@@ -60,9 +62,26 @@ the baffle-to-world transform.
 
 This makes driver orientation follow the changing local frame only as a
 reference convention; it does not force a driver to be normal to the surface.
-The distinction between mounting-interface orientation, driver mechanical
-axis, and acoustic reference axis may be refined as physical driver/interface
-geometry is introduced.
+The mounting axis and acoustic axis remain independently specified direction
+vectors. Neither one determines rotation about itself, so they do not define
+a complete driver coordinate frame.
+
+A separate optional rigid transform, `driver_datum_to_surface`, maps the
+driver's mechanical datum coordinates into the local surface frame. Its
+rotation carries the otherwise missing roll/orientation information; its
+translation is relative to the mount anchor, before the target-surface point
+and normal offset are applied. The model composes this with the evaluated
+surface frame to obtain a driver-local-to-baffle-local transform. Driver-local
+points and directions, including the radiating-surface reference point and
+axis, can then be transformed into baffle coordinates. Directions are rotated
+without translation.
+
+This transform is deliberately unresolved by default. The model does not
+construct it from the mounting axis, acoustic axis, flange centre, or driver
+name. Consequently, a driver-local geometry reference cannot be placed in
+baffle coordinates until its mechanical datum transform is supplied. This
+keeps partial driver knowledge usable without manufacturing a complete
+orientation from insufficient information.
 
 ## Driver mounting interface versus radiating surface
 
