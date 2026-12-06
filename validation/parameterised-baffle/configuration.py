@@ -10,7 +10,7 @@ from math import isfinite
 from typing import TypeAlias
 
 from model import (
-    BaffleRealisation, DriverMount, GeometryEvidence, Matrix4, ParametricCurve3D,
+    DriverMount, GeometryEvidence, Matrix4, ParametricCurve3D,
     ParameterisedGeometry, Segment, TargetSurface, Vector3, _normalise,
     validate_rigid_transform,
 )
@@ -83,6 +83,10 @@ class MountedOn:
         _non_empty(self.surface_id, "surface_id")
         if self.driver_id == self.surface_id:
             raise ValueError("a driver cannot be mounted on itself")
+        if not isinstance(self.at, SurfaceLocation):
+            raise ValueError("mounted_on requires an explicit SurfaceLocation")
+        if len(self.axis) != 3:
+            raise ValueError("mounting axis must have three components")
         object.__setattr__(self, "axis", _normalise(self.axis, "mounting axis"))
 
 
