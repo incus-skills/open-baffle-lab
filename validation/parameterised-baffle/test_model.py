@@ -178,6 +178,64 @@ class DriverDatumTransformTests(unittest.TestCase):
                 driver_datum_to_surface=((1, 0, 0, 0),) * 4)
 
 
+class MountingInterfaceGeometryTests(unittest.TestCase):
+    def test_parametric_seating_surface_and_cutout_boundary(self):
+        from model import ParametricCurve3D, ParametricSurface3D, PointPattern3D
+        surface = ParametricSurface3D(
+            lambda u, v: ((u, v, 0.0), (1, 0, 0), (0, 1, 0)),
+            (0, 1), (0, 1), "datum_seating_plane")
+        boundary = ParametricCurve3D(
+            lambda t: ((math.cos(2*math.pi*t), math.sin(2*math.pi*t), 0),
+                       (-2*math.pi*math.sin(2*math.pi*t),
+                        2*math.pi*math.cos(2*math.pi*t), 0)),
+            (0, 1), "circular_cutout_boundary")
+        pattern = PointPattern3D(((0.1, 0.0, 0.0), (-0.1, 0.0, 0.0)))
+        interface = MountingInterface(
+            seating_surface_geometry=surface,
+            baffle_cutout_boundaries=(boundary,),
+            fastener_pattern_geometry=pattern)
+        self.assertEqual(interface.seating_surface_geometry.evaluate(0.2, 0.3)[0],
+                         (0.2, 0.3, 0.0))
+        self.assertAlmostEqual(interface.baffle_cutout_boundaries[0].evaluate(0.0)[0][0], 1.0)
+        self.assertEqual(len(interface.fastener_pattern_geometry.points), 2)
+
+    def test_sealing_boundary_and_clearance_surface_are_independent(self):
+        from model import ParametricCurve3D, ParametricSurface3D
+        interface = MountingInterface(
+            sealing_boundaries=(ParametricCurve3D(
+                lambda t: ((t, 0.0, 0.01), (1.0, 0.0, 0.0))),),
+            clearance_envelope=ParametricSurface3D(
+                lambda u, v: ((u, v, 0.02), (1, 0, 0), (0, 1, 0))))
+        self.assertEqual(interface.seating_surface.status, "unresolved")
+        self.assertEqual(interface.sealing_boundaries[0].evaluate(0.5)[0],
+                         (0.5, 0.0, 0.01))
+        self.assertEqual(interface.clearance_envelope.evaluate(0.2, 0.4)[0],
+                         (0.2, 0.4, 0.02))
+
+    def test_parametric_geometry_rejects_out_of_domain_and_singular_surface(self):
+        from model import ParametricCurve3D, ParametricSurface3D
+        curve = ParametricCurve3D(lambda t: ((t, 0, 0), (1, 0, 0)))
+        with self.assertRaises(ValueError):
+            curve.evaluate(1.1)
+        surface = ParametricSurface3D(
+            lambda u, v: ((u, v, 0), (1, 0, 0), (2, 0, 0)))
+        with self.assertRaises(ValueError):
+            surface.evaluate(0.2, 0.3)
+
+    def test_geometry_shape_and_evidence_status_remain_independent(self):
+        from model import ParametricSurface3D
+        surface = ParametricSurface3D(
+            lambda u, v: ((u, v, 0), (1, 0, 0), (0, 1, 0)))
+        interface = MountingInterface(
+            seating_surface=GeometryEvidence("drawing:seat", "provisional"),
+            seating_surface_geometry=surface,
+            baffle_cutout=GeometryEvidence(status="unresolved"))
+        self.assertEqual(interface.seating_surface.status, "provisional")
+        self.assertIsNotNone(interface.seating_surface_geometry)
+        self.assertEqual(interface.baffle_cutout.status, "unresolved")
+        self.assertEqual(interface.baffle_cutout_boundaries, ())
+
+
 class RealisationAndFrameTests(unittest.TestCase):
     def test_faceted_realisation_keeps_target_independent(self):
         target = TargetSurface(
