@@ -10,8 +10,9 @@ from math import isfinite
 from typing import TypeAlias
 
 from model import (
-    BaffleRealisation, DriverMount, GeometryEvidence, Matrix4, Panel,
-    TargetSurface, Vector3, _normalise, validate_rigid_transform,
+    BaffleRealisation, DriverMount, GeometryEvidence, Matrix4, ParametricCurve3D,
+    ParameterisedGeometry, Segment, TargetSurface, Vector3, _normalise,
+    validate_rigid_transform,
 )
 
 ComponentKind: TypeAlias = str
@@ -39,9 +40,18 @@ class ConfigurationComponent:
         _non_empty(self.coordinate_frame, "coordinate_frame")
         if self.geometry is None:
             raise ValueError("component geometry/reference must be explicit")
+        if isinstance(self.geometry, (ParametricCurve3D, Segment)) and not isinstance(
+            self.geometry, ParameterisedGeometry
+        ):
+            raise ValueError("curve components must expose an intrinsic parameter_domain")
         if self.world_from_component is not None:
             validate_rigid_transform(self.world_from_component,
                                      "world_from_component")
+
+    @property
+    def geometry_id(self) -> str:
+        """Stable identity of this configuration-level component."""
+        return self.component_id
 
 
 @dataclass(frozen=True)
