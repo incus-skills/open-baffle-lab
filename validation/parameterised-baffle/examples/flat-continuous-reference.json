@@ -1,0 +1,186 @@
+{
+  "status": "schema_example_not_a_selected_design",
+  "units": "SI",
+  "target_surface": {
+    "kind": "parametric_surface",
+    "definition": {
+      "kind": "plane",
+      "origin_m": [
+        0,
+        0,
+        0
+      ],
+      "u_direction": [
+        1,
+        0,
+        0
+      ],
+      "v_direction": [
+        0,
+        1,
+        0
+      ]
+    },
+    "note": "Flat plane is one parametric surface choice, not the model constraint."
+  },
+  "realisation": {
+    "kind": "continuous",
+    "thickness_m": null,
+    "joins_and_gaps_status": "unspecified"
+  },
+  "drivers": [
+    {
+      "driver_id": "Alpha-15A",
+      "surface_parameters_uv": null,
+      "source": {
+        "model": "unresolved",
+        "status": "unresolved"
+      },
+      "mounting_interface": {
+        "status": "unresolved",
+        "seating_surface": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "baffle_cutout": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "fastener_pattern": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "sealing_boundary": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "clearance": {
+          "reference": null,
+          "status": "unresolved"
+        }
+      },
+      "radiating_surface": {
+        "radiator_type": "unresolved",
+        "geometry": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "reference_point_driver_m": null,
+        "reference_axis_driver": null,
+        "status": "unresolved"
+      }
+    },
+    {
+      "driver_id": "Beta-12LTA",
+      "surface_parameters_uv": null,
+      "height_reference_world_m": 1.02,
+      "height_reference_status": "nominal_listener_ear_height_reference",
+      "mounting_axis_surface": null,
+      "acoustic_axis_surface": null,
+      "source": {
+        "model": "unresolved",
+        "status": "unresolved"
+      },
+      "mounting_interface": {
+        "status": "unresolved",
+        "seating_surface": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "baffle_cutout": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "fastener_pattern": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "sealing_boundary": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "clearance": {
+          "reference": null,
+          "status": "unresolved"
+        }
+      },
+      "radiating_surface": {
+        "radiator_type": "unresolved",
+        "geometry": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "reference_point_driver_m": null,
+        "reference_axis_driver": null,
+        "status": "unresolved"
+      }
+    },
+    {
+      "driver_id": "FT17H",
+      "surface_parameters_uv": null,
+      "source": {
+        "model": "unresolved",
+        "status": "unresolved"
+      },
+      "mounting_interface": {
+        "status": "unresolved",
+        "seating_surface": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "baffle_cutout": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "fastener_pattern": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "sealing_boundary": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "clearance": {
+          "reference": null,
+          "status": "unresolved"
+        }
+      },
+      "radiating_surface": {
+        "radiator_type": "unresolved",
+        "geometry": {
+          "reference": null,
+          "status": "unresolved"
+        },
+        "reference_point_driver_m": null,
+        "reference_axis_driver": null,
+        "status": "unresolved"
+      }
+    }
+  ],
+  "world_from_baffle": [
+    [
+      1,
+      0,
+      0,
+      0
+    ],
+    [
+      0,
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      0,
+      1,
+      0
+    ],
+    [
+      0,
+      0,
+      0,
+      1
+    ]
+  ]
+}
