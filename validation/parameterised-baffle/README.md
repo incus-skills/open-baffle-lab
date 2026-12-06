@@ -120,10 +120,21 @@ datum frame:
 Curve and surface evaluators declare finite parameter domains and return
 positions plus derivatives in SI metres. Multiple curves permit disconnected
 loops or separate boundary components. The model checks domain membership and
-local surface regularity when evaluated. It does not yet infer closed-loop
-topology, curve/surface intersections, offsets, containment, clearances,
-watertightness, or manufacturing tolerances. Those remain derived analyses,
-not assumptions embedded in these shape records.
+local surface regularity when evaluated. It does not infer closed-loop topology, exact curve/surface intersections,
+offsets, containment, watertightness, or manufacturing tolerances. Separate
+sampled proximity functions allow pairwise geometric relationships to be
+examined without coupling the underlying shape definitions. They cover
+curve-to-curve, curve-to-surface, and point-to-surface distances in the shared
+driver-local datum frame. Each result records the minimum sampled distance,
+the caller-supplied tolerance, the sample counts, and whether the sampled
+minimum lies within that tolerance.
+
+These are numerical screening results, not proofs of intersection, clearance,
+containment, or separation. Uniform parameter sampling can miss local minima
+between samples, and parameter-space density is not generally uniform in
+physical space. A `within_tolerance` result means only that sampled points
+approach within the stated tolerance; it does not establish contact or
+intersection. A `separated` result is limited by the sampling resolution.
 
 Shape definitions and evidence remain separate: a geometry can be present but
 provisional, or absent while its evidence record identifies an unresolved
@@ -135,6 +146,21 @@ without source evidence.
 No driver-specific dimensions are assigned by the example. Alpha-15A,
 Beta-12LTA and FT17H mounting and radiating geometry remain unresolved unless
 a source is explicitly attached.
+
+## Geometric relationship evaluation
+
+The model provides sampled proximity assessments for:
+
+- a cut-out or sealing curve against another curve;
+- a boundary curve against a seating or clearance surface; and
+- a fastener/reference point against a parametric surface.
+
+The functions operate on shapes expressed in the same driver-local datum
+frame. They do not silently transform or align geometry, infer missing datum
+transforms, or alter evidence status. Results report distances in metres and
+retain sampling counts and the requested tolerance. Increase sampling density
+when curvature or local geometric detail requires it; do not interpret a
+sampled separation as a rigorous minimum-distance bound.
 
 ## Physical realisation
 
