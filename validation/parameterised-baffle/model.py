@@ -241,6 +241,83 @@ class GeometryEvidence:
 
 
 @dataclass(frozen=True)
+class ParametricCurve3D:
+    """A curve in driver-local datum coordinates, parameterised over [start,end].
+
+    The evaluator returns (position, derivative) in metres. Multiple curves
+    can describe disconnected loops or separate portions of an interface.
+    """
+    evaluator: Callable[[float], tuple[Vector3, Vector3]]
+    domain: tuple[float, float] = (0.0, 1.0)
+    description: str = "driver_local_parametric_curve"
+
+    def __post_init__(self) -> None:
+        if not callable(self.evaluator) or len(self.domain) != 2:
+            raise ValueError("curve requires an evaluator and two-value domain")
+        _finite(self.domain, "curve domain")
+        if self.domain[1] <= self.domain[0] or not self.description.strip():
+            raise ValueError("curve domain and description must be valid")
+
+    def evaluate(self, parameter: float) -> tuple[Vector3, Vector3]:
+        _finite((parameter,), "curve parameter")
+        if not self.domain[0] <= parameter <= self.domain[1]:
+            raise ValueError("curve parameter is outside its domain")
+        point, derivative = self.evaluator(parameter)
+        _finite(point, "curve point")
+        _finite(derivative, "curve derivative")
+        return point, derivative
+
+
+@dataclass(frozen=True)
+class ParametricSurface3D:
+    """A surface in driver-local datum coordinates, parameterised over a patch."""
+    evaluator: SurfaceEvaluator
+    u_domain: tuple[float, float] = (0.0, 1.0)
+    v_domain: tuple[float, float] = (0.0, 1.0)
+    description: str = "driver_local_parametric_surface"
+
+    def __post_init__(self) -> None:
+        if not callable(self.evaluator):
+            raise ValueError("surface evaluator must be callable")
+        for domain, name in ((self.u_domain, "u"), (self.v_domain, "v")):
+            if len(domain) != 2:
+                raise ValueError(f"{name} domain must contain two values")
+            _finite(domain, f"{name} domain")
+            if domain[1] <= domain[0]:
+                raise ValueError(f"{name} domain must be increasing")
+        if not self.description.strip():
+            raise ValueError("surface description must be non-empty")
+
+    def evaluate(self, u: float, v: float) -> SurfaceEvaluation:
+        _finite((u, v), "surface parameters")
+        if not (self.u_domain[0] <= u <= self.u_domain[1]
+                and self.v_domain[0] <= v <= self.v_domain[1]):
+            raise ValueError("surface parameters are outside their domains")
+        point, du, dv = self.evaluator(u, v)
+        _finite(point, "surface point")
+        _finite(du, "surface derivative_u")
+        _finite(dv, "surface derivative_v")
+        # Reject singular patches at the evaluated location, not at declaration.
+        _normalise(_cross(du, dv), "surface normal (degenerate parameterisation)")
+        return point, du, dv
+
+
+@dataclass(frozen=True)
+class PointPattern3D:
+    """Explicit point locations such as fastener centres in driver-local space."""
+    points: tuple[Vector3, ...] = ()
+    description: str = "driver_local_point_pattern"
+
+    def __post_init__(self) -> None:
+        if not self.description.strip():
+            raise ValueError("point-pattern description must be non-empty")
+        for point in self.points:
+            if len(point) != 3:
+                raise ValueError("each pattern point must have three coordinates")
+            _finite(point, "pattern point")
+
+
+@dataclass(frozen=True)
 class MountingInterface:
     """Mechanical interface between a driver and the baffle.
 
@@ -255,6 +332,13 @@ class MountingInterface:
     fastener_pattern: GeometryEvidence = field(default_factory=GeometryEvidence)
     sealing_boundary: GeometryEvidence = field(default_factory=GeometryEvidence)
     clearance: GeometryEvidence = field(default_factory=GeometryEvidence)
+    # Explicit shape definitions are independent of their evidence records.
+    # All coordinates are in the driver-local mechanical datum frame.
+    seating_surface_geometry: ParametricSurface3D | None = None
+    baffle_cutout_boundaries: tuple[ParametricCurve3D, ...] = ()
+    fastener_pattern_geometry: PointPattern3D | None = None
+    sealing_boundaries: tuple[ParametricCurve3D, ...] = ()
+    clearance_envelope: ParametricSurface3D | None = None
     status: str = "unresolved"
 
     def __post_init__(self) -> None:
