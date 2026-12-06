@@ -311,10 +311,14 @@ information as an implicit default.
 
 `configuration.py` introduces a configuration as two peer collections:
 `components` and `relationships`. There is no parent/child scene tree and no
-implicit ownership. Each component has a stable configuration identifier and
-an explicit coordinate-frame identity. The wrapper's frame identity is
-instance-specific; geometry-level labels such as `baffle_local` describe a
-frame role and are not mistaken for globally unique frame identities.
+implicit ownership. Each `ConfigurationComponent` supplies the
+`ComposableGeometry` contract: its `component_id` is the stable
+`geometry_id`, and its `coordinate_frame` is an instance-specific frame
+identity. Geometry-level labels such as `baffle_local` describe a frame role
+and are not mistaken for globally unique frame identities. A component
+wrapping a curve must also retain that curve's intrinsic `parameter_domain`;
+the configuration layer does not flatten or discard the underlying geometry
+interface.
 
 The initial relationship vocabulary is deliberately narrow:
 
