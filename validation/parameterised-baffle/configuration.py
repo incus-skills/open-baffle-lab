@@ -216,14 +216,19 @@ class Configuration:
                     raise ValueError("shares_target requires two physical_realisation components")
                 if target.kind != "target_surface" or not isinstance(target.geometry, TargetSurface):
                     raise ValueError("shares_target target must be a target_surface")
-                if (realised_targets.get(relation.component_a_id) != relation.target_id
-                        or realised_targets.get(relation.component_b_id) != relation.target_id):
-                    raise ValueError("shares_target requires both components to realise the declared target")
             elif isinstance(relation, SpatiallyRelated):
                 if relation.component_a_id not in by_id or relation.component_b_id not in by_id:
                     raise ValueError("spatially_related references an unknown component")
             else:
                 raise TypeError(f"unsupported relationship type: {type(relation).__name__}")
+
+        # Validate cross-relationship constraints after collecting all declarations;
+        # relationship tuple order must not change configuration meaning.
+        for relation in self.relationships:
+            if isinstance(relation, SharesTarget):
+                if (realised_targets.get(relation.component_a_id) != relation.target_id
+                        or realised_targets.get(relation.component_b_id) != relation.target_id):
+                    raise ValueError("shares_target requires both components to realise the declared target")
 
     def component(self, component_id: str) -> ConfigurationComponent:
         matches = [c for c in self.components if c.component_id == component_id]
