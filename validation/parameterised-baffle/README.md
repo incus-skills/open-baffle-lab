@@ -107,12 +107,30 @@ mounting location, flange centre, mounting axis, or acoustic axis. In
 particular, no piston diameter, cone profile, effective radiating area or
 acoustic-centre position is inferred from a driver name.
 
-At this stage these are provenance-bearing geometry records, not complete
-shape definitions. The next refinement can add actual parametric boundaries
-and surfaces once source drawings or measurements support them. The records
-allow partial knowledge: a measured bolt pattern can coexist with an
-unresolved cut-out or radiating profile without forcing the entire driver
-geometry to one confidence state.
+The mounting-interface record now accepts explicit shape definitions, each
+independent of its evidence record and expressed in the driver-local mechanical
+datum frame:
+
+- seating surface: a parametric 3D surface patch;
+- baffle cut-out: one or more parametric 3D boundary curves;
+- fastener pattern: explicit 3D point locations;
+- sealing boundary: one or more parametric 3D curves; and
+- clearance envelope: an optional parametric 3D surface patch.
+
+Curve and surface evaluators declare finite parameter domains and return
+positions plus derivatives in SI metres. Multiple curves permit disconnected
+loops or separate boundary components. The model checks domain membership and
+local surface regularity when evaluated. It does not yet infer closed-loop
+topology, curve/surface intersections, offsets, containment, clearances,
+watertightness, or manufacturing tolerances. Those remain derived analyses,
+not assumptions embedded in these shape records.
+
+Shape definitions and evidence remain separate: a geometry can be present but
+provisional, or absent while its evidence record identifies an unresolved
+source. A measured fastener pattern can therefore coexist with an unresolved
+cut-out or seating surface without forcing the whole interface to one
+confidence state. No shape or dimensions are assigned to the three drivers
+without source evidence.
 
 No driver-specific dimensions are assigned by the example. Alpha-15A,
 Beta-12LTA and FT17H mounting and radiating geometry remain unresolved unless
