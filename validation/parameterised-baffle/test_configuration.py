@@ -45,6 +45,18 @@ def single_driver_configuration():
 
 
 class ConfigurationCompositionTests(unittest.TestCase):
+    def test_configuration_component_is_composable_and_wraps_curve_domain(self):
+        from model import ComposableGeometry, ParametricCurve3D
+        curve = ParametricCurve3D(
+            lambda t: ((t, 0.0, 0.0), (1.0, 0.0, 0.0)),
+            description="cutout-edge")
+        wrapped = component("cutout-edge-1", "boundary_curve", curve,
+                            "frame:driver-datum")
+        self.assertIsInstance(wrapped, ComposableGeometry)
+        self.assertEqual(wrapped.geometry_id, "cutout-edge-1")
+        self.assertEqual(wrapped.geometry.parameter_domain.start, 0.0)
+        self.assertEqual(wrapped.geometry.parameter_domain.end, 1.0)
+
     def test_single_baffle_with_one_driver(self):
         config = single_driver_configuration()
         self.assertEqual(len(config.components), 3)
