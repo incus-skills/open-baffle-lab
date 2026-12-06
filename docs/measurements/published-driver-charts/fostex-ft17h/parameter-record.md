@@ -7,7 +7,7 @@ _Started: 2026-12-04_
 
 This record organises the parameter evidence currently available for the Fostex FT17H and identifies what remains to be extracted from its published measurement charts. It is a continuity aid for source capture and later model construction, not a completed driver characterisation or a selected electrical/acoustic model.
 
-The current evidence is uneven: Fostex primary specifications and a manufacturer response/impedance graph have now been identified and recorded separately; one third-party LIMP impedance screenshot has been transcribed and digitised provisionally; five further third-party chart groups have been identified but have not yet been inspected in this workstream. No physical FT17H measurements have been made by the Open Baffle Lab project. The user's planned OpenRefMic/REW acoustic measurement work remains future work.
+The current evidence is uneven and must remain source-separated. Fostex primary specifications and a manufacturer response/impedance graph are recorded separately; the manufacturer graph has not yet been digitised. The independent LIMP impedance screenshot has a 120-point chart digitisation, with its phase extraction still approximate and unaudited. Two independent ARTA magnitude chart observations have been captured and digitised to different extents: the spectrum-magnitude chart has 120 interpolated samples, while the magnitude/phase chart has 66 visible magnitude samples above its display floor and no accepted quantitative phase extraction. A separate ARTA harmonic-distortion chart has been captured and inspected, but its curves have not yet been digitised. Group delay, burst decay and sonogram images have also been supplied and qualitatively inspected; their separate records do not claim numerical trace or matrix extraction. Seven distinct supplied JPG chart images are committed under `source-images/` and identified by filename and SHA-256 in the [source-image inventory](source-image-inventory.md). The original image bytes are preserved; they remain rendered chart representations, not native numerical acquisition exports. No physical FT17H measurements have been made by the Open Baffle Lab project. The user's planned OpenRefMic/REW acoustic measurement work remains future work.
 
 Do not fill an unknown parameter with a plausible catalogue value merely to make the table appear complete. Where a calculation genuinely requires a missing numerical input, create a separately named provisional scenario with its purpose, value or range, rationale, dependencies and limitations. Keep that scenario separate from this source inventory.
 
@@ -18,15 +18,16 @@ Do not fill an unknown parameter with a plausible catalogue value merely to make
 | Fostex primary-source record | [Manufacturer specifications and response-graph record](fostex-primary-source-record.md) | Current Fostex product page/manual and April 2024 catalogue captured separately, including their differing power-rating descriptions; manufacturer response/impedance graph identified but not digitised. |
 | Fostex product-page graph | [Original Fostex image](https://www.fostex.jp/cms/wp-content/uploads/2014/08/FT17H_F21.jpg) | Manufacturer-published 0°/30°/60° response and impedance graph; axes transcribed, no digitisation yet, measurement conditions not established. |
 | Fostex 2024 catalogue | [Speaker Components catalogue (PDF)](https://www.fostex.jp/wp/wp-content/uploads/202404_Speaker_Components.pdf) | Separate source edition with response/impedance graph and 10 W rated-input statement; do not merge with the 30 W music-input statement. |
-| Published FT17H article | [Fostex FT17H — mes enceintes acoustiques](https://www.mes-enceintes-acoustiques.com/2019/09/fostex-ft17h.html) | Identified source. The article's individual chart images still need to be captured and inspected. |
+| Published FT17H article | [Fostex FT17H — mes enceintes acoustiques](https://www.mes-enceintes-acoustiques.com/2019/09/fostex-ft17h.html) | Article is the external retrieval route for the supplied chart images. Direct public image URLs have only been established for the LIMP impedance screenshot; the seven supplied JPG copies are preserved in the repository under `source-images/` and identified by filename and SHA-256 in the [source-image inventory](source-image-inventory.md). |
 | LIMP impedance screenshot | [Original image](https://img.over-blog-kiwi.com/2/26/97/89/20190919/ob_93fa2d_z-tw-2.jpg) | Source image identified; 120-point digitisation exists. |
 | Impedance digitisation | [ft17h-impedance-digitised.csv](ft17h-impedance-digitised.csv) | Digitised chart data. Magnitude is pixel-derived; phase is explicitly approximate and requires visual audit. Not raw LIMP data. |
 | LIMP cursor transcription | Recorded in the [published measurement README](README.md) | Direct transcription at 4212.48 Hz: 8.24 Ω and 5.3°. This is one displayed cursor observation, not a complete impedance measurement record or a DC resistance measurement. |
 | Manufacturer frequency response | Sourced graph identified, not digitised | Fostex graph includes 0°/30°/60° traces; no measurement conditions established from the visible image. See [manufacturer source record](fostex-primary-source-record.md). |
-| Magnitude and phase | Pending original chart capture and inspection | Unknown; preserve magnitude and phase as separate observables and retain the phase reference convention if shown. |
-| Harmonic distortion | Pending original chart capture and inspection | Unknown; preserve harmonic order, frequency, test level and any measurement conditions visible in the chart. |
-| Group delay | Pending original chart capture and inspection | Unknown; determine the chart's definition, reference and processing before interpreting it. |
-| Burst decay and sonogram | Pending original chart capture and inspection | Unknown; inspect axes, windowing/time scale and display conventions before deriving decay or resonance claims. |
+| ARTA spectrum magnitude | Captured and digitised | 120 interpolated samples from the 1/6-octave-smoothed chart; labelled dB re 20 µPa. Microphone calibration, geometry, environment and absolute SPL calibration are unknown. See [frequency-response record](frequency-response.md). |
+| ARTA magnitude/phase chart | Magnitude digitised; phase not quantitatively extracted | 66 magnitude samples are visible above the 100 dB display floor; lower samples are blank. Phase cursor transcription is 146.5° at 20.1 Hz, but no phase curve has been accepted. Magnitude label is dB re 20 µPa/V; applied voltage and reference conditions are unknown. See [magnitude/phase record](magnitude-phase.md). |
+| ARTA harmonic distortion | Captured and inspected; digitisation pending | Separate D2, D3 and D4 traces are visible against a logarithmic percentage axis; title says “à niveau moyen +”. Numeric stimulus/output level and full setup are not established. See [harmonic-distortion record](harmonic-distortion.md). |
+| Group delay | Captured and qualitatively inspected | Cursor transcription 20.1 Hz / 4.626 ms; author-reported approximately 0.4 ms conclusion kept distinct; no trace digitisation. See [group-delay record](group-delay.md). |
+| Burst decay and sonogram | Captured and qualitatively inspected | Burst-decay display shows 2.78 ms gating annotation and extent to 30 periods; sonogram has period coordinate and logarithmic intensity/colour scale. No numerical extraction. See [burst-decay](burst-decay.md) and [sonogram](sonogram.md). |
 | Project physical-unit measurements | None recorded | Not measured. |
 
 The existing impedance record documents the screenshot dimensions, visible LIMP controls, plot axes, cursor readout, digitisation mapping and limitations. Refer to the [published measurement record](README.md) rather than duplicating those details here.
@@ -42,12 +43,12 @@ The entries below describe the present evidence state, not a checklist that must
 | DC resistance (R_e) | Unknown | The plotted low-frequency impedance magnitude is not a direct DC resistance measurement | Obtain source value with definition or measure the physical unit |
 | Nominal impedance | Sourced | Fostex specifies 8 Ω; this is not DC resistance and does not replace Z(f) | Retain source edition; compare with project-unit measurement when available |
 | Voice-coil inductance or electrical equivalent model | Unknown | No fitted electrical model is accepted; high-frequency impedance rise alone does not uniquely identify (L_e) | Obtain suitable source/measurement evidence and assess model residuals |
-| Acoustic frequency-response magnitude | Sourced graph; not digitised | Fostex graph provides 0°/30°/60° traces; digitised values and measurement conditions remain unavailable | Digitise manufacturer graph and retain each angle separately; compare with third-party charts |
-| Acoustic phase response | Unknown | The magnitude/phase chart is pending; phase reference and delay treatment are not yet known | Capture chart and record reference, unwrap and delay conventions |
+| Acoustic frequency-response magnitude | Multiple source-specific observations digitised; not calibrated | Fostex graph provides 0°/30°/60° traces but remains undigitised. Independent ARTA spectrum chart has 120 interpolated samples, labelled dB re 20 µPa; ARTA magnitude/phase chart has 66 visible samples labelled dB re 20 µPa/V. Their conditions and references are not established as equivalent. | Digitise manufacturer angular traces separately; establish the two ARTA charts' measurement references before comparison; retain each source layer |
+| Acoustic phase response | Cursor observation only; curve not accepted | ARTA magnitude/phase chart shows wrapped phase and a direct cursor transcription of 146.5° at 20.1 Hz. Phase reference, delay treatment and measurement chain remain unknown. | Visually audit wrap locations and trace identity before accepting a quantitative phase extraction; establish reference and delay conventions |
 | Sensitivity / reference efficiency | Sourced nominal value | Fostex states 96 dB/W (1 m); exact graph test conditions are not established | Preserve source wording and compare only against measurements with compatible references |
-| Harmonic distortion by order | Unknown | Distortion chart pending; title indicates a “niveau moyen +” condition but numeric level and full setup are not established | Capture chart; transcribe each curve and visible level/measurement conditions |
-| Group delay | Unknown | Group-delay chart pending; definition and processing are not established | Capture chart and identify reference/processing |
-| Burst decay / sonogram features | Unknown | Images pending; no resonant feature or decay time has been extracted | Capture images; record axes, time/frequency scales and display settings |
+| Harmonic distortion by order | Source chart captured; curves not digitised | ARTA chart visibly separates D2, D3 and D4 and uses a logarithmic percentage axis. Title indicates “à niveau moyen +”; numeric test level and full setup are not established. | Digitise each harmonic trace only after axis/trace separation is checked; recover stimulus/output level and measurement conditions if possible |
+| Group delay | Qualitative source observation | Cursor transcription and author's reported conclusion are recorded separately; no point-by-point extraction and reference/processing remain incomplete | Establish definition/reference/processing before quantitative interpretation |
+| Burst decay / sonogram features | Qualitative source observation | Both displays inspected; no numerical surface, trace, resonance or decay-time extraction accepted | Establish axes, time/frequency scales, intensity calibration and display settings before quantitative use |
 | Directivity / angular response | Sourced graph, not digitised | Manufacturer graph identifies 0°, 30° and 60° traces; not a full 3D directivity field | Digitise angular traces and compare with installed/project measurements |
 | Power rating | Sourced, source wording differs | Product page/manual state 30 W music input; April 2024 catalogue states 10 W rated input. Rating bases are not reconciled. Excursion remains unknown. | Preserve both statements; establish definitions before using as an operating limit |
 | Horn/diaphragm acoustic representation | Unknown | No validated source geometry, phase-centre, directivity or equivalent acoustic transfer representation has been established | Define only to the fidelity required by a declared model question |
@@ -101,15 +102,15 @@ Qualification is dependency-specific. An output that uses a provisional response
 
 ## Chart-capture register
 
-The following source groups are identified in the chart index and remain pending. This register is the resume point for the next image-conversion session.
+This register distinguishes source-image capture, inspection and digitisation. These are separate states; a captured image is not necessarily digitised, and a digitised magnitude does not imply that phase has been extracted.
 
 | Source chart group | Capture state | Questions to resolve before digitising |
 |---|---|---|
-| Mesure de la courbe de réponse | Pending | Frequency and level axes; linear/log scale; reference sensitivity; smoothing; distance, axis and environment |
-| Mesures Magnitude et Phase | Pending | Separate axes/scales; phase reference and wrapping; time-delay treatment; acquisition conditions |
-| Mesure des taux de distorsion des harmoniques (à niveau moyen +) | Pending | Harmonic orders; numeric stimulus/output level; distance; whether curves are absolute or relative; frequency range |
-| Mesure du group delay | Pending | Definition and units; reference; smoothing/windowing; frequency axis |
-| Visualisation Burst Decay et Sonogram | Pending | Frequency/time axes; window and display ranges; excitation and processing; whether colour/intensity is quantitatively recoverable |
+| Mesure de la courbe de réponse | Captured, inspected and digitised | 1/6-octave-smoothed ARTA spectrum magnitude, labelled dB re 20 µPa; 120 interpolated samples. Microphone calibration, geometry and absolute SPL reference remain unknown. |
+| Mesures Magnitude et Phase | Captured, inspected; magnitude digitised; phase not accepted | Magnitude axis is clipped below 100 dB; 66 samples retained. Phase trace wraps repeatedly; cursor value retained, quantitative phase curve deferred pending visual audit and reference recovery. |
+| Mesure des taux de distorsion des harmoniques (à niveau moyen +) | Captured and inspected; digitisation pending | D2/D3/D4 traces and logarithmic percentage axis visible. Numeric test level and complete measurement conditions remain unknown. |
+| Mesure du group delay | Captured and qualitatively inspected | Definition/reference/processing still require resolution before quantitative interpretation; see [group-delay record](group-delay.md) |
+| Visualisation Burst Decay et Sonogram | Captured and qualitatively inspected as two distinct displays | Burst-decay gating/period annotations and sonogram period/intensity scales recorded separately; see [burst-decay](burst-decay.md) and [sonogram](sonogram.md) |
 
 For each image, retain the original image and source identity, record the visible annotations before extraction, and assess whether pixel digitisation is meaningful. Do not assume that the five chart groups share the LIMP impedance screenshot's acquisition setup. If a chart does not support reliable numerical extraction, preserve a qualitative observation and the reason for declining digitisation.
 
@@ -121,8 +122,9 @@ Work that can proceed now:
 
 - inspect and audit the existing impedance digitisation against its original image;
 - preserve the direct cursor transcription separately from pixel-derived samples;
-- build source and parameter inventory structure;
-- prepare chart-specific capture records without assigning values;
+- audit the two ARTA magnitude digitisation procedures and preserve their distinct reference conventions;
+- digitise the captured D2/D3/D4 chart only to the extent supported by its axes and trace separation;
+- preserve the seven committed JPGs and their verified checksums;
 - later compare source-derived curves under a common, explicitly declared model and observation domain.
 
 Work that must wait for additional evidence:
@@ -143,4 +145,15 @@ No crossover frequency, equalisation, attenuation, polarity, delay, amplifier op
 - General parameter provenance direction: [driver models and parameter provenance](../../../design/driver-models-and-parameter-provenance.md).
 - Physical measurement correspondence: [measurement and characterisation methodology](../../../design/measurement-and-characterisation-methodology.md).
 
-Resume with the five original chart images listed in the capture register. Inspect one image at a time, establish its axes and conditions, then decide whether qualitative transcription, approximate digitisation or no numerical extraction is justified.
+Resume with the captured harmonic-distortion chart and consider trace digitisation only where the source representation and axis support it. The group-delay, burst-decay and sonogram images are no longer unseen: they have been qualitatively inspected and separately recorded. The seven identified JPGs are now committed in a project-controlled source-artifact directory; next, audit the existing digitisations. Do not describe the FT17H as characterised: no project physical-unit measurements, validated phase transfer function or calibrated acoustic response are available.
+
+
+## Published chart inventory — subsequent inspection
+
+The group-delay image is now supplied and qualitatively inspected; its displayed cursor transcription is 20.1 Hz / 4.626 ms. The author-reported approximately 0.4 ms conclusion is distinct from our observation of the full plotted curve. See [group-delay record](group-delay.md).
+
+The burst-decay waterfall and sonogram have each been supplied and qualitatively inspected. The waterfall displays a 2.78 ms gating annotation and a period extent to 30 periods; the sonogram displays its own period and logarithmic intensity/colour scales. See [burst-decay record](burst-decay.md) and [sonogram record](sonogram.md). Their relationship to a common acquisition/processing state has not been established.
+
+## Availability of native numerical exports
+
+The FT17H article page has no identified downloadable `.ZMA`, `.FRD` or other numerical measurement files. The same author's pages for some other drivers reportedly provide `.ZMA` and `.FRD` downloads (including Dynaudio Esotar T330D and SEAS Excel W21EX001). This contrast establishes that the FT17H page does not expose the same downloadable data, not that the original acquisition data has ceased to exist elsewhere. For this investigation, the chart images and article text are the available source artifacts. Existing CSVs are reconstructed digitisation outputs, not native ARTA/LIMP exports.

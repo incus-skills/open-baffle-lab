@@ -19,6 +19,8 @@ This is a published source observation. It is not a measurement made by the Open
 
 ## Impedance screenshot: direct observations
 
+![Original published LIMP impedance screenshot](source-images/ob_93fa2d_z-tw-2.jpg)
+
 The screenshot displays impedance magnitude in ohms (green trace, left axis) and electrical phase in degrees (light trace, right axis). The displayed magnitude axis spans 0–14 Ω; the phase axis spans approximately -90° to +90°.
 
 The LIMP cursor readout visible at the bottom of the screenshot is:
@@ -60,16 +62,25 @@ The broad impedance elevation and high-frequency rise are observations in the pl
 
 No equivalent-circuit parameters have been fitted or accepted. No crossover values or design decisions follow from this record.
 
-## Remaining source images
+## Other FT17H chart records
 
-The article's other measurement images remain to be processed. The current work queue is tracked in the [published driver-measurement charts index](../README.md). In particular, the frequency-response, magnitude/phase, harmonic-distortion, group-delay, burst-decay and sonogram images must be inspected independently; the impedance screenshot does not establish their acquisition conditions or data quality.
+The frequency-response, magnitude/phase, harmonic-distortion, group-delay, burst-decay and sonogram images are now supplied and visually inspected, with separate records where appropriate. The harmonic and group-delay cursor transcriptions are not full trace digitisation. The current state is tracked in the [published driver-measurement charts index](../README.md). The impedance screenshot does not establish the acquisition conditions or data quality of the other charts.
+
+## Source-image preservation
+
+Seven distinct published JPG chart images have been recovered, inspected, checksummed and committed under [`source-images/`](source-images/). Their filenames, dimensions and SHA-256 identities are recorded in the [FT17H source-image inventory](source-image-inventory.md). The distortion image had two Library filenames but the files are byte-identical; only one copy is retained. These are published chart representations, not native ARTA/LIMP numerical exports.
 
 ## Continuity / next action
 
-The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the five pending chart groups, and describes how future provisional scenarios should remain separate from source evidence.
+The companion [FT17H parameter and model-input record](parameter-record.md) inventories available and unknown inputs, records the current state of each chart group, and describes how future provisional scenarios should remain separate from source evidence.
 
-1. Obtain and preserve the remaining original-size chart images.
-2. Inspect each chart's axes, scales, annotations and conditions before deciding whether digitisation is worthwhile.
-3. Revisit the phase extraction in this record against the original pixels.
-4. If raw LIMP data or a native export can be obtained, prefer it over chart digitisation and retain both with provenance.
+1. Preserve the seven committed JPGs and their checksums; see the [source-image inventory](source-image-inventory.md).
+2. Digitise the harmonic-distortion and group-delay traces only where trace/axis separation and calibration support it; retain unknown test conditions.
+3. Revisit the LIMP phase extraction against the original pixels.
+4. Continue to seek original numerical exports; if native data becomes available, retain it alongside—not in place of—the chart-derived reconstruction.
 5. Only after the observations are stable, consider fitting a candidate electrical model. Keep fitted parameters and residuals in a separate derived-analysis record.
+
+
+## FT17H numerical source-data availability
+
+The FT17H article page has no identified downloadable `.ZMA`, `.FRD` or other numerical measurement files. The author does provide `.ZMA`/`.FRD` files on some other driver pages (reported examples: Dynaudio Esotar T330D and SEAS Excel W21EX001). This is a publication-level availability finding, not proof that the author no longer possesses the FT17H acquisition data. The chart images and article text are the available source artifacts for this reconstruction. Seven distinct chart images are committed in `source-images/` and identified by checksum in the [source-image inventory](source-image-inventory.md). Project CSVs are derived digitisation outputs, not recovered native exports.

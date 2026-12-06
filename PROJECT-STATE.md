@@ -1,6 +1,6 @@
 # Project state
 
-_Last updated: 2026-12-04_
+_Last updated: 2026-12-06_
 
 ## Purpose
 
@@ -10,7 +10,7 @@ Preserve the provenance, distinctions, relationships and reasoning needed to rec
 
 ## Investigation framework — current orientation
 
-The MFHIS principles and their application to this project's evolving ecology are distinguishable but not separate investigations. Documentation is itself part of the project's application of MFHIS: it participates in preserving and exposing the evolving ecology and in making observation, challenge, reconstruction and reorientation possible. Application in this terrain also provides circumstances through which the observational discipline and its adequacy can be examined and elaborated. This orientation remains provisional; it does not establish a repository architecture, fixed ontology, schema, document taxonomy or mandatory workflow.
+The MFHIS investigation framework and the role of documentation within the OE are two distinct but connected questions. Both are under development. This orientation records the current understanding; it does not establish a repository architecture, fixed ontology, schema, document taxonomy or mandatory workflow.
 
 ### Object of investigation
 
@@ -44,18 +44,6 @@ The initial MFHIS investigation discipline is the reconstruction gait:
 
 This is an investigative discipline, not a project-management sequence or a monotonic lifecycle. Traversals may revisit and challenge earlier distinctions and relationships.
 
-### Recursive application and cross-terrain generation
-
-MFHIS is applied not only to the loudspeaker ecology but recursively to the project's own documentation and preservation of its investigative process. Documentation participates in the observational ecology; it is not merely an external description of it. Through application in this physical terrain, constraints, affordances, interfaces, pressures and reconstruction problems also provide observations through which the methodology itself can be examined and elaborated.
-
-AOR, TLR, RSS and RSR remain related to the common observational concern of how an observer observes, preserves and allows for reconstruction of an evolving ecology. They are not treated as a mandatory sequence. The reconstruction scaffold is itself an application of the observational discipline and remains open to observation, challenge and revision.
-
-Recursion is not limited to progressively deeper analysis within one terrain. Downward recursion may revisit observations, distinctions, relationships and stabilisations at finer resolution where reconstruction or investigative sufficiency requires it. Upward generative recursion occurs when observations from a bounded application contribute to wider methodological understanding or to investigation in other, potentially orthogonal, terrains. An application need not exhaust every implication in its own terrain before making a useful contribution elsewhere.
-
-Upward contribution is not automatic generalisation. Preserve its originating terrain, observer position, conditions, evidence, reasoning and limitations so that another terrain can examine the proposed correspondence rather than inherit it as a universal rule. Downward reconstruction and upward generation are complementary directions, neither an obligatory next step.
-
-Collection and coherent separation of observations precede categorisation. Loci may preserve recurring organisational features as provisional observational collections; they are not ontology. Collection precedes categorisation and observation precedes naming. A pattern language may develop as relationships between observations become discernible, but neither loci nor pattern language should predetermine what a terrain must reveal. See [MFHIS application, recursive investigation and cross-terrain generation](docs/mfhis-application-and-recursive-generation.md) for the fuller provisional synthesis.
-
 Perturbations include changed components, availability, room or placement conditions, acoustic targets, measurements, manufacturing constraints and newly visible possibilities. A perturbation is an investigative instrument: trace which dependencies and relationships it exposes, which remain stable, and which require reconstruction.
 
 A projection is provisional and bounded. Selection for implementation does not make it permanently authoritative. Physical implementation returns measured and practical observations to the ecology.
@@ -75,6 +63,24 @@ Three documentation functions are provisionally distinguished:
 These functions must not silently collapse into one another. A descriptive record does not become a requirement merely by being documented; an analytical conclusion is not automatically validated; a proposed contract is not an established constraint. Normative authority derives from an explicit decision and its basis, not merely from the existence of a document.
 
 The OE is not the repository. A Git repository may preserve and expose artifacts and references, but it is only one representation of parts of the wider ecology.
+
+### Measurement evidence, acquisition and representation
+
+Evidence provenance is determined by an artifact's role in the observation process, not by its file format.
+
+For externally published measurements where original numerical observations are unavailable, the published chart or image is the source artifact from which digitised values are reconstructed. The lineage is:
+
+`Published chart → digitisation → extracted data → derived representations`
+
+For project measurements, acquired measurement data is the primary source evidence and first source of truth. Its acquisition record preserves the measurement process and conditions, including equipment, calibration, configuration and procedure. Subsequent transformations produce derived data, and visualisations are projections of acquired or transformed data for declared observational purposes:
+
+`Physical system → measurement process → acquired data → transformations → visualisations`
+
+The distinction is not between image files and numerical files. An image produced by an instrument as a native acquisition artifact may itself be primary acquired evidence. Conversely, a numerical dataset reconstructed from a published chart is derived evidence. Classify artifacts by how they came to exist and their relationship to the acquisition, not by extension or appearance.
+
+Preserve primary observations independently of their representations. A representation's provenance must trace to its source acquisition data and the transformations and conditions used to generate it; it must not substitute for that source. Where practicable, another investigator should be able to regenerate a visualisation from the acquired data and recorded transformations without requiring the original generated plot. Preserve native acquisition artifacts where available, alongside sufficient measurement records to reconstruct how the observation was obtained.
+
+Keep observations, transformations, visualisations and interpretations distinguishable. A visualisation may support inspection and communication, but it does not become a new originating observation merely because it is the form in which an investigator views the data. These principles apply across measurement domains, not only loudspeaker acoustics.
 
 ### Cross-terrain methodology and interface investigation
 
@@ -109,11 +115,11 @@ These are framework-level principles under investigation, not yet a repository s
 
 The initial experimental component set is a three-way system:
 
-| Band | Driver | Current experimental role |
-|---|---|---|
-| Bass | Eminence Alpha-15A | Open-baffle low-frequency driver |
-| Midrange | Eminence Beta-12LTA | Midrange |
-| Treble | Fostex FT17H | Horn tweeter |
+| Band     | Driver              | Current experimental role        |
+| -------- | ------------------- | -------------------------------- |
+| Bass     | Eminence Alpha-15A  | Open-baffle low-frequency driver |
+| Midrange | Eminence Beta-12LTA | Midrange                         |
+| Treble   | Fostex FT17H        | Horn tweeter                     |
 
 This component set is an initial means of investigating the ecology and establishing the modelling, measurement and reconstruction process. It is not the identity of the project or a predetermined production configuration. The wider objective does not prescribe three drivers; alternative components and driver counts may produce other projections while preserving, revising or replacing relevant relationships and contracts. The Beta-12LTA's unavailability is a perturbation to this initial projection and its dependencies, not by itself a refutation of the wider objective.
 
@@ -121,9 +127,8 @@ This component set is an initial means of investigating the ecology and establis
 
 The initial model uses **one continuous baffle carrying all three drivers**. This is the reference arrangement for the first complete-system model; dimensions, outline, driver coordinates, orientation and mounting details remain to be established.
 
-The geometry parameterisation is intended to describe the target mounting surface independently of its physical construction. The flat reference is the planar, zero-curvature case; a curved target can be represented by a profile/surface whose sampled positions and local orientations define driver mounting references. That target may be approximated by separate planar panels or realised as a continuously curved single baffle. Driver-axis orientation remains independently adjustable, and the physical realisations retain their own edge, seam, thickness and interaction effects. No curve, radius, panel count or construction method has been selected. See [initial baffle placement and listening reference](docs/design/initial-baffle-placement-and-listening-reference.md) and [baffle geometry](docs/design/baffle-geometry.md).
-
 The initial bass comparison considers:
+
 - a conventional flat open-baffle mounting for the Alpha-15A; and
 - a slot-loaded bass variant integrated with the continuous-baffle concept.
 
@@ -137,9 +142,7 @@ Separate baffles and an Alpha-15A H-frame are alternative implementations to rev
 2. **Hybrid:** Alpha-15A on a dedicated T-Bass transformer/network and TPA3255 amplifier; EL34 continues to drive Beta-12LTA and FT17H through a passive network.
 3. **Active:** independently amplified drivers with active crossover, potentially DSP-based.
 
-These stages describe possible development projections, not mandatory lifecycle stages. The T-Bass topology, amplifier interfaces, loading, crossover alignments and acoustic performance are not yet validated.
-
-An additional, non-sequential **Alpha-15A motion-control projection** may investigate sensing the driver's mechanical motion and returning that signal through a feedback controller to influence its drive. MEMS accelerometer sensing is one candidate, not a selected sensor or implementation. This is distinct from the T-Bass loading/amplification option and from active crossover: motion feedback concerns the driver's mechanical behaviour, while crossover concerns the allocation and integration of acoustic bands. Its usefulness depends on sensor coupling and disturbance, the driver's force and excursion limits, amplifier authority, controller bandwidth and stability, and the relevant nonlinear behaviour. No feasibility or performance claim has been established, and this possibility does not extend to the FT17H tweeter at present.
+These stages describe an intended progression. The T-Bass topology, amplifier interfaces, loading, crossover alignments and acoustic performance are not yet validated. They are possible development projections, not mandatory lifecycle stages.
 
 ## Research lineage
 
@@ -190,8 +193,6 @@ An initial, revisable [measurement and characterisation methodology](docs/design
 - Establish candidate dimensions and driver coordinates without assuming them from inherited simplified estimates.
 - Check that the modelling workflow represents two-sided radiation, finite baffle geometry and any slot/cavity surfaces adequately.
 - Characterise driver integration before committing crossover targets or topology.
-- Preserve Alpha-15A motion control as an additional possible system-level projection, separate from crossover and bass-loading choices; investigate feasibility before selecting any sensor or feedback implementation.
-- Consider MEMS accelerometer-based Alpha-15A motion observation as a possible extension to the acoustic measurement regime, while keeping mechanical observation distinct from microphone-based acoustic measurement and from closed-loop control.
 
 ## Decisions and boundaries
 
@@ -215,7 +216,6 @@ For the loudspeaker terrain, develop the segmentation strategy and the structure
 
 Start with [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md) and [issue #1](https://github.com/incus-skills/open-baffle-lab/issues/1). Establish geometry and model capability before selecting dimensions or crossover order.
 
-
 ## Sufficiency and bounded continuation
 
 The investigation itself requires a sufficiency constraint. Openness to observation is not an obligation to pursue an exhaustive account of everything that may become observable. Sufficiency is relative to observer position and purpose: enough must remain visible or available for the current traversal to proceed meaningfully, while unexamined terrain remains unclaimed rather than declared irrelevant.
@@ -229,19 +229,6 @@ Keep three questions provisionally distinct without treating them as a fixed hie
 TLR and RSR remain complementary preservation pressures: lineage records how a projection became possible; RSR preserves what is needed to reconstruct it. Neither means preserving everything. Their relationship to the three sufficiency questions remains open to examination in operation.
 
 The current engineering application should likewise be bounded. The immediate aim is to identify a smallest physically meaningful simulation/solver-validation case, not to model every possible architecture or to declare the full three-way system ready. See [the investigative sufficiency note](docs/investigation-sufficiency.md) and [the initial continuous-baffle model baseline](docs/design/initial-model-baseline.md).
-
-
-
-
-## Recursive re-entry, evidence sufficiency and component continuity
-
-The current methodological application treats RSR as preserving the opportunity for recursive re-entry and traversal, not merely as a final sufficiency gate. Coherent separation maintains distinctions, relationships, asymmetries, differentials of magnitude and directions of travel so that each traversal can proceed from a differentiated observer position. A traversal may locally stabilise when no further relevant distinction is apparent within its current observer position and scope. This is not exhaustion or permanent closure. Re-entry becomes available when perturbation changes the system, relationships, evidence or observer position sufficiently for further distinctions to become apparent. Change alone need not trigger re-entry if it is absorbed without changing what is observable or relevant.
-
-The collection of TLR evidence can itself reveal the terrain's reconstructive requirements. Apparently complete parameter sets may conceal confounders in source identity, measurement conditions, calibration, extraction method, conventions and dependencies. The competing Beta-12LTA factory and diyAudio sets illustrate this; comparative microphone observations likewise do not establish absolute correctness merely through agreement. RSR preserves the opportunity to revisit these distinctions. Where evidence is insufficient for a reconstruction required by a particular purpose, the local investigation is responsible for acquiring further observations appropriate to the unresolved question, potentially including measurements of the actual physical drivers. This is not a universal mandatory sequence or measurement checklist.
-
-Sufficiency is bounded by the particular component and production identity characterised. Physical measurements may be sufficient to reconstruct the existing Beta-12LTA units for a stated purpose without establishing the properties of a later production batch. The project context includes a prospective Eminence customised production run with a minimum order quantity of 50; its eventual specification, tolerances, batch variation and production evidence remain to be established. Treat any customised production as a new component projection. Earlier measurements remain valid for the units and conditions from which they were acquired, but nominal similarity does not establish behavioural equivalence. The manufacturing change can perturb the component–affordance relationship and reopen interface investigation, including which characteristics are essential to the contract and what observations are needed to establish the new realisation.
-
-These are provisional methodological observations from this terrain. They do not establish a universal stopping rule, fixed sufficiency taxonomy, production specification, driver equivalence or design decision.
 
 ### Engineering validation re-entry
 
@@ -261,12 +248,9 @@ The OB-1 geometry/topology gate has now passed on the generated MSH 2.2 artifact
 
 PR #15 merged this topology correction as `868de13c4e103237d19ac7b1cfa1bd34fd44350b`. The next active gate is the controlled ElectroAcouPy import/source-space audit in `validation/open-baffle-bem-import/`. It checks physical-group identity, imported normals, the two diaphragm source spaces and the wrapper's direction projections without solving for pressure. No acoustic solve or OB-1 acoustic result has yet been produced.
 
-
-
 The OB-1 ElectroAcouPy/Bempp import and source-space gate has now passed on the current PR head in [workflow run #20](https://github.com/incus-skills/open-baffle-lab/actions/runs/46814389450). The pinned runtime reported `electroacPy==2025.7.1` and `bempp-cl==0.4.2`. All five physical groups and their expected triangle counts survived import; the front/rear diaphragm normal projections remained +1/−1 for global +Z. The lower-level wrapper constructed exactly two 348-element source spaces for groups 3 and 4, with direction-correction coefficients +1/−1. The full 4,368-element mesh remained the pressure-boundary grid; stationary baffle/perimeter groups 1, 2 and 5 were not selected as radiators. The wrapper's internal GridFunction coefficients were −1/+1 after its additional leading minus sign.
 
 This confirms mesh import and source-space construction for the pinned package and this fixture. No `solve()` or `getMicPressure()` call was made; no pressure, dipole phase, polar response, edge diffraction, convergence or acoustic-validation result is claimed. PR #16 contains the implementation and is open for review. The next bounded step, after review/merge, is a controlled pressure solve with explicit interpretation of the package's source-sign convention.
-
 
 ## Active OB-1 pressure-field gate
 
@@ -278,7 +262,6 @@ This is positive evidence for the tested source-sign mapping and reflection symm
 
 The stage remains separate from Alpha-15A electromechanics, crossover, room/floor, slot loading and physical construction. The 18 mm thickness and 25 mm target mesh remain fixture parameters.
 
-
 ## Active OB-1 GMRES convergence/sensitivity gate
 
 The first pressure-field solve and its merge-triggered repeat both completed successfully, and the mirrored complex field showed a maximum antisymmetry residual of approximately 2.14e-7. However, the initial runner did not capture the GMRES `info` return value because ElectroAcouPy's `solve()` wrapper discards it. The finite field and symmetry result therefore do not independently establish that both source solves met the requested GMRES tolerance.
@@ -288,7 +271,6 @@ The GMRES convergence/tolerance gate passed in [workflow run #33](https://github
 With the same 4,368-triangle mesh, 200 Hz frequency, source velocity, medium and mirrored observation coordinates, tightening the requested tolerance changed the sampled complex field by at most approximately 3.12e-5 relative (0.00312%) and 6.27e-4 Pa absolute across total and individual face contributions. The maximum antisymmetry residual changed from approximately 2.14e-7 to 1.49e-7; source-summation discrepancy remained zero in both runs.
 
 This establishes that both source solves reported convergence and that the sampled field is weakly sensitive to this tolerance change on the current mesh. It does not establish mesh convergence or absolute acoustic accuracy. The next bounded step is a second mesh resolution at the same frequency, source and observation points.
-
 
 ## OB-1 mesh-resolution sensitivity — two-resolution observation recorded
 
@@ -300,7 +282,6 @@ The maximum relative complex-field difference across total pressure and individu
 
 This supports weak sensitivity of these sampled complex fields to this one mesh-resolution change under the stated conditions. It is not a convergence proof, discretisation-error bound, absolute acoustic validation or finite-edge validation. No numerical pass threshold is adopted. The mesh-resolution question remains open to further observation; a third resolution or paired front/rear triangulation may be considered if it materially improves the next inference. No Alpha-15A electromechanical model, room/floor, slot loading, crossover or design optimisation is introduced.
 
-
 ## OB-1 three-resolution numerical-sensitivity checkpoint
 
 The 25 mm, 20 mm and 16 mm fixtures have completed geometry, topology, BEM-import and pressure-field checks. For the tested 200 Hz prescribed-velocity case, the maximum relative complex-field difference across total pressure and individual face contributions was 0.162278% for 25→20 mm and 0.139239% for 20→16 mm; the 25→16 mm difference was 0.299438%. The adjacent change decreases modestly (approximately 14.2%), but three independently generated meshes do not establish an asymptotic convergence rate or error bound.
@@ -310,7 +291,6 @@ All meshes are closed and consistently oriented, and all source solves returned 
 The front/rear correspondence diagnostic is now part of the hosted workflow. A useful next bounded investigation is to determine whether deliberately paired front/rear diaphragm triangulation changes the sampled field or its refinement sensitivity, while preserving the current meshes as the independent-mesh comparison. Do not assume pairing is required or inherently more accurate; first establish the topology change and its effect under otherwise controlled conditions.
 
 The 16 mm value remains a fixture parameter, not a design selection. Do not promote the OB-1 pressure field to a validated finite-baffle response. Physical driver electromechanics, floor/room effects, slot loading, crossover and design optimisation remain outside this gate.
-
 
 ## Active OB-1 paired diaphragm triangulation investigation
 
@@ -336,7 +316,6 @@ infer that paired triangulation is necessary or more accurate, and do not
 expand this gate into driver electromechanics, room/floor, slot loading or
 crossover.
 
-
 ## OB-1 paired diaphragm triangulation — current result
 
 PR #24 merged as `e233018e82ba68fbcbfb61c1be9bc1ee5fadde4a`; workflow #48
@@ -359,7 +338,6 @@ specific fixture, not accuracy or superiority of paired triangulation.
 No threshold or general mesh requirement is adopted. The next step is to
 decide whether a second paired resolution would add useful evidence.
 
-
 ## OB-1 calibration observables — 2026-12-02
 
 The current one-frequency OB-1 pressure diagnostic has been inspected directly. It uses a 508 × 965.2 mm reference plate, an 856 cm² area-equivalent flush piston centred at (254, 254) mm in the baffle plane, an 18 mm trial thickness, prescribed global +Z velocity of 1 m/s, and mirrored observations 1 m from the diaphragm centre at 0°, 20°, 40°, 60° and 80° in the x-z plane. It evaluates one frequency (default 200 Hz); it does not yet implement a frequency sweep or peak-frequency calculation.
@@ -369,7 +347,6 @@ For this reflection-symmetric geometry/source/free-field configuration, mirrored
 The analytical basis and proposed quantities are recorded in [OB-1 calibration observables](docs/design/ob-1-calibration-observables.md). The proposed observation domain is recorded separately in [OB-1 observation domain](docs/design/ob-1-observation-domain.md). Both distinguish existing fixture behaviour from proposed calibration conditions.
 
 Issue [#29](https://github.com/incus-skills/open-baffle-lab/issues/29) tracks the next bounded investigation: implement a frequency sweep, introduce a candidate 10% baffle-height reduction (965.2 mm to 868.68 mm) while holding the other physical inputs fixed, and establish numerical variation separately for reference and perturbed geometries. This candidate is an investigative probe, not a design selection. The 50–500 Hz band, 1/12-octave initial grid and 3:1 numerical-discrimination criterion remain proposed, not accepted calibration thresholds. No acoustic calibration pass or geometry-effect conclusion has yet been established.
-
 
 ## OB-1 frequency-domain probe — current observation
 
@@ -391,17 +368,16 @@ The frequency sweep, finite complex field retention, GMRES status capture and ma
 
 The next useful gate is to establish frequency-dependent numerical variation separately for each geometry. First compare the current 1e-5 solves with tighter solver tolerance on the same meshes and observation coordinates; then investigate mesh-resolution variation separately for both geometries. Preserve the full frequency/angle complex-difference fields, not only a single scalar maximum. Reassess whether the proposed 3:1 criterion is informative only after these numerical observations exist. No geometry, mesh-size, solver threshold or construction choice is adopted by this result.
 
-
 ## OB-1 full-frequency mesh-resolution sensitivity — 2026-12-03
 
 Issue [#34](https://github.com/incus-skills/open-baffle-lab/issues/34) and PR [#35](https://github.com/incus-skills/open-baffle-lab/pull/35) establish the six-sweep frequency-dependent mesh-resolution comparison. The two geometry fixtures were each evaluated at 25, 20 and 16 mm target sizes over 41 frequencies (50–500 Hz) and five mirrored observation angles. The target sizes remain numerical test conditions, not design or convergence selections.
 
 All six meshes passed closed two-manifold and consistent-orientation audits. Their MSH hashes were independently checked against the retained files. Each BEM import retained physical groups 1–5 and the two diaphragm source groups, with expected source-space sizes and internal coefficients. All 492 GMRES source solves returned `info == 0` (82 per mesh).
 
-| Geometry | 25 mm | 20 mm | 16 mm |
-|---|---:|---:|---:|
+| Geometry           |           25 mm |           20 mm |           16 mm |
+| ------------------ | --------------: | --------------: | --------------: |
 | Reference 965.2 mm | 4,368 triangles | 6,586 triangles | 9,972 triangles |
-| Reduced 868.68 mm | 3,980 triangles | 5,944 triangles | 9,064 triangles |
+| Reduced 868.68 mm  | 3,980 triangles | 5,944 triangles | 9,064 triangles |
 
 The common comparison scale is 85.5416698 Pa, the reference-height 25 mm sweep's global maximum front pressure. Maximum normalised complex-field differences for 25→20, 20→16 and 25→16 mm respectively are 0.12069%, 0.10099% and 0.22004% for the reference fixture; and 0.11425%, 0.08865% and 0.20236% for the reduced-height fixture. The largest differences occur on-axis near the upper end of the band (475.683 Hz for the reference fixture; 500 Hz for the reduced-height fixture). Full per-frequency/angle complex differences and per-frequency/per-angle summaries are retained.
 
@@ -423,19 +399,18 @@ The 10% height reduction remains an investigative perturbation. The result suppo
 
 The next useful question is whether the current envelope is sufficient for this bounded geometry probe or whether a construction-by-resolution interaction (paired versus independent at 20 and/or 16 mm) would materially improve reconstruction. Do not treat further numerical work as automatically required, and do not promote the proposed ratio into an adopted acceptance threshold.
 
-
 ## OB-1 full-frequency mesh-construction sensitivity — 2026-12-03
 
 Issue [#36](https://github.com/incus-skills/open-baffle-lab/issues/36) and PR [#37](https://github.com/incus-skills/open-baffle-lab/pull/37) add a same-geometry, same-target-size comparison of independent and paired diaphragm triangulations for both the 965.2 mm reference fixture and the 868.68 mm reduced-height investigative fixture. Each used a 25 mm target size, the same 41-frequency 50–500 Hz grid, five mirrored observation angles, prescribed global +Z velocity of 1 m/s, the same medium and requested GMRES tolerance 1e-5.
 
 The push workflow [#47027238800](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027238800) and pull-request workflow [#47027262341](https://github.com/incus-skills/open-baffle-lab/actions/runs/47027262341) both passed all four sweep jobs and the comparison job. The retained comparison artifact is 15682807445. All 328 GMRES source solves returned info == 0; each run had 82 solves. All four meshes passed closed two-manifold and consistent-orientation audits and imported with the expected physical groups/source spaces.
 
-| Geometry | Construction | Total triangles | Diaphragm front/rear triangles | Front/rear correspondence |
-|---|---|---:|---:|---|
-| Reference | Independent | 4,368 | 348 / 348 | Not paired |
-| Reference | Paired | 4,368 | 348 / 348 | Exact: 348 triangles, 196 vertices, 543 edges per face |
-| Reduced height | Independent | 3,980 | 348 / 348 | Not paired |
-| Reduced height | Paired | 3,980 | 348 / 348 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+| Geometry       | Construction | Total triangles | Diaphragm front/rear triangles | Front/rear correspondence                              |
+| -------------- | ------------ | --------------: | -----------------------------: | ------------------------------------------------------ |
+| Reference      | Independent  |           4,368 |                      348 / 348 | Not paired                                             |
+| Reference      | Paired       |           4,368 |                      348 / 348 | Exact: 348 triangles, 196 vertices, 543 edges per face |
+| Reduced height | Independent  |           3,980 |                      348 / 348 | Not paired                                             |
+| Reduced height | Paired       |           3,980 |                      348 / 348 | Exact: 348 triangles, 196 vertices, 543 edges per face |
 
 The maximum independent-versus-paired complex front-pressure difference was 0.023871% (0.020419 Pa) for the reference geometry, at 500 Hz on-axis, and 0.022879% (0.019571 Pa) for the reduced geometry, at 448.985 Hz on-axis. Full complex differences at all 205 frequency/angle samples and the individual face contributions are retained. This measures sensitivity to the tested construction choice; it does not identify either construction as more accurate or generally preferable.
 
@@ -444,7 +419,6 @@ A further cross-construction comparison was calculated from the retained complex
 Combining the observed resolution-pair differences, construction differences and tolerance differences pointwise, the independent-geometry comparison has a ratio range of 3.361–40.383 (median 6.884); the paired-geometry comparison has a range of 3.363–40.397 (median 6.886). The minimum occurs at 50 Hz and 80°, where the geometry-associated difference is smallest relative to the observed resolution spread. All 205 ratios exceed 3, but this remains a descriptive margin against a finite set of observed comparisons, not an adopted acceptance test or a formal uncertainty statement.
 
 The 25 mm construction comparison does not measure construction-by-resolution interaction at 20 or 16 mm. No asymptotic convergence, absolute accuracy, error bound or physical-design conclusion follows. The geometry fixtures remain model probes, not selected baffle dimensions.
-
 
 ## Validation workflow execution modes — adopted implementation
 
@@ -457,7 +431,6 @@ PR #38 is merged as `680791b522d51a74f940053e565702efef979407`. The tiered workf
 - Full-study feature-branch push and pull-request triggers were removed to avoid duplicate matrix execution.
 
 This is an execution-cost policy, not a reduction in the evidence required to support a full investigative claim. The smoke test is an implementation regression and does not establish full-frequency response, mesh sensitivity, construction sensitivity or total numerical uncertainty. Dispatch the relevant full study when a code or interpretation change needs that evidence.
-
 
 ## OB-1 numerical investigation checkpoint — 2026-12-03
 
@@ -483,7 +456,6 @@ The next bounded question is whether the one-way free-air source plus BEM transf
 
 PR #39 (Alpha-15A catalogue source-model basis) was merged as `0110117b5332388019c565d51e0697e882dcd58e`. Its catalogue LEM diagnostic and installed-source audit passed in CI run #21; the accepted boundary remains that this is a catalogue free-air source projection, not physical-driver validation. PR #42 (measurement and model-correspondence methodology) was merged as `655b8ac0e3841962235042df6f47dd4b90dc924d`. PR #43 (generalised radiation-pressure integration and first OB-1 impedance extraction) was merged as `5419cbdc04af15d3517d4deafb6567cb98660f34`. Its predecessor PR #41 (sphere calibration only) was closed as superseded; its calibration work is included in #43.
 
-
 ## OB-1 generalised radiation impedance — first numerical extraction
 
 The first boundary-pressure integration calibration and OB-1 application are documented in [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md). The pulsating-sphere check used a 50 mm radius, 1,142-triangle faceted mesh and four frequencies from 200 to 1,200 Hz. All GMRES solves converged; the maximum relative complex-impedance difference from the analytical sphere expression was 0.7463%. The mesh area was about 0.54% below the analytical area. This is one mesh/tolerance calibration observation, not a finite-plate accuracy bound.
@@ -496,7 +468,6 @@ The merged PR #43 smoke run (47103293481, head `6b03997`) retains the initial nu
 
 PR #44 is merged and its impedance-specific sensitivity study has completed in workflow run [47138794822](https://github.com/incus-skills/open-baffle-lab/actions/runs/47138794822), commit `0999f8c8d39c8fd84a5925cb08c5f73a87db1f50`. At 50, 250.5936 and 500 Hz, the maximum relative complex-impedance differences from the same-run 25 mm / 1e-5 baseline were 0.2414% for the 20 mm mesh, 0.4123% for the 16 mm mesh, and 0.006423% for the 25 mm / 1e-6 tolerance case. All 24 source solves converged. These are finite sampled comparisons, not formal error bounds, asymptotic convergence or absolute finite-plate accuracy; mesh/tolerance interaction was not tested. The maximum effective-reactive-mass difference was 0.1181 g for the 16 mm mesh. No physical measurements or design decision follows.
 
-
 ## Driver parameterisation — current architectural direction
 
 The driver-model pipeline is intended to support three complementary parameter sources: (1) idealised, internally consistent synthetic archetypes for controlled investigation; (2) real drivers represented by traceable published data; and (3) the currently specified Alpha-15A / Beta-12LTA / FT17H projection, using available values and explicitly provisional scenarios for gaps. These are alternative parameter-set origins within a common modelling architecture, not exclusive strategies or a fixed three-way requirement. See [driver models and parameter provenance](docs/design/driver-models-and-parameter-provenance.md).
@@ -504,7 +475,6 @@ The driver-model pipeline is intended to support three complementary parameter s
 Driver electromechanical properties remain distinct from the acoustic radiation load presented by the baffle and environment. The frequency-dependent OB-1 radiation impedance is an environment/load observable, not a substitute for driver moving mass, suspension compliance or mechanical losses. Coupling must account for the reference acoustic loading condition represented by the driver parameter set; unresolved conventions remain explicit alternatives or uncorrected diagnostics rather than silently reconciled values.
 
 Unknown or provisional parameters do not create a global pipeline stop. Execution depends on the inputs required by each requested calculation. Results must identify the parameter set, provenance, provisional assumptions and model exclusions used. Execution, parameter validation and predictive correspondence remain distinct. No common machine-readable schema, idealised values, new driver selection or physical measurement is established by this direction.
-
 
 ### Dependency-aware driver parameter provenance
 
@@ -514,11 +484,17 @@ Evidence origin, derivation, assumptions, uncertainty, execution state, validati
 
 The initial working path is the currently specified Alpha-15A / Beta-12LTA / FT17H set with available evidence and explicit provisional scenarios for gaps. The same architecture is intended to support idealised synthetic archetypes and other real drivers with published data. These are architectural provisions, not an implemented dependency engine or run-report schema; the detailed current direction and limits are recorded in [driver models and parameter provenance](docs/design/driver-models-and-parameter-provenance.md).
 
-
 ## FT17H published-source parameter record
 
-The FT17H evidence is now separated into a [Fostex manufacturer specification and response-graph record](docs/measurements/published-driver-charts/fostex-ft17h/fostex-primary-source-record.md), an [independent published-measurement record](docs/measurements/published-driver-charts/fostex-ft17h/README.md), and a [parameter/model-input inventory](docs/measurements/published-driver-charts/fostex-ft17h/parameter-record.md). Fostex's current product page and owner manual specify 8 Ω nominal impedance, 96 dB/W (1 m), 5–35 kHz reproduction range, 5 kHz or higher recommended crossover, 2.6 kHz cut-off and 30 W music input; the April 2024 Fostex catalogue separately states 10 W rated input. These rating descriptions remain unreconciled. The manufacturer response/impedance graph identifies 0°/30°/60° traces and is captured by source link and axis description, but has not yet been digitised. The independent 120-point LIMP impedance digitisation remains unchanged; its phase trace is approximate and unaudited, and its cursor transcription is one displayed observation rather than DC resistance or complete electrical characterisation. Magnitude/phase, distortion, group delay and burst-decay/sonogram third-party chart groups remain pending. No physical FT17H measurement, fitted model, crossover or design decision is established.
+The FT17H evidence is separated into a [Fostex manufacturer specification and response-graph record](docs/measurements/published-driver-charts/fostex-ft17h/fostex-primary-source-record.md), an [independent published-measurement record](docs/measurements/published-driver-charts/fostex-ft17h/README.md), and a [parameter/model-input inventory](docs/measurements/published-driver-charts/fostex-ft17h/parameter-record.md). Fostex's current product page and owner manual specify 8 Ω nominal impedance, 96 dB/W (1 m), 5–35 kHz reproduction range, 5 kHz or higher recommended crossover, 2.6 kHz cut-off and 30 W music input; the April 2024 Fostex catalogue separately states 10 W rated input. These rating descriptions remain unreconciled. The manufacturer response/impedance graph identifies 0°/30°/60° traces and is captured by source link and axis description, but has not yet been digitised. The independent 120-point LIMP impedance digitisation remains unchanged; its phase trace is approximate and unaudited, and its cursor transcription is one displayed observation rather than DC resistance or complete electrical characterisation. The third-party ARTA spectrum-magnitude chart has been digitised to 120 interpolated samples; the separate ARTA magnitude/phase chart has 66 visible magnitude samples above its display floor, while its phase trace remains unextracted apart from the direct cursor transcription. The ARTA harmonic-distortion chart has been supplied and inspected, but its D2/D3/D4 curves have not yet been digitised and its numeric test level is unknown. Group-delay and burst-decay/sonogram charts remain unprocessed. The ARTA charts have distinct stated magnitude references and must not be combined without establishing their measurement conditions. The seven supplied chart images are now accessible as repository artifacts and embedded in their corresponding records. Direct public image URLs have still only been established for the LIMP impedance screenshot; repository preservation provides a durable retrieval route for the supplied ARTA images. No physical FT17H measurement, fitted model, crossover or design decision is established.
 
+## FT17H published evidence — expanded inspection and source availability
+
+All five third-party FT17H chart groups have now been supplied and visually inspected: LIMP impedance, ARTA spectrum magnitude, ARTA magnitude/phase, harmonic distortion, group delay, and the paired burst-decay/sonogram displays (the six listed displays include the two distinct magnitude charts). Inspection does not imply quantitative extraction or validation. The LIMP phase digitisation remains approximate and unaudited; ARTA magnitude/phase phase remains unextracted; harmonic D2/D3/D4 and group-delay curves are not digitised; burst-decay and sonogram remain qualitative image records. The harmonic cursor transcription includes D3 = 110.80562%, exceeding the displayed 100% distortion-axis maximum; preserve it as displayed and unresolved. The 70.13 dB magnitude cursor is consistent with the 70 dB lower magnitude-axis boundary. No project physical FT17H measurement or completed characterisation is established.
+
+The FT17H article page has no identified downloadable `.ZMA`, `.FRD` or other numerical measurement exports. The same author reportedly provides these formats for some other drivers, including Dynaudio Esotar T330D and SEAS Excel W21EX001. This is evidence of page-level non-publication for FT17H, not proof that the author no longer holds the original acquisition data. Seven distinct published JPG chart images (LIMP impedance, ARTA spectrum magnitude, magnitude/phase, harmonic distortion, group delay, burst decay and sonogram) have been recovered, visually inspected, checksummed and committed under `docs/measurements/published-driver-charts/fostex-ft17h/source-images/`. Each chart record embeds its corresponding original image, and `source-image-inventory.md` records the seven filenames and SHA-256 identities. The duplicate distortion filename recovered from the Library was byte-identical and is not duplicated in the repository. These are rendered chart artifacts, not numerical acquisition exports. Project CSVs remain derived digitisation outputs.
+
+The published-chart index and individual records are under [docs/measurements/published-driver-charts](docs/measurements/published-driver-charts/README.md). The measurement methodology now records interpretation provenance and the emerging capability-oriented design of our own measurement regime. Native-data preservation, machine-readable export and interoperability are candidate affordances, not equipment/software selections.
 
 ## Initial baffle placement and listening reference — 2026-12-04
 
@@ -553,7 +529,6 @@ The mode-compensation approach is described by Reinhold Lutz in the [audioXpress
 
 A useful pair may require individual microphone correction data, relative sensitivity/phase knowledge, synchronous multi-channel capture, repeatable geometry and appropriate subtraction/correction processing. Whether the intended OpenRefMic electronics, interface and Linux/REW workflow can support these arrangements remains open. No second unit, circuit, fixture, processing implementation, calibration procedure or laboratory requirement has been selected. See the paired-microphone subsection in [the measurement and characterisation methodology](docs/design/measurement-and-characterisation-methodology.md).
 
-
 ## Alpha-15A diagnostics and motion-control possibility
 
 Keep three purposes distinct:
@@ -564,18 +539,6 @@ Keep three purposes distinct:
 
 The diagnostic sensing interface is technology-neutral: a single-ended or balanced voltage output compatible with a selected audio-interface line input (illustrative ranges include 0–5 V or ±10 V); a defined, calibrated sensitivity such as mV/g or mV/(m/s²); and a mounting or non-contact observation method that does not materially perturb the motion being investigated. Magnet or adhesive mounting and contact/non-contact sensing are possible realisations, not selected hardware. Preserve calibration, axis, geometry and processing information with the raw channel. No sensor technology, mount, acquisition hardware or diagnostic procedure is selected.
 
-## AI skills, profiles and methodological stabilisation
-
-The relationship between MFHIS/OE methodological observations, domain applications and AI skills remains open. A recurring observation, locus, pattern or useful methodological distinction does not automatically warrant encapsulation as a skill. Distinguish the emergence of a **candidate skill**—an observation with an identifiable potential contribution to an agent's interpretive environment or operational capability—from the separate decision to stabilise and publish it.
-
-The current `oe-skills` collection provides a useful but not exhaustive starting point: it distinguishes methodological context, developing pattern language, terrain and provisional instruments. This project does not assume that `oe-skills` owns every OE/MFHIS-related skill, that every project must import it, or that terrain-local skills should be centralised. Existing instruments may be used, rebound or locally extended; distinct local capabilities may also emerge. Observations from application may contribute upward to shared resources while retaining their originating terrain, observer position, conditions, evidence, reasoning and limitations.
-
-An emerging understanding of skills as importable interpretive structures that bias agent trajectories toward deterministic-enough outcomes may be compatible with the existing description of skills as perturbation instruments rather than procedures. That relationship is not yet established and should remain open to observation rather than silently resolved. Skills may preserve obligations, expose relationships, provide capabilities or combine these functions. Their scope is discovered through application, not presumed.
-
-Profiles remain conceptually distinct: they may compose skills, capabilities and obligations for a particular observer position or operational context. No skill lifecycle, profile schema, project-local skill catalogue, mandatory dependency on `oe-skills`, or central ownership model is adopted. See [the MFHIS application and recursive-generation note](docs/mfhis-application-and-recursive-generation.md) for the current provisional discussion and open questions.
-
-
-
 ## AI skills, profiles and oe-skills — open boundary
 
 The relationship between methodological observations, domain applications and AI skills remains deliberately unresolved. Candidate-skill emergence is distinct from the decision to stabilise, maintain or publish a skill. Recurrence, a useful distinction, a locus, a pattern or a successful application does not by itself require skill encapsulation.
@@ -584,4 +547,5 @@ A candidate skill may be useful where it offers an identifiable agent-facing con
 
 The current oe-skills collection distinguishes methodological context, developing pattern language, terrain and provisional instruments. This project does not treat oe-skills as owner of every OE-related skill, a mandatory dependency or a central authority to which all project-local capabilities must be transferred. The possible compatibility between its description of skills as perturbation instruments and the emerging description of skills as importable interpretive structures remains a question for observation, not a settled equivalence or replacement definition. Profiles may compose skills, capabilities and obligations for an observer position without necessarily being skills themselves.
 
-No open-baffle AI skill architecture, repository dependency, universal skill taxonomy or publication criterion is established. See [MFHIS application and recursive generation](docs/mfhis-application-and-recursive-generation.md#the-emergence-stabilisation-and-scope-of-ai-skills--deliberately-open) for the provisional discussion and questions retained.
+No open-baffle AI skill architecture, repository dependency, universal skill taxonomy or publication criterion is established.
+See [MFHIS application and recursive generation](docs/mfhis-application-and-recursive-generation.md#the-emergence-stabilisation-and-scope-of-ai-skills--deliberately-open) for the provisional discussion and questions retained.

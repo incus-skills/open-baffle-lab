@@ -265,3 +265,20 @@ These are planned activities, not completed measurements. The exact sequence may
 ## Driver parameter provenance
 
 The complementary driver-model parameterisation direction is recorded in [driver models and parameter provenance](driver-models-and-parameter-provenance.md). It distinguishes idealised synthetic archetypes, real drivers with published data, and the current specified drivers with provisional gaps, while preserving the source and conditions of each value. Measured parameters should enter as traceable observations and derived parameter sets; they should not silently overwrite source data or retroactively relabel earlier model runs.
+
+
+## Interpretation provenance and measurement-regime capability design
+
+Each recorded interpretation should identify its origin. At minimum, distinguish:
+
+- **Author's stated conclusion** — an interpretation explicitly reported by the original publisher/investigator.
+- **Our observation from a source representation** — a description or inference made from the published image or other representation.
+- **Our independent measurement** — an interpretation based on observations acquired by Open Baffle Lab.
+
+A record may contain more than one of these. The categories are not a ranking and must not be conflated. Direct cursor transcription is separately identified as a transcription of an instrument display, not a pixel-derived trace sample.
+
+The FT17H published investigation also motivates a top-level design for the project's own measurement regime. This design is to begin from investigation objectives, observable quantities, reference conditions and required measurement affordances. Equipment, software, calibration resources and procedures are implementation candidates to be evaluated against those requirements; their available features must not define the investigative questions in advance. The design remains provisional and revisable, and is not yet an equipment specification or fixed test sequence.
+
+Candidate affordances exposed by the published-data investigation include preservation of native acquisition artifacts, machine-readable export, portability between analysis/simulation tools, explicit units and reference conditions, reproducibility of derived representations, and provenance from acquisition through transformation. ARTA/LIMP `.ZMA` and `.FRD` exports are examples of useful interoperability, not adopted project standards or a commitment to those applications.
+
+Requirements should emerge from the questions and comparisons the project needs to support. They may be revised when physical observations, model discrepancies or new investigative objectives reveal insufficiency. No single published chart set is a complete specification for the project's measurement regime.

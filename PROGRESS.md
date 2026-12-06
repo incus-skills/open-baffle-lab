@@ -1296,7 +1296,6 @@ Capture and inspect the five original FT17H chart images individually. Establish
 
 Digitise the Fostex manufacturer graph as its own source dataset, retaining 0°, 30°, 60° and impedance traces separately. Inspect the April 2024 catalogue graph as a separate edition before deciding whether it duplicates the product-page graph. Then resume the five third-party chart captures without merging source layers.
 
-
 ## 2026-12-04 — Initial baffle placement and listening reference
 
 ### Work undertaken
@@ -1453,47 +1452,25 @@ Use the new [MFHIS application and recursive-generation synthesis](docs/mfhis-ap
 ### Work undertaken
 
 - Added an explicitly open boundary between methodological observations/domain applications and AI skill stabilisation.
-- Distinguished emergence of a candidate skill from the separate decision to stabilise and publish it. Recurrence, naming or documentation alone does not establish that a skill is warranted.
-- Related the project's developing understanding to the current `oe-skills` distinctions among methodological context, pattern language, terrain and provisional instruments, without treating that repository as the owner of every OE/MFHIS-related skill or a mandatory project dependency.
+- Distinguished emergence of a candidate skill from the separate decision to stabilise, maintain or publish it. Recurrence, naming, a locus, a pattern, a methodological distinction or a successful domain application alone does not establish that a skill is warranted.
+- Related the project's developing understanding to the current `oe-skills` distinctions among methodological context, developing pattern language, terrain and provisional instruments, without treating that repository as the owner of every OE/MFHIS-related skill or as a mandatory project dependency.
 - Preserved the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures that bias agent trajectories toward deterministic-enough outcomes.
 - Distinguished terrain-local use, rebinding, extension and upward contribution to shared resources; retained provenance and transfer limitations.
 - Kept profiles conceptually distinct from skills as possible compositions of capabilities and obligations for particular observer positions or operational contexts.
-
-### Findings and boundaries
-
-- A locus, pattern, methodological distinction, domain application and candidate skill are possible forms of stabilisation, not mandatory stages in a pipeline.
-- A candidate skill may be investigated without being published. Its identifiable contribution, contextual applicability, distinctiveness, provenance and observable adequacy are considerations for judgement, not mandatory gates.
-- The compatibility between perturbation instruments and interpretive structures remains a productive question, not an established equivalence.
-- No skill catalogue, lifecycle, profile schema, repository dependency, central ownership model or new project-local skill was established.
-
-### Resume from
-
-Continue observing candidate skill emergence through actual applications. Preserve local context and provenance; examine proposed transfer in the receiving terrain. Do not turn the open questions into a skill architecture until application provides grounds for further stabilisation.
-
-
-
-## 2026-12-04 — Preserve the open boundary between methodology and AI skills
-
-### Work undertaken
-
-- Extended the MFHIS application synthesis to distinguish the emergence of a candidate AI skill from the decision to stabilise, maintain or publish it.
-- Recorded that recurrence, a locus, a pattern, a methodological distinction or a successful domain application does not automatically warrant skill encapsulation.
 - Preserved as open the scope relationship between general OE/MFHIS resources, domain- and project-local skills, and possible terrain-independent resources.
-- Related the project discussion to the current oe-skills distinctions among methodological context, developing pattern language, terrain and provisional instruments, without treating oe-skills as owner of all OE-related skills or as a mandatory project dependency.
-- Recorded the unresolved relationship between skills as perturbation instruments and skills as importable interpretive structures, and retained profiles as a potentially distinct composition of resources for an observer position.
-- Preserved questions about candidate skill emergence, rebinding, transfer, provenance, adequacy, local extension and publication without establishing a skill architecture or taxonomy.
 
 ### Findings and boundaries
 
+- Loci, patterns, methodological distinctions, domain applications and candidate skills may each become locally stabilised, but they are not mandatory stages in a pipeline or automatic warrants for further encapsulation.
+- A candidate skill may be investigated without being published. Its identifiable contribution, contextual applicability, distinctiveness, provenance and observable adequacy may inform judgement, without constituting a fixed or exhaustive set of acceptance criteria.
 - Skill encapsulation is a possible stabilisation where an identifiable agent-facing contribution can be observed; recurrence alone is insufficient.
 - The scope and generality of a resource should be discovered through application rather than assigned in advance.
-- A possible compatibility between perturbation instruments and interpretive structures remains a candidate interpretation, not an established equivalence or replacement definition.
-- No open-baffle AI skill, profile system, repository dependency, universal skill taxonomy or publication criterion was created. No change was made to oe-skills.
+- The compatibility between perturbation instruments and interpretive structures remains a productive question, not an established equivalence or replacement definition.
+- No skill catalogue, lifecycle, profile schema, repository dependency, central ownership model, universal skill taxonomy, publication criterion or new project-local skill was established. No open-baffle AI skill or profile system was created. No change was made to `oe-skills`.
 
 ### Resume from
 
-Continue observing the boundary between methodological observations, patterns, instruments, capabilities, skills and profiles through actual applications. Preserve the originating terrain and evidence when proposing transfer or rebinding; do not assume generality or central ownership.
-
+Continue observing the boundary between methodological observations, patterns, instruments, capabilities, skills and profiles through actual applications. Preserve local context and provenance; examine proposed transfer in the receiving terrain. Do not turn the open questions into a skill architecture until application provides grounds for further stabilisation.
 
 ## 2026-12-04 — Recursive re-entry, coherent separation and component-production discontinuity
 
@@ -1518,3 +1495,87 @@ Continue observing the boundary between methodological observations, patterns, i
 ### Resume from
 
 Continue the FT17H and driver evidence work while preserving source identity, acquisition conditions, transformations and unresolved confounders. When physical measurements of the project drivers become available, use them as new observations that may challenge or extend existing parameterisations. Treat any customised Beta-12LTA production as a distinct component projection until its specification and behaviour are evidenced. Revisit the interface contracts only where observations show that their required relationship or adequacy needs revision.
+
+## 2026-12-04 — FT17H published chart evidence and continuity reconciliation
+
+### Work undertaken
+
+- Reconciled the FT17H parameter/model-input inventory with the chart records now present in the published-measurement workstream.
+- Distinguished source-image capture, visual inspection, digitisation and acceptance of a quantitative observable as separate states.
+- Recorded the ARTA spectrum-magnitude chart as digitised to 120 interpolated samples, retaining its stated dB re 20 µPa reference and unknown microphone/calibration/geometry conditions.
+- Recorded the ARTA magnitude/phase chart as having 66 visible magnitude samples above its 100 dB display floor; quantitative phase extraction remains unaccepted, with the 20.1 Hz / 146.5° cursor transcription retained as a direct source observation.
+- Recorded the supplied ARTA harmonic-distortion chart as captured and inspected, with D2/D3/D4 digitisation still pending and the numeric test level unknown.
+- Renamed the empty phase column in the magnitude/phase CSV to `phase_deg_not_extracted` so its schema does not imply that phase digitisation has occurred.
+- Updated the FT17H published-chart index, per-driver continuity record and project-state summary to match these evidence states.
+
+### Findings and boundaries
+
+- The Fostex manufacturer graph, independent LIMP impedance chart and separate ARTA charts remain distinct source layers; none silently overwrites another.
+- The two ARTA magnitude charts use different stated references: dB re 20 µPa and dB re 20 µPa/V. Their absolute levels must not be combined or compared until the measurement scaling and conditions are established.
+- 1/12-octave CSV sampling of 1/6-octave-smoothed displays remains an interpolated representation of rendered traces, not independent measurement resolution.
+- The harmonic-distortion screenshot visibly identifies D2, D3 and D4 curves, but “à niveau moyen +” does not establish a numeric test level.
+- Direct public image URLs have not yet been established for the supplied ARTA screenshots. The article URL is retained as a general retrieval route; recorded checksums identify the supplied attachments but cannot reconstruct them. Source-image recoverability therefore remains an open issue, not a resolved one.
+- Group delay and burst-decay/sonogram images remain to be supplied and inspected.
+- No image digitisation was independently numerically validated in this continuity-only pass. No physical FT17H measurement, fitted model, crossover or design decision is established.
+
+### State changes
+
+- Updated `parameter-record.md`, the published-chart index, the per-driver README, the magnitude/phase record and its CSV header, and the FT17H section of `PROJECT-STATE.md`.
+- No rebase or merge with `main` was performed. The branch remains 34 commits ahead and 5 behind at the time of this entry; preserve its investigation history and reconcile the five mainline commits separately before PR integration.
+
+### Resume from
+
+- Digitise the already captured harmonic-distortion chart, retaining each harmonic order and the unknown numeric test level.
+- Obtain and inspect the group-delay and burst-decay/sonogram images.
+- Establish recoverable source-image URLs or accessible archival artifacts for the supplied ARTA screenshots.
+- Audit the LIMP phase and ARTA magnitude/phase extraction against their source images before accepting quantitative phase data.
+- Before opening a PR, reconcile the branch with current `main` without discarding the chart-capture history, then review the parameter and project continuity records again.
+
+
+## 2026-12-05 — FT17H image-set inspection and measurement-regime requirements perturbation
+
+- Completed qualitative inspection of the supplied group-delay, burst-decay and sonogram images and created separate records for each representation. This completes visual coverage of the published third-party FT17H chart set; it does not complete quantitative digitisation or recover the native acquisition data.
+- Added the group-delay cursor transcription (20.1 Hz / 4.626 ms) while keeping the author's approximately 0.4 ms conclusion distinct from our observation of the full curve.
+- Recorded the burst-decay waterfall's visible 2.78 ms gating annotation and period extent, and the sonogram's period and logarithmic intensity/colour scales. Their common acquisition/processing relationship remains unestablished.
+- Rechecked harmonic-distortion cursor values against their separate axes: 70.13 dB is consistent with the 70 dB magnitude-axis floor; D3 = 110.80562% exceeds the displayed 100% distortion-axis maximum. The D3 value remains transcribed and unresolved.
+- Recorded that the FT17H article page has no identified downloadable numerical exports, while the author reportedly supplies `.ZMA`/`.FRD` files for some other drivers. This is a publication availability finding, not proof that the original acquisition data no longer exists.
+- Added native-data preservation, machine-readable export and interoperability as candidate affordances for the project's top-level measurement-regime design. No equipment, software, format or procedure has been selected.
+- Added interpretation-source distinctions (author's conclusion, our observation from a source representation, our independent measurement) to the general methodology.
+- Recorded image-processing-assisted trace geometry recovery as investigated, not adopted. Direct visual digitisation remains the method used in the present FT17H work.
+- No physical FT17H measurement, full harmonic/group-delay digitisation, sonogram matrix extraction, calibration claim, fitted model or design decision was introduced.
+
+### Source-image recovery follow-up
+
+- Located and inspected eight `ob_`-prefixed JPG files in the user's Library, representing seven distinct chart images across the FT17H third-party chart set.
+- Verified that the two distortion filenames are byte-identical and calculated SHA-256 hashes for all seven distinct files.
+- Added `source-image-inventory.md` and linked the image identities/checksums from the FT17H README and the group-delay, burst-decay and sonogram records.
+- Reconciled the FT17H parameter inventory: group-delay, burst-decay and sonogram images are captured and qualitatively inspected, not pending capture.
+- The image bytes remain in the user's Library and have not yet been committed to the repository. The inventory is an identity bridge, not an archive; a project-controlled archival copy remains outstanding.
+- No native ARTA/LIMP numerical exports were recovered, and no additional digitisation or physical measurement was introduced.
+
+### Continuity
+
+Next: complete the file-by-file reconciliation map for the six mainline commits against this branch before further broad documentation consolidation. Then review the updated FT17H records and the measurement-regime capability-design addition. Archive the seven identified JPGs in a durable project-controlled store when a suitable binary transfer path is available. Do not begin equipment selection until the top-level requirements have developed sufficiently to evaluate candidate affordances.
+
+
+## 2026-12-05 — FT17H published chart images committed and embedded
+
+### Work undertaken
+
+- Committed the seven distinct original published chart JPGs under `docs/measurements/published-driver-charts/fostex-ft17h/source-images/` in commit `b715840`.
+- Verified the committed image bytes against the SHA-256 identities previously calculated from the recovered Library copies; all seven expected hashes match.
+- Embedded each image in its corresponding FT17H record: LIMP impedance, ARTA spectrum magnitude, ARTA magnitude/phase, harmonic distortion, group delay, burst decay and sonogram.
+- Updated the source-image inventory and directory README to describe repository availability rather than pending archival.
+- Reconciled the FT17H overview and parameter record so source-image recovery is no longer described as outstanding.
+
+### Evidence boundaries
+
+- The seven JPGs are original published chart representations, not native ARTA/LIMP numerical acquisition files.
+- Existing CSVs remain chart-derived digitisation outputs; no new trace digitisation or quantitative extraction was performed in this work.
+- The three additional `tp` images were datasheet crops (driver photograph, T/S graph/parameters, crossover/dimensions) and were excluded because no current record references them.
+- The duplicate distortion JPG was not committed because it was byte-identical to the retained image.
+- No physical FT17H measurement, calibration claim, fitted model, crossover conclusion or design decision was introduced.
+
+### Continuity
+
+Audit existing digitisations against the now-embedded source images where useful, retaining the current distinction between image inspection, digitised observations and accepted quantitative data. Continue to seek native numerical exports without treating their absence from the article page as proof that the original data no longer exists.

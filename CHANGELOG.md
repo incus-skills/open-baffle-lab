@@ -252,7 +252,6 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Updated the parameter inventory and project continuity state to distinguish sourced nominal values, a manufacturer graph not yet digitised, pending independent charts and unknown model inputs.
 - No graph digitisation, physical measurement, fitted model or design decision was introduced.
 
-
 ## 2026-12-04 — Initial baffle placement and listening reference
 
 - Added a provisional record of Beta-12LTA seated-ear-height reference, Alpha-15A floor-interaction objective, unresolved FT17H placement, listener-distance observation parameter and estimated listening-height interval.
@@ -328,3 +327,36 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Clarified that TLR collection can reveal the terrain's reconstructive requirements and confounders, and that local evidence acquisition is responsive to the reconstruction question rather than a universal checklist.
 - Documented component-production discontinuity: evidence about measured units does not establish the properties of a future or customised batch; contract, lineage and behavioural continuity remain distinct.
 - Recorded the prospective customised Beta-12LTA production context and MOQ 50 without asserting an established production specification, batch equivalence or design decision.
+
+## 2026-12-04 — FT17H published chart evidence and continuity reconciliation
+
+- Updated the FT17H parameter inventory and project-state continuity summary to reflect the two separately digitised ARTA magnitude observations, the unaccepted phase extraction, and the captured-but-not-digitised harmonic-distortion chart.
+- Renamed the empty magnitude/phase CSV field to `phase_deg_not_extracted` to avoid implying a completed phase digitisation.
+- Recorded source-image recoverability as unresolved where only a checksum and article-level retrieval route are currently available.
+- Preserved the distinction between manufacturer data, independent LIMP data and the separate ARTA chart observations. No physical characterisation, fitted model, calibration claim or design decision was introduced.
+
+
+## 2026-12-05 — FT17H published chart inspection and measurement-regime evidence requirements
+
+- Added separate qualitative records for the supplied group-delay, burst-decay and sonogram images; updated the FT17H inventory to distinguish image inspection from numerical extraction.
+- Added the harmonic-distortion cursor/axis discrepancy and corrected the interpretation of the 70.13 dB magnitude cursor against the displayed 70 dB axis floor.
+- Recorded the absence of identified FT17H numerical downloads, contrasted with the author's reported `.ZMA`/`.FRD` downloads for other drivers, without claiming the original acquisition data no longer exists.
+- Added interpretation provenance and candidate native-data/export/interoperability affordances to the measurement methodology. Began framing the project's own measurement regime as a capability-oriented design, not an equipment selection or fixed procedure.
+- Recorded the alternative image-processing-assisted trace-recovery method as investigated, not adopted.
+- No physical FT17H measurement, quantitative extraction of the newly inspected images, calibration claim, fitted model or design decision was introduced.
+
+## 2026-12-05 — FT17H source-image recovery and identity inventory
+
+- Located eight `ob_`-prefixed JPG files in the user's Library, representing seven distinct chart images across the FT17H third-party chart set.
+- Verified the two distortion-image filenames are byte-identical and recorded SHA-256 identities and common 1200 × 749 dimensions in `source-image-inventory.md`.
+- Updated the FT17H README, group-delay, burst-decay and sonogram records, and parameter inventory to distinguish recoverable Library copies from repository-archived source artifacts.
+- The JPG bytes remain in the user's Library and have not yet been committed to the repository; the inventory is an identity bridge, not a substitute for archival. No native numerical exports or new quantitative extraction were obtained.
+
+
+## 2026-12-05 — FT17H published chart images committed and embedded
+
+- Committed seven distinct original published chart JPGs under the FT17H `source-images/` directory and verified their SHA-256 hashes against the recovered Library copies.
+- Embedded each image in its corresponding impedance, spectrum magnitude, magnitude/phase, harmonic-distortion, group-delay, burst-decay or sonogram record.
+- Updated the source-image inventory, directory README, FT17H overview, parameter record and project continuity state to reflect repository archival.
+- Excluded the three unreferenced datasheet crops and the byte-identical duplicate distortion image.
+- No native ARTA/LIMP numerical exports, new digitisation, physical measurement, calibration claim, fitted model or design decision was introduced.
