@@ -228,3 +228,40 @@ mislabelled exact. Arc/spline analytic distance and mixed exact/approximate
 composite dispatch remain future extensions.
 
 No boolean operations, 3D solid containment, CAD kernel, or meshing are added.
+
+
+## Segment parameterisation, topology direction, and circular arcs
+
+The specialised edge layer has a common Segment contract. Every segment
+carries an intrinsic finite parameter_domain; the domain is part of geometric
+definition, not a separate topological annotation. A line uses a linear
+interval (default [0,1]); a circular arc uses an unwrapped angular interval
+in radians. Edge-level reversed is independent of loop-level CCW/CW winding.
+Effective traversal direction composes the two (XOR), while the underlying
+geometric parameterisation remains fixed. Shared endpoint identity continues
+to define structural connectivity.
+
+CircularArc is defined by centre, positive radius, an explicit oriented
+ReferencePlane, angular parameter interval, and shared endpoint references.
+Endpoint coordinates are checked against analytic endpoints within an
+explicit tolerance. Full revolutions are representable; the interval may not
+exceed one revolution.
+
+Point-to-arc distance is analytic. Arc-to-arc distance is exact only for
+coplanar circles in the same geometric plane. Its candidate set includes
+endpoint pairs, endpoint-to-arc projections, circle intersections, and
+interior/interior stationary pairs along the line of centres. Non-coplanar
+pairs return unresolved. Mixed line/arc distance is also unresolved.
+
+Composite loop distance evaluates every segment pair. If any pair is
+unsupported or unresolved, the composite status is unresolved even when a
+different pair supplies a known candidate: that candidate is only an upper
+bound and an unsupported pair may be closer. The existing planar containment
+routine remains line-loop-only; arc-aware winding and curvature-related
+boundary tolerances remain future work.
+
+This decomposition is compatible in shape with a future one-way OCCT/FreeCAD
+translation (vertex, edge, wire, face), but the model does not depend on
+either kernel. Translation must not discard provenance, evidence status, or
+the distinction between structural and assessed closure in the investigation
+record.
