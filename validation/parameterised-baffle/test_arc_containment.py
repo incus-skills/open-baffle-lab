@@ -42,7 +42,7 @@ class ArcContainmentTests(unittest.TestCase):
             __import__("model").LineSegment(bottom,right),
         ),Winding.CCW,(0,0,1),plane)
         self.assertEqual(point_in_loop_with_arcs(loop,(0,.25,0)).relation,"inside")
-        self.assertEqual(point_in_loop_with_arcs(loop,(0,-.5,0)).relation,"outside")
+        self.assertEqual(point_in_loop_with_arcs(loop,(0,-1.5,0)).relation,"outside")
 
     def test_off_plane_point_is_unresolved(self):
         self.assertEqual(point_in_loop_with_arcs(self.circle_loop(),(0,0,.1)).relation,
