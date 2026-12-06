@@ -8,33 +8,72 @@ from model import (
 
 
 class TargetSurfaceTests(unittest.TestCase):
-    def test_flat_surface(self):
-        self.assertEqual(TargetSurface.flat().point_and_normal(0.2, 0.4),
+    def test_flat_surface_is_a_convenience_parametric_case(self):
+        surface = TargetSurface.flat()
+        self.assertEqual(surface.point_and_normal(0.2, 0.4),
                          ((0.2, 0.4, 0.0), (0.0, 0.0, 1.0)))
 
-    def test_curved_surface_point_and_normal(self):
-        surface = TargetSurface((0, 0, 0, 0, 0, 0.5))
-        point, normal = surface.point_and_normal(0, 0.2)
-        self.assertAlmostEqual(point[2], 0.02)
-        self.assertAlmostEqual(normal[1], -0.2/math.sqrt(1.04))
-        self.assertAlmostEqual(sum(v*v for v in normal), 1.0)
+    def test_arbitrary_parametric_cylinder_not_representable_as_height_field(self):
+        radius = 0.5
 
-    def test_mounting_and_acoustic_axes_are_independent(self):
-        mount = DriverMount("Beta-12LTA", 0, 0,
-                            mounting_axis_local=(0, 0, 1),
-                            acoustic_axis_local=(0, 0.1, 1))
-        self.assertNotEqual(mount.mounting_axis_local, mount.acoustic_axis_local)
+        def cylinder(u, v):
+            return ((radius*math.cos(u), radius*math.sin(u), v),
+                    (-radius*math.sin(u), radius*math.cos(u), 0.0),
+                    (0.0, 0.0, 1.0))
+
+        surface = TargetSurface(cylinder, "cylindrical_patch")
+        frame = surface.frame_at(0.0, 0.3)
+        self.assertAlmostEqual(frame.point[0], radius)
+        self.assertAlmostEqual(frame.point[2], 0.3)
+        self.assertAlmostEqual(frame.normal[0], 1.0)
+        self.assertAlmostEqual(frame.normal[1], 0.0)
+        self.assertAlmostEqual(sum(x*x for x in frame.tangent_u), 1.0)
+        self.assertAlmostEqual(sum(x*x for x in frame.tangent_v), 1.0)
+
+    def test_driver_axes_are_parameterised_in_local_surface_frame(self):
+        radius = 0.5
+
+        def cylinder(u, v):
+            return ((radius*math.cos(u), radius*math.sin(u), v),
+                    (-radius*math.sin(u), radius*math.cos(u), 0.0),
+                    (0.0, 0.0, 1.0))
+
+        surface = TargetSurface(cylinder)
+        mount = DriverMount(
+            "driver", 0.0, 0.2,
+            mounting_axis_surface=(0, 0, 1),
+            acoustic_axis_surface=(1, 0, 0),
+        )
+        self.assertEqual(mount.mounting_axis_baffle(surface), (1.0, 0.0, 0.0))
+        self.assertEqual(mount.acoustic_axis_baffle(surface), (0.0, 1.0, 0.0))
 
     def test_surface_offset_uses_local_normal(self):
-        surface = TargetSurface((0, 0, 0, 0, 0, 0.5))
-        mount = DriverMount("driver", 0, 0.2, surface_offset_m=0.01)
-        p = mount.position_on(surface)
-        self.assertAlmostEqual(p[2], 0.02+0.01/math.sqrt(1.04))
+        surface = TargetSurface(
+            lambda u, v: ((u, v, 0.5*v*v), (1, 0, 0), (0, 1, v)),
+            "curved_height_patch")
+        mount = DriverMount("driver", 0.0, 0.2, surface_offset_m=0.01)
+        point = mount.position_on(surface)
+        self.assertAlmostEqual(point[2], 0.02 + 0.01/math.sqrt(1.04))
+        self.assertAlmostEqual(point[1], 0.2 - 0.01*0.2/math.sqrt(1.04))
+
+    def test_degenerate_surface_parameterisation_rejected_at_evaluation(self):
+        surface = TargetSurface(lambda u, v: ((u, v, 0), (1, 0, 0), (2, 0, 0)))
+        with self.assertRaises(ValueError):
+            surface.frame_at(0, 0)
+
+    def test_surface_frame_orientation_is_independent_of_acoustic_axis(self):
+        surface = TargetSurface.flat()
+        mount = DriverMount("driver", 0, 0,
+                            mounting_axis_surface=(0, 0, 1),
+                            acoustic_axis_surface=(0, 0.1, 1))
+        self.assertNotEqual(mount.mounting_axis_baffle(surface),
+                            mount.acoustic_axis_baffle(surface))
 
 
 class RealisationAndFrameTests(unittest.TestCase):
     def test_faceted_realisation_keeps_target_independent(self):
-        target = TargetSurface((0, 0, 0, 0, 0, 0.5))
+        target = TargetSurface(
+            lambda u, v: ((u, v, 0.5*v*v), (1, 0, 0), (0, 1, v)))
         panel = Panel("centre", (
             (1, 0, 0, 0), (0, 1, 0, 0),
             (0, 0, 1, 0), (0, 0, 0, 1)), (0.2, 0.3))
@@ -52,6 +91,15 @@ class RealisationAndFrameTests(unittest.TestCase):
                          (0.0, 0.2, 0.0))
         self.assertEqual(geometry.driver_position_world("Beta-12LTA"),
                          (1.0, 2.2, 3.0))
+
+    def test_world_axis_transform_includes_local_surface_orientation(self):
+        surface = TargetSurface(
+            lambda u, v: ((0, u, v), (0, 1, 0), (0, 0, 1)))
+        mount = DriverMount("driver", 0, 0,
+                            acoustic_axis_surface=(0, 0, 1))
+        geometry = BaffleGeometry(target_surface=surface, drivers=(mount,))
+        self.assertEqual(geometry.driver_acoustic_axis_world("driver"),
+                         (1.0, 0.0, 0.0))
 
     def test_axis_transform_ignores_translation(self):
         placed = ((0, -1, 0, 10), (1, 0, 0, 20),
