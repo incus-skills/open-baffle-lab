@@ -12,8 +12,10 @@ class ArcContainmentTests(unittest.TestCase):
         points = [SharedPoint((math.cos(i*math.pi/2), math.sin(i*math.pi/2), 0))
                   for i in range(4)]
         arcs = tuple(CircularArc((0,0,0),1,plane,points[i],points[(i+1)%4],
-                                 __import__("model").Interval(i*math.pi/2,(i+1)*math.pi/2),
-                                 reversed=reverse) for i in range(4))
+                                 __import__("model").Interval(i*math.pi/2,(i+1)*math.pi/2))
+                     for i in range(4))
+        if reverse:
+            arcs = tuple(reversed(arcs))
         return ClosedLoop(arcs, Winding.CW if reverse else Winding.CCW,
                           (0,0,1), plane)
 
