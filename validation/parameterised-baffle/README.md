@@ -195,3 +195,36 @@ python -m unittest -v
 
 Only the Python standard library is required. No Gmsh, ElectroAcouPy, or
 Bempp dependency is introduced.
+
+
+## Explicit curve topology and planar containment
+
+The specialised topology layer extends generic evaluator-based curves; it does
+not replace them. A LineSegment uses immutable SharedPoint endpoint objects.
+Structural closure is identity-based: each segment end must be the next
+segment start, including the final-to-first joint. Coordinate equality alone
+does not establish structural connectivity.
+
+ClosedLoop stores ordered segments, a declared CCW/CW winding, and a reference
+normal. Its optional reference_plane is instance metadata, not a type-level
+planarity restriction. A loop without a plane remains representable as a
+spatial loop, but planar containment is unresolved.
+
+assess_closure(tolerance_m) reports geometric endpoint coincidence separately
+from the structural closure property. It does not convert a disconnected loop
+into a structurally connected one.
+
+point_in_loop uses a winding-number test for structurally connected planar
+line loops. It returns inside, outside, boundary, or unresolved. Points or
+loop vertices outside the reference plane are unresolved, and declared winding
+is checked against segment order. loop_contains_loop requires both loops to
+share the same reference plane within explicit tolerances; it never silently
+projects one loop onto another plane.
+
+line_line_min_distance and loop_min_distance provide exact finite 3D
+line-segment distance. The composite evaluates every segment pair. Generic
+evaluator curves continue to use sampled screening functions and are not
+mislabelled exact. Arc/spline analytic distance and mixed exact/approximate
+composite dispatch remain future extensions.
+
+No boolean operations, 3D solid containment, CAD kernel, or meshing are added.
