@@ -1,0 +1,38 @@
+{
+  "status": "schema_example_not_a_selected_design",
+  "units": "SI",
+  "target_surface": {
+    "profile": "quadratic_height_field",
+    "coefficients_m": [0, 0, 0, 0, 0, 0]
+  },
+  "realisation": {
+    "kind": "continuous",
+    "thickness_m": null,
+    "joins_and_gaps_status": "unspecified"
+  },
+  "drivers": [
+    {
+      "driver_id": "Alpha-15A",
+      "position_baffle_m": null,
+      "source": {"model": "unresolved", "status": "unresolved"}
+    },
+    {
+      "driver_id": "Beta-12LTA",
+      "position_baffle_m": null,
+      "height_reference_world_m": 1.02,
+      "height_reference_status": "nominal_listener_ear_height_reference",
+      "source": {"model": "unresolved", "status": "unresolved"}
+    },
+    {
+      "driver_id": "FT17H",
+      "position_baffle_m": null,
+      "source": {"model": "unresolved", "status": "unresolved"}
+    }
+  ],
+  "world_from_baffle": [
+    [1, 0, 0, 0],
+    [0, 1, 0, 0],
+    [0, 0, 1, 0],
+    [0, 0, 0, 1]
+  ]
+}
