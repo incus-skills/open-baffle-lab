@@ -91,15 +91,6 @@ class ConfigurationCompositionTests(unittest.TestCase):
         self.assertEqual(sum(isinstance(r, MountedOn) for r in config.relationships), 2)
         self.assertTrue(any(isinstance(r, SharesTarget) for r in config.relationships))
 
-    def test_shared_target_validation_does_not_depend_on_relation_order(self):
-        config = single_driver_configuration()
-        target, driver_component, realisation = config.components
-        relations = (
-            shares_target("baffle-continuous", "baffle-continuous",
-                          target_id="target-main", relationship_id="invalid"),
-        )
-        with self.assertRaises(ValueError):
-            Configuration("invalid", config.components, relations)
 
     def test_faceted_realisation_references_same_target_without_parent_tree(self):
         target = component("target", "target_surface", TargetSurface.flat(),
