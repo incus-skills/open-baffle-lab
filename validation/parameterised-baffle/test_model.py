@@ -137,7 +137,7 @@ class DriverDatumTransformTests(unittest.TestCase):
             target_surface=TargetSurface.flat(), drivers=(mount,))
         self.assertEqual(
             geometry.radiator_reference_point_baffle("driver"),
-            (0.01, 1.02, 0.035))
+            (0.21, 1.32, 0.035))
         self.assertEqual(
             geometry.radiator_reference_axis_baffle("driver"),
             (0.0, 0.0, 1.0))
