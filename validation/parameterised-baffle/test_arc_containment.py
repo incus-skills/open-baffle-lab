@@ -32,15 +32,17 @@ class ArcContainmentTests(unittest.TestCase):
 
     def test_line_and_arc_composite(self):
         plane = ReferencePlane((0,0,0),(0,0,1),(1,0,0))
-        a=SharedPoint((0,0,0)); b=SharedPoint((1,0,0))
-        c=SharedPoint((1,1,0)); d=SharedPoint((0,1,0))
+        right=SharedPoint((1,0,0)); left=SharedPoint((-1,0,0))
+        bottom=SharedPoint((0,-1,0))
+        arc=CircularArc((0,0,0),1,plane,right,left,
+                        __import__("model").Interval(0,math.pi))
         loop=ClosedLoop((
-            __import__("model").LineSegment(a,b),
-            __import__("model").LineSegment(b,c),
-            __import__("model").LineSegment(c,d),
-            __import__("model").LineSegment(d,a),
+            arc,
+            __import__("model").LineSegment(left,bottom),
+            __import__("model").LineSegment(bottom,right),
         ),Winding.CCW,(0,0,1),plane)
-        self.assertEqual(point_in_loop_with_arcs(loop,(.5,.5,0)).relation,"inside")
+        self.assertEqual(point_in_loop_with_arcs(loop,(0,.25,0)).relation,"inside")
+        self.assertEqual(point_in_loop_with_arcs(loop,(0,-.5,0)).relation,"outside")
 
     def test_off_plane_point_is_unresolved(self):
         self.assertEqual(point_in_loop_with_arcs(self.circle_loop(),(0,0,.1)).relation,
