@@ -66,7 +66,7 @@ These practices reduce avoidable overlap; they do not guarantee that Git will ne
 - An issue should state the question or objective, why it matters, known context, evidence needed and a useful completion condition. Do not force a premature answer.
 - Link relevant issues from technical documents and progress entries.
 - Update `PROJECT-STATE.md` when the current understanding, decisions or active work materially changes.
-- Append to `PROGRESS.md` at the end of a meaningful work unit. Record findings, changes, unresolved questions and a concrete resume point.
+- Append to `PROGRESS.md` at the integration point for a meaningful work unit. Record findings, changes, unresolved questions and a concrete resume point; keep detailed work-in-progress observations in the relevant investigation artefacts and issue until then.
 - Keep `CHANGELOG.md` for durable changes to repository contents or project artefacts, not as a duplicate session diary.
 
 ## Engineering caution
