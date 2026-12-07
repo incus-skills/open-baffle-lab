@@ -48,13 +48,25 @@ This adoption governs repository diagrams. It does not make diagrams authoritati
 - Keep generated simulation output distinct from inputs, scripts and measured data.
 - Record enough information to reproduce a calculation or experiment.
 
+## Branching and integration
+
+- A worktree provides a separate working directory and index; it does not create an independent repository or isolate branches from integration conflicts. Worktrees share repository history and refs. Separate worktrees therefore do not prevent conflicts when branches change the same tracked files.
+- Keep branches focused on coherent investigations or contributions. Prefer changing artefacts specific to that work. Treat edits to shared files as coordination points rather than assuming separate branches make concurrent edits independent.
+- `PROGRESS.md` is a shared chronological record, not a branch-local session diary. While work remains on a concurrent, unintegrated branch, preserve its detailed findings in the relevant investigation artefacts and issue. Append the shared progress entry when the contribution is integrated; preserve distinct contributions and their chronology.
+- `PROJECT-STATE.md` is a shared synthesis of the current project understanding. Update it when integration materially changes that understanding, and coordinate changes if multiple branches need to alter it.
+- Integrate a branch when it has a meaningful contribution to make or another strand depends on it. Do not merge or rebase branches merely to keep separate worktrees synchronised.
+- Before integration, inspect the changes since the branches' common base and identify shared files that need coordination. Integrate coherent contributions and bring in newer base-branch changes when needed for that integration, rather than as an automatic housekeeping step.
+- If a conflict occurs, inspect the common base and both changed versions. Reconstruct the intent and provenance of each contribution, preserve compatible or independently valuable material, and resolve the actual incompatibility. Do not choose one side wholesale merely to clear the conflict. Review the resulting diff and check for leftover conflict markers.
+
+These practices reduce avoidable overlap; they do not guarantee that Git will never report a conflict. A textual conflict can still occur between changes whose underlying intentions are compatible.
+
 ## Issues and continuity
 
 - Use GitHub issues for investigations, questions, defects and bounded work.
 - An issue should state the question or objective, why it matters, known context, evidence needed and a useful completion condition. Do not force a premature answer.
 - Link relevant issues from technical documents and progress entries.
 - Update `PROJECT-STATE.md` when the current understanding, decisions or active work materially changes.
-- Append to `PROGRESS.md` at the end of a meaningful work unit. Record findings, changes, unresolved questions and a concrete resume point.
+- Append to `PROGRESS.md` at the integration point for a meaningful work unit. Record findings, changes, unresolved questions and a concrete resume point; keep detailed work-in-progress observations in the relevant investigation artefacts and issue until then.
 - Keep `CHANGELOG.md` for durable changes to repository contents or project artefacts, not as a duplicate session diary.
 
 ## Engineering caution
