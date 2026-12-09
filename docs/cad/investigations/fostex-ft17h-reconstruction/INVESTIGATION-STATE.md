@@ -82,7 +82,7 @@ These are source-inspection and documentation outcomes only. They do not mean th
 
 ## Next useful action
 
-Use the new axial-profile specification to build the first editable external envelope in FreeCAD. Begin with the flange, outer four-hole pattern and revolved silhouette; keep the three inner fixing features separate and parameterised, without inventing their hole diameter. Preserve the axial dimension relations exactly while leaving the raster-derived flange thickness and profile stations editable. In parallel, perform the minimal FreeCAD document lifecycle/save-reopen probe before claiming persistence.
+Run `docs/cad/drivers/fostex-ft17h/freecad/build_ft17h_envelope.FCMacro` in the local FreeCAD GUI. Inspect Revolution and Pocket validity, front/side silhouette, the four outer holes and the three construction-only inner markers. Save, close and reopen the FCStd file. Record FreeCAD version, observed geometry, feature validity and any corrections in a dated continuation trace. The macro is authored but has not been executed or validated in this environment.
 
 ## Continuity pointers
 
@@ -90,6 +90,7 @@ Use the new axial-profile specification to build the first editable external env
 - FT17H driver record: docs/cad/drivers/fostex-ft17h/README.md
 - Model inputs: docs/cad/drivers/fostex-ft17h/model-input-inventory.md
 - Axial profile and mounting-pattern specification: ../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md
+- FreeCAD construction macro and validation checklist: ../../drivers/fostex-ft17h/freecad/README.md
 - Measurement and access plan: measurement-plan.md
 - Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
 - Continuation directory: continuation/README.md
