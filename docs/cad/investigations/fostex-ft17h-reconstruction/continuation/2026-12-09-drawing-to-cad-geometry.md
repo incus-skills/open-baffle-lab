@@ -46,3 +46,17 @@ No FreeCAD document, script, solid, save/reopen validation, physical measurement
 ## Next useful action
 
 Build the first parameterised external envelope in FreeCAD from the new specification. Start with the flange and outer four-hole pattern, then the revolved horn/case and rear silhouette. Keep the three inner features separate and parameterised; do not invent their drill diameter or detailed slot geometry. Verify the document lifecycle and save/reopen behaviour before claiming a persistent model.
+
+
+## FreeCAD construction artifact authored
+
+After the drawing-derived specification, authored the first local FreeCAD macro:
+
+- `docs/cad/drivers/fostex-ft17h/freecad/build_ft17h_envelope.FCMacro`
+- Usage and validation notes: `docs/cad/drivers/fostex-ft17h/freecad/README.md`
+
+The macro creates a parameter/status spreadsheet, a revolved external-envelope proxy, four drawing-defined outer mounting holes and a separate three-marker inner reference sketch. The inner markers are construction geometry only; no inner hole diameter or cut is invented.
+
+The revolved profile is closed to the axis and fills unknown internal regions. It is explicitly a silhouette/envelope proxy, not a valid internal driver/horn model and not suitable for volume, mass, acoustic or manufacturing inference. The spreadsheet records provenance but is not yet expression-linked to sketch geometry; the macro parameter block is the editable regeneration source.
+
+The macro has **not** been executed in FreeCAD. Revolution/Pocket validity, sketch orientation, orthographic comparison, save/reopen persistence and actual FCStd output remain unverified. No FreeCAD runtime is available in this work session. The next action is local execution and inspection using the README checklist.
