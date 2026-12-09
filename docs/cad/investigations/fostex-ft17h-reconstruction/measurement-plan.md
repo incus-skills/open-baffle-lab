@@ -33,9 +33,11 @@ Do not let a numeric FreeCAD property erase its evidence status. An unresolved v
 
 ## Photograph-based structural observations
 
-The Library photograph `fostex_ft17h-ldsound.ru-4.jpg` shows a front assembly, an exposed central body, a rear motor assembly and a detached ring. It supports distinguishing the external housing from the electroacoustic mechanism contained within it. It also reveals additional screw/fastener locations not identified in the currently transcribed dimension drawing.
+The Library photograph `fostex_ft17h-ldsound.ru-4.jpg` shows separated parts of the physical assembly. The user's direct description clarifies the construction: the case incorporates the horn; a brushed-aluminium ring is attached to the case/horn assembly with adhesive and covers three screws; those three screws secure the driver assembly to the horn. The driver internals comprise a magnet/motor, an aluminium dome diaphragm and a bullet-shaped aluminium phase plug.
 
-Record these as photograph-observed features, not as dimensioned or functionally confirmed features. For every visible screw location, record:
+This description refines the earlier provisional interpretation. The ring is an adhesive-attached cover, not the primary three-screw fastening mechanism. The three screws form the driver-assembly-to-horn joint. Keep the horn-incorporating case, cover ring, three-screw joint and driver assembly as distinct entities in the CAD/assembly model. Treat the user's description as direct owner-provided physical knowledge; do not infer undocumented dimensions, thread details, screw axes or hidden locating features from it.
+
+The photograph also reveals the screw locations. Record their positions as photograph-observed until measured or dimensioned. For every screw location, record:
 - image identity and visible location;
 - position relative to an identified view datum or centreline, if recoverable;
 - apparent axis/access direction;
