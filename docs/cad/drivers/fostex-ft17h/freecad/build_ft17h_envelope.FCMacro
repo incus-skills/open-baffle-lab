@@ -87,8 +87,9 @@ AXIAL_CLOSURE_DELTA = (
 # ---------------------------------------------------------------------------
 
 doc_name = "FT17H_External_Envelope_Proxy"
-old_doc = App.getDocument(doc_name)
-if old_doc:
+# getDocument raises NameError when the document is absent; listDocuments
+# provides a safe existence check for both first and subsequent macro runs.
+if doc_name in App.listDocuments():
     App.closeDocument(doc_name)
 doc = App.newDocument(doc_name)
 
