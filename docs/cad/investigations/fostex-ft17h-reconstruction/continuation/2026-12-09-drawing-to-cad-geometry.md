@@ -169,3 +169,22 @@ The user inspected all four elements of `OuterMountingHoles` and reported:
 This confirms four sketch circles of radius 2.25 mm (diameter 4.5 mm), with centres at the four sign combinations of (26.8700576851, 26.8700576851) mm. Each centre is 38 mm from the sketch origin, giving a 76 mm PCD, and the positions are 90° apart with a 45° angular offset from the sketch axes.
 
 The sketch geometry therefore matches the drawing-defined Ø4.5 mm / Ø76 mm PCD mounting pattern to the reported numerical precision. This verifies the sketch inputs, not independently the final Pocket's through-cut or the physical flange. The Pocket shape validity was previously checked, but through-cut extent remains a separate validation.
+
+
+## Outer mounting-hole Pocket depth and through-cut interpretation — 2026-12-09
+
+_User-supplied FreeCAD Python-console output, interpreted alongside the authored macro._
+
+The user reports:
+
+```text
+Pocket length: 3.5 mm
+Pocket valid: True
+Pocket volume: 147342.2531597187
+```
+
+The macro defines the provisional flange thickness as 3.0 mm, with the flange spanning global z = 0 to z = 3.0 mm. It places the `OuterMountingHoles` sketch at z = 3.0 mm (the flange rear plane), and creates a PartDesign Pocket with `Length = FLANGE_THICKNESS + 0.5` and `Reversed = False`. In this sketch orientation, the normal Pocket direction is towards negative z, through the flange and 0.5 mm beyond its front face.
+
+Together with the reported valid Pocket shape, this establishes that the four outer holes are configured as through-cuts across the modelled flange, with a 0.5 mm depth overrun relative to the current 3.0 mm flange-thickness placeholder.
+
+Evidence qualification: the through-cut conclusion is for the generated CAD geometry and its authored feature direction/depth. The 3.0 mm flange thickness is raster-derived, not a drawing-stated dimension or physical measurement. The reported Pocket volume is retained as raw output only; it is not used as a validation metric. This does not establish physical flange thickness or conformance of an actual FT17H.
