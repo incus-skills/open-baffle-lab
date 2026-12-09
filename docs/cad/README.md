@@ -25,10 +25,10 @@ Do not assume that the latest continuation trace is relevant if the supplied tas
 
 ## Workspace map
 
-- Methodology: evidence-to-geometry reconstruction, parameter provenance, calculation reuse, validation and FreeCAD workflow.
-- FT17H driver records: maintained driver-specific source and model-input records.
-- FT17H reconstruction investigation: current scope, working position, dependencies and open questions.
-- Templates: provisional record patterns to use only where they help preserve reconstructability.
+- [Methodology](methodology/README.md): evidence-to-geometry reconstruction, parameter provenance, calculation reuse, validation and FreeCAD workflow.
+- [FT17H driver records](drivers/fostex-ft17h/README.md): maintained driver-specific source and model-input records.
+- [FT17H reconstruction investigation](investigations/fostex-ft17h-reconstruction/INVESTIGATION-STATE.md): current scope, working position, dependencies and open questions.
+- [Templates](templates/README.md): provisional record patterns to use only where they help preserve reconstructability.
 
 ## Record responsibilities
 
