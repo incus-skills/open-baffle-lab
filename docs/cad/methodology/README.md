@@ -38,6 +38,6 @@ Use small, inspectable operations first. Preserve scripts and model files as sep
 
 ## Methodology records
 
-- Evidence-to-geometry and uncertainty: evidence-to-geometry.md
-- Calculation record conventions: calculation-records.md
-- Validation and conformance: validation-and-conformance.md
+- [Evidence-to-geometry and uncertainty](evidence-to-geometry.md)
+- [Calculation record conventions](calculation-records.md)
+- [Validation and conformance](validation-and-conformance.md)
