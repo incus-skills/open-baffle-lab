@@ -151,3 +151,21 @@ The three construction-circle centres form the intended nominal pattern: radius 
 Interpretation boundary: the 0.70 mm diameter belongs to the sketch's construction markers; it is not evidence of a physical fixing-hole diameter, screw diameter, or clearance. The centre coordinates remain image-derived estimates rather than dimensioned drawing values. This console output verifies the generated sketch geometry and its current values, not physical conformance.
 
 The inner-reference sketch inspection is now complete at the level of existence, construction status, centres and radii. Remaining CAD checks include verifying the drawing-defined outer-hole geometry and through-cut, reviewing the envelope silhouette, and saving/closing/reopening the document.
+
+
+## Outer mounting-hole sketch dimensions — 2026-12-09
+
+_User-supplied FreeCAD Python-console output._
+
+The user inspected all four elements of `OuterMountingHoles` and reported:
+
+```text
+0 centre: Vector (26.870057685088806, 26.870057685088803, 0.0) radius: 2.25
+1 centre: Vector (-26.870057685088803, 26.870057685088806, 0.0) radius: 2.25
+2 centre: Vector (-26.870057685088813, -26.870057685088803, 0.0) radius: 2.25
+3 centre: Vector (26.8700576850888, -26.870057685088813, 0.0) radius: 2.25
+```
+
+This confirms four sketch circles of radius 2.25 mm (diameter 4.5 mm), with centres at the four sign combinations of (26.8700576851, 26.8700576851) mm. Each centre is 38 mm from the sketch origin, giving a 76 mm PCD, and the positions are 90° apart with a 45° angular offset from the sketch axes.
+
+The sketch geometry therefore matches the drawing-defined Ø4.5 mm / Ø76 mm PCD mounting pattern to the reported numerical precision. This verifies the sketch inputs, not independently the final Pocket's through-cut or the physical flange. The Pocket shape validity was previously checked, but through-cut extent remains a separate validation.
