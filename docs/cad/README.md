@@ -28,6 +28,7 @@ Do not assume that the latest continuation trace is relevant if the supplied tas
 - [Methodology](methodology/README.md): evidence-to-geometry reconstruction, parameter provenance, calculation reuse, validation and FreeCAD workflow.
 - [FT17H driver records](drivers/fostex-ft17h/README.md): maintained driver-specific source and model-input records.
 - [FT17H reconstruction investigation](investigations/fostex-ft17h-reconstruction/INVESTIGATION-STATE.md): current scope, working position, dependencies and open questions.
+- [FT17H measurement and access plan](investigations/fostex-ft17h-reconstruction/measurement-plan.md): model-led unknowns, non-invasive observations and any justified disassembly-dependent measurements.
 - [Templates](templates/README.md): provisional record patterns to use only where they help preserve reconstructability.
 
 ## Record responsibilities
@@ -46,4 +47,4 @@ A geometrically valid FreeCAD solid is not proof that its dimensions, internal c
 
 ## Current reconstruction
 
-The FT17H work begins as an inspectable, editable geometric envelope. It is not a manufacturing drawing or a validated acoustic/structural model. See the FT17H model-input inventory for the current evidence boundaries.
+The FT17H work begins as an inspectable, editable geometric envelope, but the CAD model is also intended to expose unknowns and plan measurements before any physical disassembly. Keep the as-manufactured assembly, reusable electroacoustic mechanism and alternative acoustic integrations distinct. Candidate custom-horn and open-baffle configurations remain dependent on mechanical characterisation and acoustic simulation/measurement. This is not a manufacturing drawing or a validated acoustic/structural model. See the FT17H model-input inventory and measurement plan for current evidence boundaries.
