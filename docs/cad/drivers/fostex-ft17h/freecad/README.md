@@ -17,7 +17,7 @@ The inner markers are not drilled holes. Their approximate radius is 7.1 mm, dig
 
 The revolved profile is deliberately a **closed external-envelope proxy**. It closes to the axis at the front and rear and therefore fills unknown internal regions. It is useful for checking the external silhouette, flange proportions and outer mounting-hole placement, but it is not a faithful internal solid. Do not use its volume, mass, wall thickness, horn passage, acoustic response or manufacturing geometry as meaningful results.
 
-Initial local execution has now been reported by the user: the corrected macro runs and produces a closed shape reflecting the drawing's outer-case dimensions. This is evidence of basic document and geometry generation only. Its Revolution and Pocket feature validity, outer-hole placement and through-cut, inner-marker display, orthographic comparison, saved document and save/reopen lifecycle still require explicit local inspection. Treat any generated FCStd as an unvalidated construction artifact until those checks pass.
+Initial local execution has been reported by the user: the corrected macro runs and produces a closed shape reflecting the drawing's outer-case dimensions. The user then checked both `EnvelopeRevolution` and `OuterMountingHolePocket`: each object exists, has a non-null shape, and returns `True` from `Shape.isValid()`. This confirms valid shape representations for those two features. Outer-hole placement and through-cut, inner-marker display, orthographic comparison, and save/reopen persistence still require explicit local inspection. Treat the FCStd as an unvalidated construction artifact until those remaining checks pass.
 
 ## Parameter editing
 
