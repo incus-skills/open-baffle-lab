@@ -40,6 +40,10 @@ This is a navigational contract, not a mandatory linear investigative method. Re
 - Preserve input values and units, source identities/revisions, equations or algorithms, coordinate/sign conventions, assumptions, tool/version/configuration, outputs/units/precision, dependencies and verification outcomes.
 - Keep source observations, digitised values, calculated quantities and model outputs distinct. A derived value does not become a measurement because its inputs were measured.
 - When inputs or assumptions change, retain the prior run and identify affected dependent results as stale until recomputed. Do not silently overwrite historical results.
+## Repository skills
+
+- [Image-to-Geometry Registration](skills/image-to-geometry-registration/SKILL.md) provides operational guidance for relating multiple visual sources, transferring geometric constraints and preserving uncertainty. Apply it when the task involves corresponding features across drawings, photographs, isolated parts or assembly states. It supplements the evidence and provenance conventions below; it does not replace source inspection or engineering judgement.
+
 ## Evidence and reasoning
 
 - Preserve provenance: identify the source, revision/date where available, measurement conditions and assumptions.
