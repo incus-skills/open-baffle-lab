@@ -1,6 +1,40 @@
 # FT17H CAD model-input inventory
 
-_Status: preliminary transcription and scenario inputs; source audit required before detailed modelling_
+_Status: dimensioned drawing inspected; transcription checked against the Library source image; CAD model implementation still pending_
+
+## Source drawing
+
+The original dimension drawing is available in the user's ChatGPT Library at:
+
+- Folder: `/fostex_FT17H`
+- File: `fostex_FT17H.png` (PNG, 196,229 bytes; inspected 2026-12-09)
+
+The drawing is the direct source for the dimension callouts below. The source image is not yet stored in this Git repository, so a clean Git clone cannot independently inspect it. The Library copy was visually inspected for this record. The four-hole layout is drawn diagonally around the centreline.
+
+## Drawing-defined dimensions
+
+| Feature | Drawing callout | Status | Notes |
+|---|---:|---|---|
+| Mounting flange outside diameter | Ø87 mm | Drawing-stated; visually checked | Front and side views |
+| Mounting holes | 4 × Ø4.5 mm | Drawing-stated; visually checked | Four holes visible in front view |
+| Mounting pitch-circle diameter | Ø76 mm | Drawing-stated; visually checked | Front view |
+| Front horn/waveguide reference diameter | Ø65 mm | Drawing-stated; visually checked | Side view; do not relabel as throat diameter |
+| Rear housing diameter | Ø62.5 mm | Drawing-stated; visually checked | Side view |
+| Rear housing depth dimension | 38.5 mm | Drawing-stated; visually checked | Preserve the drawing's endpoints/datum interpretation when modelling |
+| Overall depth dimension | 49.5 mm | Drawing-stated; visually checked | Preserve the drawing's endpoints/datum interpretation when modelling |
+
+These are drawing dimensions, not measurements taken from a physical FT17H unit. The drawing image should be added to the repository's source-artifact records if the project wants clean-clone, offline reproducibility; until then, the Library location is an external dependency.
+
+## Additional original photographs
+
+The same Library folder contains the following original third-party photographs, inspected as visual evidence of external construction and disassembly:
+
+- `fostex_ft17h-ldsound.ru-1.jpg`: front view of assembled driver and horn assembly.
+- `fostex_ft17h-ldsound.ru-3.jpg`: two front assemblies and a detached horn ring.
+- `fostex_ft17h-ldsound.ru-4.jpg`: front assembly, exposed central body, rear motor assembly and detached ring.
+- `fostex_ft17h-ldsound.ru-5.jpg`: rear motor/terminal area and separated diaphragm/phase-plug-related components.
+
+These photographs support component separation and visible-feature interpretation. They do not provide scale-calibrated dimensions or prove the hidden construction of every part. The source site attribution is indicated by the image filenames/watermarks; record exact page URLs and permissions before redistribution into Git.
 
 ## Coordinate convention
 
@@ -8,29 +42,13 @@ The proposed initial model convention is:
 - flange front face at z = 0;
 - positive z points rearwards;
 - horn projection extends in negative z;
-- the rear housing extends from the rear flange face towards positive z.
+- rear housing extends from the rear flange face towards positive z.
 
-This is a modelling convention, not a physical datum established by Fostex.
-
-## Previously transcribed drawing dimensions
-
-The following values were recorded in the preceding reconstruction discussion from a supplied dimension drawing. The drawing image itself has not yet been linked or independently re-audited in this repository record. Treat these as **transcribed but awaiting source-artifact verification**, not as newly measured values.
-
-| Feature | Value | Status | Required follow-up |
-|---|---:|---|---|
-| Mounting flange outside diameter | 87 mm | Drawing transcription; source image link pending | Reinspect dimension callout |
-| Mounting pattern | 4 × 4.5 mm diameter | Drawing transcription; source image link pending | Confirm hole count and diameter |
-| Mounting pitch-circle diameter | 76 mm | Drawing transcription; source image link pending | Reinspect PCD callout |
-| Horn mouth reference diameter | 65 mm | Drawing transcription; source image link pending | Confirm which view/edge the dimension references |
-| Rear housing diameter | 62.5 mm | Drawing transcription; source image link pending | Reinspect dimension callout |
-| Rear housing depth | 38.5 mm | Drawing transcription; source image link pending | Confirm datum endpoints |
-| Overall depth | 49.5 mm | Drawing transcription; source image link pending | Confirm front/rear endpoints |
-
-These values must not be represented as physical-unit measurements. Their status should be upgraded only after the source drawing is recovered and the callouts are checked.
+This is a modelling convention, not a physical datum established by Fostex. Align its datums to the dimension drawing before finalising axial placements.
 
 ## Provisional construction assumptions
 
-The following values appeared in an earlier proposed FreeCAD construction scenario. They are estimates/placeholders, not Fostex dimensions:
+The following values appeared in an earlier proposed FreeCAD construction scenario. They are estimates/placeholders, not drawing dimensions:
 
 | Feature | Placeholder | Status |
 |---|---:|---|
@@ -50,13 +68,12 @@ The earlier construction proposal used:
 - rear housing from z = 3.5 mm to z = 42.0 mm;
 - horn mouth plane at z = -7.5 mm.
 
-These positions are derived from the estimated flange thickness and horn projection combined with the proposed coordinate convention. They are not independent drawing dimensions. The flange plus rear housing depth gives 42.0 mm, while the horn projection gives a total envelope of 49.5 mm under this particular datum arrangement. This arithmetic closure is a consistency of the placeholder scenario, not evidence that the hidden component geometry matches the drawing.
+These positions are derived from the estimated flange thickness and horn projection combined with the proposed coordinate convention. They are not independent drawing dimensions. The arithmetic stack closes to 49.5 mm only under this particular datum arrangement; do not treat that closure as validation of the drawing's axial datums or hidden component geometry.
 
 ## Re-entry conditions
 
-Before treating the inventory as driving model input:
-1. recover and link the original dimension drawing image and source identity;
-2. verify all callouts, endpoints and view correspondence;
-3. identify any additional dimensions that constrain the mounting flange and housing;
-4. separate drawing-defined envelope geometry from estimated internal/horn geometry;
-5. record any changed transcription as a new observation, not a silent edit.
+1. Keep the original drawing and photographs identifiable; add copies to repository source records only after checking provenance and redistribution permissions.
+2. Establish exact axial dimension endpoints from the drawing before positioning the rear housing and horn.
+3. Confirm the hole-centre angular arrangement from the drawing and compare it with the nominal calculation.
+4. Separate drawing-defined envelope geometry from estimated internal/horn geometry.
+5. Record any changed transcription as a new observation, not a silent edit.
