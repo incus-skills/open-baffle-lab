@@ -113,3 +113,22 @@ In the generated model's front view, the user can see all four outer mounting ho
 This is not yet evidence that the inner features were omitted from the source sketch. In the authored macro they were deliberately represented as construction-only circles, not pockets or solid cut-outs. Construction geometry is normally shown while editing its sketch and is not necessarily displayed as part of the finished 3D model. Therefore, their absence as visible openings in the solid is consistent with the current implementation.
 
 The next discriminating check is to open the inner-pattern sketch for editing and determine whether its three construction circles are present. If present, the current result is a display/representation distinction rather than missing sketch geometry. If absent, inspect the sketch geometry creation and visibility state before changing the model. No inner holes should be cut until their physical form and dimensions are established.
+
+
+## Inner fixing reference sketch inspection — 2026-12-09
+
+_User-supplied FreeCAD Python-console output._
+
+The user inspected the sketch object `InnerFixingReferences` and reported:
+
+```text
+0 Circle construction: True
+1 Circle construction: True
+2 Circle construction: True
+```
+
+This confirms that the sketch contains three geometry elements, each a circle and each flagged as construction geometry. The three inner references are therefore present in the sketch; their absence as openings in the finished solid is expected and consistent with the intended representation. They are references, not cut holes.
+
+The user also supplied selection-console lines identifying `InnerFixingReferences.Edge1` near (0, 7.45, 0.008), and a selection/deselection of the sketch horizontal axis. This is consistent with an inner reference near the expected pattern radius, but does not by itself establish the centres, equal radii, angular spacing, or registration of all three circles.
+
+Remaining checks are to inspect the three circle centres/radii and compare their pattern with the drawing, then continue with outer-hole dimensions/through-cut and document save/reopen validation. Do not convert the inner references into pockets or infer fastener diameter from their construction-circle radii.
