@@ -19,3 +19,14 @@ A model may contain source-defined dimensions, dimensions derived from other sou
 ## Re-entry
 
 When new evidence arrives, identify which features and downstream calculations depend on it. Preserve the previous model and result lineage; update the current projection without silently rewriting the historical basis.
+
+
+## Model as a measurement-planning instrument
+
+A parameterised reconstruction may be used to expose missing dimensions and observations, not only to represent known geometry. Maintain an explicit unknown register linking each unresolved parameter to the model features and investigative questions that depend on it. For each unknown, identify whether it can be resolved from existing source evidence, by non-invasive physical measurement, by another source, or only after disassembly.
+
+Capture assembly-state observations before disturbing a physical unit where separation may obscure alignment, orientation, fastener positions, seams, gaps or other relationships. Disassembly should be considered only after a model-led gap analysis identifies decision-relevant unknowns and a unit-specific measurement procedure has been prepared.
+
+## Separate physical reconstruction from alternative use
+
+For a driver that may be reused in different acoustic configurations, distinguish the as-manufactured assembly from the electroacoustic mechanism and from candidate integration geometries. A housing, original horn or retaining feature must not silently become part of the reusable mechanism model. Preserve their interfaces and uncertainties explicitly. Alternative configurations (for example a custom horn or open-baffle integration) remain hypotheses until mechanical compatibility and acoustic behaviour have been investigated.
