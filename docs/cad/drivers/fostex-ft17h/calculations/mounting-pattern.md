@@ -53,7 +53,7 @@ The drawing front view contains three inner fixing features distinct from the fo
 
 A first raster reading against the drawing centre axes and the known Ø76 mm outer PCD gives an approximate inner radius of 7.1 mm. This is not a drawing-stated dimension and is not an independently registered physical measurement.
 
-Using (R_i\approx7.1\) mm, (\theta_i=90°,210°,330°), and the same origin:
+Using \(R_i\approx7.1\) mm, \(\theta_i=90°,210°,330°\), and the same origin:
 
 | Inner feature angle | X (mm) | Y (mm) |
 |---:|---:|---:|
