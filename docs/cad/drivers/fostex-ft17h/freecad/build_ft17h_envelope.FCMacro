@@ -1,0 +1,261 @@
+# FT17H external-envelope proxy — FreeCAD macro
+#
+# Status: generated construction script; NOT yet executed or validated in FreeCAD.
+# This is an external silhouette proxy, not a faithful solid model of the horn
+# passage, diaphragm, phase plug, rear chamber, or motor internals.
+#
+# Edit the parameter block below and rerun the macro to regenerate the model.
+# Drawing-stated dimensions and raster-derived placeholders are kept separate.
+#
+# Coordinate frame:
+#   z = 0 at flange front face; +z rearwards; horn projects in -z.
+#   Front view: +x right, +y up.
+
+import FreeCAD as App
+import Part
+import Sketcher
+import math
+
+try:
+    from PySide import QtWidgets
+except ImportError:
+    from PySide2 import QtWidgets
+
+# ---------------------------------------------------------------------------
+# Parameters — millimetres unless otherwise stated
+# ---------------------------------------------------------------------------
+
+# Drawing-stated
+FLANGE_OD = 87.0
+OUTER_PCD = 76.0
+OUTER_HOLE_DIA = 4.5
+HORN_REFERENCE_DIA = 65.0
+REAR_HOUSING_DIA = 62.5
+DEPTH_FROM_FLANGE_REAR = 38.5
+OVERALL_DEPTH_HORN_TOP_TO_REAR = 49.5
+OUTER_HOLE_COUNT = 4
+
+# Raster-derived / provisional; change only with recorded evidence
+FLANGE_THICKNESS = 3.0
+HORN_TOP_Z = -7.7
+REAR_FACE_Z = FLANGE_THICKNESS + DEPTH_FROM_FLANGE_REAR
+HORN_RIM_RADIUS = 20.5
+UPPER_BARREL_RADIUS = 30.0
+LOWER_HOUSING_RADIUS = REAR_HOUSING_DIA / 2.0
+REAR_CORNER_Z = 40.5
+HOUSING_SHOULDER_Z = 23.5
+REAR_CAP_RADIUS = 25.5
+
+# Inner fixing pattern — centre locations only, not holes
+INNER_COUNT = 3
+INNER_RADIUS = 7.1
+INNER_PHASE_DEG = 90.0
+INNER_CENTRE_X = 0.0
+INNER_CENTRE_Y = 0.0
+REFERENCE_MARKER_RADIUS = 0.35  # graphical marker only; not a hole diameter
+
+# ---------------------------------------------------------------------------
+# Axial envelope profile: (radius, z). These stations are raster-derived.
+# The closed section deliberately reaches the axis to form an envelope proxy.
+# It therefore fills unknown internal regions; do NOT use it as an internal
+# construction, wall-thickness, mass, acoustic, or manufacturing model.
+# ---------------------------------------------------------------------------
+
+PROFILE = [
+    (0.0, REAR_FACE_Z),
+    (REAR_CAP_RADIUS, REAR_FACE_Z),
+    (30.0, REAR_CORNER_Z),
+    (LOWER_HOUSING_RADIUS, 39.5),
+    (LOWER_HOUSING_RADIUS, HOUSING_SHOULDER_Z),
+    (UPPER_BARREL_RADIUS, HOUSING_SHOULDER_Z),
+    (UPPER_BARREL_RADIUS, FLANGE_THICKNESS),
+    (FLANGE_OD / 2.0, FLANGE_THICKNESS),
+    (FLANGE_OD / 2.0, 0.0),
+    (HORN_REFERENCE_DIA / 2.0, 0.0),
+    (HORN_RIM_RADIUS, HORN_TOP_Z),
+    (0.0, HORN_TOP_Z),
+]
+
+# Exact dimensioned axial relation. Current raster-derived stations do not
+# close perfectly; retain the dimensioned value as a separate check.
+AXIAL_CLOSURE_DELTA = (
+    (REAR_FACE_Z - HORN_TOP_Z) - OVERALL_DEPTH_HORN_TOP_TO_REAR
+)
+
+# ---------------------------------------------------------------------------
+# Document setup
+# ---------------------------------------------------------------------------
+
+doc_name = "FT17H_External_Envelope_Proxy"
+old_doc = App.getDocument(doc_name)
+if old_doc:
+    App.closeDocument(doc_name)
+doc = App.newDocument(doc_name)
+
+sheet = doc.addObject("Spreadsheet::Sheet", "Parameters")
+sheet.Label = "FT17H parameters and evidence status"
+rows = [
+    ("Parameter", "Value", "Evidence"),
+    ("Flange_OD_mm", FLANGE_OD, "Drawing-stated"),
+    ("Outer_PCD_mm", OUTER_PCD, "Drawing-stated"),
+    ("Outer_Hole_Dia_mm", OUTER_HOLE_DIA, "Drawing-stated"),
+    ("Horn_Reference_Dia_mm", HORN_REFERENCE_DIA, "Drawing-stated; not throat"),
+    ("Rear_Housing_Dia_mm", REAR_HOUSING_DIA, "Drawing-stated"),
+    ("Depth_From_Flange_Rear_mm", DEPTH_FROM_FLANGE_REAR, "Drawing-stated"),
+    ("Overall_Depth_HornTop_To_Rear_mm", OVERALL_DEPTH_HORN_TOP_TO_REAR, "Drawing-stated"),
+    ("Flange_Thickness_mm", FLANGE_THICKNESS, "Raster-derived placeholder"),
+    ("Horn_Top_Z_mm", HORN_TOP_Z, "Raster-derived placeholder"),
+    ("Rear_Face_Z_mm", REAR_FACE_Z, "Derived from flange thickness + 38.5"),
+    ("Inner_Count", INNER_COUNT, "Drawing-visible"),
+    ("Inner_Radius_mm", INNER_RADIUS, "Raster-derived placeholder"),
+    ("Inner_Phase_deg", INNER_PHASE_DEG, "Drawing-visible / frame convention"),
+    ("Inner_Centre_X_mm", INNER_CENTRE_X, "Nominal; retain as free parameter"),
+    ("Inner_Centre_Y_mm", INNER_CENTRE_Y, "Nominal; retain as free parameter"),
+    ("Axial_Closure_Delta_mm", AXIAL_CLOSURE_DELTA, "Raster station closure check; not a drawing correction"),
+]
+for row_idx, row in enumerate(rows, start=1):
+    sheet.set("A%d" % row_idx, str(row[0]))
+    sheet.set("B%d" % row_idx, str(row[1]))
+    sheet.set("C%d" % row_idx, str(row[2]))
+sheet.setColumnWidth("A", 280)
+sheet.setColumnWidth("B", 120)
+sheet.setColumnWidth("C", 300)
+
+body = doc.addObject("PartDesign::Body", "FT17H_Envelope")
+body.Label = "FT17H external-envelope proxy (not internal geometry)"
+
+# ---------------------------------------------------------------------------
+# Revolved envelope profile
+# Sketch local x = radius, local y = global z.
+# A +90 degree rotation around global X maps sketch y onto global +Z.
+# ---------------------------------------------------------------------------
+
+profile_sketch = doc.addObject("Sketcher::SketchObject", "AxialEnvelopeProfile")
+body.addObject(profile_sketch)
+profile_sketch.Label = "Raster-derived axial envelope profile"
+profile_sketch.Placement = App.Placement(
+    App.Vector(0, 0, 0),
+    App.Rotation(App.Vector(1, 0, 0), 90)
+)
+
+for idx, point in enumerate(PROFILE):
+    next_point = PROFILE[(idx + 1) % len(PROFILE)]
+    geometry = Part.LineSegment(
+        App.Vector(point[0], point[1], 0),
+        App.Vector(next_point[0], next_point[1], 0)
+    )
+    profile_sketch.addGeometry(geometry, False)
+
+doc.recompute()
+
+revolution = body.newObject("PartDesign::Revolution", "EnvelopeRevolution")
+revolution.Label = "360 degree external-envelope proxy"
+revolution.Profile = profile_sketch
+revolution.ReferenceAxis = (profile_sketch, ["V_Axis"])
+revolution.Angle = 360.0
+revolution.Reversed = False
+revolution.Midplane = False
+profile_sketch.Visibility = False
+doc.recompute()
+
+# ---------------------------------------------------------------------------
+# Four drawing-defined outer mounting holes.
+# Sketch on flange rear plane; pocket runs rear-to-front through the flange.
+# ---------------------------------------------------------------------------
+
+outer_sketch = body.newObject("Sketcher::SketchObject", "OuterMountingHoles")
+outer_sketch.Label = "4 x Ø4.5 outer holes on Ø76 PCD (drawing-defined)"
+outer_sketch.Placement = App.Placement(
+    App.Vector(0, 0, FLANGE_THICKNESS),
+    App.Rotation()
+)
+outer_radius = OUTER_PCD / 2.0
+for idx in range(OUTER_HOLE_COUNT):
+    angle = math.radians(45.0 + idx * 360.0 / OUTER_HOLE_COUNT)
+    x = outer_radius * math.cos(angle)
+    y = outer_radius * math.sin(angle)
+    outer_sketch.addGeometry(
+        Part.Circle(App.Vector(x, y, 0), App.Vector(0, 0, 1), OUTER_HOLE_DIA / 2.0),
+        False
+    )
+doc.recompute()
+
+outer_pocket = body.newObject("PartDesign::Pocket", "OuterMountingHolePocket")
+outer_pocket.Label = "Outer case mounting holes — Ø4.5"
+outer_pocket.Profile = outer_sketch
+outer_pocket.Length = FLANGE_THICKNESS + 0.5
+outer_pocket.Type = 0
+outer_pocket.Reversed = False
+outer_sketch.Visibility = False
+revolution.Visibility = False
+doc.recompute()
+
+# ---------------------------------------------------------------------------
+# Three inner fixing locations as construction/reference geometry only.
+# No diameter, slot size, counterbore, thread, or pocket is inferred.
+# ---------------------------------------------------------------------------
+
+inner_sketch = body.newObject("Sketcher::SketchObject", "InnerFixingReferences")
+inner_sketch.Label = "3 inner fixing centres — provisional reference markers only"
+inner_sketch.Placement = App.Placement(App.Vector(0, 0, 0), App.Rotation())
+
+for idx in range(INNER_COUNT):
+    angle = math.radians(INNER_PHASE_DEG + idx * 360.0 / INNER_COUNT)
+    x = INNER_CENTRE_X + INNER_RADIUS * math.cos(angle)
+    y = INNER_CENTRE_Y + INNER_RADIUS * math.sin(angle)
+    marker = Part.Circle(
+        App.Vector(x, y, 0),
+        App.Vector(0, 0, 1),
+        REFERENCE_MARKER_RADIUS
+    )
+    geo_idx = inner_sketch.addGeometry(marker, False)
+    inner_sketch.toggleConstruction(geo_idx)
+
+doc.recompute()
+
+# Keep the reference sketch visible in the tree, but do not rely on the
+# construction geometry being displayed in every FreeCAD view configuration.
+inner_sketch.Visibility = True
+outer_pocket.Visibility = True
+sheet.Visibility = True
+
+# ---------------------------------------------------------------------------
+# Object metadata / explicit limitations
+# ---------------------------------------------------------------------------
+
+body.addProperty("App::PropertyString", "ModelStatus", "Evidence")
+body.ModelStatus = "External-envelope proxy; not internally faithful or manufacturing validated"
+body.addProperty("App::PropertyString", "SourceRecord", "Evidence")
+body.SourceRecord = "docs/cad/drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md"
+body.addProperty("App::PropertyString", "AxialDimensionInterpretation", "Evidence")
+body.AxialDimensionInterpretation = "38.5 mm flange rear to rear face; 49.5 mm horn-top reference to rear face"
+body.addProperty("App::PropertyFloat", "RasterAxialClosureDelta", "Evidence")
+body.RasterAxialClosureDelta = AXIAL_CLOSURE_DELTA
+body.addProperty("App::PropertyString", "InnerPatternStatus", "Evidence")
+body.InnerPatternStatus = "3 x 120 degrees; radius is raster-derived; markers are not holes"
+
+doc.recompute()
+
+Gui.activeDocument().activeView().viewAxonometric()
+Gui.activeDocument().activeView().fitAll()
+
+# Ask for a save location. Cancel leaves the document open and unsaved.
+save_path = QtWidgets.QFileDialog.getSaveFileName(
+    None,
+    "Save FT17H external-envelope proxy",
+    "FT17H_External_Envelope_Proxy.FCStd",
+    "FreeCAD document (*.FCStd)"
+)
+if isinstance(save_path, tuple):
+    save_path = save_path[0]
+if save_path:
+    if not save_path.lower().endswith(".fcstd"):
+        save_path += ".FCStd"
+    doc.recompute()
+    doc.saveAs(save_path)
+    print("FT17H envelope proxy saved to: " + save_path)
+else:
+    print("Save cancelled; FT17H envelope proxy remains open and unsaved.")
+
+print("Axial closure delta (raster station check, mm): %.3f" % AXIAL_CLOSURE_DELTA)
+print("NOTE: external-envelope proxy only; inspect Pocket/Revolution validity before use.")
