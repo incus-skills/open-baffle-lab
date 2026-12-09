@@ -6,6 +6,6 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
-No historical CAD continuation trace is available in this directory. The current working position is recorded in INVESTIGATION-STATE.md.
+- [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns, repository changes and the next FreeCAD construction step.
 
-For the next actual CAD work session, create a dated trace after performing the work. Link to the model, script, calculation and validation records rather than duplicating their contents.
+The current working position remains in INVESTIGATION-STATE.md. Create further dated traces only at genuine session/task handoffs; link to models, scripts, calculations and validation records rather than duplicating them.
