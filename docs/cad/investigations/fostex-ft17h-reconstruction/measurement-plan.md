@@ -58,7 +58,8 @@ Maintain a live register linking each model parameter to its evidence, status, d
 | Horn reference diameter and external projection/profile | Partly drawing-stated; profile may be incomplete | Original acoustic termination and custom-horn interface | Drawing and external inspection |
 | 38.5 mm and 49.5 mm axial dimension endpoints | Drawing-stated values; datum interpretation unresolved | Correct axial envelope and component placement | Drawing interpretation |
 | Rear housing envelope and wall/step transitions | Partly drawing-stated / visually observed | Housing model and internal clearance | Drawing and external inspection |
-| Additional screw centres and axes | Photograph-observed; dimensions unresolved | Housing/mechanism retention and assembly constraints | Image interpretation; external measurement if accessible |
+| Three screws securing driver assembly to horn | User-described fastening function; locations photograph-observed; dimensions unresolved | Driver-to-horn joint and separable mechanism interface | Image interpretation; external measurement if accessible |
+| Brushed-aluminium cover ring | User-described material/attachment and cover function; detailed geometry unresolved | Conceals three-screw joint; removal may affect evidence/finish | External inspection; adhesive interface may require careful assessment |
 | Screw head dimensions and recess/drive details | Unresolved | Access, tool clearance and fastening identification | External inspection |
 | Screw thread, engagement length and blind/through status | Unresolved | Fastener and joint reconstruction | May require removal or existing specification |
 | Housing-to-mechanism locating surfaces | Photograph-observed in part; geometry unresolved | Mechanism positioning and repeatable assembly | External inspection; possibly after opening |
