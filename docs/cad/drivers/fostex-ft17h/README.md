@@ -27,6 +27,7 @@ See the reconstruction investigation's [measurement and access plan](../../inves
 ## Current records
 
 - Model-input inventory: model-input-inventory.md
+- [Axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md): interpreted drawing datums, provisional revolved silhouette, and separate outer/inner fixing-pattern parameters.
 - Calculations: calculations/README.md
 - Mounting-pattern calculation: calculations/mounting-pattern.md
 - Reconstruction investigation: ../../investigations/fostex-ft17h-reconstruction/INVESTIGATION-STATE.md
