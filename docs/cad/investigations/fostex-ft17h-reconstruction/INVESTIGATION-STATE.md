@@ -29,7 +29,7 @@ The Library originals are not yet present in this Git repository. A clean clone 
 
 Four newer Library images isolate the phase plug, the exposed drive with phase plug, the exposed drive without phase plug, and the front case/horn with its three driver-to-horn fixing locations exposed. The user identifies landmark correspondences between these isolated views, the earlier physical-unit photographs and the dimensioned manual drawing.
 
-The user-established geometric constraint is a three-hole fixing pattern with equal 120° spacing on a common bolt circle, with one hole angularly centred between two adjacent holes of the four-hole case mounting pattern. This constrains the three-hole pattern's angular phase relative to the four-hole pattern. The bolt-circle diameter and individual hole diameters remain to be recovered by registration; no quantitative image registration has yet been performed. The common circle's centre/frame relationship must also be confirmed rather than assumed.
+The dimension drawing itself shows the three inner fixing features in the front view. Their centres are nominally spaced at 120°, with the upper feature midway between the two upper outer mounting holes. A first raster digitisation gives an inner pattern radius of approximately 7.1 mm (nominal PCD approximately 14.2 mm) and phase 90° in the adopted front-view frame. This radius is image-derived, not dimensioned. The inner feature/hole diameter and exact geometry remain unresolved. The drawing suggests a common nominal centre, but the CAD model should retain independently adjustable inner-pattern centre offsets so the photo registration and physical unit can test rather than assume concentricity.
 
 This is an instance of a general capability now documented in [Image-to-Geometry Registration](../../../../skills/image-to-geometry-registration/SKILL.md). Agents should look for shared landmarks across source images and dimensioned drawings, transfer only justified geometric constraints, and keep observed, user-identified, registered, derived and unresolved information distinct.
 
@@ -49,7 +49,9 @@ The reconstruction has three linked but distinct concerns: (1) as-manufactured r
 
 The CAD model should expose unresolved parameters and drive a measurement plan. The user has physical units but prefers not to disassemble one without an advance list of missing dimensions and observations. Capture non-invasive assembly-state evidence first, then identify which unknowns are decision-critical before preparing any disassembly procedure.
 
-The mounting-pattern calculation is preserved in the driver calculations directory. Its Ø76 PCD input and diagonal four-hole arrangement have now been visually checked against the drawing. The derived centres have not yet been inspected in FreeCAD.
+The outer mounting-pattern calculation is preserved in the driver calculations directory. Its Ø76 PCD input and diagonal four-hole arrangement have been visually checked against the drawing. The derived centres have not yet been inspected in FreeCAD.
+
+The new [axial profile and mounting-pattern specification](../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md) resolves the drawing's axial dimension endpoints: 38.5 mm runs from the flange rear face to the rear-most face; 49.5 mm runs from the raised horn-top reference plane to the same rear-most face. The difference is 11.0 mm. It also records the separate inner three-feature pattern and an initial raster-derived axial silhouette. Flange thickness and profile transition stations remain approximate; the exact dimensioned axial relations are preserved separately from those placeholders.
 
 ## Completed in this investigation record
 
@@ -58,13 +60,16 @@ The mounting-pattern calculation is preserved in the driver calculations directo
 - Inspected the original Library dimension drawing and four disassembly/appearance photographs.
 - Checked the drawing callouts and diagonal mounting pattern against the original dimension image.
 - Formalised the four-hole mounting-pattern calculation and identified CAD verification steps.
+- Interpreted the 38.5 mm and 49.5 mm dimension endpoints from the side-view extension lines.
+- Digitised the three inner fixing-feature centres from the drawing front view as a provisional 120° pattern, keeping its radius and feature geometry explicitly image-derived/unresolved.
+- Created a parameterised axial-profile and mounting-pattern specification for the first FreeCAD envelope.
 - Distinguished existing published chart calculations/observations from CAD geometric calculations.
 
 These are source-inspection and documentation outcomes only. They do not mean the FT17H CAD model has been built.
 
 ## Open questions and dependencies
 
-1. Establish exact axial endpoints/datum interpretation for the 38.5 mm and 49.5 mm drawing dimensions before finalising axial feature placement.
+1. Compare the raster-derived axial profile stations and inner-pattern radius with the drawing at higher effective resolution or a registered physical view; retain their provisional status until checked.
 2. Annotate and interpret the additional screw locations visible in `fostex_ft17h-ldsound.ru-4.jpg`; establish their coordinates, axes and functions only to the level supported by evidence.
 3. Check provenance and redistribution permissions; decide whether to commit the original drawing and photographs into repository source records for clean-clone reproducibility.
 4. Determine which components shown in the disassembly photographs should be separate CAD bodies/features, particularly the housing versus the electroacoustic mechanism.
@@ -77,13 +82,14 @@ These are source-inspection and documentation outcomes only. They do not mean th
 
 ## Next useful action
 
-Resolve the drawing's axial datums and source-asset provenance, then perform a minimal FreeCAD document lifecycle/save-reopen probe. Once these are understood, construct the flange and mounting pattern first; keep the horn/ring and rear motor assemblies as separately revisable features.
+Use the new axial-profile specification to build the first editable external envelope in FreeCAD. Begin with the flange, outer four-hole pattern and revolved silhouette; keep the three inner fixing features separate and parameterised, without inventing their hole diameter. Preserve the axial dimension relations exactly while leaving the raster-derived flange thickness and profile stations editable. In parallel, perform the minimal FreeCAD document lifecycle/save-reopen probe before claiming persistence.
 
 ## Continuity pointers
 
 - CAD workspace entry: docs/cad/README.md
 - FT17H driver record: docs/cad/drivers/fostex-ft17h/README.md
 - Model inputs: docs/cad/drivers/fostex-ft17h/model-input-inventory.md
+- Axial profile and mounting-pattern specification: ../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md
 - Measurement and access plan: measurement-plan.md
 - Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
 - Continuation directory: continuation/README.md
