@@ -84,3 +84,22 @@ The macro's first-run document lookup failure and correction are also part of th
 ## Next validation step
 
 Inspect the feature tree and report the Revolution and Pocket validity separately. Then inspect the four outer holes in front and side views, followed by the three inner construction-only markers. Record save/reopen behaviour and the FreeCAD version. Do not infer those checks from the fact that a closed shape is visible.
+
+## FreeCAD feature validity check — 2026-12-09
+
+_User-supplied FreeCAD Python-console output._
+
+The user inspected the generated document's two principal PartDesign features using `Shape.isValid()` and `Shape.isNull()`. Reported output:
+
+```text
+EnvelopeRevolution exists: True valid: True null: False
+OuterMountingHolePocket exists: True valid: True null: False
+```
+
+This confirms that both named feature objects exist and each currently exposes a non-null shape that FreeCAD reports as valid. It upgrades the result beyond the initial visual observation: the revolution and the final pocket feature have valid shape representations according to this check.
+
+Scope limitation: this check does not independently establish that the four holes are correctly positioned, Ø4.5 mm, through the flange, or visually consistent with the drawing. It also does not validate the inner construction markers, axial dimensions, orthographic silhouette correspondence, or save/reopen persistence. No inference about internal horn/driver geometry is warranted.
+
+## Remaining immediate checks
+
+Inspect the flange in front and rear views to confirm the four outer holes are visible and correctly placed. Confirm the three inner markers remain construction references only. Then save, close and reopen the FCStd document and repeat the feature validity check.
