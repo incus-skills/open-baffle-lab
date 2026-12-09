@@ -76,6 +76,60 @@ Do not use a more flexible transformation merely to force landmarks to align. Av
 
 Record the method, selected landmarks, transformation parameters, residual/error or qualitative fit, rejected landmarks and limitations. If no numerical registration is performed, label the result as qualitative correspondence rather than calibrated measurement.
 
+### 3a. Constrained registration for symmetric patterns
+
+When the images contain known repeated geometry, prefer fitting a constrained geometric model over unconstrained feature matching or a generic image-wide registration.
+
+For a pattern with known symmetry:
+
+1. Enumerate discrete symmetry assignments before introducing a continuous rotation parameter. For example, a four-hole square pattern has four rotationally equivalent label assignments. If an angular relationship to a second pattern constrains its phase, test the finite set of permitted assignments.
+2. For each assignment, fit the simplest justified transformation. A near-orthographic planar view may need only translation and uniform scale once rotation is selected.
+3. Retain all assignments whose residuals are statistically or practically indistinguishable. Do not silently choose one merely because its numerical residual is marginally smaller.
+4. If the evidence contains an identifiable asymmetric feature, use it to resolve the assignment. A centre point at the pattern origin does not break rotational symmetry; it is invariant under the symmetry group.
+5. Where the transformation and unknown geometry are coupled, fit them jointly rather than transferring features through a separately fitted transformation.
+
+For example, with four known outer-hole centres on a 76 mm pitch circle and three inner holes at 120-degree spacing, fit the image scale, rotation (or discrete phase assignment), translation, inner-pattern radius and inner-pattern centre against all observed centres. The outer pattern establishes physical scale; the inner radius is then estimated in millimetres as part of the same fit. Be explicit about transformation convention: if image coordinates are pixels and model coordinates are millimetres, a mapping from model to image uses pixels per millimetre; its reciprocal is millimetres per pixel.
+
+Do not bake concentricity into the model if it is one of the properties being investigated. Give the inner pattern an independently estimated centre offset relative to the outer pattern. Concentricity can then be assessed as a hypothesis about that offset rather than assumed by construction.
+
+A practical low-complexity procedure is two-pass:
+- First fit each visible hole boundary independently (for example, an algebraic circle/ellipse initialisation followed by geometric refinement) and retain each centre and its covariance.
+- Then perform the joint constrained geometric fit against those fixed observations.
+- If residuals indicate poor edge localisation, repeat the boundary fits with altered edge-selection thresholds and compare the resulting model parameters with their estimated uncertainty. This is a sensitivity check; it is not a substitute for a realistic observation-error model, especially where edge errors are correlated.
+
+Keep residual groups separate (for example, outer reference holes and inner inferred holes) so a good aggregate fit cannot conceal a poor fit to the dimensional reference.
+
+### 3b. Diagnostics for scale, distortion and assignment
+
+For four known outer points there are six pairwise distances: four adjacent pairs and two diagonal pairs. Under an ideal similarity transformation, all six implied image scales agree. Compare:
+- the four adjacent-pair scales with one another;
+- the two diagonal-pair scales with one another;
+- the diagonal-pair scales with the adjacent-pair scales.
+
+For a square pattern with 76 mm diagonal pitch-circle diameter, adjacent-hole separation is \(38\sqrt{2}\) mm (approximately 53.74 mm), while diagonal-hole separation is 76 mm. A consistent difference between directional pair groups can indicate anisotropic scaling, perspective or lens distortion. A common scale discrepancy across all pairs cannot be attributed to imaging alone if the physical reference dimension itself is uncertain; it may instead indicate an error in the stated reference dimension. These pairwise diagnostics are correlated observations, not six independent measurements.
+
+Inspect residual direction and magnitude against image position before escalating transformation complexity. A roughly radial residual pattern suggests lens distortion; a consistent directional pattern may indicate anisotropy or perspective. An affine or projective model should be introduced only when the residual structure and image geometry support it, not merely to reduce the residual sum.
+
+For each discrete symmetry assignment, report its residual and whether it is distinguishable from the alternatives given observation uncertainty. Preserve a four-way, two-way or other surviving degeneracy when the evidence does not resolve it.
+
+### 3c. Concentricity and uncertainty
+
+If the fitted inner-pattern centre offset is \(\mathbf c=(c_x,c_y)^\mathsf T\), test the concentricity hypothesis \(H_0:\mathbf c=\mathbf 0\) using the joint covariance \(\Sigma_c\), including correlations with the other fitted parameters:
+
+\[
+D^2=\mathbf c^\mathsf T\Sigma_c^{-1}\mathbf c
+\]
+
+Under a suitable local Gaussian approximation, compare this statistic with the 95% chi-squared threshold for two degrees of freedom (5.991). State the assumptions behind the covariance and test. If the residual variance is itself estimated from a small number of residual degrees of freedom, consider an appropriate finite-sample or bootstrap assessment rather than treating the asymptotic chi-squared threshold as exact.
+
+Failure to reject the zero-offset hypothesis does not establish exact concentricity. Report it as **“concentricity not resolved at 95% confidence”**, and, where useful, report a confidence region or an upper bound on the unresolved offset (for example, “offset not resolved beyond 0.4 mm at 95% confidence”). Do not label the pattern simply “concentric” unless the evidence and stated tolerance justify that wording.
+
+Propagate landmark uncertainty into the fitted inner radius and centre offset. The parameter covariance should retain correlations between scale, rotation, translation, radius and centre offset. A Monte Carlo perturbation of landmark observations is a useful check where the fit is nonlinear or the discrete assignment is uncertain.
+
+A central landmark can independently check translation and provide evidence about concentricity, but it cannot by itself distinguish rotational assignments. Only an asymmetric orientation feature shared between views can resolve that symmetry ambiguity.
+
+A second independently acquired image can test reproducibility of the fitted inner radius and centre offset under different focus, illumination and distortion conditions. A rotated second view does not necessarily resolve a symmetry ambiguity: rotations that preserve the reference pattern's symmetry preserve the degeneracy unless an asymmetric orientation mark is visible.
+
 ### 4. Transfer dimensions and constraints
 
 Once registration is adequate for the target question, distinguish:
@@ -133,7 +187,9 @@ Every transferred or inferred feature must retain its evidence status. At minimu
 - model-assumed;
 - unresolved.
 
-Record uncertainty or a qualitative confidence statement appropriate to the method. Image-derived values should not imply precision beyond source resolution, line thickness, perspective and registration quality.
+Record uncertainty or a qualitative confidence statement appropriate to the method. Image-derived values should not imply precision beyond source resolution, line thickness, perspective and registration quality. For fitted hole diameters, retain the same caveat: although diameter is estimated independently of the centre-pattern fit, it is still affected by image scale, perspective and lens distortion, particularly away from the image centre.
+
+When reporting a hypothesis test such as concentricity, distinguish “not resolved within the stated confidence/tolerance” from “concentric.” A non-significant result is not proof that the offset is zero.
 
 A CAD system may require a numeric value where evidence supplies only a range or unresolved parameter. If a placeholder is necessary, mark it explicitly, make it easy to revise, and prevent it from being mistaken for a measured or drawing-stated value.
 
