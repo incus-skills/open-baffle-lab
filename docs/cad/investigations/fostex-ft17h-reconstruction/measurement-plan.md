@@ -56,9 +56,9 @@ Maintain a live register linking each model parameter to its evidence, status, d
 |---|---|---|---|
 | Flange diameter, mounting-hole diameter/count and PCD | Drawing-stated | External mounting interface | Drawing; verify on unit if needed |
 | Horn reference diameter and external projection/profile | Partly drawing-stated; profile may be incomplete | Original acoustic termination and custom-horn interface | Drawing and external inspection |
-| 38.5 mm and 49.5 mm axial dimension endpoints | Drawing-stated values; datum interpretation unresolved | Correct axial envelope and component placement | Drawing interpretation |
+| 38.5 mm and 49.5 mm axial dimension endpoints | Drawing-stated; endpoints interpreted from side-view extension lines | Correct axial envelope and component placement | Drawing interpretation completed; verify against physical unit if required |
 | Rear housing envelope and wall/step transitions | Partly drawing-stated / visually observed | Housing model and internal clearance | Drawing and external inspection |
-| Three screws securing driver assembly to horn | User-described fastening function; locations photograph-observed; dimensions unresolved | Driver-to-horn joint and separable mechanism interface | Image interpretation; external measurement if accessible |
+| Three screws securing driver assembly to horn | User-described fastening function; three inner fixing features visible in drawing; nominal 120° pattern and approximate 7.1 mm radius raster-derived | Driver-to-horn joint and separable mechanism interface | Drawing raster and exposed-screw photograph; hole/slot size and thread details unresolved |
 | Brushed-aluminium cover ring | User-described material/attachment and cover function; detailed geometry unresolved | Conceals three-screw joint; removal may affect evidence/finish | External inspection; adhesive interface may require careful assessment |
 | Screw head dimensions and recess/drive details | Unresolved | Access, tool clearance and fastening identification | External inspection |
 | Screw thread, engagement length and blind/through status | Unresolved | Fastener and joint reconstruction | May require removal or existing specification |
@@ -158,11 +158,10 @@ Do not assume that removing the original horn leaves a conventional bare compres
 ## Current next actions
 
 1. Correctly index the drawing and physical-unit photographs as distinct source types.
-2. Add an annotated observation record for the additional screw locations in the disassembly photograph; keep positions approximate/qualitative until a defensible datum is available.
-3. Resolve the 38.5 mm and 49.5 mm dimension endpoints from the manual drawing.
-4. Build the external envelope and separate housing/mechanism placeholders in FreeCAD without inventing internal detail.
-5. Run the model-led gap analysis and prioritise non-invasive measurements.
-6. Only if a relevant unknown remains decision-critical, prepare a unit-specific disassembly and measurement procedure before opening the driver.
+2. Compare the raster-derived inner three-feature radius and axial profile stations against a registered physical view or direct non-invasive measurements if those values become decision-critical.
+3. Build the external envelope and separate housing/mechanism placeholders in FreeCAD without inventing internal detail. Use the [axial profile and mounting-pattern specification](../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md) as the current geometric input.
+4. Run the model-led gap analysis and prioritise non-invasive measurements.
+5. Only if a relevant unknown remains decision-critical, prepare a unit-specific disassembly and measurement procedure before opening the driver.
 
 ## Status boundary
 
