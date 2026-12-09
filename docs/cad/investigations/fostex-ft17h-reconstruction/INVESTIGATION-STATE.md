@@ -35,7 +35,7 @@ The Library originals are not yet present in this Git repository. A clean clone 
 
 ### Geometry and configuration scenario
 
-The model-input inventory records drawing dimensions and clearly separated estimated placeholders. Keep the external housing, front horn/flange, detachable/retaining parts and electroacoustic mechanism independently identifiable where evidence supports those boundaries. Do not represent the housing as the mechanism or invent detailed internal geometry.
+The model-input inventory records drawing dimensions and clearly separated estimated placeholders. Keep the horn-incorporating case, brushed-aluminium adhesive-attached cover ring, three-screw driver-to-horn joint and driver assembly independently identifiable. Within the driver assembly, distinguish the magnet/motor, aluminium dome diaphragm and bullet-shaped aluminium phase plug. Do not treat the cover ring as the fastening mechanism, conflate the horn/case with the driver internals, or invent undocumented dimensions and interfaces.
 
 The reconstruction has three linked but distinct concerns: (1) as-manufactured reconstruction, (2) electroacoustic mechanism characterisation independent of the original housing/horn, and (3) alternative acoustic integration. Candidate alternatives include a custom horn and possible open-baffle integration. Their feasibility depends on measured/simulated driver behaviour and on understanding the mechanism's acoustic termination; they are not design decisions at this stage.
 
