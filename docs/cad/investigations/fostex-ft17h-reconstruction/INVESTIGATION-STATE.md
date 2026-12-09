@@ -93,4 +93,4 @@ Use the new axial-profile specification to build the first editable external env
 - Measurement and access plan: measurement-plan.md
 - Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
 - Continuation directory: continuation/README.md
-- No historical CAD continuation trace is available in this directory. This state is a reconstruction of available repository records and the preceding discussion, not a verbatim transcript of a prior session.
+- Latest continuation trace: [2026-12-09 — Drawing-to-CAD geometry specification](continuation/2026-12-09-drawing-to-cad-geometry.md). This is a trace of the current work unit, not a verbatim transcript.
