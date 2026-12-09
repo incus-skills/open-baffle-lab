@@ -132,3 +132,22 @@ This confirms that the sketch contains three geometry elements, each a circle an
 The user also supplied selection-console lines identifying `InnerFixingReferences.Edge1` near (0, 7.45, 0.008), and a selection/deselection of the sketch horizontal axis. This is consistent with an inner reference near the expected pattern radius, but does not by itself establish the centres, equal radii, angular spacing, or registration of all three circles.
 
 Remaining checks are to inspect the three circle centres/radii and compare their pattern with the drawing, then continue with outer-hole dimensions/through-cut and document save/reopen validation. Do not convert the inner references into pockets or infer fastener diameter from their construction-circle radii.
+
+
+## Inner fixing reference coordinates and radii — 2026-12-09
+
+_User-supplied FreeCAD Python-console output._
+
+The user inspected the three elements in `InnerFixingReferences` and reported:
+
+```text
+0 centre: Vector (4.347496136973104e-16, 7.1, 0.0) radius: 0.35
+1 centre: Vector (-6.148780366869514, -3.5500000000000007, 0.0) radius: 0.35
+2 centre: Vector (6.148780366869512, -3.550000000000003, 0.0) radius: 0.35
+```
+
+The three construction-circle centres form the intended nominal pattern: radius 7.1 mm from the sketch origin, angular positions 90°, 210° and 330°, with 120° separation. This corresponds to a nominal 14.2 mm PCD. All three construction circles have radius 0.35 mm (diameter 0.70 mm).
+
+Interpretation boundary: the 0.70 mm diameter belongs to the sketch's construction markers; it is not evidence of a physical fixing-hole diameter, screw diameter, or clearance. The centre coordinates remain image-derived estimates rather than dimensioned drawing values. This console output verifies the generated sketch geometry and its current values, not physical conformance.
+
+The inner-reference sketch inspection is now complete at the level of existence, construction status, centres and radii. Remaining CAD checks include verifying the drawing-defined outer-hole geometry and through-cut, reviewing the envelope silhouette, and saving/closing/reopening the document.
