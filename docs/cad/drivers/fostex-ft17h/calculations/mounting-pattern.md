@@ -47,6 +47,22 @@ For the four diagonal positions, |x| = |y| = r / sqrt(2):
 
 The source callouts and diagonal layout have now been visually checked against the original Library drawing. The coordinate calculation is still not independently checked against a constructed FreeCAD feature. It is not a physical-unit measurement or proof of successful CAD implementation.
 
+## Separate inner three-feature pattern — raster-derived provisional coordinates
+
+The drawing front view contains three inner fixing features distinct from the four Ø4.5 mm outer case-mounting holes. Their centres are nominally 120° apart, with the upper feature at 90° in the adopted coordinate frame and angularly midway between the two upper outer holes.
+
+A first raster reading against the drawing centre axes and the known Ø76 mm outer PCD gives an approximate inner radius of 7.1 mm. This is not a drawing-stated dimension and is not an independently registered physical measurement.
+
+Using (R_i\approx7.1\) mm, (\theta_i=90°,210°,330°), and the same origin:
+
+| Inner feature angle | X (mm) | Y (mm) |
+|---:|---:|---:|
+| 90° | 0.00 | +7.10 |
+| 210° | -6.15 | -3.55 |
+| 330° | +6.15 | -3.55 |
+
+The drawing suggests that this nominal pattern shares the central axis, but the CAD parameters should retain independent centre offsets (c_{ix},c_{iy}) so registration and physical inspection can test the assumption. The drawing does not specify the inner feature/hole diameter or complete shape. Do not apply the outer Ø4.5 mm callout to these inner features.
+
 ## Verification plan
 
 1. On FreeCAD implementation, inspect all four hole feature centres.
