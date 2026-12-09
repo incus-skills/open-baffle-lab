@@ -43,7 +43,7 @@ The CAD investigation begins with an audit, not an assumption that all prior cal
 | Group-delay cursor transcription | FT17H parameter record and group-delay record | 20.1 Hz / 4.626 ms cursor reading | Direct transcription, not a derived delay calculation |
 | Burst-decay annotation | FT17H burst-decay record | 2.78 ms visible gating annotation | Source-display observation, not a calculated decay result |
 | Distortion cursor/axis check | FT17H parameter record | D3 = 110.80562% remains unresolved against a displayed 100% axis maximum | Existing consistency check; not a CAD geometry calculation |
-| FT17H dimension-drawing transcription | FT17H model-input inventory | Previously discussed drawing dimensions; original drawing image has not yet been linked into this CAD record | Recheck source artefact before treating as model-driving evidence |
+| FT17H dimension-drawing transcription | FT17H model-input inventory | Callouts visually checked against Library original fostex_FT17H.png; source asset not yet committed to Git | Drawing-stated inputs; axial datum interpretation still needs care |
 | PCD radius and hole coordinates | FT17H geometric mounting-pattern record | Derived from the transcribed 76 mm PCD and stated four-hole angular arrangement | Recorded as a geometric derivation; independently verify when implementing in FreeCAD |
 
 This inventory does not claim to enumerate every calculation in the wider repository. Existing acoustic, electromechanical and simulation calculations remain in their domain records and should be referenced there rather than copied into CAD documentation.
