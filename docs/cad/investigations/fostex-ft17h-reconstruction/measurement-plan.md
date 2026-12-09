@@ -101,8 +101,9 @@ For each unknown, record whether it can be inferred from existing evidence, meas
 ### Stage C — disassembly-dependent measurements, only if justified
 
 Before opening a unit, prepare a unit-specific procedure and a complete capture checklist. Depending on the actual joint arrangement, this may include:
-- fastener identity, count, position, orientation, thread and length;
-- engagement depth and whether fasteners retain the housing, mechanism or both;
+- the three driver-to-horn screws: head form/diameter, centre positions, axes, thread, length, engagement depth and whether they thread into the horn or an intermediate part;
+- how the adhesive-attached brushed-aluminium cover ring is bonded, its contact area/thickness and whether removal is reversible without damage;
+- any locating register, shoulder, gasket or spacer at the driver-to-horn interface;
 - housing internal dimensions, shoulders, locating registers and contact surfaces;
 - mechanism mounting-face dimensions and datum relationships;
 - mechanism-to-housing clearance and axial position;
