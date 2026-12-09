@@ -5,9 +5,9 @@ _Last reconciled with repository: 2026-12-09_
 
 ## Objective
 
-Develop an inspectable, editable geometric reconstruction of the Fostex FT17H in FreeCAD from available source drawings and photographs, while preserving the distinction between source-defined geometry, derived geometry, estimated placeholders and unknown internal construction.
+Develop an inspectable, editable FreeCAD representation of the Fostex FT17H from available drawings, photographs and (if justified) physical measurements. Preserve the distinction between the as-manufactured assembly, its reusable electroacoustic mechanism, and alternative acoustic integrations.
 
-The immediate purpose is to establish a reproducible reconstruction workflow and learn which source-to-model relationships can be represented and inspected. This is not yet a manufacturing, structural or acoustic validation task.
+The CAD model is also a measurement-planning instrument: it should expose unknowns and identify what needs to be measured before any decision to disassemble a physical driver. The eventual use of the mechanism is open. Candidate configurations include retaining the original horn, using the mechanism with a custom horn, or investigating its integration into the open-baffle design. These choices depend on mechanical characterisation and acoustic simulation/measurement; none is selected or validated here.
 
 ## Relationship to project state
 
@@ -21,7 +21,7 @@ The user's Library folder `/fostex_FT17H` contains the dimension drawing `fostex
 
 The drawing visibly states Ø87 flange, 4 × Ø4.5 holes, Ø76 PCD, Ø65 front horn/waveguide reference diameter, Ø62.5 rear housing, and 38.5 / 49.5 depth dimensions. The four-hole arrangement is diagonal. See the model-input inventory for source status and datum caveats.
 
-The photographs show assembled front geometry and several disassembly states, including a detached horn ring and exposed rear motor/terminal area. They support component decomposition and visual interpretation, but do not provide scale-calibrated dimensions for internal geometry.
+The photographs show assembled front geometry and several disassembly states, including a detached horn ring and exposed rear motor/terminal area. In particular, `fostex_ft17h-ldsound.ru-4.jpg` distinguishes the external housing from the electroacoustic mechanism contained within it and reveals additional screw locations not identified in the dimension drawing. These are photograph-based observations: the screw positions are not dimensioned and their fastening functions are not yet confirmed. The photographs do not provide scale-calibrated dimensions for internal geometry.
 
 The Library originals are not yet present in this Git repository. A clean clone cannot independently inspect them until the source assets are committed or otherwise made available through a durable repository-accessible source reference. Check redistribution provenance/permissions before committing third-party photographs.
 
@@ -33,9 +33,13 @@ The Library originals are not yet present in this Git repository. A clean clone 
 - Keep the RPC endpoint local. Record actual FreeCAD/add-on versions and runtime details when the reconstruction script is run.
 - No FCStd model or validated reconstruction script is currently committed.
 
-### Geometry scenario
+### Geometry and configuration scenario
 
-The model-input inventory records drawing dimensions and clearly separated estimated placeholders. The first model should use native, inspectable FreeCAD features where practical. The photographs suggest useful independently revisable front horn/ring and rear motor/terminal groupings, but their internal geometry remains provisional until dimensioned evidence is available.
+The model-input inventory records drawing dimensions and clearly separated estimated placeholders. Keep the external housing, front horn/flange, detachable/retaining parts and electroacoustic mechanism independently identifiable where evidence supports those boundaries. Do not represent the housing as the mechanism or invent detailed internal geometry.
+
+The reconstruction has three linked but distinct concerns: (1) as-manufactured reconstruction, (2) electroacoustic mechanism characterisation independent of the original housing/horn, and (3) alternative acoustic integration. Candidate alternatives include a custom horn and possible open-baffle integration. Their feasibility depends on measured/simulated driver behaviour and on understanding the mechanism's acoustic termination; they are not design decisions at this stage.
+
+The CAD model should expose unresolved parameters and drive a measurement plan. The user has physical units but prefers not to disassemble one without an advance list of missing dimensions and observations. Capture non-invasive assembly-state evidence first, then identify which unknowns are decision-critical before preparing any disassembly procedure.
 
 The mounting-pattern calculation is preserved in the driver calculations directory. Its Ø76 PCD input and diagonal four-hole arrangement have now been visually checked against the drawing. The derived centres have not yet been inspected in FreeCAD.
 
@@ -53,13 +57,15 @@ These are source-inspection and documentation outcomes only. They do not mean th
 ## Open questions and dependencies
 
 1. Establish exact axial endpoints/datum interpretation for the 38.5 mm and 49.5 mm drawing dimensions before finalising axial feature placement.
-2. Check provenance and redistribution permissions; decide whether to commit the original drawing and photographs into repository source records for clean-clone reproducibility.
-3. Determine which components shown in the disassembly photographs should be separate CAD bodies/features for the intended first model question.
-4. Verify FreeCAD MCP methods, API and return structures for document creation, code execution, inspection, save and reopen.
-5. Build the first editable geometric envelope and inspect its feature tree and solids.
-6. Verify the coordinate convention and all derived placements in the actual model.
-7. Decide how the spreadsheet/provenance ledger relates to model-driving properties; do not imply expression linkage unless implemented.
-8. Preserve the script, model, tool versions, run output and validation evidence when the first build is performed.
+2. Annotate and interpret the additional screw locations visible in `fostex_ft17h-ldsound.ru-4.jpg`; establish their coordinates, axes and functions only to the level supported by evidence.
+3. Check provenance and redistribution permissions; decide whether to commit the original drawing and photographs into repository source records for clean-clone reproducibility.
+4. Determine which components shown in the disassembly photographs should be separate CAD bodies/features, particularly the housing versus the electroacoustic mechanism.
+5. Build the initial non-invasive measurement register and identify which unknowns affect the original assembly, reusable mechanism, custom-horn interface or open-baffle integration.
+6. Verify FreeCAD MCP methods, API and return structures for document creation, code execution, inspection, save and reopen.
+7. Build the first editable external envelope and inspect its feature tree and solids.
+8. Verify the coordinate convention and all derived placements in the actual model.
+9. Decide how the provenance ledger relates to model-driving properties; do not imply expression linkage unless implemented.
+10. Preserve the script, model, tool versions, run output and validation evidence when the first build is performed.
 
 ## Next useful action
 
@@ -70,6 +76,7 @@ Resolve the drawing's axial datums and source-asset provenance, then perform a m
 - CAD workspace entry: docs/cad/README.md
 - FT17H driver record: docs/cad/drivers/fostex-ft17h/README.md
 - Model inputs: docs/cad/drivers/fostex-ft17h/model-input-inventory.md
+- Measurement and access plan: measurement-plan.md
 - Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
 - Continuation directory: continuation/README.md
 - No historical CAD continuation trace is available in this directory. This state is a reconstruction of available repository records and the preceding discussion, not a verbatim transcript of a prior session.
