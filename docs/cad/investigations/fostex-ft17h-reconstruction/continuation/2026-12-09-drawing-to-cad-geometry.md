@@ -29,7 +29,7 @@ The images were accessed from the user's Library and materialised into the worki
 
 ## Results and limits
 
-The new [axial profile and mounting-pattern specification](../../../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md) is the current input for the first FreeCAD external envelope.
+The new [axial profile and mounting-pattern specification](../../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md) is the current input for the first FreeCAD external envelope.
 
 The exact drawing-stated axial relation is retained independently of the raster-derived flange thickness/profile stations. The first raster readings imply approximately 3.0 mm flange thickness and a horn-top plane around 7.7 mm forward of the flange front datum; their small closure discrepancy against 49.5 mm is retained rather than hidden by changing a drawing dimension.
 
