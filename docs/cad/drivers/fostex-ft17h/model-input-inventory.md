@@ -51,7 +51,7 @@ These images are not independent dimensioned sources. Their value is that visibl
 - One of the three hole centres is angularly centred between two adjacent holes of the four-hole case mounting pattern.
 - This midpoint correspondence constrains the angular phase of the three-hole pattern relative to the four-hole pattern. The other two positions follow from the 120° spacing; do not additionally constrain them to the remaining four-hole midpoints without evidence.
 
-Treat this as a user-identified cross-source geometric constraint, not yet as a quantitatively registered measurement. The three-hole bolt-circle diameter, individual hole diameters, exact coordinates and registration uncertainty have not yet been calculated. The centre and orientation of the reference frame must be confirmed through landmark registration; do not silently assume concentricity beyond what the correspondence supports.
+Treat this as a user-identified cross-source geometric constraint, not yet as a quantitatively registered measurement. The dimension drawing's front view independently shows the three inner fixing features around its central axes. A first raster digitisation places their centres at approximately 7.1 mm radius, with nominal phase 90° and 120° spacing. This is an image-derived estimate, not a dimensioned PCD. The inner feature diameter/slot geometry remains unresolved. The drawing suggests a common nominal centre; retain independent centre-offset parameters so concentricity is not hard-wired when comparing the physical photographs or a measured unit.
 
 The dimensioned drawing provides calibration landmarks including the Ø87 flange perimeter, Ø76 four-hole pitch circle and four mounting-hole centres. A future registration record should identify corresponding landmarks in each isolated image, establish the transformation justified by the image plane/perspective, estimate residuals and uncertainty, and derive only those dimensions supported by image quality. Keep the original images unchanged and preserve their Library identity and provenance. They are not yet committed to Git, so a clean clone cannot inspect them.
 
@@ -65,7 +65,7 @@ The proposed initial model convention is:
 - horn projection extends in negative z;
 - rear housing extends from the rear flange face towards positive z.
 
-This is a modelling convention, not a physical datum established by Fostex. Align its datums to the dimension drawing before finalising axial placements.
+This is a modelling convention, not a physical datum established by Fostex. The drawing's dimension extension lines have now been interpreted: 38.5 mm runs from the flange rear face to the rear-most face; 49.5 mm runs from the raised horn-top reference plane to the same rear-most face. The difference is 11.0 mm from horn-top reference plane to flange rear face. See [axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md).
 
 ## Provisional construction assumptions
 
@@ -73,8 +73,8 @@ The following values appeared in an earlier proposed FreeCAD construction scenar
 
 | Feature | Placeholder | Status |
 |---|---:|---|
-| Flange thickness | 3.5 mm | Estimated |
-| Horn projection | 7.5 mm | Estimated |
+| Flange thickness | 3.5 mm | Earlier estimated placeholder; superseded by approximately 3.0 mm raster reading |
+| Horn projection | 7.5 mm | Earlier estimated placeholder; current side-view raster reading is approximately 7.7–8.0 mm from flange front datum |
 | Horn throat reference diameter | 16 mm | Estimated |
 | Horn shell radial wall | 2 mm | Estimated |
 | Centre clearance | 16 mm | Estimated |
@@ -84,17 +84,15 @@ Do not treat the horn as a validated exponential, tractrix or other acoustic pro
 
 ## Proposed coordinate placement scenario
 
-The earlier construction proposal used:
-- flange from z = 0 to z = 3.5 mm;
-- rear housing from z = 3.5 mm to z = 42.0 mm;
-- horn mouth plane at z = -7.5 mm.
+The earlier 3.5 mm flange / -7.5 mm horn placement is retained here as historical proposal only and is superseded for the first drawing-based envelope by the more explicit endpoint interpretation in [axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md). Do not use the old stack as the current nominal axial placement.
 
-These positions are derived from the estimated flange thickness and horn projection combined with the proposed coordinate convention. They are not independent drawing dimensions. The arithmetic stack closes to 49.5 mm only under this particular datum arrangement; do not treat that closure as validation of the drawing's axial datums or hidden component geometry.
+## Current geometric specification
+
+See [FT17H axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md) for the interpreted axial endpoints, drawing-defined dimensions, outer four-hole coordinates, raster-derived inner three-feature coordinates, initial revolved profile stations and FreeCAD parameter recommendations. This newer record supersedes the earlier unresolved axial-datum statement and the earlier rough flange/horn placement scenario. It does not convert raster-derived values into drawing dimensions.
 
 ## Re-entry conditions
 
 1. Keep the original drawing and photographs identifiable; add copies to repository source records only after checking provenance and redistribution permissions.
-2. Establish exact axial dimension endpoints from the drawing before positioning the rear housing and horn.
-3. Confirm the hole-centre angular arrangement from the drawing and compare it with the nominal calculation.
-4. Separate drawing-defined envelope geometry from estimated internal/horn geometry.
-5. Record any changed transcription as a new observation, not a silent edit.
+2. Compare the provisional profile and inner-pattern estimates against a registered source image or physical measurements when decision-critical.
+3. Separate drawing-defined envelope geometry from estimated internal/horn geometry.
+4. Record any changed transcription as a new observation, not a silent edit.
