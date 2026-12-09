@@ -60,3 +60,27 @@ The macro creates a parameter/status spreadsheet, a revolved external-envelope p
 The revolved profile is closed to the axis and fills unknown internal regions. It is explicitly a silhouette/envelope proxy, not a valid internal driver/horn model and not suitable for volume, mass, acoustic or manufacturing inference. The spreadsheet records provenance but is not yet expression-linked to sketch geometry; the macro parameter block is the editable regeneration source.
 
 The macro has **not** been executed in FreeCAD. Revolution/Pocket validity, sketch orientation, orthographic comparison, save/reopen persistence and actual FCStd output remain unverified. No FreeCAD runtime is available in this work session. The next action is local execution and inspection using the README checklist.
+
+## Local FreeCAD execution observation — 2026-12-09
+
+_User-reported result; not independently inspected in this work session._
+
+After the document-existence check was corrected in the macro, the user reports that the macro runs and produces a closed shape reflecting the technical drawing's outer-case dimensions.
+
+This establishes that the corrected macro reaches document/geometry generation and that a closed external-envelope shape is produced in the user's FreeCAD environment. It is an initial execution observation, not a completed CAD validation.
+
+Not yet established by this report:
+
+- whether the Revolution and outer Pocket features individually report valid states;
+- whether all four outer mounting holes are present, through-cut, Ø4.5 mm and correctly located on the Ø76 mm PCD;
+- whether the three inner construction markers are present and correctly displayed;
+- whether front/side orthographic comparisons have been made;
+- whether the document has been saved and successfully reopened.
+
+The observed closed shape is consistent with the macro's deliberately closed external-envelope proxy. It must not be interpreted as evidence of the horn passage or other internal geometry. The proxy fills unknown internal regions and remains unsuitable for mass, volume, wall-thickness, acoustic or manufacturing inference.
+
+The macro's first-run document lookup failure and correction are also part of the execution history: FreeCAD raises NameError when that document does not exist. The macro now checks membership in App.listDocuments() before closing an existing document.
+
+## Next validation step
+
+Inspect the feature tree and report the Revolution and Pocket validity separately. Then inspect the four outer holes in front and side views, followed by the three inner construction-only markers. Record save/reopen behaviour and the FreeCAD version. Do not infer those checks from the fact that a closed shape is visible.
