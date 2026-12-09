@@ -103,3 +103,13 @@ Scope limitation: this check does not independently establish that the four hole
 ## Remaining immediate checks
 
 Inspect the flange in front and rear views to confirm the four outer holes are visible and correctly placed. Confirm the three inner markers remain construction references only. Then save, close and reopen the FCStd document and repeat the feature validity check.
+
+## Front-view visibility check — 2026-12-09
+
+_User-reported observation._
+
+In the generated model's front view, the user can see all four outer mounting holes. The three additional inner features previously identified from the drawing are not visible in that view.
+
+This is not yet evidence that the inner features were omitted from the source sketch. In the authored macro they were deliberately represented as construction-only circles, not pockets or solid cut-outs. Construction geometry is normally shown while editing its sketch and is not necessarily displayed as part of the finished 3D model. Therefore, their absence as visible openings in the solid is consistent with the current implementation.
+
+The next discriminating check is to open the inner-pattern sketch for editing and determine whether its three construction circles are present. If present, the current result is a display/representation distinction rather than missing sketch geometry. If absent, inspect the sketch geometry creation and visibility state before changing the model. No inner holes should be cut until their physical form and dimensions are established.
