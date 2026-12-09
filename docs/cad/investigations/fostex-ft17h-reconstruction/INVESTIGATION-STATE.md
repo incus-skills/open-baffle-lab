@@ -25,6 +25,14 @@ The photographs show assembled front geometry and several disassembly states, in
 
 The Library originals are not yet present in this Git repository. A clean clone cannot independently inspect them until the source assets are committed or otherwise made available through a durable repository-accessible source reference. Check redistribution provenance/permissions before committing third-party photographs.
 
+### Cross-source image correspondence
+
+Four newer Library images isolate the phase plug, the exposed drive with phase plug, the exposed drive without phase plug, and the front case/horn with its three driver-to-horn fixing locations exposed. The user identifies landmark correspondences between these isolated views, the earlier physical-unit photographs and the dimensioned manual drawing.
+
+The user-established geometric constraint is a three-hole fixing pattern with equal 120° spacing on a common bolt circle, with one hole angularly centred between two adjacent holes of the four-hole case mounting pattern. This constrains the three-hole pattern's angular phase relative to the four-hole pattern. The bolt-circle diameter and individual hole diameters remain to be recovered by registration; no quantitative image registration has yet been performed. The common circle's centre/frame relationship must also be confirmed rather than assumed.
+
+This is an instance of a general capability now documented in [Image-to-Geometry Registration](../../../../skills/image-to-geometry-registration/SKILL.md). Agents should look for shared landmarks across source images and dimensioned drawings, transfer only justified geometric constraints, and keep observed, user-identified, registered, derived and unresolved information distinct.
+
 ### CAD and tooling
 
 - FreeCAD 1.1.3 was used with the Neka FreeCAD MCP add-on to establish a local connection and create a simple cube.
