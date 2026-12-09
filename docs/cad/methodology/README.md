@@ -36,6 +36,10 @@ Record FreeCAD version, add-on identity/version, connection method, operating en
 
 Use small, inspectable operations first. Preserve scripts and model files as separate artefacts, and record their revisions. Do not claim document lifecycle, persistence, multi-solid or Boolean capabilities have been tested merely because a simple primitive was created successfully.
 
+## Related agent skill
+
+- [Image-to-Geometry Registration](../../../skills/image-to-geometry-registration/SKILL.md): operational guidance for landmark correspondence, image registration, geometric constraint inference and evidence status when reconstructing geometry from multiple visual sources.
+
 ## Methodology records
 
 - [Evidence-to-geometry and uncertainty](evidence-to-geometry.md)
