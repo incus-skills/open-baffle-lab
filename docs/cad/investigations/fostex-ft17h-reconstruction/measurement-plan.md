@@ -137,8 +137,10 @@ A measurement does not automatically become an exact truth. Preserve uncertainty
 The CAD representation should keep the following separately identifiable and revisable:
 - external housing/enclosure;
 - front horn and flange;
-- detached/retaining ring or other interface parts where evidence supports separation;
-- electroacoustic mechanism, initially as a simplified envelope/assembly rather than invented detailed internals;
+- brushed-aluminium cover ring, modelled as an adhesive-attached cover distinct from the fastening joint;
+- three driver-to-horn screws as a separate fastening group;
+- driver assembly, with magnet/motor, aluminium dome diaphragm and bullet-shaped aluminium phase plug represented as distinct physical elements at the appropriate level of detail;
+- horn-incorporating case as a separate external acoustic/structural component;
 - fasteners and locating interfaces, with photograph-observed positions distinguished from dimensioned geometry.
 
 Do not model the housing as if it were the driver mechanism, or fill it with an unsupported solid. Do not bind the reusable mechanism model to the original horn/housing as an inseparable object. Preserve the mechanical and acoustic interfaces between them as explicit unknowns where necessary.
