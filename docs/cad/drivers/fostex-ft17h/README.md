@@ -16,7 +16,7 @@ Do not treat the complete original FT17H assembly as the only possible target. K
 
 The alternatives remain open. Their feasibility depends on mechanical understanding and acoustic simulation/measurement. The original horn and housing must not become implicit constraints on the eventual architecture.
 
-The housing is not the driver mechanism. Do not fill the housing with invented internal geometry. Keep the diaphragm/phase-plug assembly, magnetic circuit and associated supports/interfaces as separate or unresolved elements according to evidence.
+The case incorporates the horn and is distinct from the driver assembly. A brushed-aluminium ring is adhesively attached as a cover over three screws; those screws secure the driver assembly to the horn. Model the cover ring, three-screw joint, horn-incorporating case and driver assembly as separate entities. The described driver internals are a magnet/motor, an aluminium dome diaphragm and a bullet-shaped aluminium phase plug. Do not treat the cover ring as the fastening mechanism or invent undocumented dimensions and interfaces.
 
 ## Measurement-planning role
 
