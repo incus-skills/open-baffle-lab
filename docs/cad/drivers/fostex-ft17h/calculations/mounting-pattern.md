@@ -1,55 +1,59 @@
 # FT17H mounting-pattern geometry
 
-_Status: derived from preliminary drawing transcription; not yet checked against the source image or CAD model_
+_Status: calculation preserved from prior modelling proposal; drawing inputs visually checked; CAD implementation/independent verification pending_
 
 ## Purpose
 
-Preserve the geometric construction used to place the four nominal mounting holes on the stated pitch-circle diameter.
+Preserve the geometric construction used to place the four mounting holes on the stated pitch-circle diameter.
 
 ## Inputs
 
 | Input | Value | Unit | Status |
 |---|---:|---|---|
-| Pitch-circle diameter D_PCD | 76 | mm | Previously transcribed from supplied drawing; source image not yet linked/re-audited |
-| Hole count | 4 | — | Previously transcribed from supplied drawing |
-| Angular arrangement | 45°, 135°, 225°, 315° | degrees | Proposed symmetric placement convention; verify against drawing |
+| Pitch-circle diameter D_PCD | 76 | mm | Drawing callout, visually checked against Library file fostex_FT17H.png |
+| Hole count | 4 | — | Drawing callout 4-Ø4.5, visually checked |
+| Hole diameter | 4.5 | mm | Drawing callout, visually checked |
+| Angular arrangement | 45°, 135°, 225°, 315° | degrees | Derived from the visibly diagonal four-hole arrangement and centreline geometry; angle convention defined below |
 
-## Method
+Source drawing: Library folder `/fostex_FT17H/fostex_FT17H.png`. The source image is not yet committed to this repository, so this record retains an external Library dependency.
+
+## Coordinate convention and method
+
+Angles are measured counter-clockwise from +X, with the mounting-pattern centre at (0,0).
 
 Pitch-circle radius:
 
 r = D_PCD / 2 = 76 mm / 2 = 38 mm
 
-For nominal hole centres at angles theta_i, measured counter-clockwise from +X:
+For each hole centre:
 
 x_i = r cos(theta_i), y_i = r sin(theta_i)
 
-At the proposed diagonal angles, the coordinate magnitude is:
+For the four diagonal positions, |x| = |y| = r / sqrt(2):
 
-38 / sqrt(2) = approximately 26.8701 mm
-
-The nominal centres are therefore:
-- (+26.8701, +26.8701) mm
-- (-26.8701, +26.8701) mm
-- (-26.8701, -26.8701) mm
-- (+26.8701, -26.8701) mm
+| Hole angle | X (mm) | Y (mm) |
+|---:|---:|---:|
+| 45° | +26.8701 | +26.8701 |
+| 135° | -26.8701 | +26.8701 |
+| 225° | -26.8701 | -26.8701 |
+| 315° | +26.8701 | -26.8701 |
 
 ## Result and status
 
-- Pitch-circle radius: **38 mm**, derived from the transcribed 76 mm PCD.
-- Nominal hole-centre coordinates: **±26.8701 mm** in X and Y for the proposed diagonal arrangement.
-- Hole diameter: **4.5 mm**, retained as a source-dimension transcription, not calculated.
-- Flange diameter: **87 mm**, retained as a source-dimension transcription, not calculated.
+- Pitch-circle radius: **38 mm**, derived from the drawing-stated Ø76 mm PCD.
+- Nominal hole-centre coordinates: **±26.8701 mm** in X and Y for the diagonal arrangement.
+- Hole diameter: **4.5 mm**, drawing-stated.
+- Flange diameter: **87 mm**, drawing-stated.
 
-This is a geometric derivation from preliminary inputs. It is not a new physical observation, an independent verification of the drawing, or proof that the mounting pattern has been successfully constructed in FreeCAD.
+The source callouts and diagonal layout have now been visually checked against the original Library drawing. The coordinate calculation is still not independently checked against a constructed FreeCAD feature. It is not a physical-unit measurement or proof of successful CAD implementation.
 
 ## Verification plan
 
-1. Recheck the source drawing's hole count, PCD, hole diameter and angular arrangement.
-2. Compare the computed centres with the drawing's visible pattern and any explicit angular/coordinate dimensions.
-3. After FreeCAD construction, inspect actual hole feature centres and verify that sqrt(x_i squared + y_i squared) = 38 mm within the declared modelling tolerance.
-4. Save the FreeCAD file, reopen it, and repeat the geometry inspection before claiming persistence.
+1. On FreeCAD implementation, inspect all four hole feature centres.
+2. Verify each centre radius sqrt(x_i² + y_i²) = 38 mm within a declared modelling tolerance.
+3. Verify pairwise symmetry and compare the model's front projection with the drawing.
+4. Save, close, reopen and repeat the geometry inspection before claiming persistence.
 
 ## Reuse history
 
-This record formalises the mounting-pattern calculation from the earlier proposed CAD construction. No prior FreeCAD coordinate inspection or independent numerical check is currently recorded.
+This record formalises the mounting-pattern calculation from the earlier proposed CAD construction. The result is preserved/reused, not recalculated from scratch in this update. The source inputs have now been visually checked against the original Library drawing; no independent FreeCAD geometry check has yet been performed.
