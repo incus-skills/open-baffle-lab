@@ -34,7 +34,7 @@ The same Library folder contains the following original third-party photographs,
 - `fostex_ft17h-ldsound.ru-4.jpg`: front assembly, exposed central body, rear motor assembly and detached ring.
 - `fostex_ft17h-ldsound.ru-5.jpg`: rear motor/terminal area and separated diaphragm/phase-plug-related components.
 
-These photographs support component separation and visible-feature interpretation. They do not provide scale-calibrated dimensions or prove the hidden construction of every part. The source site attribution is indicated by the image filenames/watermarks; record exact page URLs and permissions before redistribution into Git.
+These photographs support component separation and visible-feature interpretation. In particular, `fostex_ft17h-ldsound.ru-4.jpg` shows the external housing separately from the electroacoustic mechanism and reveals additional screw locations not called out in the dimension drawing. Treat those locations as photograph-observed only: their exact coordinates, axes, fastener specifications and functions remain unconfirmed. The photographs do not provide scale-calibrated dimensions or prove the hidden construction of every part. The dimension drawing is sourced from the PDF user manual; the photographs depict physical drive units. Keep these source types distinct. Record exact page URLs and permissions before redistribution into Git.
 
 ## Coordinate convention
 
