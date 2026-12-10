@@ -1673,3 +1673,15 @@ Create the phase-plug assembly as a separate parametric FreeCAD component: bulle
 ### Resume from
 
 Execute `build_ft17h_phase_plug_placeholders.FCMacro` in FreeCAD 1.1.3. Inspect the bullet Revolution, support Pad, carrier Pad, evidence properties and spreadsheet; check shape validity and one-solid topology per Body. Save to an explicit path and perform a close/reopen check. Then compare component topology and relative proportions with the isolated phase-plug and installed photographs. Do not interpret the scaffold dimensions as physical estimates; replace them only after defensible image registration or physical measurement.
+
+
+### Phase-plug macro executed — first approximation
+
+- User reports that `build_ft17h_phase_plug_placeholders.FCMacro` runs successfully and generates a good first approximation of the phase plug, supporting ring and arms.
+- This validates the usefulness of the initial component decomposition and placeholder scaffold as a geometric starting point.
+- It does not validate the numeric scaffold defaults as physical dimensions; those remain explicitly scaffold-only.
+- Updated the phase-plug model record, investigation state, PROJECT-STATE and continuation trace with the execution feedback.
+
+### Resume from
+
+Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-plug.jpg` and the installed-unit photograph. Capture a front and axonometric view. Identify specific differences in bullet contour, support geometry and carrier ring; refine only the relevant parameters, upgrading status only where image registration or physical measurement supports it. After that, position the phase plug relative to an independently reconstructed throat and derive the annular passage.
