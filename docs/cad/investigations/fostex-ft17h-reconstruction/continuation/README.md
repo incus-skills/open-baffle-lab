@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-10 — Image evidence and placeholder-led component reconstruction](2026-12-10-image-evidence-and-placeholder-modelling.md): reconciles the drawing, assembled and isolated phase-plug photographs; records the provisional cover/flange interpretation, annular passage and tractrix caveats; establishes estimated-feature placeholders as a measurement-planning mechanism.
+
 - [2026-12-10 — Constrained flange implementation](2026-12-10-constrained-flange-implementation.md): records direct inspection of the original Library drawing, the flange datum and evidence split, the first constrained native FreeCAD macro, and the remaining execution/validation work.
 - [2026-12-10 — FreeCAD approach reassessment](2026-12-10-freecad-approach-reassessment.md): clarifies the purpose and provenance of the revolved-profile experiment, records the external skill affordances inspected, and establishes the agreed evidence-led component modelling direction.
 - [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns and initial macro authoring.
