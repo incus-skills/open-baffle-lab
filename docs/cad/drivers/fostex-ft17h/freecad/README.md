@@ -1,10 +1,10 @@
 # FT17H FreeCAD construction
 
-## First construction macro
+## Preserved workflow experiment
 
-Run `build_ft17h_envelope.FCMacro` in the local FreeCAD GUI. It creates a document named `FT17H_External_Envelope_Proxy` and prompts for an output `.FCStd` path.
+`build_ft17h_envelope.FCMacro` is the source for the initial macro-to-FreeCAD workflow experiment. The user proposed the revolved profile specifically to test macro generation through to a FreeCAD 3D representation. This experiment is not the adopted definitive modelling strategy for the stock FT17H.
 
-The macro currently creates:
+The macro creates:
 
 1. A spreadsheet containing drawing-stated dimensions and separate raster-derived placeholders.
 2. A revolved external axial-envelope proxy.
@@ -13,11 +13,22 @@ The macro currently creates:
 
 The inner markers are not drilled holes. Their approximate radius is 7.1 mm, digitised from the drawing raster; no inner hole diameter or slot shape is inferred.
 
-## Important model boundary
+## Execution and observed validity
 
-The revolved profile is deliberately a **closed external-envelope proxy**. It closes to the axis at the front and rear and therefore fills unknown internal regions. It is useful for checking the external silhouette, flange proportions and outer mounting-hole placement, but it is not a faithful internal solid. Do not use its volume, mass, wall thickness, horn passage, acoustic response or manufacturing geometry as meaningful results.
+The user executed the macro in FreeCAD 1.1.3, generated and supplied an FCStd document, and reported the following console checks:
 
-Initial local execution has been reported by the user: the corrected macro runs and produces a closed shape reflecting the drawing's outer-case dimensions. The user then checked both `EnvelopeRevolution` and `OuterMountingHolePocket`: each object exists, has a non-null shape, and returns `True` from `Shape.isValid()`. This confirms valid shape representations for those two features. Outer-hole placement and through-cut, inner-marker display, orthographic comparison, and save/reopen persistence still require explicit local inspection. Treat the FCStd as an unvalidated construction artifact until those remaining checks pass.
+```text
+EnvelopeRevolution exists: True valid: True null: False
+OuterMountingHolePocket exists: True valid: True null: False
+```
+
+This confirms that both named objects existed and exposed non-null shapes reported valid by FreeCAD's `Shape.isValid()` check in the user's document.
+
+This is a limited CAD-validity observation. It does not establish dimensional fidelity, correct through-cut/placement of every outer hole, correspondence of all silhouette stations, or physical reconstruction validity. The supplied FCStd is the generated document instance; the macro remains the construction source for this experiment.
+
+The macro's revolved profile closes to the axis and fills unknown internal regions. It is useful for testing the external-envelope workflow, but it is not a faithful internal solid. Do not use its volume, mass, wall thickness, horn passage, acoustic response or manufacturing geometry as meaningful results.
+
+The supplied FCStd establishes that a document was generated and saved for transfer. A separate close-and-reopen persistence check has not been recorded here. Do not infer that save/reopen validation has been completed.
 
 ## Parameter editing
 
@@ -30,15 +41,22 @@ Drawing-stated parameters are grouped separately from raster-derived placeholder
 
 The first raster-derived station set currently gives a 0.3 mm closure discrepancy. This is recorded in the spreadsheet and body metadata; it must be investigated against the source drawing rather than hidden by altering a drawing-stated dimension.
 
-## First local validation checklist
+## Current modelling direction
 
-- Open the macro in the intended FreeCAD version and run it.
-- Confirm the Revolution feature is valid and produces the expected external silhouette.
-- Confirm the outer Pocket is valid and all four holes pass through the flange.
-- Confirm the outer holes lie on the Ø76 mm PCD and are Ø4.5 mm.
+The next FT17H reconstruction is to be evidence-led and component-oriented. FreeCAD operations should be selected per feature according to its geometry and source evidence. The external `freecad-scripts` skill made additional affordances visible (including constrained Sketcher geometry, Part curves/surfaces, lofting, BSplines and topology inspection), but its generic examples are not automatically validated project procedures.
+
+The agreed first implementation target is the mounting flange, using constrained native FreeCAD features. The horn-incorporating case/rolled cage, rear housing, cover ring, driver-to-horn joint and driver mechanism should be considered separately where the physical evidence supports distinct representations. The rolled cage method remains open; no tractrix profile is presumed.
+
+See [FT17H modelling strategy](../../investigations/fostex-ft17h-reconstruction/MODELLING-STRATEGY.md) and the [2026-12-10 continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-freecad-approach-reassessment.md).
+
+## Remaining validation of this experiment
+
+If this proxy is revisited, the following checks remain useful:
+
+- Confirm the outer Pocket produces four Ø4.5 mm through-holes on the Ø76 mm PCD.
 - Confirm the inner reference sketch contains exactly three construction markers at 120° spacing; verify no inner Pocket feature exists.
 - Compare front and side orthographic views against the source drawing.
-- Save, close and reopen the FCStd file; confirm feature tree, spreadsheet, labels and geometry persist.
-- Record FreeCAD version, macro revision, FCStd artifact location, validity checks, visual comparison and any corrections in a dated continuation trace.
+- Close and reopen the FCStd; confirm the feature tree, spreadsheet, labels and geometry persist.
+- Record FreeCAD version, macro revision/hash, FCStd artifact identity, validity checks, visual comparison and any corrections in a dated continuation trace.
 
-Do not mark CAD construction complete until the local validation checklist has been performed and recorded.
+These checks complete the evaluation of the experiment; they do not determine the definitive component-oriented modelling method.
