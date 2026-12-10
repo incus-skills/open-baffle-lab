@@ -2,17 +2,47 @@
 
 These conventions apply to human contributors and AI agents working in this repository.
 
-## Ingress
+## Agent ingress and continuation
+
+The repository root is the common ingress point for human contributors and AI agents. A task prompt may provide only this repository URL and a task description; the agent is responsible for routing itself to the relevant work rather than assuming that the latest activity is the correct continuation.
 
 Before substantive work:
 
-1. Read `PROJECT-STATE.md`.
-2. Read the latest entry in `PROGRESS.md`.
-3. Inspect the issues and documents relevant to the task.
-4. Check the current Git state and recent history when repository access permits.
-5. Establish which statements are source data, measurements, calculations, model outputs, hypotheses, decisions or open questions.
+1. Read this file and the repository README navigation.
+2. Read PROJECT-STATE.md to establish project purpose, current understanding, boundaries and explicit decisions.
+3. Read the latest entry in PROGRESS.md for project-wide chronology and its current resume pointers. Follow links relevant to the task; do not treat the latest entry as automatically relevant to every task.
+4. Classify the task: continuation of an existing investigation, a new investigation, a cross-cutting change, or a bounded independent task.
+5. Route to the relevant issue, pull request, branch and documentation entry point. Follow the local index to the investigation state, evidence/results and latest applicable continuation trace.
+6. Check the current Git state, branch/ref and recent history when repository access permits. Verify that referenced work still exists and that the selected branch or PR is still the correct working context.
+7. Establish which statements are source data, direct observations, measurements, digitised observations, calculations, model outputs, hypotheses, decisions or open questions.
 
-The progress trace is an entry point, not an authority that overrides source documents, issue history or Git history.
+If the task does not match the most recently active investigation, do not force it into that investigation. If records are missing, contradictory or stale, report the gap and preserve uncertainty rather than inventing a continuation point.
+
+The normal route is:
+
+repository URL → README.md / AGENTS.md → PROJECT-STATE.md → PROGRESS.md → task-relevant issue or documentation index → investigation state → evidence and results → latest applicable continuation trace
+
+This is a navigational contract, not a mandatory linear investigative method. Revisit earlier records when the task or evidence requires it.
+
+### Continuation and handoff
+
+- Investigation state describes the current working understanding and points to the evidence, artefacts, open questions and latest applicable continuation trace.
+- Results preserve substantive observations, calculations, model runs and validation outcomes with their provenance. They are not session diaries.
+- A continuation trace records a particular handoff: the starting observer/working position, work performed, artefacts changed, results created, tool/runtime state where relevant, failed or incomplete attempts, and the next useful inspection/action.
+- A continuation trace supplements rather than replaces the investigation state and result records. Do not copy large bodies of evidence into handoffs; link to their durable records.
+- Before resuming, check whether later commits, issues, PRs or records supersede the handoff. A continuation trace is historical evidence of a handoff, not an instruction that overrides current repository state.
+- At the end of a meaningful work unit, update the relevant investigation records and create a continuation trace only when a genuine session/task boundary or handoff needs preserving.
+
+### Calculation and result reuse
+
+- Before repeating a mathematical or computational operation, search the relevant investigation records and existing project documents for an equivalent recorded result.
+- Reuse is not independent verification. Record whether a result was reused, reproduced, independently checked or recalculated with changed inputs.
+- Preserve input values and units, source identities/revisions, equations or algorithms, coordinate/sign conventions, assumptions, tool/version/configuration, outputs/units/precision, dependencies and verification outcomes.
+- Keep source observations, digitised values, calculated quantities and model outputs distinct. A derived value does not become a measurement because its inputs were measured.
+- When inputs or assumptions change, retain the prior run and identify affected dependent results as stale until recomputed. Do not silently overwrite historical results.
+## Repository skills
+
+- [Image-to-Geometry Registration](skills/image-to-geometry-registration/SKILL.md) provides operational guidance for relating multiple visual sources, transferring geometric constraints and preserving uncertainty. Apply it when the task involves corresponding features across drawings, photographs, isolated parts or assembly states. It supplements the evidence and provenance conventions below; it does not replace source inspection or engineering judgement.
 
 ## Evidence and reasoning
 
