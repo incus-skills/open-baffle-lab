@@ -549,3 +549,29 @@ The current oe-skills collection distinguishes methodological context, developin
 
 No open-baffle AI skill architecture, repository dependency, universal skill taxonomy or publication criterion is established.
 See [MFHIS application and recursive generation](docs/mfhis-application-and-recursive-generation.md#the-emergence-stabilisation-and-scope-of-ai-skills--deliberately-open) for the provisional discussion and questions retained.
+
+## Integration update — 2026-12-10
+
+Three previously separate contributions have now been integrated into `main`.
+
+### Agent ingress and FT17H reconstruction
+
+The repository now has an expanded agent-ingress and continuation contract, plus a provisional FT17H CAD reconstruction workspace. The FT17H modelling direction is evidence-led and component-oriented: choose construction operations per physical feature according to source evidence and geometry; preserve unknowns; and distinguish CAD shape validity from reconstruction validity. The constrained mounting flange is the proposed first implementation target. The earlier revolved-envelope macro remains a workflow experiment, not the definitive reconstruction method. The horn/cage construction remains unresolved; no tractrix conformity or internal acoustic geometry is presumed.
+
+See [the FT17H modelling strategy](docs/cad/investigations/fostex-ft17h-reconstruction/MODELLING-STRATEGY.md), [investigation state](docs/cad/investigations/fostex-ft17h-reconstruction/INVESTIGATION-STATE.md) and [latest continuation trace](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/README.md).
+
+### External capability discovery
+
+A provisional capability-discovery catalogue now distinguishes external sources, capabilities, inferred affordances, potential applications, discovery/access mechanisms and project-local evaluation/adaptation. Its first source is the FreeCAD Scripts skill; Skillselion MCP is recorded separately as an access mechanism. Catalogue presence and source inspection do not establish correctness, compatibility, adoption or validation. The catalogue is not a mandatory search pipeline or project methodology.
+
+See [the capability-discovery catalogue](docs/capability-discovery/README.md).
+
+### Configuration-level geometry composition
+
+The parameterised-baffle validation area now includes a first configuration-level composition model. It represents a candidate configuration as flat collections of identified components and explicit relationships, without inferring assembly hierarchy or ownership. Initial relationships include driver mounting, physical-realisation/target correspondence, shared-target correspondence and unresolved spatial relations. The model validates references and selected invariants across the complete collections.
+
+This is an abstract structural layer over the existing geometry model. It does not add CAD, OCCT, mesh, BEM, portable geometry serialisation or complete frame-graph resolution, and its examples do not select physical baffle dimensions or a loudspeaker configuration. See `validation/parameterised-baffle/configuration.py` and `test_configuration.py`.
+
+### Integration boundaries
+
+The above are integrated repository contributions, not claims of completed physical reconstruction, measurement, acoustic validation or design selection. The older Beta-12LTA source-record and exploratory-sweep pull requests remain separate integration work and must be reconciled on their own evidence and history.
