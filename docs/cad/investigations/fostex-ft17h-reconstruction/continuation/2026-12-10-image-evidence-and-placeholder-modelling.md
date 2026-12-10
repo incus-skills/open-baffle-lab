@@ -135,3 +135,8 @@ The macro provides construction geometry for three landmarks, the provisional dr
 ### Resume from
 
 Run the registration macro in FreeCAD 1.1.3 and inspect the reference sketch/spreadsheet. Then digitise the three corresponding hole centres in the bare-drive and exposed-front-case images; select and record the exact voice-coil gap edges that correspond to the nominal 16 mm; separately mark the dome/carrier indentation and drive-unit outer envelope. Calculate local scale and derived diameters with uncertainty, fit the three-hole transform and retain landmark residuals. Transfer the phase-plug centre into the front-case frame only after that comparison. Keep axial placement separate.
+
+
+## FreeCAD registration macro run
+
+The user reports successful execution of the drive-unit registration macro: FreeCAD displays two concentric dotted circles and three equally spaced screw-hole locations. The macro defines three concentric construction circles (Ø16 mm nominal voice-coil reference, Ø22 mm generic indentation scaffold, Ø50 mm generic envelope scaffold). The report of two visible circles is preserved without guessing which is not visible. Investigate this small display discrepancy before relying on the sketch as a complete visual register. Next work remains image-coordinate digitisation and registration, not further geometry refinement.
