@@ -1685,3 +1685,12 @@ Execute `build_ft17h_phase_plug_placeholders.FCMacro` in FreeCAD 1.1.3. Inspect 
 ### Resume from
 
 Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-plug.jpg` and the installed-unit photograph. Capture a front and axonometric view. Identify specific differences in bullet contour, support geometry and carrier ring; refine only the relevant parameters, upgrading status only where image registration or physical measurement supports it. After that, position the phase plug relative to an independently reconstructed throat and derive the annular passage.
+
+
+### 2026-12-10 — FT17H drive-unit registration
+
+- Recorded the user-identified correspondence between the three fixing holes on the bare drive with phase plug and the three hidden front-case fixing locations.
+- Recorded the companion bare-drive-without-phase-plug photograph as evidence for the dome/carrier registration indentation and nominal 16 mm voice-coil gap.
+- Added a reference-only FreeCAD registration macro and specification. The prior ~7.1 mm inner pattern radius remains image-derived; the 16 mm reference requires explicit pixel-edge selection; indentation and drive-unit envelope diameters remain unresolved.
+- Updated the phase-plug model record, investigation state, measurement plan, driver index and continuation trace.
+- Macro execution, image-coordinate digitisation, local-scale calculation and three-hole registration residual assessment remain pending.
