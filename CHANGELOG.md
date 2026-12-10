@@ -373,3 +373,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added the separate-source Beta-12LTA record for the Eminence datasheet and reported diyAudio two-unit average, including source limitations and unresolved unit/revision identity.
 - Preserved conditional Cms/Mms/Rms derivations, Qes-based Bl consistency checks and the bounded shared-(Z_e=R_e) low-frequency LEM comparison.
 - Kept the forum Le unknown and did not create a hybrid parameter set. No physical-unit measurement, acoustic coupling, alignment, crossover or design decision was introduced.
+
+## 2026-12-10 — Three-driver exploratory sweep integrated
+
+- Added a reproducible preliminary 301-point three-driver frequency sweep and a pinned-container GitHub Actions workflow with retained CSV/JSON outputs.
+- Preserved Alpha-15A, separate Beta-12LTA source projections and FT17H source evidence as distinct model inputs. Corrected documentation links and added the Beta preliminary source record to workflow triggers.
+- Recorded the limits: free-air LEM/source-range comparison only; no baffle transfer, OB-1 feedback, acoustic summation, crossover, physical-unit validation or design decision.
