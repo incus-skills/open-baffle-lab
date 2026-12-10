@@ -604,3 +604,22 @@ The flange thickness is not dimensioned. The earlier raster interpretation of ap
 A first native Sketcher/PartDesign flange macro has been authored on branch `investigation/ft17h-constrained-mounting-flange`. It has not yet been executed in FreeCAD; no new FCStd or CAD-validity result is claimed. The horn/cage, rear housing, cover ring, screw joint and driver internals remain outside this model.
 
 During this work, an audit of the live `main` tree found the CAD workspace files introduced by merged PR #58 absent from `main`, despite the merge commit being an ancestor. The branch restores the 21 original CAD/methodology/registration artifacts from the exact PR #58 merge tree and adds the constrained flange work. This restoration is included so the repository's navigation and continuity records remain usable; it does not alter the earlier modelling decision.
+
+
+## FT17H image-led parametric reconstruction — current position (2026-12-10)
+
+The FT17H reconstruction has moved from the flange-only implementation into cross-source, component-oriented geometry reconstruction. The user has executed the constrained flange macro in FreeCAD 1.1.3 and reported a fully constrained sketch, valid non-null one-solid Pad and analytical volume agreement for the macro's current 3.0 mm Pad. These observations establish limited CAD construction validity, not physical dimensional conformance. The flange thickness remains unresolved; a drawing-scale estimate near 4 mm is provisional and must not yet replace the macro Pad.
+
+The assembled photograph `fostex_ft17h-ldsound.ru-1.jpg` and isolated phase-plug photograph `fostex_ft17h-phase-plug.jpg` are available in the user's Library but not committed to Git. The assembled image distinguishes the aluminium cover (user-supplied Ø44 mm ID, Ø65 mm OD), a raised horn-mouth rim proud of the cover, the recessed acoustic passage and the phase-plug assembly. The isolated image shows a bullet, three supports and an outer carrier/ring. Keep these features separately identifiable. The cover's Ø44 mm inner boundary must not be assumed to be the acoustic mouth.
+
+The outer flange holes are drawing-defined Ø4.5 mm through holes. The user confirms cylindrical counterbores and non-tapered screw heads; counterbore diameter/depth remain unresolved and should be represented as provisional geometry when useful. Do not infer a fastener standard.
+
+**Placeholder modelling principle:** an identifiable feature with estimated or unresolved dimensions remains valuable in a parametric model. Represent it with editable placeholder parameters; retain provenance, status, uncertainty and dependencies; propagate provisional status to dependent geometry; and use unresolved parameters to produce a concrete measurement list. Do not omit supported features merely because exact values are unavailable.
+
+Earlier image estimates of phase-plug boundary Ø16.8 mm, throat boundary Ø19.2 mm and apparent mouth Ø43 mm are not accepted dimensions. The apparent 43 mm circle may be the cover's Ø44 mm ID. The circular tractrix depth of about 11.8 mm is conditional on unconfirmed inputs only; the earlier area-equivalent-annulus result is not a valid horn-depth estimate. Retain tractrix as a separate testable hypothesis, not the asserted stock profile.
+
+For the oblique assembled photograph, register the flange plane first using its perimeter and four mounting locations. Register the cover, raised mouth and recessed throat as separate depth levels because parallax prevents one planar correction from aligning all of them. Use the orthographic drawing for axial constraints and the isolated phase-plug image for topology/correspondence rather than unscaled dimensions.
+
+The next CAD implementation is a separate parametric phase-plug assembly with distinct bullet, three supports and carrier/ring features, initially using explicitly provisional parameters. Place it provisionally relative to the throat and derive the annular passage from the independently represented phase-plug and horn-wall boundaries. The measurement plan is part of the model's output, not a later activity.
+
+See [FT17H investigation state](docs/cad/investigations/fostex-ft17h-reconstruction/INVESTIGATION-STATE.md), [model-input inventory](docs/cad/drivers/fostex-ft17h/model-input-inventory.md), [measurement plan](docs/cad/investigations/fostex-ft17h-reconstruction/measurement-plan.md), and the [latest continuation trace](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-image-evidence-and-placeholder-modelling.md).
