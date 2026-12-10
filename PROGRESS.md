@@ -1694,3 +1694,6 @@ Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-p
 - Added a reference-only FreeCAD registration macro and specification. The prior ~7.1 mm inner pattern radius remains image-derived; the 16 mm reference requires explicit pixel-edge selection; indentation and drive-unit envelope diameters remain unresolved.
 - Updated the phase-plug model record, investigation state, measurement plan, driver index and continuation trace.
 - Macro execution, image-coordinate digitisation, local-scale calculation and three-hole registration residual assessment remain pending.
+
+
+- User executed the drive-unit registration macro successfully in FreeCAD; reported two concentric dotted circles and three equally spaced fixing markers. Source defines three concentric construction circles (Ø16 mm nominal reference, Ø22 mm indentation scaffold, Ø50 mm envelope scaffold), so the difference in visible-circle count remains to be checked. No image calibration or physical dimensions are validated by this execution.
