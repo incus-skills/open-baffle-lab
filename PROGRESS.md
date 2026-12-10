@@ -1661,3 +1661,15 @@ Run the new flange macro in FreeCAD 1.1.3. Inspect full constraint status, Pad v
 ### Resume from
 
 Create the phase-plug assembly as a separate parametric FreeCAD component: bullet, three supports and carrier/ring must remain separately identifiable. Start with explicitly provisional editable dimensions where required to instantiate geometry; do not present scaffold values as measurements. Place it provisionally relative to an independently represented horn throat, then derive the annular passage. Keep the stock horn-wall profile unresolved and compare a tractrix candidate only as an alternative. The next deliverable should include a measurement register generated from the unresolved model parameters. Do not alter the flange Pad thickness until the 11.5 mm stack and cover/bevel axial datums are reconciled.
+
+
+### Phase-plug placeholder implementation authored
+
+- Added `build_ft17h_phase_plug_placeholders.FCMacro`, creating separate PartDesign Bodies for the bullet, three-support spider and carrier/ring.
+- Added evidence properties and a spreadsheet parameter register. The macro constants drive the generated features; spreadsheet cells are annotations, not live expressions.
+- Numeric geometry defaults are explicitly labelled **model scaffold only**, not measured or image-estimated physical dimensions. The macro is authored but has not been executed in FreeCAD 1.1.3.
+- Added [phase-plug placeholder model record](docs/cad/drivers/fostex-ft17h/phase-plug-placeholder-model.md), linked it from the FT17H driver record, and updated investigation state and continuation trace.
+
+### Resume from
+
+Execute `build_ft17h_phase_plug_placeholders.FCMacro` in FreeCAD 1.1.3. Inspect the bullet Revolution, support Pad, carrier Pad, evidence properties and spreadsheet; check shape validity and one-solid topology per Body. Save to an explicit path and perform a close/reopen check. Then compare component topology and relative proportions with the isolated phase-plug and installed photographs. Do not interpret the scaffold dimensions as physical estimates; replace them only after defensible image registration or physical measurement.
