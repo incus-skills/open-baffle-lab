@@ -114,3 +114,24 @@ The phase-plug placeholder macro has been run by the user. It generates a good f
 ## Next useful action
 
 Compare the executed phase-plug assembly against the isolated and installed photographs. Record a front/axonometric view and identify which visible profile and placement differences can be resolved by image registration. Refine the bullet, support and carrier parameters individually; keep generic defaults scaffold-only until evidence supports upgrades. Then position the assembly relative to the independently reconstructed throat and derive the annular passage.
+
+
+## Drive-unit registration evidence and scaffold
+
+The user identified a further correspondence across the bare-drive and front-case photographs:
+
+- `fostex_ft17h-bare-drive-with-phase-plug.jpg` shows the phase-plug centre relative to three drive-unit fixing holes. The user identifies those holes as corresponding to the three hidden front-case fixing locations previously derived from the drawing and exposed-case photograph.
+- `fostex_ft17h-bare-drive-without-phase-plug.jpg` exposes the dome/carrier registration indentation and the nominal 16 mm voice-coil gap.
+
+This gives two independent constraints: the three-hole pattern transfers the drive-unit coordinate frame into the front-case frame; the nominal 16 mm voice-coil feature can provide a local image scale for the central indentation and drive-unit envelope. The exact two pixel boundaries represented by the 16 mm nominal dimension have not yet been selected. Consequently, no numerical indentation or drive-unit outer diameter is claimed yet.
+
+Added:
+- [Drive-unit registration specification](../../drivers/fostex-ft17h/drive-unit-registration.md).
+- [Reference-only FreeCAD macro](../../drivers/fostex-ft17h/freecad/build_ft17h_drive_unit_registration.FCMacro).
+- Updated the phase-plug model record and measurement plan with the registration dependency.
+
+The macro provides construction geometry for three landmarks, the provisional drawing-derived 7.1 mm pattern radius and 120° phase, independent centre offsets, a nominal Ø16 mm reference, and scaffold-only indentation/envelope circles. It is a reference sketch, not a solid model. Its spreadsheet documents evidence status and unresolved pixel measurements. Macro execution and image-coordinate digitisation remain pending.
+
+### Resume from
+
+Run the registration macro in FreeCAD 1.1.3 and inspect the reference sketch/spreadsheet. Then digitise the three corresponding hole centres in the bare-drive and exposed-front-case images; select and record the exact voice-coil gap edges that correspond to the nominal 16 mm; separately mark the dome/carrier indentation and drive-unit outer envelope. Calculate local scale and derived diameters with uncertainty, fit the three-hole transform and retain landmark residuals. Transfer the phase-plug centre into the front-case frame only after that comparison. Keep axial placement separate.
