@@ -1,7 +1,7 @@
 # FT17H CAD reconstruction — investigation state
 
-_Status: initiated; drawing source inspected; CAD artefact construction not yet validated_  
-_Last reconciled with repository: 2026-12-09_
+_Status: source-derived inputs assembled; macro-to-FreeCAD workflow experiment executed with limited shape-validity checks; component-oriented reconstruction strategy agreed but not yet implemented_  
+_Last reconciled with repository: 2026-12-10_
 
 ## Objective
 
@@ -35,11 +35,13 @@ This is an instance of a general capability now documented in [Image-to-Geometry
 
 ### CAD and tooling
 
-- FreeCAD 1.1.3 was used with the Neka FreeCAD MCP add-on to establish a local connection and create a simple cube.
-- This demonstrates only basic connection and primitive creation. Document lifecycle, multi-solid composition, Boolean operations, native feature parameterisation, property/shape inspection and save/reopen persistence have not yet been verified.
-- The proposed Neka add-on pin is tag 0.1.33; verify the installed checkout and API before relying on methods or return schemas.
-- Keep the RPC endpoint local. Record actual FreeCAD/add-on versions and runtime details when the reconstruction script is run.
-- No FCStd model or validated reconstruction script is currently committed.
+- FreeCAD 1.1.3 was used with the Neka FreeCAD MCP add-on in earlier workflow exploration. The initial macro-to-FreeCAD experiment was subsequently run by the user in the FreeCAD GUI.
+- The user-proposed `build_ft17h_envelope.FCMacro` experiment creates a closed revolved external-envelope proxy, four outer mounting-hole cuts and a separate three-marker inner fixing reference sketch. The macro was already present in the repository; the revolved profile was proposed to test the macro-to-3D workflow, not as the definitive reconstruction strategy.
+- The user generated and supplied an FCStd document. The macro remains the reproducible construction source for that experiment; the generated document is its inspectable instance. The FCStd is not committed to the repository.
+- The user reported that `EnvelopeRevolution` and `OuterMountingHolePocket` both exist, expose non-null shapes and return `True` from `Shape.isValid()` in FreeCAD 1.1.3. This is limited CAD shape-validity evidence, not proof of dimensional fidelity or physical reconstruction validity.
+- A separate close-and-reopen persistence check has not been recorded. Outer-hole dimensional/through-cut correspondence, full silhouette comparison and physical conformance remain distinct checks.
+- The external `github/awesome-copilot#freecad-scripts` skill and five bundled references were inspected on 2026-12-10. They make constrained Sketcher geometry, Part curves/surfaces, lofts, BSplines, topology inspection and parametric objects visible as possible approaches. Generic examples have not all been validated in the installed environment.
+- The agreed next direction is an evidence-led, component-oriented reconstruction. See [modelling strategy](MODELLING-STRATEGY.md) and the [2026-12-10 continuation trace](continuation/2026-12-10-freecad-approach-reassessment.md).
 
 ### Geometry and configuration scenario
 
@@ -64,25 +66,29 @@ The new [axial profile and mounting-pattern specification](../../drivers/fostex-
 - Digitised the three inner fixing-feature centres from the drawing front view as a provisional 120° pattern, keeping its radius and feature geometry explicitly image-derived/unresolved.
 - Created a parameterised axial-profile and mounting-pattern specification for the first FreeCAD envelope.
 - Distinguished existing published chart calculations/observations from CAD geometric calculations.
+- Authored and executed the first macro-to-FreeCAD envelope workflow experiment; the user reported valid, non-null shapes for the Revolution and final Pocket features.
+- Preserved the generated FCStd as a local artefact and the repository macro as its construction source; neither is treated as the definitive component-oriented reconstruction.
+- Inspected the external FreeCAD Scripts skill and used its affordance inventory to reassess the modelling strategy.
+- Agreed and documented an evidence-led, component-oriented modelling direction, with constrained native modelling of the mounting flange as the proposed first implementation.
 
-These are source-inspection and documentation outcomes only. They do not mean the FT17H CAD model has been built.
+The macro experiment has produced a CAD proxy, but the definitive component-oriented FT17H reconstruction has not yet been built. Shape validity does not establish dimensional correspondence or physical conformance.
 
 ## Open questions and dependencies
 
-1. Compare the raster-derived axial profile stations and inner-pattern radius with the drawing at higher effective resolution or a registered physical view; retain their provisional status until checked.
-2. Annotate and interpret the additional screw locations visible in `fostex_ft17h-ldsound.ru-4.jpg`; establish their coordinates, axes and functions only to the level supported by evidence.
-3. Check provenance and redistribution permissions; decide whether to commit the original drawing and photographs into repository source records for clean-clone reproducibility.
-4. Determine which components shown in the disassembly photographs should be separate CAD bodies/features, particularly the housing versus the electroacoustic mechanism.
-5. Build the initial non-invasive measurement register and identify which unknowns affect the original assembly, reusable mechanism, custom-horn interface or open-baffle integration.
-6. Verify FreeCAD MCP methods, API and return structures for document creation, code execution, inspection, save and reopen.
-7. Build the first editable external envelope and inspect its feature tree and solids.
-8. Verify the coordinate convention and all derived placements in the actual model.
-9. Decide how the provenance ledger relates to model-driving properties; do not imply expression linkage unless implemented.
-10. Preserve the script, model, tool versions, run output and validation evidence when the first build is performed.
+1. Revisit the drawing and physical-unit photographs to establish evidence-backed component boundaries for the horn-incorporating case/rolled cage, rear housing, cover ring, three-screw joint and driver mechanism.
+2. Verify the coordinate convention and drawing-derived flange dimensions before constructing its constrained sketch.
+3. Determine the appropriate native Sketcher/PartDesign feature sequence for the flange and validate it against the drawing.
+4. Reassess the rolled cage/case representation from the available views. Revolution, constrained section curves, BSplines, lofts or surface/shell approaches remain candidates; no tractrix profile is presumed.
+5. Resolve the outer mounting-hole positions and through-cut in the generated experiment by explicit geometric inspection; record the separate save/reopen check.
+6. Compare image-derived axial profile stations and inner-pattern radius with higher-resolution or registered evidence; retain their provisional status until checked.
+7. Annotate the additional screw locations visible in `fostex_ft17h-ldsound.ru-4.jpg`; establish coordinates, axes and functions only to the level supported by evidence.
+8. Check provenance and redistribution permissions; decide whether original drawing and photographs can be committed or otherwise referenced durably for clean-clone reproducibility.
+9. Continue the non-invasive measurement register and identify which unknowns are decision-critical before any disassembly.
+10. Preserve source identity, macro revision/hash, FreeCAD version, generated document identity, construction output and validation evidence for each subsequent model instance.
 
 ## Next useful action
 
-Run `docs/cad/drivers/fostex-ft17h/freecad/build_ft17h_envelope.FCMacro` in the local FreeCAD GUI. Inspect Revolution and Pocket validity, front/side silhouette, the four outer holes and the three construction-only inner markers. Save, close and reopen the FCStd file. Record FreeCAD version, observed geometry, feature validity and any corrections in a dated continuation trace. The macro is authored but has not been executed or validated in this environment.
+Review the source drawing and photographs against the component boundaries in [MODELLING-STRATEGY.md](MODELLING-STRATEGY.md), then implement the mounting flange first using constrained native FreeCAD features. Verify the coordinate convention and drawing-derived dimensions before constructing the sketch. Keep the four outer mounting holes distinct from the three image-derived inner fixing references. Record CAD validity separately from reconstruction correspondence. The earlier revolved-envelope macro remains a preserved workflow experiment; do not extend it into the definitive model by default.
 
 ## Continuity pointers
 
@@ -94,4 +100,5 @@ Run `docs/cad/drivers/fostex-ft17h/freecad/build_ft17h_envelope.FCMacro` in the 
 - Measurement and access plan: measurement-plan.md
 - Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
 - Continuation directory: continuation/README.md
-- Latest continuation trace: [2026-12-09 — Drawing-to-CAD geometry specification](continuation/2026-12-09-drawing-to-cad-geometry.md). This is a trace of the current work unit, not a verbatim transcript.
+- Modelling strategy: [MODELLING-STRATEGY.md](MODELLING-STRATEGY.md).
+- Latest continuation trace: [2026-12-10 — FreeCAD approach reassessment](continuation/2026-12-10-freecad-approach-reassessment.md). This is a trace of the current work unit, not a verbatim transcript.
