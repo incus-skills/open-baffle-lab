@@ -2,6 +2,8 @@
 
 A discovery index for external references and software relevant to open-baffle loudspeaker research. These links are starting points for investigation, not endorsements and not evidence that a particular design claim is correct.
 
+For external skills, tools and other resources where the important question is not only what the source is but what capabilities and approaches it may afford, see the [provisional capability-discovery catalogue](capability-discovery/README.md). The two indexes serve different purposes and should not duplicate one another.
+
 ## Use and provenance
 
 - Links and download locations below were carried over from the project's research notes. They have not all been independently checked for current availability, version, integrity or suitability as part of this index update.
