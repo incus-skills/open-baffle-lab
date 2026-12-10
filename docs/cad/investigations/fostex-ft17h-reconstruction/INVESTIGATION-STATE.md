@@ -123,3 +123,18 @@ For registration, use the flange plane as the primary plane in the oblique assem
 The next implementation is a separate parametric phase-plug assembly (bullet, three supports, carrier), with provisional parameters and an exposed measurement register. Position it provisionally relative to the throat and derive the annular passage from independently represented boundaries. Preserve the horn wall as an alternative profile family, including tractrix as a testable candidate.
 
 See [the 2026-12-10 image-evidence continuation](continuation/2026-12-10-image-evidence-and-placeholder-modelling.md).
+
+
+## Drive-unit internal registration — 2026-12-10
+
+The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-with-phase-plug.jpg` as corresponding to the three hidden front-case fixing locations derived from the drawing and exposed-case photograph. The same view locates the phase-plug assembly relative to those drive-unit landmarks.
+
+The companion `fostex_ft17h-bare-drive-without-phase-plug.jpg` exposes the central dome/voice-coil carrier registration indentation and the nominal 16 mm voice-coil gap. This provides a potential local image calibration for estimating the indentation and drive-unit outer envelope. The exact pixel boundaries corresponding to the 16 mm nominal dimension have not yet been selected, so no internal diameter is promoted to image-estimated status.
+
+A reference-only FreeCAD macro and evidence record have been added:
+- [Drive-unit registration specification](../../drivers/fostex-ft17h/drive-unit-registration.md)
+- [Drive-unit registration macro](../../drivers/fostex-ft17h/freecad/build_ft17h_drive_unit_registration.FCMacro)
+
+The macro includes the three landmark centres, the provisional drawing-derived 7.1 mm pattern radius, independently editable pattern-centre offsets, a nominal Ø16 mm calibration reference, and scaffold-only circles for the dome/carrier indentation and drive-unit envelope. The scaffold circles are not physical estimates. The macro has been authored but not yet executed in FreeCAD.
+
+The registration transform must retain centre/rotation residuals rather than forcing the two three-hole patterns to coincide. The phase-plug centre can then be transferred from the drive-unit frame into the front-case frame. Axial placement remains a separate unknown. This registration increment precedes further bullet/horn-passage refinement.
