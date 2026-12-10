@@ -360,3 +360,10 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Updated the source-image inventory, directory README, FT17H overview, parameter record and project continuity state to reflect repository archival.
 - Excluded the three unreferenced datasheet crops and the byte-identical duplicate distortion image.
 - No native ARTA/LIMP numerical exports, new digitisation, physical measurement, calibration claim, fitted model or design decision was introduced.
+
+## 2026-12-10 — Agent ingress, FT17H CAD strategy, capability catalogue and configuration composition
+
+- Added repository agent-ingress and continuation guidance and a provisional FT17H CAD reconstruction workspace with an evidence-led, component-oriented modelling strategy. Preserved the earlier revolved-envelope macro as a workflow experiment with limited shape-validity evidence.
+- Added a provisional external capability-discovery catalogue, distinguishing source identity, capabilities, inferred affordances, potential applications, access mechanisms and local evaluation.
+- Added flat configuration-level composition over the parameterised baffle geometry model, with explicit component and relationship records and validation tests.
+- Updated project-state and progress continuity at integration. No physical FT17H reconstruction, new CAD implementation, acoustic simulation validation or design selection is claimed.
