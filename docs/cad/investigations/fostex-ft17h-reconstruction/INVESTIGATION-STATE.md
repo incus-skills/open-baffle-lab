@@ -138,3 +138,8 @@ A reference-only FreeCAD macro and evidence record have been added:
 The macro includes the three landmark centres, the provisional drawing-derived 7.1 mm pattern radius, independently editable pattern-centre offsets, a nominal Ø16 mm calibration reference, and scaffold-only circles for the dome/carrier indentation and drive-unit envelope. The scaffold circles are not physical estimates. The macro has been authored but not yet executed in FreeCAD.
 
 The registration transform must retain centre/rotation residuals rather than forcing the two three-hole patterns to coincide. The phase-plug centre can then be transferred from the drive-unit frame into the front-case frame. Axial placement remains a separate unknown. This registration increment precedes further bullet/horn-passage refinement.
+
+
+## Drive-unit registration macro execution
+
+The user confirms that the registration macro runs in FreeCAD and displays two concentric dotted circles and three equally spaced screw-hole landmark markers. The macro source defines three concentric construction circles: nominal Ø16 mm voice-coil reference, Ø22 mm indentation scaffold and Ø50 mm drive-envelope scaffold. The difference between the three defined circles and two reported visible circles is unresolved; the visible geometry must be checked before using the sketch as a complete display of the parameter set. This confirms macro execution only, not dimensional calibration or physical conformance.
