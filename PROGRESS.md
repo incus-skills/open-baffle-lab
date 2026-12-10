@@ -1644,3 +1644,20 @@ Use the retained run artifacts to inspect the numerical outputs and check that t
 ### Resume from
 
 Run the new flange macro in FreeCAD 1.1.3. Inspect full constraint status, Pad validity, one-solid topology, hole positions, bounding box and analytical volume comparison. Save to an explicit path, close/reopen, then compare the front orthographic projection with the original drawing. Record CAD validity and reconstruction correspondence separately.
+
+
+## 2026-12-10 — FT17H image evidence and placeholder-led reconstruction
+
+- Reconciled the original technical drawing with the oblique assembled photograph `fostex_ft17h-ldsound.ru-1.jpg` and isolated phase-plug photograph `fostex_ft17h-phase-plug.jpg` (both remain in the user's Library, not Git).
+- Recorded the distinction between the Ø44 mm ID / Ø65 mm OD aluminium cover, the raised horn-mouth rim, the recessed acoustic passage and the phase-plug assembly. The horn-mouth rim is proud of the cover; the cover ID is not established as the acoustic mouth.
+- Recorded the user's 11.5 mm combined cover/flange axial stack and a provisional drawing-scale flange estimate near 4 mm. The 3.0 mm macro Pad is not changed until the cover bevel and axial measurement datums are reconciled.
+- Preserved the user-observed cylindrical counterbores and non-tapered screw heads as separate from drawing-defined Ø4.5 mm through holes. Counterbore diameter/depth remain unresolved.
+- Corrected the status of earlier raster estimates: Ø16.8 mm phase-plug boundary, Ø19.2 mm throat boundary and Ø43 mm apparent mouth are not accepted dimensions. The latter may be the cover's Ø44 mm ID. The ~11.8 mm circular-tractrix depth is conditional on unconfirmed boundaries; the area-equivalent-annulus result is not a valid horn-depth estimate.
+- Formalised the placeholder principle: represent supported features with editable provisional parameters rather than omit them; preserve provenance, uncertainty and dependencies; propagate status; use unresolved parameters to generate a measurement list.
+- Recorded the separate phase-plug bullet, three supports and carrier/ring as component features for the next parametric FreeCAD implementation.
+- User has executed the constrained flange macro in FreeCAD 1.1.3; reported sketch constraint, Pad validity, one-solid topology and analytical volume agreement are recorded in the investigation history. This is limited CAD validity, not physical conformance.
+- Added the [image-evidence and placeholder-led continuation trace](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-image-evidence-and-placeholder-modelling.md) and updated the investigation state, model-input inventory, measurement plan and driver record.
+
+### Resume from
+
+Create the phase-plug assembly as a separate parametric FreeCAD component: bullet, three supports and carrier/ring must remain separately identifiable. Start with explicitly provisional editable dimensions where required to instantiate geometry; do not present scaffold values as measurements. Place it provisionally relative to an independently represented horn throat, then derive the annular passage. Keep the stock horn-wall profile unresolved and compare a tractrix candidate only as an alternative. The next deliverable should include a measurement register generated from the unresolved model parameters. Do not alter the flange Pad thickness until the 11.5 mm stack and cover/bevel axial datums are reconciled.
