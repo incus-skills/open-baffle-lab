@@ -575,3 +575,11 @@ This is an abstract structural layer over the existing geometry model. It does n
 ### Integration boundaries
 
 The above are integrated repository contributions, not claims of completed physical reconstruction, measurement, acoustic validation or design selection. The older Beta-12LTA source-record and exploratory-sweep pull requests remain separate integration work and must be reconciled on their own evidence and history.
+
+## Integration update — Beta-12LTA preliminary source evidence
+
+The preliminary [Beta-12LTA source record](docs/design/beta-12lta-preliminary-source-record.md) now preserves the Eminence American Standard Series datasheet and the 2008 diyAudio reported two-unit average as separate parameter projections. The published values differ materially for Fs, Qms, Qes, Qts and Vas, while Re and Bl are relatively close. The available evidence does not establish the cause of the discrepancy or the identity/revision and measurement conditions of the forum units.
+
+The forum projection is incomplete for a full frequency-dependent electromechanical model because Le is not reported. A bounded comparison conditionally derives Cms from Vas/Sd using explicitly declared medium values, then derives Mms and Rms; a Qes-based Bl calculation is retained as a consistency check, not independent validation. The limited 1 V-normalised LEM comparison uses a shared (Z_e=R_e) approximation for both Beta projections and deliberately does not import the datasheet Le into the forum set.
+
+Both sources remain preliminary inputs for exploratory modelling, not measurements of the project's physical Beta-12LTA units. No source set is selected as representative of the physical pair, and no acoustic coupling, alignment, crossover or design decision follows.
