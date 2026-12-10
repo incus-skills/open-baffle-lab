@@ -25,6 +25,14 @@ The progress trace is an entry point, not an authority that overrides source doc
 - When correcting inherited material, explain what changed and why. Preserve useful historical reasoning rather than silently erasing it.
 - Separate a proposed design direction from an accepted project decision. Record decisions with scope, rationale, alternatives and conditions for revisiting them.
 
+## Local policy skills
+
+Local policy skills guide agent decisions and evidence handling; they are distinct from functional ability skills that teach how to perform an operation. Apply relevant policy skills before using functional skills or tools.
+
+- [Fastener Interface Policy](skills/fastener-interface-policy/SKILL.md) governs fastener-first interface decisions, reconstruction evidence precedence, hole/head-seat distinctions and provisional fastener placeholders.
+- A policy skill does not itself provide a CAD capability or replace the relevant functional skill.
+- If a policy skill and an operation skill appear to conflict, follow the policy for decision/evidence handling and do not perform an operation that would violate it. Record and resolve genuine policy ambiguity rather than silently improvising.
+
 ## Diagram policy
 
 This repository adopts the [Diagram Policy, revision 2.2](https://github.com/incus-skills/skills-development/blob/29d23a136cc238362bd0951d33917c4b3f7a11fd/diagram-policy/POLICY.md) as the normative authoring and validation policy for diagrams created or maintained in this repository.
