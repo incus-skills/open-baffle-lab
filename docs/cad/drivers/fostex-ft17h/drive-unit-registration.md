@@ -108,3 +108,8 @@ This registration layer should precede detailed bullet and horn-passage refineme
 Do not infer a fastener standard, hole diameter, screw axis, thread, engagement length, or hidden shoulder from the landmark correspondence. Do not assume the phase-plug centre is exactly concentric with the fixing pattern; make the offset measurable.
 
 A successful sketch or macro execution proves only that the reference artefact is constructible. It does not validate the selected image edges, the 16 mm interpretation, the derived drive-unit diameter or physical conformance.
+
+
+## Macro execution report — 2026-12-10
+
+The user ran `build_ft17h_drive_unit_registration.FCMacro` in FreeCAD and confirmed that it executes and displays two concentric dotted circles plus three equally spaced fixing-landmark markers. The authored macro defines three concentric construction circles (nominal Ø16 mm voice-coil reference, Ø22 mm dome/carrier indentation scaffold and Ø50 mm drive-envelope scaffold). The user's report of two visible circles is retained as observed UI output; do not assume which circle is absent or hidden. Resolve this display discrepancy before interpreting the sketch as showing all three references. Macro execution is confirmed; image calibration and dimensional validation remain pending.
