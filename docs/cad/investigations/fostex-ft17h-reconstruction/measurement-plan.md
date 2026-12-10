@@ -200,3 +200,27 @@ Both remain in the user's Library, not the repository.
 Use the flange plane as the primary plane for the assembled oblique photograph. A single planar homography does not remove parallax between flange, cover, raised mouth and recessed throat. Treat these as separate depth levels and use the orthographic drawing for axial constraints. The isolated phase-plug photograph supports topology/correspondence, not absolute scale unless a shared calibrated dimension is visible.
 
 Prioritise non-invasive image registration and accessible physical measurements. Do not disassemble merely to resolve every parameter; first determine which uncertainties affect the model's intended use or a specific integration decision.
+
+
+## Drive-unit internal registration and local image calibration
+
+The user identifies the three fixing holes in the bare-drive photograph with phase plug as corresponding to the three hidden front-case fixing locations. The companion bare-drive photograph without phase plug exposes the dome/carrier registration indentation and the nominal 16 mm voice-coil gap.
+
+Add the following non-invasive image-registration tasks before considering disassembly:
+
+| Parameter / observation | Current status | Why it matters | Access |
+|---|---|---|---|
+| Three drive-unit fixing-hole pixel centres | User-identified landmarks; coordinates not digitised | Establish drive-unit frame and registration transform | Bare-drive photograph with phase plug |
+| Corresponding front-case landmark centres | User-identified correspondence; coordinates not digitised | Transfer internal geometry into front-case frame | Exposed front-case photograph and drawing |
+| Drive-unit fixing-pattern radius/phase | Drawing raster estimate ~7.1 mm / 120°; cross-photo validation pending | Tests the correspondence and existing drawing interpretation | Register all three images; retain residuals |
+| Nominal voice-coil gap | User-identified 16 mm | Local scale for internal-drive photograph | Bare-drive photograph without phase plug |
+| Exact calibration-edge pixel diameter | Unresolved | Prevents ambiguous or arbitrary scaling | Select and document the two boundaries to which 16 mm applies |
+| Dome/carrier registration indentation boundaries | Directly visible; diameter unresolved | Establish diaphragm/carrier locating geometry | Same photograph; calibrate only after selecting edges |
+| Drive-unit outer envelope boundary | Visible; diameter unresolved | Approximate internal drive-unit diameter | Same photograph; exclude connector tabs, shadows and unrelated perimeter edges |
+| Phase-plug centre relative to fixing pattern | Visible relationship; not digitised | Transfers phase plug into front-case coordinates | With-phase-plug photograph |
+| Three-hole registration residual | Unresolved | Reveals mismatch, perspective or incorrect correspondence | Fit centre/rotation and retain each landmark residual |
+| Axial position of drive-unit/phase-plug assembly | Unresolved | Required for 3D assembly, not determined by front view | Side view, drawing endpoints or physical measurement |
+
+For a selected voice-coil reference pixel diameter (d_{VC,px}), calculate the first-order local scale (s=16/d_{VC,px}) mm/px. Apply it only to boundaries in a compatible image plane; note perspective/lens limitations. Derive the indentation and drive-envelope diameters from their own independently selected pixel boundaries. Do not treat the 16 mm gap as the indentation diameter.
+
+See [drive-unit registration](../../drivers/fostex-ft17h/drive-unit-registration.md) for the registration frame, evidence limits and measurement sequence. Do not disassemble to resolve these values until the image-based measurement and uncertainty assessment shows that the remaining unknowns are decision-critical.
