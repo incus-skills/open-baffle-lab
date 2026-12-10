@@ -367,3 +367,9 @@ Durable changes to project artefacts and technical state. Session-by-session act
 - Added a provisional external capability-discovery catalogue, distinguishing source identity, capabilities, inferred affordances, potential applications, access mechanisms and local evaluation.
 - Added flat configuration-level composition over the parameterised baffle geometry model, with explicit component and relationship records and validation tests.
 - Updated project-state and progress continuity at integration. No physical FT17H reconstruction, new CAD implementation, acoustic simulation validation or design selection is claimed.
+
+## 2026-12-10 — Beta-12LTA preliminary source record integrated
+
+- Added the separate-source Beta-12LTA record for the Eminence datasheet and reported diyAudio two-unit average, including source limitations and unresolved unit/revision identity.
+- Preserved conditional Cms/Mms/Rms derivations, Qes-based Bl consistency checks and the bounded shared-(Z_e=R_e) low-frequency LEM comparison.
+- Kept the forum Le unknown and did not create a hybrid parameter set. No physical-unit measurement, acoustic coupling, alignment, crossover or design decision was introduced.

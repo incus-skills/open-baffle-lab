@@ -219,11 +219,17 @@ The first working application should use the currently specified physical driver
 
 No dependency-graph implementation, automated invalidation/recomputation engine, run-report schema or qualification algorithm is implemented by this documentation change. The appropriate representation and granularity should be refined when a concrete calculation exposes what must be tracked. The distinctions above establish the information that should remain reconstructable without prematurely fixing a software design.
 
+## Preliminary Beta-12LTA source record
+
+A first concrete published-data example is recorded in [the preliminary Beta-12LTA source record](beta-12lta-preliminary-source-record.md). It preserves the Eminence American Standard Series datasheet and a 2008 diyAudio post reporting an average for two units as independent parameter projections. Their Fs, Q and Vas values differ materially, while Re and Bl are relatively close. The forum post does not establish its measurement chain, unit/revision identity, individual results or uncertainty, so the discrepancy is not attributed to production tolerance or any single cause.
+
+The forum-average set lacks Le and has incomplete measurement provenance, but some missing mechanical quantities can be conditionally derived from its reported Fs, Vas and Sd. The first bounded comparison in [the Beta-12LTA source record](beta-12lta-preliminary-source-record.md) derives Cms, Mms and Rms with explicit assumptions, and checks the reported Bl against Qes. This supports a limited low-frequency small-signal comparison; it does not provide the forum set with a sourced Le or establish a complete frequency-dependent electrical model. Do not fill Le from the datasheet without declaring a hybrid sensitivity projection. Both published sets remain preliminary inputs for exploratory modelling, not measurements of the project's physical Beta-12LTA units. Future local per-unit characterisation will be recorded separately and compared with both sources.
+
 ## Current boundaries and open questions
 
 - No common machine-readable parameter schema or driver-model software interface is adopted by this document.
 - No idealised archetype values or ranges have yet been selected.
-- The completeness and provenance of the Beta-12LTA and FT17H parameter sets have not yet been inventoried in this note.
+- The Beta-12LTA now has an initial separate-source inventory for the manufacturer datasheet and a reported two-unit forum average; the latter's measurement provenance and model/revision identity remain incomplete. The FT17H published-chart records are being developed separately and are not yet a complete acoustic characterisation.
 - The Alpha-15A catalogue mass/reference convention remains unresolved; this is a parameter-provenance and coupling question, not a global pipeline gate.
 - The required model fidelity may differ by frequency range, driver role, excitation level and comparison purpose. Lumped small-signal parameters do not represent every distributed, nonlinear or thermal behaviour.
 - No new driver, driver count, baffle, loading, crossover or amplifier choice is made here.

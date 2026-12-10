@@ -1594,3 +1594,15 @@ Audit existing digitisations against the now-embedded source images where useful
 - Continue the FT17H reconstruction from the drawing/evidence review and constrained mounting-flange model; do not begin with the unresolved horn/cage or internal passage.
 - Exercise the configuration composition model against additional configuration cases only where they expose a concrete invariant or missing relationship; do not prematurely harden its vocabulary.
 - Reconcile the outstanding #46 Beta-12LTA source-record and #48 exploratory-sweep branches separately, preserving their source and workflow histories rather than resolving conflicts by wholesale side selection.
+
+## 2026-12-10 — Beta-12LTA source record integrated
+
+- Integrated the separate-source Beta-12LTA record from PR #46 after reconciling its older shared-file changes with the current project state.
+- Preserved the Eminence American Standard Series datasheet and the 2008 diyAudio two-unit average as independent preliminary parameter projections; their discrepancies are recorded without attributing a cause or assuming unit/revision identity.
+- Integrated the bounded derivation comparison: forum Cms conditionally derived from Vas/Sd under declared medium assumptions, Mms derived from Fs/Cms, Rms derived for both sets, and Qes-implied Bl retained as a consistency diagnostic.
+- Preserved the shared (Z_e=R_e) low-frequency LEM approximation and the deliberate omission of Le from both Beta comparisons. No datasheet Le is silently imported into the forum projection.
+- No physical-unit measurement, complete frequency-dependent forum model, OB-1 radiation-load coupling, alignment, crossover or design decision was introduced.
+
+### Resume from
+
+Use the datasheet and forum-average projections separately for bounded exploratory modelling. If frequency-dependent electrical response is required for the forum projection, obtain an independently supported Le or define a named hybrid sensitivity scenario. Compare both published projections with future per-unit measurements without overwriting either source.
