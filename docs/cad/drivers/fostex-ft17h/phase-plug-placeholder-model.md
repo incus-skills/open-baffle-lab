@@ -1,0 +1,68 @@
+# FT17H phase-plug assembly — provisional parametric model
+
+_Status: parametric scaffold authored; FreeCAD execution and image correspondence pending._
+
+## Purpose and boundary
+
+This model establishes a separate, editable geometric placeholder for the phase-plug assembly. The isolated Library photograph `fostex_ft17h-phase-plug.jpg` supports the existence and broad topology of a central bullet, three radial supports and an outer carrier/ring. It is not a calibrated dimensioned source.
+
+The model is deliberately a **scaffold**, not a dimensional reconstruction. Its numeric defaults exist only to instantiate editable geometry and expose parameter dependencies. They must not be described as measured or image-estimated physical dimensions. Replace them when a defensible registered measurement or physical observation becomes available.
+
+The model does not include the horn wall, acoustic throat, mouth, aluminium cover or annular acoustic passage. Those remain independent geometry and evidence questions.
+
+## Construction artefact
+
+Macro: [`build_ft17h_phase_plug_placeholders.FCMacro`](freecad/build_ft17h_phase_plug_placeholders.FCMacro)
+
+The macro creates three independently identifiable PartDesign Bodies:
+
+1. `PhasePlugBullet`: revolved meridian sketch.
+2. `PhasePlugSupports`: one sketch containing three radial support footprints, padded axially.
+3. `PhasePlugCarrier`: annular sketch and Pad.
+
+The local assembly axis is global Z. The bullet tip is at Z=0 and positive Z points towards its base. Support/carrier axial positions are provisional. The support count of three is photograph-observed; the equal 120° spacing and angular phase are not yet quantitatively registered.
+
+The macro also creates `PhasePlugEvidence`, a spreadsheet that records parameter values and their evidence status. Spreadsheet cells are annotations, not live expressions driving geometry. The macro constants drive the generated Sketcher and PartDesign features; changing the constants requires rerunning the macro. Once the macro has been executed, the native sketches and features can also be inspected and edited directly in FreeCAD.
+
+## Parameter status
+
+| Parameter group | Current status | Evidence / next step |
+|---|---|---|
+| Bullet meridian profile | Scaffold-only | Register the isolated photograph; obtain side/profile views if possible |
+| Bullet maximum radius and axial length | Scaffold-only | Calibrated image or physical measurement |
+| Support count | Observed: three | Confirm against installed view |
+| Support angular phase and spacing | Provisional | Register support centre-lines; do not hard-wire 120° as a measured fact |
+| Support radial extent, width and thickness | Scaffold-only | Image registration / physical measurement |
+| Carrier inner/outer radii and axial position | Scaffold-only | Register isolated and installed photographs |
+| Horn throat boundary | Unresolved | Identify independently from the cover and mouth rim |
+| Annular passage clearance | Unresolved, derived | Requires both plug and horn-wall profiles |
+
+All dependent geometry must inherit the status of its parent parameters. A successful PartDesign recompute establishes only that the chosen scaffold geometry is constructible.
+
+## What this model is for
+
+The placeholder is useful even before its dimensions are known because it:
+
+- preserves the feature topology;
+- makes the bullet, supports and carrier separately addressable;
+- exposes the parameter set that needs measurement;
+- provides a location for later image-registered dimensions;
+- gives a provisional assembly envelope for comparison with the installed photograph;
+- makes the dependency on the horn throat explicit.
+
+It must not be used to infer acoustic performance or validate the stock horn's flare.
+
+## Registration and measurement
+
+Use the assembled photograph's flange plane as the primary registration plane. Register the cover, raised horn-mouth rim and recessed throat separately because they occupy different axial planes and exhibit parallax.
+
+Use the isolated phase-plug photograph to identify bullet/support/carrier correspondence and relative topology. Do not transfer absolute dimensions without a shared scale reference or a defensible cross-image registration.
+
+The next measurement targets are bullet maximum diameter, bullet axial length/profile, support angular phase and cross-section, carrier inner/outer diameters and axial position. The throat clearance is derived only after the horn wall and phase-plug boundary are independently reconstructed.
+
+## Validation status
+
+- Macro authored on branch `investigation/ft17h-constrained-mounting-flange`.
+- Not yet executed in FreeCAD 1.1.3.
+- No shape-validity, save/reopen or physical-correspondence result is claimed.
+- No native FCStd document is committed.
