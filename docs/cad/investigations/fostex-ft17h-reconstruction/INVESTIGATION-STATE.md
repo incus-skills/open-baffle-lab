@@ -1,6 +1,6 @@
 # FT17H CAD reconstruction — investigation state
 
-_Status: source-derived inputs assembled; prior envelope workflow experiment executed with limited shape-validity checks; first constrained native flange macro authored; FreeCAD execution and reconstruction comparison pending_  
+_Status: source-derived inputs assembled; constrained flange macro executed by user in FreeCAD 1.1.3 with limited CAD validity checks; image-led component reconstruction and measurement-driven placeholder modelling in progress_  
 _Last reconciled with repository: 2026-12-10_
 
 ## Objective
@@ -102,3 +102,24 @@ Execute [the constrained flange macro](../../drivers/fostex-ft17h/freecad/build_
 - Continuation directory: continuation/README.md
 - Modelling strategy: [MODELLING-STRATEGY.md](MODELLING-STRATEGY.md).
 - Latest continuation trace: [2026-12-10 — constrained flange implementation](continuation/2026-12-10-constrained-flange-implementation.md). This is a trace of the current work unit, not a verbatim transcript.
+
+
+## Current image-led reconstruction position — 2026-12-10
+
+The user has now supplied a second visual source for the assembled unit, `fostex_ft17h-ldsound.ru-1.jpg`, and an isolated phase-plug source, `fostex_ft17h-phase-plug.jpg`, both in the Library folder `/fostex_FT17H`. They remain external to the repository.
+
+The assembled photograph provides registration landmarks (flange perimeter and four outer mounting locations) and distinguishes the Ø65/Ø44 aluminium cover boundaries, the raised horn-mouth rim, recessed passage and central phase-plug assembly. The horn-mouth rim is proud of the cover; do not merge those surfaces or identify the cover's Ø44 inner boundary as the acoustic mouth.
+
+The user supplied Ø44 mm cover ID, Ø65 mm cover OD and 11.5 mm combined cover-plus-flange axial thickness. A rough drawing-scale interpretation suggests a flange thickness near 4 mm, but this is provisional until the bevel/cover axial surfaces and physical stack datums are reconciled. Do not change the macro's 3.0 mm Pad yet.
+
+The four outer holes are drawing-defined Ø4.5 mm through holes and are physically counterbored for non-tapered screw heads. Counterbore existence is observed; diameter and depth remain image-estimated/unresolved pending registration. Do not infer a fastener standard.
+
+The isolated phase-plug image shows a bullet, three radial supports and an outer carrier/ring. Represent these as independently identifiable parametric features even when dimensions are estimated. The model is also a measurement-planning instrument: an estimated feature is a useful placeholder, not a reason to omit the feature. Keep values editable, mark provenance/status/uncertainty, propagate provisional status to dependent geometry, and derive a measurement list from unresolved parameters.
+
+Earlier raster estimates (phase-plug boundary 16.8 mm, throat boundary 19.2 mm, and apparent 43.0 mm mouth) are not established dimensions. The 43 mm circle may instead be the Ø44 mm cover ID. A circular tractrix depth of about 11.8 mm is conditional on unconfirmed 43/19.2 mm diameters and is not a validated FT17H depth. The earlier area-equivalent-annulus depth is withdrawn as a horn-depth estimate. Keep a tractrix profile as a separate hypothesis, not as the asserted stock profile.
+
+For registration, use the flange plane as the primary plane in the oblique assembly photograph. A single planar correction cannot remove parallax between the flange, cover, raised mouth and recessed throat. Register each depth level separately, use the orthographic drawing for axial constraints, and report landmark residuals/uncertainty. The isolated phase-plug photograph is useful for topology and correspondence, not a dimensioned source.
+
+The next implementation is a separate parametric phase-plug assembly (bullet, three supports, carrier), with provisional parameters and an exposed measurement register. Position it provisionally relative to the throat and derive the annular passage from independently represented boundaries. Preserve the horn wall as an alternative profile family, including tractrix as a testable candidate.
+
+See [the 2026-12-10 image-evidence continuation](continuation/2026-12-10-image-evidence-and-placeholder-modelling.md).
