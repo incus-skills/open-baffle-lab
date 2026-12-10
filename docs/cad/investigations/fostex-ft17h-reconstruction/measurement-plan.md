@@ -166,3 +166,37 @@ Do not assume that removing the original horn leaves a conventional bare compres
 ## Status boundary
 
 No new physical measurements have been taken. No FT17H has been disassembled as part of this record. The screw locations and component distinctions are photograph-based observations. The custom-horn and open-baffle configurations are candidate investigations only; no acoustic or mechanical suitability is claimed.
+
+
+## Image-led placeholder parameters and measurement register — 2026-12-10
+
+The parametric model is explicitly intended to contain identifiable features whose dimensions are estimated or unresolved. Such placeholders are valuable because they expose dependencies and produce a concrete measurement list. Do not omit a supported feature merely because its dimensions are not yet known. Keep placeholder values editable, provenance/status visible, and uncertainty attached; propagate provisional status to dependent geometry.
+
+New image evidence:
+- `fostex_ft17h-ldsound.ru-1.jpg`: assembled oblique front photograph; flange/hole registration landmarks, separate cover boundaries, raised horn-mouth rim, recessed passage and phase-plug assembly.
+- `fostex_ft17h-phase-plug.jpg`: isolated phase-plug photograph showing bullet, three supports and outer carrier/ring.
+Both remain in the user's Library, not the repository.
+
+### Model-led measurement list
+
+| Parameter | Current state | Preferred acquisition |
+|---|---|---|
+| Flange thickness | Approximately 4 mm drawing-scale candidate; not confirmed | Physical measurement between flange faces; record datum and method |
+| Cover axial profile/thickness | Ø44 ID, Ø65 OD; axial bevel profile unresolved | Side-on calibrated photograph or direct depth/height measurements |
+| Cover bevel radial run and rise | Image-estimated, not registered | Drawing/photo registration with separate cover-plane landmarks |
+| Counterbore diameter | Feature observed; value unresolved | Calibrated front/orthographic image or direct measurement |
+| Counterbore depth | Feature observed; value unresolved | Depth gauge or suitable direct measurement; image estimate is secondary |
+| Acoustic mouth boundary and plane | Unresolved; do not substitute cover ID | Registered drawing/photo edge identification |
+| Horn throat outer boundary and plane | Unresolved | Registered view; physical measurement if accessible |
+| Phase-plug bullet maximum diameter | Placeholder only | Calibrated isolated image, then physical measurement if needed |
+| Phase-plug bullet axial length/profile | Placeholder only | Multi-view registration or physical measurement |
+| Support count/phase/spacing | Three supports observed; 120° provisional | Register support centre-lines and angular phase |
+| Support cross-section and axial position | Unresolved | Calibrated oblique/side views; physical measurement if decision-relevant |
+| Carrier inner/outer diameters and axial position | Ring observed; dimensions unresolved | Register isolated and installed photographs |
+| Annular throat clearance | Derived from plug and horn boundaries; currently provisional | Improve both parent profiles; measure clearance only if necessary |
+
+### Registration caution
+
+Use the flange plane as the primary plane for the assembled oblique photograph. A single planar homography does not remove parallax between flange, cover, raised mouth and recessed throat. Treat these as separate depth levels and use the orthographic drawing for axial constraints. The isolated phase-plug photograph supports topology/correspondence, not absolute scale unless a shared calibrated dimension is visible.
+
+Prioritise non-invasive image registration and accessible physical measurements. Do not disassemble merely to resolve every parameter; first determine which uncertainties affect the model's intended use or a specific integration decision.
