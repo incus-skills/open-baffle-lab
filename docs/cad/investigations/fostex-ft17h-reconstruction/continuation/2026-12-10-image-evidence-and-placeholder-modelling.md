@@ -99,6 +99,10 @@ Prioritise non-invasive measurements and image registration. Do not disassemble 
 
 A new macro, [`build_ft17h_phase_plug_placeholders.FCMacro`](../../drivers/fostex-ft17h/freecad/build_ft17h_phase_plug_placeholders.FCMacro), has been added. It creates separate PartDesign Bodies for the bullet, three-support spider and carrier/ring, using generic scaffold-only dimensions. It adds evidence properties and a parameter spreadsheet. The macro constants drive the generated features; the spreadsheet is annotation only, not a live expression system. The geometry is not a physical estimate and has not yet been executed in FreeCAD 1.1.3. See [the phase-plug placeholder model record](../../drivers/fostex-ft17h/phase-plug-placeholder-model.md).
 
+## User execution feedback
+
+The phase-plug placeholder macro has been run by the user. It generates a good first approximation of the phase plug, supporting ring and arms. The feature decomposition is therefore useful as the first editable geometry. This does not validate the scaffold dimensions against the physical unit. The next work should compare the generated view with the isolated phase-plug photograph and the installed-unit photograph, identify specific profile/placement discrepancies and update only the affected parameters while retaining their evidence status.
+
 ## Actions performed in this continuation
 
 - Reconciled the current interpretation of the technical drawing, assembled photograph and isolated phase-plug photograph.
@@ -109,4 +113,4 @@ A new macro, [`build_ft17h_phase_plug_placeholders.FCMacro`](../../drivers/foste
 
 ## Next useful action
 
-Create the separate, editable phase-plug assembly specification and first FreeCAD placeholder implementation. Use parameters whose values can remain explicitly provisional; do not force the acoustic passage or tractrix profile to a falsely precise shape. The first implementation should expose a measurement register and dependency chain, then be compared against the isolated phase-plug and installed assembly photographs.
+Compare the executed phase-plug assembly against the isolated and installed photographs. Record a front/axonometric view and identify which visible profile and placement differences can be resolved by image registration. Refine the bullet, support and carrier parameters individually; keep generic defaults scaffold-only until evidence supports upgrades. Then position the assembly relative to the independently reconstructed throat and derive the annular passage.
