@@ -1,0 +1,53 @@
+name: Three-driver exploratory frequency sweep
+
+on:
+  pull_request:
+    paths:
+      - "validation/three-driver-exploratory/**"
+      - "docs/measurements/published-driver-charts/fostex-ft17h/ft17h-impedance-digitised.csv"
+      - "docs/eminence_alpha-15a_TS.md"
+      - "docs/eminence_beta-12lta_TS.md"
+      - "docs/design/beta-12lta-preliminary-source-record.md"
+      - "docs/design/alpha-15a-source-model.md"
+      - ".github/workflows/three-driver-exploratory-sweep.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: three-driver-exploratory-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  exploratory-sweep:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@e468171a9de216ec08956ac3ada2f0791b6bd435 # v3.11.1
+      - name: Build pinned acoustic environment
+        uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83 # v6.18.0
+        with:
+          context: .
+          file: containers/acoustic/Dockerfile
+          tags: open-baffle-acoustic:three-driver-sweep
+          load: true
+          cache-from: type=gha,scope=acoustic-main
+      - name: Run three-driver exploratory sweep
+        run: |
+          docker run --rm \
+            --volume "$GITHUB_WORKSPACE:/workspace" \
+            --workdir /workspace \
+            --user "$(id -u):$(id -g)" \
+            --env HOME=/tmp \
+            --env NUMBA_CACHE_DIR=/tmp/numba-cache \
+            open-baffle-acoustic:three-driver-sweep \
+            python validation/three-driver-exploratory/run.py
+      - name: Retain sweep outputs
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: three-driver-exploratory-sweep
+          path: artifacts/three-driver-exploratory-sweep/
+          if-no-files-found: error
+          retention-days: 90
