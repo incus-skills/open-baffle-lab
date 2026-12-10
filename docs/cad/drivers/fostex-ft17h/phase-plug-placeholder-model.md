@@ -75,3 +75,12 @@ The next measurement targets are bullet maximum diameter, bullet axial length/pr
 The user reports that the macro runs and generates a good first approximation of the phase plug, supporting ring and arms. This confirms that the scaffold is useful as a first geometric representation and that the component decomposition is directionally appropriate. It does not upgrade the generic numeric defaults to measured or image-derived dimensions. Preserve their scaffold-only status until registration or physical measurement supports specific values.
 
 Next validation is visual correspondence against the isolated phase-plug photograph and installed assembly photograph. Record any observed differences as parameter-level refinements (bullet profile, support footprint/section and carrier ring), not as a wholesale replacement of the component structure.
+
+
+## Drive-unit registration dependency
+
+The phase-plug centre must now be located first in the drive-unit frame, then transferred into the front-case frame through the three fixing landmarks. The user identifies the three holes in `fostex_ft17h-bare-drive-with-phase-plug.jpg` as corresponding to the three hidden front-case fixing locations. The companion `fostex_ft17h-bare-drive-without-phase-plug.jpg` exposes the dome/carrier registration indentation and the nominal 16 mm voice-coil gap.
+
+This registration is documented separately in [drive-unit registration](drive-unit-registration.md) and represented by [the reference macro](freecad/build_ft17h_drive_unit_registration.FCMacro). It does not change the current phase-plug scaffold dimensions. In particular, keep bullet, support and carrier numeric defaults scaffold-only until image registration supports upgrades.
+
+The nominal 16 mm feature can provide a local image scale only after its exact two image boundaries have been selected. Do not conflate the voice-coil gap with the adjacent dome/carrier indentation. Drive-unit outer diameter and indentation diameter remain unresolved until those edges and the outer envelope are marked and measured. Front-view registration does not establish axial placement.
