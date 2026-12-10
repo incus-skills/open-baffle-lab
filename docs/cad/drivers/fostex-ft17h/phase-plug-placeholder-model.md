@@ -1,6 +1,6 @@
 # FT17H phase-plug assembly — provisional parametric model
 
-_Status: parametric scaffold authored; FreeCAD execution and image correspondence pending._
+_Status: macro executed by user; first visual approximation reported as good; dimensional/image-registration validation remains pending._
 
 ## Purpose and boundary
 
@@ -63,6 +63,15 @@ The next measurement targets are bullet maximum diameter, bullet axial length/pr
 ## Validation status
 
 - Macro authored on branch `investigation/ft17h-constrained-mounting-flange`.
-- Not yet executed in FreeCAD 1.1.3.
-- No shape-validity, save/reopen or physical-correspondence result is claimed.
+- User reports the macro runs successfully and generates a good first approximation of the phase plug, supporting ring and arms.
+- This is an initial qualitative visual assessment, not yet a dimensional validation or a claim of exact physical correspondence.
+- Detailed shape-validity, save/reopen and registered image-comparison results have not been reported.
 - No native FCStd document is committed.
+- No native FCStd document is committed.
+
+
+## User execution feedback
+
+The user reports that the macro runs and generates a good first approximation of the phase plug, supporting ring and arms. This confirms that the scaffold is useful as a first geometric representation and that the component decomposition is directionally appropriate. It does not upgrade the generic numeric defaults to measured or image-derived dimensions. Preserve their scaffold-only status until registration or physical measurement supports specific values.
+
+Next validation is visual correspondence against the isolated phase-plug photograph and installed assembly photograph. Record any observed differences as parameter-level refinements (bullet profile, support footprint/section and carrier ring), not as a wholesale replacement of the component structure.
