@@ -1579,3 +1579,18 @@ Next: complete the file-by-file reconciliation map for the six mainline commits 
 ### Continuity
 
 Audit existing digitisations against the now-embedded source images where useful, retaining the current distinction between image inspection, digitised observations and accepted quantitative data. Continue to seek native numerical exports without treating their absence from the article page as proof that the original data no longer exists.
+
+## 2026-12-10 — Agent ingress, FT17H reconstruction strategy and capability discovery integrated
+
+- Merged PR #58, establishing the expanded repository agent-ingress/continuation guidance and the FT17H CAD reconstruction workspace. Recorded the user's revolved-profile macro as a workflow experiment with limited FreeCAD shape-validity observations, not as the adopted reconstruction method.
+- Added the evidence-led, component-oriented FT17H modelling strategy. The constrained mounting flange is the proposed first implementation target; horn/cage construction and internal geometry remain unresolved. No new component-oriented CAD implementation, physical measurement or disassembly was performed.
+- Merged PR #60, adding the provisional external capability/affordance discovery catalogue and its first FreeCAD Scripts source record. Resolved its README overlap with the newly merged #58 contribution while retaining both navigation changes and preserving the separate role of the general resources index.
+- Merged PR #56, adding flat configuration-level geometry composition over the parameterised geometry model. The model uses peer component and relationship collections and preserves unresolved relations; it does not introduce a scene graph, CAD, BEM or a selected physical design.
+- PR #56 validation on head 3f754857ed286d43567d00e5982eade4b04c6bd1 reported 66 unit tests passed, Python byte-compilation passed and existing example JSON validation passed. The branch was cleanly mergeable against the updated main when integrated.
+- Squash merge commits: #58 `8204f04e7fd1c0263f7fe85d27e244b7b2131e5f`; #60 `489120012d0a9477e0608bd8367b79a732289afa`; #56 `cd938f3f6ccfa6f26466244e69b888899bf455cb`.
+
+### Resume from
+
+- Continue the FT17H reconstruction from the drawing/evidence review and constrained mounting-flange model; do not begin with the unresolved horn/cage or internal passage.
+- Exercise the configuration composition model against additional configuration cases only where they expose a concrete invariant or missing relationship; do not prematurely harden its vocabulary.
+- Reconcile the outstanding #46 Beta-12LTA source-record and #48 exploratory-sweep branches separately, preserving their source and workflow histories rather than resolving conflicts by wholesale side selection.
