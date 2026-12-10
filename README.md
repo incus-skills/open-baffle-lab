@@ -36,11 +36,12 @@ Start with:
 10. [docs/design/solver-validation-case.md](docs/design/solver-validation-case.md) — first bounded acoustic solver-validation case for finite open-baffle radiation.
 11. [docs/simulation-environment.md](docs/simulation-environment.md) — CPU-first acoustic environment, container image and workflow.
 12. [docs/resources.md](docs/resources.md) — external research, publications and software discovery index.
-13. [docs/design/measurement-and-characterisation-methodology.md](docs/design/measurement-and-characterisation-methodology.md) — provisional procedure connecting simulation, physical characterisation and as-built system observations.
-14. [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md) — first analytical sphere calibration and OB-1 generalised radiation-impedance extraction, with interpretation limits.
-15. [docs/design/driver-models-and-parameter-provenance.md](docs/design/driver-models-and-parameter-provenance.md) — provisional architecture for idealised, published and currently specified driver parameter sets, with provenance and uncertainty.
-16. [docs/measurements/published-driver-charts/README.md](docs/measurements/published-driver-charts/README.md) — continuity index for published driver-chart evidence, digitisation and source records.
-17. [docs/cad/README.md](docs/cad/README.md) — provisional CAD reconstruction workspace, methodology, driver models and investigation entry points.
+13. [docs/capability-discovery/README.md](docs/capability-discovery/README.md) — provisional catalogue of external capabilities, affordances and discovery/access mechanisms.
+14. [docs/design/measurement-and-characterisation-methodology.md](docs/design/measurement-and-characterisation-methodology.md) — provisional procedure connecting simulation, physical characterisation and as-built system observations.
+15. [docs/validation/ob1-radiation-impedance.md](docs/validation/ob1-radiation-impedance.md) — first analytical sphere calibration and OB-1 generalised radiation-impedance extraction, with interpretation limits.
+16. [docs/design/driver-models-and-parameter-provenance.md](docs/design/driver-models-and-parameter-provenance.md) — provisional architecture for idealised, published and currently specified driver parameter sets, with provenance and uncertainty.
+17. [docs/measurements/published-driver-charts/README.md](docs/measurements/published-driver-charts/README.md) — continuity index for published driver-chart evidence, digitisation and source records.
+18. [docs/cad/README.md](docs/cad/README.md) — provisional CAD reconstruction workspace, methodology, driver models and investigation entry points.
 
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 
