@@ -1,6 +1,6 @@
 # Fostex FT17H CAD driver record
 
-_Status: source-derived reconstruction inputs assembled; first macro-to-FreeCAD workflow experiment executed; component-oriented reconstruction strategy agreed but not yet implemented._
+_Status: constrained flange macro executed by user in FreeCAD 1.1.3; image-led component reconstruction and placeholder-driven measurement planning in progress._
 
 ## Purpose
 
@@ -34,6 +34,8 @@ See [FT17H modelling strategy](../../investigations/fostex-ft17h-reconstruction/
 
 ## Current records
 
+- [2026-12-10 image-evidence and placeholder-led continuation](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-image-evidence-and-placeholder-modelling.md)
+
 - Model-input inventory: model-input-inventory.md
 - [Axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md): interpreted drawing datums, provisional revolved silhouette, and separate outer/inner fixing-pattern parameters.
 - [FreeCAD construction experiment](freecad/README.md): macro source, generated-model observations, limitations and remaining validation.
@@ -49,3 +51,14 @@ See [FT17H modelling strategy](../../investigations/fostex-ft17h-reconstruction/
 The repository contains the initial `build_ft17h_envelope.FCMacro` workflow experiment, but not the user's generated FCStd document. The user executed the macro in FreeCAD 1.1.3 and reported valid, non-null shapes for `EnvelopeRevolution` and `OuterMountingHolePocket`. This is limited CAD-shape validity evidence, not complete reconstruction validation.
 
 The macro and generated document are preserved as a workflow experiment, not the adopted component-oriented model. The new strategy has not yet been implemented in FreeCAD. Save/reopen persistence and complete geometric correspondence checks remain to be recorded for the experiment.
+
+
+## Current image-led reconstruction
+
+The assembled photograph and isolated phase-plug photograph are now included in the evidence inventory by Library identity. The cover (Ø65 mm OD, Ø44 mm ID), raised horn-mouth rim, recessed passage and phase-plug assembly remain separate geometric entities. The phase-plug bullet, three supports and carrier/ring should be separately identifiable parametric features.
+
+Estimated or unresolved features should still be represented as editable placeholders where their existence/topology is supported. Their status and provenance must remain explicit, and dependent geometry inherits provisional status. The unresolved parameters form a model-led measurement list.
+
+The earlier ~43 mm acoustic mouth and ~19.2 mm throat raster readings are not accepted dimensions; the ~43 mm circle may be the cover's Ø44 mm inner boundary. The ~11.8 mm tractrix depth is conditional on those unconfirmed inputs only. No stock tractrix profile is established.
+
+The user has executed the constrained flange macro in FreeCAD 1.1.3 and reported CAD-valid one-solid geometry with a fully constrained sketch and analytical volume agreement. This does not establish physical flange thickness or dimensional conformance. The approximately 4 mm flange estimate is provisional; do not change the macro Pad until the cover/bevel/stack datums are reconciled.
