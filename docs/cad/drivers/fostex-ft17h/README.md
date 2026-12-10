@@ -63,3 +63,10 @@ Estimated or unresolved features should still be represented as editable placeho
 The earlier ~43 mm acoustic mouth and ~19.2 mm throat raster readings are not accepted dimensions; the ~43 mm circle may be the cover's Ø44 mm inner boundary. The ~11.8 mm tractrix depth is conditional on those unconfirmed inputs only. No stock tractrix profile is established.
 
 The user has executed the constrained flange macro in FreeCAD 1.1.3 and reported CAD-valid one-solid geometry with a fully constrained sketch and analytical volume agreement. This does not establish physical flange thickness or dimensional conformance. The approximately 4 mm flange estimate is provisional; do not change the macro Pad until the cover/bevel/stack datums are reconciled.
+
+
+## Drive-unit registration
+
+The three fixing holes visible in the bare-drive photograph with phase plug are user-identified as corresponding to the three hidden front-case fixing locations. The bare-drive photograph without phase plug exposes the dome/carrier registration indentation and the nominal 16 mm voice-coil gap. These provide a route to register the internal drive frame and estimate its envelope without using the horn mouth as the primary datum.
+
+See [drive-unit registration](drive-unit-registration.md) and the [reference-only FreeCAD macro](freecad/build_ft17h_drive_unit_registration.FCMacro). The macro is authored but has not yet been executed. The 7.1 mm inner pattern radius remains a prior drawing-raster estimate; the 16 mm nominal reference requires explicit pixel-edge selection; indentation and drive-envelope diameters remain unresolved. Generic macro circles are scaffold-only, not physical estimates.
