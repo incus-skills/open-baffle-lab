@@ -1606,3 +1606,16 @@ Audit existing digitisations against the now-embedded source images where useful
 ### Resume from
 
 Use the datasheet and forum-average projections separately for bounded exploratory modelling. If frequency-dependent electrical response is required for the forum projection, obtain an independently supported Le or define a named hybrid sensitivity scenario. Compare both published projections with future per-unit measurements without overwriting either source.
+
+## 2026-12-10 — Three-driver exploratory sweep integrated
+
+- Integrated PR #48 after reconciling its old branch with current main. Preserved the workflow, script and documentation as a distinct preliminary exploratory model.
+- The sweep carries the Alpha-15A catalogue free-air LEM, the separate Beta-12LTA datasheet and forum-average reduced LEM projections, and the FT17H manufacturer range plus third-party LIMP impedance digitisation. The Beta projections use a common explicit (Z_e=R_e) approximation; the forum (L_e) remains unknown.
+- The 301-point logarithmic 20 Hz–50 kHz sweep uses an ideal 1 V transfer-function normalisation and records complex electrical impedance, velocity, displacement and volume velocity, plus FT17H impedance interpolation and source/provisional range flags.
+- Corrected relative documentation links and added the preliminary Beta source record to the workflow path filters.
+- On the reconciled head, GitHub Actions completed successfully: the pinned acoustic image built, the sweep ran, and the CSV/JSON outputs were retained as artifacts. The parameterised-baffle model tests also passed.
+- The sweep remains a preliminary free-air LEM/source-range comparison, not a predictive three-way acoustic model. No baffle transfer, OB-1 radiation feedback, coherent acoustic summation, crossover, room/floor model, physical-unit measurement or design decision was introduced.
+
+### Resume from
+
+Use the retained run artifacts to inspect the numerical outputs and check that their provenance and qualifications remain clear. Any extension to acoustic summation requires separately grounded driver phase/time references, driver geometry, baffle/environment transfer and physical measurement correspondence. Do not reinterpret source-range intersections as crossover recommendations.
