@@ -96,3 +96,42 @@ See [FT17H axial profile and mounting-pattern specification](axial-profile-and-m
 2. Compare the provisional profile and inner-pattern estimates against a registered source image or physical measurements when decision-critical.
 3. Separate drawing-defined envelope geometry from estimated internal/horn geometry.
 4. Record any changed transcription as a new observation, not a silent edit.
+
+
+## Image-led component evidence and provisional geometry — 2026-12-10
+
+Additional Library sources (not committed to Git):
+
+- `fostex_ft17h-ldsound.ru-1.jpg`: oblique front photograph of the assembled unit.
+- `fostex_ft17h-phase-plug.jpg`: isolated phase-plug photograph.
+
+The assembled photograph supplies flange and mounting-hole registration landmarks and distinguishes the aluminium cover, raised horn-mouth rim, recessed passage and central phase-plug assembly. The horn-mouth rim is visibly proud of the cover. The cover is a separate component from the acoustic mouth.
+
+| Parameter / feature | Current value or observation | Evidence status | Notes / next measurement |
+|---|---|---|---|
+| Aluminium cover inner diameter | 44 mm | User-supplied physical/drawing-correspondence value | Confirm edge correspondence in registered views |
+| Aluminium cover outer diameter | 65 mm | User-supplied physical/drawing-correspondence value | Confirm edge correspondence in registered views |
+| Cover + flange axial stack | 11.5 mm | User-supplied physical measurement | Exact contact and measurement datums to be recorded |
+| Flange thickness | approximately 4 mm candidate | Drawing-scale-derived provisional estimate | Do not replace 3.0 mm macro Pad until bevel and stack datums are reconciled |
+| Outer mounting-hole counterbore existence | Present; cylindrical, flat-bottom seating for non-tapered screw heads | User physical observation, corroborated by photograph | Keep separate from Ø4.5 mm through-hole definition |
+| Counterbore diameter | No accepted value | Image-estimated / unresolved | Register four recess boundaries against flange plane |
+| Counterbore depth | No accepted value | Image-estimated / unresolved | Estimate from oblique photograph only after perspective registration |
+| Horn-mouth rim | Separate raised rim, proud of cover | Drawing/photo observation | Identify acoustic boundary and axial plane independently |
+| Acoustic mouth diameter | Unresolved | Earlier ~43 mm estimate withdrawn as established value | May have confused cover ID Ø44 mm with acoustic mouth |
+| Phase-plug bullet | Present, separate visible solid | Photograph-observed | Estimate contour, max diameter and axial length as editable placeholders |
+| Phase-plug supports | Three radial supports visible | Photograph-observed | 120° arrangement may be used provisionally; register angular phase and cross-section |
+| Phase-plug carrier/ring | Separate outer ring visible | Photograph-observed | Inner/outer diameters and axial position unresolved |
+| Throat outer boundary | Unresolved | Earlier ~19.2 mm raster estimate not accepted | Re-identify after registration |
+| Annular passage | Exists between plug assembly and horn wall | Geometric/physical relationship | Derived geometry; inherits uncertainty of both boundaries |
+
+### Registration constraints
+
+Use the flange plane and four outer mounting locations as primary registration landmarks in the oblique assembled photograph. Register cover boundaries separately. Because the cover, raised mouth and recessed throat occupy different axial planes, do not apply one planar homography to all of them as if they were coplanar. Use the technical drawing for orthographic and axial constraints, and the isolated phase-plug image for topology and feature correspondence.
+
+### Conditional tractrix calculation
+
+The earlier circular-tractrix calculation (approximately 11.8 mm) used assumed 43.0 mm mouth and 19.2 mm throat diameters. Those boundaries are not established; the apparent 43 mm circle may be the cover's Ø44 mm inner boundary. Retain the calculation only as a conditional mathematical example, not as an FT17H dimension. The area-equivalent-annulus calculation is not a valid geometric horn-depth estimate and is withdrawn for that purpose.
+
+### Placeholder principle
+
+Do not omit a feature because one or more dimensions are unresolved. Create an editable placeholder when feature existence/topology is supported, mark each parameter's provenance and status, and preserve dependencies. Dependent features inherit provisional status. The unresolved parameter list should be generated from the model/inventory and become the non-invasive measurement list; it is not a demand to measure every unknown or disassemble the unit.
