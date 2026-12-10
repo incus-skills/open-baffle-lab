@@ -43,6 +43,7 @@ Start with:
 17. [docs/measurements/published-driver-charts/README.md](docs/measurements/published-driver-charts/README.md) — continuity index for published driver-chart evidence, digitisation and source records.
 18. [docs/cad/README.md](docs/cad/README.md) — provisional CAD reconstruction workspace, methodology, driver models and investigation entry points.
 
+19. [validation/three-driver-exploratory/README.md](validation/three-driver-exploratory/README.md) — preliminary three-driver electromechanical frequency sweep, separate from predictive acoustic and crossover modelling.
 The repository is being established incrementally. Existing notes and reference material should be inventoried and migrated with their provenance intact; the initial structure does not imply that all proposed directories already contain validated material.
 
 ## Evidence and design status
