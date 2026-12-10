@@ -95,6 +95,10 @@ The model should now expose, at minimum:
 
 Prioritise non-invasive measurements and image registration. Do not disassemble the physical unit until the model-led gap analysis shows which decision-relevant parameters cannot be obtained otherwise.
 
+## Parametric scaffold authored
+
+A new macro, [`build_ft17h_phase_plug_placeholders.FCMacro`](../../drivers/fostex-ft17h/freecad/build_ft17h_phase_plug_placeholders.FCMacro), has been added. It creates separate PartDesign Bodies for the bullet, three-support spider and carrier/ring, using generic scaffold-only dimensions. It adds evidence properties and a parameter spreadsheet. The macro constants drive the generated features; the spreadsheet is annotation only, not a live expression system. The geometry is not a physical estimate and has not yet been executed in FreeCAD 1.1.3. See [the phase-plug placeholder model record](../../drivers/fostex-ft17h/phase-plug-placeholder-model.md).
+
 ## Actions performed in this continuation
 
 - Reconciled the current interpretation of the technical drawing, assembled photograph and isolated phase-plug photograph.
