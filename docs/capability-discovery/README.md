@@ -18,10 +18,10 @@ These are useful distinctions for the initial records, not a settled ontology or
 |---|---|---|
 | External source | The skill, repository, tool, library, API, documentation collection or service being described. | `github/awesome-copilot#freecad-scripts` |
 | Capability | A function or area of practice the source provides guidance or tooling for. | FreeCAD Part and Sketcher scripting |
-| Affordance | An approach or possibility made visible by a capability in some context. | Constructing a rotational envelope from a profile and revolving it |
-| Potential application | A task or investigative condition in which an affordance may be useful. | Exploring alternative FT17H external-envelope constructions |
+| Affordance | An approach or possibility made visible by a capability in some context. | Constrained feature sketches, revolved sections or lofted geometry |
+| Potential application | A task or investigative condition in which an affordance may be useful. | Choosing a suitable construction for an FT17H component |
 | Discovery/access mechanism | How an agent finds and retrieves the source or its contents. | Skillselion MCP |
-| Local evaluation/adaptation | What has actually been inspected, tested, used, adapted or found unsuitable in this project. | FreeCAD 1.1.3 macro execution and shape inspection |
+| Local evaluation/adaptation | What has actually been inspected, tested, used, adapted or found unsuitable in this project. | Skill inspection and subsequent FT17H modelling-strategy reassessment |
 
 The distinctions matter because the evidence for each is different:
 
@@ -68,7 +68,7 @@ This is guidance for deliberate exploration, not a mandatory search pipeline. Th
 
 | Source | Domain | Discovery/access | Inspection status | Local evaluation status |
 |---|---|---|---|---|
-| [FreeCAD Scripts](sources/freecad-scripts.md) — `github/awesome-copilot#freecad-scripts` | FreeCAD Python scripting, modelling and automation | Skillselion MCP; upstream GitHub repository | `SKILL.md` and five bundled reference files inspected on 2026-12-10 | Guidance inspected; some modelling approaches are relevant to the FT17H work. Do not treat generic examples as validated project procedures. |
+| [FreeCAD Scripts](sources/freecad-scripts.md) — `github/awesome-copilot#freecad-scripts` | FreeCAD Python scripting, modelling and automation | Skillselion MCP; upstream GitHub repository | `SKILL.md` and five bundled reference files inspected on 2026-12-10 | Inspection prompted an FT17H modelling-strategy reassessment. An evidence-led, component-oriented approach was agreed; no new FreeCAD implementation or generic API validation is claimed. |
 
 ### Discovery and access mechanisms
 
