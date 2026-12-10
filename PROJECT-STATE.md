@@ -583,3 +583,13 @@ The preliminary [Beta-12LTA source record](docs/design/beta-12lta-preliminary-so
 The forum projection is incomplete for a full frequency-dependent electromechanical model because Le is not reported. A bounded comparison conditionally derives Cms from Vas/Sd using explicitly declared medium values, then derives Mms and Rms; a Qes-based Bl calculation is retained as a consistency check, not independent validation. The limited 1 V-normalised LEM comparison uses a shared (Z_e=R_e) approximation for both Beta projections and deliberately does not import the datasheet Le into the forum set.
 
 Both sources remain preliminary inputs for exploratory modelling, not measurements of the project's physical Beta-12LTA units. No source set is selected as representative of the physical pair, and no acoustic coupling, alignment, crossover or design decision follows.
+
+## Integration update — three-driver exploratory sweep
+
+The repository now contains a reproducible [three-driver exploratory frequency sweep](validation/three-driver-exploratory/README.md) for the current Alpha-15A, Beta-12LTA and FT17H evidence projections. It places the available electromechanical/source-range evidence on a common frequency axis while keeping the Alpha catalogue LEM, the two separate Beta source projections and the FT17H impedance/source records distinct.
+
+The sweep is a 301-point logarithmic, 20 Hz–50 kHz, 1 V-normalised calculation. It reports complex electrical impedance, diaphragm velocity, displacement and volume velocity for the executable LEMs, together with FT17H digitised impedance interpolation and source-range/provisional-window flags. The Beta projections share an explicit (Z_e=R_e) approximation; the forum projection's missing (L_e) is not filled from the datasheet.
+
+This is an exploratory free-air LEM and source-range comparison, not a predictive three-way acoustic model. It does not include baffle transfer, OB-1 radiation feedback, coherent acoustic summation, crossover, acoustic phase/time alignment, room/floor effects or physical-unit measurements. The 1 V value is a transfer-function normalisation, not an amplifier operating point. See the run record and its explicit limits in [the sweep documentation](validation/three-driver-exploratory/README.md).
+
+The reconciled branch's GitHub Actions run completed successfully: the pinned acoustic environment built, the exploratory sweep executed and the CSV/JSON artifacts were retained. This validates execution of the declared workflow and script in that environment; it does not validate the model against a physical loudspeaker.
