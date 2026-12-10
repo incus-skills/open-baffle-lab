@@ -47,9 +47,10 @@ The following are interpretations of possible approaches suggested by the source
 | Capability area | Possible affordance | Potential application in this investigation |
 |---|---|---|
 | Part geometry | Construct solids from primitives, edges, wires and faces; revolve a profile; combine or subtract shapes. | Compare alternative constructions for external envelopes, mounting features and later mechanical proxies. |
-| Sketcher | Represent profiles and feature locations with geometric constraints. | Move from macro-parameter-driven geometry toward editable, constrained profiles where that is useful. |
+| Sketcher | Represent profiles and feature locations with geometric constraints. | Use editable, constrained profiles and mounting features where the evidence and geometry support them. |
+| Curves and surfaces | Create arcs, BSplines, interpolated curves, lofts and sweeps. | Consider alternatives for reconstructing the rolled cage/case if a single revolved section is not supported by the source geometry. |
 | Topological inspection | Inspect vertices, edges, wires, faces, solids, bounding boxes and shape properties. | Test whether generated geometry has the expected structure and identify where a validity check is insufficient. |
-| FeaturePython | Define custom parametric objects with properties and recomputation behaviour. | Explore reusable driver or assembly components whose geometry responds to declared parameters. |
+| FeaturePython | Define custom parametric objects with properties and recomputation behaviour. | Explore reusable driver or assembly components whose geometry responds to declared parameters, if native features prove insufficient. |
 | Document lifecycle | Create, modify, recompute, save and export document objects. | Improve repeatability and persistence checks for generated CAD artefacts. |
 | GUI automation | Build commands, dialogs and task panels. | Consider guided tools for measurements, parameter entry or repeatable reconstruction operations. |
 | Mesh conversion | Move between triangulated mesh and Part representations. | Potentially inspect raster-derived, scanned or externally supplied geometry, subject to source quality and conversion limitations. |
@@ -57,11 +58,15 @@ The following are interpretations of possible approaches suggested by the source
 
 ## Relationship to the FT17H work
 
-The session initially explored a different construction path before a revolved-profile approach was suggested. That approach was useful for constructing the external-envelope proxy. The later discovery of this skill provides a broader external reference through which future agents can identify and compare modelling alternatives.
+Chronology and authorship matter. The user proposed the revolved-profile construction as an experiment to test the workflow from macro generation to a FreeCAD 3D representation. The macro was already present in the project repository and was supplied as part of that workflow. This construction experiment preceded retrieval of the external skill.
 
-Chronology matters: the revolved-profile approach was surfaced in the investigation before this skill was loaded. The skill must not be credited as the source of that suggestion, nor should the successful local construction be described as validation of the skill.
+The macro successfully generated an inspectable external-envelope proxy. The user reported that `EnvelopeRevolution` and `OuterMountingHolePocket` both existed, exposed non-null shapes and returned `True` from `Shape.isValid()` in FreeCAD 1.1.3. This is project-local evidence about the tested macro/document state. It does not validate the external skill's examples generally, and it does not establish that revolution is the appropriate definitive reconstruction method for the FT17H.
 
-The FT17H macro's revolved profile and resulting shape were subsequently inspected in FreeCAD 1.1.3; the relevant objects were reported as existing, non-null and valid. This is project-local evidence about that macro and model state only. It does not validate all techniques or examples in the external skill.
+After the skill and its references were inspected, the user explicitly requested a reassessment of the modelling approach. The resulting agreed direction is an evidence-led, component-oriented reconstruction: select FreeCAD operations per physical feature according to the available evidence and geometry; keep components separately identifiable where supported; preserve uncertainty; and distinguish CAD validity from reconstruction validity. The mounting flange is the proposed first implementation target because its principal mounting dimensions are drawing-supported. The rolled cage/case method remains open pending review of the source geometry.
+
+The detailed project decision is recorded in [FT17H modelling strategy](../../cad/investigations/fostex-ft17h-reconstruction/MODELLING-STRATEGY.md).
+
+The external skill therefore contributed to the *reassessment* by making a wider range of FreeCAD affordances visible. It did not originate the revolved-profile experiment, and it has not been adopted as a project methodology.
 
 ## Compatibility and limitations
 
@@ -81,10 +86,11 @@ The FT17H macro's revolved profile and resulting shape were subsequently inspect
 | Was an exact upstream commit captured? | No. |
 | Were all API examples tested in FreeCAD 1.1.3? | No. |
 | Was the skill adopted as project methodology? | No. |
-| Did it make a wider range of FreeCAD approaches discoverable for future work? | Yes, as a reference inventory. |
-| Is the FT17H revolved-profile macro proof that the skill itself works? | No; the construction predates retrieval of the skill. |
+| Did it make a wider range of FreeCAD approaches discoverable? | Yes, including constrained sketches, curves, lofts, topology inspection and parametric objects. |
+| Did the revolved-profile experiment originate from this skill? | No. The user proposed it before the skill was retrieved. |
+| What local outcome followed skill inspection? | Reassessment and agreement on an evidence-led, component-oriented modelling strategy. |
+| Has that new strategy been implemented in FreeCAD? | No. The next proposed implementation is the constrained mounting flange. |
 
 ## Revisit when
 
-Consult this source when a FreeCAD task would benefit from alternative geometry-construction strategies, constrained sketches, topology inspection, parametric object design, document automation or a custom interface. Inspect only the relevant portions, verify APIs in the installed environment, and record any local adaptation separately.
-
+Consult this source when a FreeCAD task would benefit from alternative geometry-construction strategies, constrained sketches, curves/surfaces, topology inspection, parametric object design, document automation or a custom interface. Inspect only the relevant portions, verify APIs in the installed environment, and record any local adaptation separately.
