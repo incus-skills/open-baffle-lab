@@ -36,6 +36,7 @@ See [FT17H modelling strategy](../../investigations/fostex-ft17h-reconstruction/
 
 - [2026-12-10 image-evidence and placeholder-led continuation](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-image-evidence-and-placeholder-modelling.md)
 
+- [Phase-plug placeholder model](phase-plug-placeholder-model.md): separate bullet, support and carrier parametric scaffold with explicit placeholder status.
 - Model-input inventory: model-input-inventory.md
 - [Axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md): interpreted drawing datums, provisional revolved silhouette, and separate outer/inner fixing-pattern parameters.
 - [FreeCAD construction experiment](freecad/README.md): macro source, generated-model observations, limitations and remaining validation.
