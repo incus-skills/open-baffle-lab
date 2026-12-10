@@ -593,3 +593,14 @@ The sweep is a 301-point logarithmic, 20 Hz–50 kHz, 1 V-normalised calculation
 This is an exploratory free-air LEM and source-range comparison, not a predictive three-way acoustic model. It does not include baffle transfer, OB-1 radiation feedback, coherent acoustic summation, crossover, acoustic phase/time alignment, room/floor effects or physical-unit measurements. The 1 V value is a transfer-function normalisation, not an amplifier operating point. See the run record and its explicit limits in [the sweep documentation](validation/three-driver-exploratory/README.md).
 
 The reconciled branch's GitHub Actions run completed successfully: the pinned acoustic environment built, the exploratory sweep executed and the CSV/JSON artifacts were retained. This validates execution of the declared workflow and script in that environment; it does not validate the model against a physical loudspeaker.
+
+
+## FT17H constrained mounting-flange work — 2026-12-10
+
+The original Fostex FT17H dimension drawing was recovered from the user's Library and inspected directly. The flange plan is drawing-defined as Ø87 mm with four Ø4.5 mm outer mounting holes on a Ø76 mm PCD. The diagonal arrangement yields calculated centre coordinates (±26.8700577, ±26.8700577) mm. The adopted CAD frame places the sketch plane at the flange front face (Z=0), with positive Z rearwards.
+
+The flange thickness is not dimensioned. The earlier raster interpretation of approximately 3.0 mm is retained only as a provisional Pad length. The three inner fixing features remain distinct from the four outer holes; their count and 120° relationship are visible, but their exact geometry is unresolved.
+
+A first native Sketcher/PartDesign flange macro has been authored on branch `investigation/ft17h-constrained-mounting-flange`. It has not yet been executed in FreeCAD; no new FCStd or CAD-validity result is claimed. The horn/cage, rear housing, cover ring, screw joint and driver internals remain outside this model.
+
+During this work, an audit of the live `main` tree found the CAD workspace files introduced by merged PR #58 absent from `main`, despite the merge commit being an ancestor. The branch restores the 21 original CAD/methodology/registration artifacts from the exact PR #58 merge tree and adds the constrained flange work. This restoration is included so the repository's navigation and continuity records remain usable; it does not alter the earlier modelling decision.

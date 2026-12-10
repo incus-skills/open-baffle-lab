@@ -1,6 +1,6 @@
 # FT17H CAD reconstruction — investigation state
 
-_Status: source-derived inputs assembled; macro-to-FreeCAD workflow experiment executed with limited shape-validity checks; component-oriented reconstruction strategy agreed but not yet implemented_  
+_Status: source-derived inputs assembled; prior envelope workflow experiment executed with limited shape-validity checks; first constrained native flange macro authored; FreeCAD execution and reconstruction comparison pending_  
 _Last reconciled with repository: 2026-12-10_
 
 ## Objective
@@ -88,7 +88,7 @@ The macro experiment has produced a CAD proxy, but the definitive component-orie
 
 ## Next useful action
 
-Review the source drawing and photographs against the component boundaries in [MODELLING-STRATEGY.md](MODELLING-STRATEGY.md), then implement the mounting flange first using constrained native FreeCAD features. Verify the coordinate convention and drawing-derived dimensions before constructing the sketch. Keep the four outer mounting holes distinct from the three image-derived inner fixing references. Record CAD validity separately from reconstruction correspondence. The earlier revolved-envelope macro remains a preserved workflow experiment; do not extend it into the definitive model by default.
+Execute [the constrained flange macro](../../drivers/fostex-ft17h/freecad/build_ft17h_mounting_flange.FCMacro) in FreeCAD 1.1.3. Inspect the Sketcher constraint state, Pad validity, one-solid topology, four outer holes, bounding box and analytical volume check. Save to an explicit path and perform a separate close/reopen check. Then compare the front orthographic view against the original drawing. Record CAD validity separately from reconstruction correspondence. The 3.0 mm Pad length is raster-derived and provisional. Keep the three inner fixing features, horn/cage, rear housing and internal geometry out of this first flange model.
 
 ## Continuity pointers
 
@@ -101,4 +101,4 @@ Review the source drawing and photographs against the component boundaries in [M
 - Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
 - Continuation directory: continuation/README.md
 - Modelling strategy: [MODELLING-STRATEGY.md](MODELLING-STRATEGY.md).
-- Latest continuation trace: [2026-12-10 — FreeCAD approach reassessment](continuation/2026-12-10-freecad-approach-reassessment.md). This is a trace of the current work unit, not a verbatim transcript.
+- Latest continuation trace: [2026-12-10 — constrained flange implementation](continuation/2026-12-10-constrained-flange-implementation.md). This is a trace of the current work unit, not a verbatim transcript.

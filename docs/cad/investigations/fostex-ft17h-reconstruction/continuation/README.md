@@ -1,0 +1,13 @@
+# FT17H reconstruction continuation traces
+
+Continuation traces are created at genuine session or agent handoff points. Each trace records the observer/working position at handoff, actions performed in that session, changed artefacts, results created, tooling state, failures and the next useful action.
+
+Do not create a trace that pretends to describe work not actually performed. The initial investigation state was reconstructed from repository records and the preceding conversation; it is not a verbatim session trace.
+
+## Current status
+
+- [2026-12-10 — Constrained flange implementation](2026-12-10-constrained-flange-implementation.md): records direct inspection of the original Library drawing, the flange datum and evidence split, the first constrained native FreeCAD macro, and the remaining execution/validation work.
+- [2026-12-10 — FreeCAD approach reassessment](2026-12-10-freecad-approach-reassessment.md): clarifies the purpose and provenance of the revolved-profile experiment, records the external skill affordances inspected, and establishes the agreed evidence-led component modelling direction.
+- [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns and initial macro authoring.
+
+The current working position remains in INVESTIGATION-STATE.md, read together with the later modelling-strategy decision and continuation trace. Create further dated traces only at genuine session/task handoffs; link to models, scripts, calculations and validation records rather than duplicating them.

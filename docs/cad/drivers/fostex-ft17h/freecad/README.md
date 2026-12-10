@@ -60,3 +60,10 @@ If this proxy is revisited, the following checks remain useful:
 - Record FreeCAD version, macro revision/hash, FCStd artifact identity, validity checks, visual comparison and any corrections in a dated continuation trace.
 
 These checks complete the evaluation of the experiment; they do not determine the definitive component-oriented modelling method.
+
+
+## First constrained flange implementation
+
+The component-oriented follow-on is now represented by `build_ft17h_mounting_flange.FCMacro`. It creates a flange-only PartDesign Body from a native, dimension-constrained Sketcher profile containing the Ø87 outer boundary, Ø76 construction pitch circle and four Ø4.5 holes at the calculated diagonal positions.
+
+The macro uses 3.0 mm as a **raster-derived provisional Pad length**, not a drawing-stated thickness. The three inner fixing features are deliberately excluded. The macro contains CAD checks and opens an explicit Save As dialog, but it has not yet been executed in FreeCAD. See [the flange reconstruction record](../mounting-flange-reconstruction.md) and [the 2026-12-10 implementation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-constrained-flange-implementation.md).

@@ -1619,3 +1619,28 @@ Use the datasheet and forum-average projections separately for bounded explorato
 ### Resume from
 
 Use the retained run artifacts to inspect the numerical outputs and check that their provenance and qualifications remain clear. Any extension to acoustic summation requires separately grounded driver phase/time references, driver geometry, baffle/environment transfer and physical measurement correspondence. Do not reinterpret source-range intersections as crossover recommendations.
+
+
+## 2026-12-10 — FT17H source review and constrained flange macro
+
+### Work undertaken
+
+- Recovered and inspected the original `fostex_FT17H.png` dimension drawing from the user's Library (1385 × 583 px). The source image remains in the Library and is not copied into the repository.
+- Reconfirmed the drawing-stated flange plan: Ø87 mm outer diameter; four Ø4.5 mm holes; Ø76 mm pitch circle.
+- Calculated the diagonal hole centres as (±26.8700577, ±26.8700577) mm from the PCD and visible 45° phase.
+- Retained the flange-front-face datum at Z=0, with positive Z rearwards.
+- Kept the 3.0 mm flange thickness as a raster-derived provisional Pad length, not a drawing dimension.
+- Authored `build_ft17h_mounting_flange.FCMacro` using a native Sketcher profile and PartDesign Pad. The sketch contains the outer boundary, a construction PCD and four outer hole circles with dimensional constraints.
+- Excluded the three inner fixing features, horn/cage, rear housing and internal mechanism from this first flange model.
+- Audited the live `main` tree and found the CAD workspace introduced by merged PR #58 absent. Restored the 21 original CAD methodology, FT17H reconstruction and image-registration artifacts from the exact PR #58 merge tree on the new investigation branch.
+
+### Validation boundaries
+
+- The macro has not yet been executed in FreeCAD 1.1.3.
+- No Sketcher solver result, Pad recompute, shape validity, topology, save/reopen persistence or drawing overlay is claimed.
+- No physical flange thickness measurement or physical conformance result is claimed.
+- The spreadsheet and object metadata in the macro preserve evidence status; they do not make the raster-derived thickness dimensioned.
+
+### Resume from
+
+Run the new flange macro in FreeCAD 1.1.3. Inspect full constraint status, Pad validity, one-solid topology, hole positions, bounding box and analytical volume comparison. Save to an explicit path, close/reopen, then compare the front orthographic projection with the original drawing. Record CAD validity and reconstruction correspondence separately.
