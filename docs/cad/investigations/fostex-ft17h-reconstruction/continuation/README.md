@@ -6,6 +6,7 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
-- [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns, repository changes and the next FreeCAD construction step.
+- [2026-12-10 — FreeCAD approach reassessment](2026-12-10-freecad-approach-reassessment.md): clarifies the purpose and provenance of the revolved-profile experiment, records the external skill affordances inspected, and establishes the agreed evidence-led component modelling direction.
+- [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns and initial macro authoring.
 
-The current working position remains in INVESTIGATION-STATE.md. Create further dated traces only at genuine session/task handoffs; link to models, scripts, calculations and validation records rather than duplicating them.
+The current working position remains in INVESTIGATION-STATE.md, read together with the later modelling-strategy decision and continuation trace. Create further dated traces only at genuine session/task handoffs; link to models, scripts, calculations and validation records rather than duplicating them.
