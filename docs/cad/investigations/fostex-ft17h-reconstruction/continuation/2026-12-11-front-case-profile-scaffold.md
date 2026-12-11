@@ -39,3 +39,24 @@ A separate macro, `build_ft17h_aluminium_cover_section.FCMacro`, and component r
 ## Resume from
 
 Run the aluminium cover section macro in FreeCAD 1.1.3. Compare the sketch directly with the scaled drawing, especially bevel direction, top-land location and the two faces spanning 7.1 mm. Report whether the assumed axial direction and profile orientation match the drawing. Keep the cover separate from the raised horn-mouth rim and front-case/horn passage. Do not create a revolution solid until the section interpretation is validated.
+
+
+## Tractrix horn first approximation — 2026-12-11
+
+The user directed that the horn be specified from the mouth ID, throat ID and a 0.8 mm wall-thickness assumption, with a tractrix expansion used to estimate the depth. The overall/rear axial dimensions locate the mouth top.
+
+The orthogonal plan view is provisionally interpreted as:
+- mouth ID: 43.0 mm (raster-derived estimate; not a drawing callout);
+- throat ID: 19.2 mm (raster-derived estimate; not a drawing callout).
+
+For a circular tractrix with mouth radius R and local radius r, the axial distance rearwards from the mouth plane is:
+
+`z(r) = R ln((R + sqrt(R² - r²))/r) - sqrt(R² - r²)`.
+
+With R=21.5 mm and r=9.6 mm, the first-pass depth is 11.84 mm. The wall is generated as a 0.8 mm normal offset from the inner tractrix meridian. This is an idealised constant-normal-thickness approximation; neither the IDs nor tractrix conformity nor wall thickness is claimed as manufacturer-stated geometry.
+
+The axial mouth datum is derived from the side-view dimensions: `Z_mouth = flange_thickness + 38.5 - 49.5`. With the current provisional 3.0 mm flange thickness, `Z_mouth=-8.0 mm`, and the tractrix throat plane is approximately `Z=+3.84 mm`. The mouth station therefore inherits the provisional flange-thickness status.
+
+Updated `build_ft17h_component_assembly.FCMacro` to add a separate revolved tractrix horn-wall body and include it in the one-solid validity checks. Updated `component-assembly-reconstruction.md` with the geometric assumptions and calculation. The horn-to-case interface, throat termination, phase-plug clearance, and correspondence of the actual manufactured horn to a tractrix remain unresolved.
+
+FreeCAD execution and visual overlay validation are still pending. Do not claim the macro recomputed successfully until the user runs it in FreeCAD 1.1.3. The next check is to inspect the new horn in side and plan views against the source drawing, especially the mouth lip, throat transition and relationship to the aluminium cover/front case.
