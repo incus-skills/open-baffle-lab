@@ -652,10 +652,14 @@ if abs(cr.Shape.BoundBox.ZLength-COVER_HEIGHT)>0.02:
     raise RuntimeError("Cover axial height does not match 7.1 mm")
 if CASE_WALL_THICKNESS <= 0 or CASE_WALL_THICKNESS >= min(FRONT_CASE_RADIUS,REAR_RADIUS):
     raise RuntimeError("Case wall thickness placeholder is outside valid range")
+if supports.Shape.isNull() or not supports.Shape.isValid() or len(supports.Shape.Solids) != SUPPORT_COUNT:
+    raise RuntimeError("Phase-plug supports failed valid three-solid compound check")
+if len(motor_hole_centres) != 3:
+    raise RuntimeError("Motor-front fixing pattern does not contain three locations")
 
 print("FT17H component assembly created.")
 for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Front case",front),("Rear housing",rear),
-                   ("Terminal board",board),("Bullet",br),("Carrier",cap)]:
+                   ("Terminal board",board),("Bullet",br),("Supports",supports),("Carrier",cap),("Initial motor",motor),("Carrier surround",surround)]:
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
 print("Front and rear cases are hollow solids with %.1f mm parameterised wall placeholders."%CASE_WALL_THICKNESS)
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
