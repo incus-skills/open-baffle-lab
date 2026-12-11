@@ -9,6 +9,7 @@ from typing import Any, Optional, Tuple
 PARAMETER_STATUSES = (
     "drawing_specified",
     "measured",
+    "user_confirmed",
     "derived",
     "preliminary",
     "unknown",
