@@ -136,3 +136,8 @@ Review of the original Library drawing `fostex_FT17H.png` establishes the shared
 This drawing interpretation does not provide a manufacturing concentricity tolerance. It establishes intended nominal geometry, while actual deviations remain measurable.
 
 The 16 mm manual type label is not a voice-coil specification. The Solen 25 mm voice-coil listing conflicts with the first-pass approximately 17 mm outer annular boundary. Neither is promoted to physical coil geometry. The two visible annular boundaries must be measured independently from the common centre; ferrofluid and generic clearance assumptions are outside the current modelling scope.
+
+
+### Annular edge refinement — 2026-12-11
+
+A 360-direction radial intensity-gradient pass about the annular centre (~233.6, 201.2 px) gives median inner/outer transition radii of ~47.6/~57.8 px. At ~7.16 px/mm, median diameters are ~13.3/~16.2 mm, with approximate angular 10th–90th percentile ranges ~12.7–14.0/~15.6–17.1 mm. The outer edge remains close to 16 mm and is inconsistent with 25 mm. Reflective surface/illumination variation affects edge selection; neither edge is yet identified as the former or winding boundary. The earlier 11.2–12.3 mm inner-opening estimate is superseded.
