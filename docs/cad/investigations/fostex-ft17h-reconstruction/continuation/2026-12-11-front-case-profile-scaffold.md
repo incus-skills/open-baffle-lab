@@ -204,3 +204,25 @@ Before converting the terminal cutout reference into a case solid cut, confirm i
 The assembly macro's top-level assembly object and evidence spreadsheet now carry explicit properties for the user-confirmed carrier clamp stack and voice-coil lead breakout, in addition to the Ø16 mm nominal coil reference and terminal cutout parameters. These are interface/status records, not fabricated solids. The motor-front recess, local lead reliefs, PCB and terminal board remain distinct but not dimensionally modelled until their geometry is known.
 
 Latest macro update: `dc8a1a7d341948edf58d65c2e8f4b809c73cc3ac`. Earlier macro/reference and documentation updates are on the same PR branch. This work has not been executed in FreeCAD; the only verified result here is that the repository files were updated and the expected parameter/status records are present.
+
+## Integrated visual assembly correction — 2026-12-11
+
+The user clarified the intended modelling strategy: preserve the already-developed horn, aluminium screw cover, phase plug and case together in one repeatable macro. The immediate deliverable is a close visual reconstruction of the photographed/drawn assembly, not a reference-only collection and not a dimensionally complete manufacturing model. Use explicit, editable placeholder dimensions for features that are visible but not yet dimensioned.
+
+The 1.0 mm case-wall thickness was already established as the parameterisation placeholder. It is restored as the macro-level `CASE_WALL_THICKNESS` parameter and applied to both front and rear case shells. It is not represented as a measured manufactured thickness.
+
+The assembly macro now builds:
+- the mounting flange and its cover-mating shoulder;
+- the separate aluminium screw cover with its own external bevel;
+- the first-pass tractrix horn wall;
+- the front case as a hollow cylindrical shell with the terminal-board opening;
+- the rear housing as a hollow cylindrical/tapered shell;
+- the phase-plug bullet, three radial supports and carrier ring;
+- the separate terminal-board visual placeholder;
+- construction references and the evidence spreadsheet.
+
+The terminal opening is 29.6 × 5.3 mm, centred horizontally, with its centreline 22 mm from the rear datum. The lower-side (-Y) placement is a photo-based visual orientation placeholder. The terminal board is represented separately at the opening; its 1.0 mm thickness is only a visual placeholder. Both are intended to be inspectable and adjustable in FreeCAD, not treated as confirmed manufacturing dimensions.
+
+The case shells and terminal board are now included in the macro's one-solid validity checks. This is a source-level macro update only: FreeCAD 1.1.3 execution, recompute, shape validity, visual alignment, cutout placement and save/reopen remain unverified. The macro must be run and inspected before calling the assembly geometrically valid.
+
+Next modelling focus: improve the visible motor-front/carrier interface and the photographed lead-wire breakout as separate visual features, using provisional dimensions and retaining the Ø16 mm accepted voice-coil nominal with clearance represented independently. Do not block this visual work on unresolved motor internals; do not conflate the Ø62.5 mm rear external housing feature with pole-piece diameter.
