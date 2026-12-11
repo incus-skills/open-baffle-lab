@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-11 — Shared nominal datum and magnetic-gap interpretation](2026-12-11-shared-datum-and-magnetic-gap-registration.md): promotes the drawing-indicated common centreline to the nominal CAD datum, separates nominal concentricity from measured image residuals, and corrects the use of the nominal 16 mm voice-coil dimension as an unresolved rather than assumed image-scale reference.
+
 - [2026-12-10 — Image evidence and placeholder-led component reconstruction](2026-12-10-image-evidence-and-placeholder-modelling.md): reconciles the drawing, assembled and isolated phase-plug photographs; records the provisional cover/flange interpretation, annular passage and tractrix caveats; establishes estimated-feature placeholders as a measurement-planning mechanism.
 
 - [2026-12-10 — Constrained flange implementation](2026-12-10-constrained-flange-implementation.md): records direct inspection of the original Library drawing, the flange datum and evidence split, the first constrained native FreeCAD macro, and the remaining execution/validation work.
