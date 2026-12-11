@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 # FreeCAD Macro: FT17H front-case / horn external-profile scaffold
-# Status: authored; FreeCAD execution pending.
+# Status: user executed in FreeCAD 1.1.3; save/reload persistence confirmed.
 #
 # Reference sketch only. No solid, shell, internal passage, wall thickness,
 # tractrix profile, or manufacturing reconstruction is created.
@@ -48,7 +48,7 @@ rows = [
     ("Flange front datum Z", FLANGE_FRONT_Z, "mm", "Adopted CAD datum"),
     ("Horn top reference plane Z", HORN_TOP_Z, "mm", "Raster-derived provisional station"),
     ("Horn rim radius", HORN_RIM_RADIUS, "mm", "Raster-derived provisional station; approx. 20–21 mm"),
-    ("External diagonal reference", "Straight segment", "-", "Provisional visible bevel/cover-section candidate; exact component assignment remains unresolved"),
+    ("External diagonal reference", "Straight segment", "-", "Provisional external aluminium cover bevel reference, based on drawing comparison; contour correspondence not validated"),
     ("Internal passage", "NOT MODELLED", "-", "Unknown; deliberately left open"),
     ("Wall thickness", "UNRESOLVED", "-", "No supported value or internal wall profile"),
     ("Tractrix conformity", "NOT ASSERTED", "-", "Stock profile not established"),
@@ -103,7 +103,7 @@ sketch.EvidenceStatus = "Mixed: drawing-stated radial references and raster-deri
 sketch.addProperty("App::PropertyString", "ModelBoundary", "Evidence")
 sketch.ModelBoundary = "Reference sketch only; no solid, internal passage, wall thickness or tractrix profile"
 sketch.addProperty("App::PropertyString", "InterpolationStatus", "Evidence")
-sketch.InterpolationStatus = "Straight construction segment between two stations; provisional visible bevel/cover-section candidate, not a validated component contour"
+sketch.InterpolationStatus = "Straight construction segment between two stations; provisional external aluminium cover bevel reference based on drawing comparison; not a validated component contour"
 sketch.addProperty("App::PropertyString", "SourceRecord", "Evidence")
 sketch.SourceRecord = "docs/cad/drivers/fostex-ft17h/front-case-profile-scaffold.md"
 
