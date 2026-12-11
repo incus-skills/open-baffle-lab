@@ -60,7 +60,7 @@ For fasteners, the screw solids and common fastener dimensions are owned by the 
 
 **Construct parameterized components; do not wait for every parameter to be final.**
 
-Each component is defined by a builder that consumes named, unit-bearing parameters. Parameter values may be drawing-specified, user-confirmed, measured, derived, preliminary or unknown. User-confirmed is distinct from physically measured. Preliminary values are legitimate inputs when explicitly labelled, sourced or explained, and straightforward to revise later.
+Each component is defined by a builder that consumes named, unit-bearing parameters. Parameter values may be drawing-specified, user-confirmed, measured, observed, derived, preliminary or unknown. User-confirmed is distinct from physically measured; observed records visible topology without promoting unmeasured dimensions. Preliminary values are legitimate inputs when explicitly labelled, sourced or explained, and straightforward to revise later.
 
 A preliminary parameter must not be confused with missing geometry. For example:
 - the front case is constructed although its wall thickness is provisional;
@@ -79,7 +79,7 @@ Geometry state and parameter evidence state are independent. Do not mark a const
 5. Derived parameters retain dependency links and cannot be represented as more certain than their inputs.
 6. A change to one component must not silently modify unrelated components. Cross-component changes occur through explicit interface/assembly dependencies.
 
-The first parameter model is intentionally small and FreeCAD-independent. It includes `user_confirmed` as a distinct evidence status (for example, the user-confirmed 0.8 mm bevel height, which is not claimed to be a physical measurement). It should be extended only when real component needs demonstrate additional semantics.
+The first parameter model is intentionally small and FreeCAD-independent. It includes `user_confirmed` as a distinct evidence status (for example, the user-confirmed 0.8 mm bevel height, which is not claimed to be a physical measurement) and `observed` for directly visible topology such as the three phase-plug supports. It should be extended only when real component needs demonstrate additional semantics.
 
 ## Source audit and migration sequence
 
