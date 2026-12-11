@@ -17,6 +17,7 @@ from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, 
 from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS
 from ft17h.components.aluminium_cover import COMPONENT_ID as COVER_BUILDER_ID, DEFAULT_PARAMETERS as COVER_DEFAULTS
 from ft17h.components.rear_housing import COMPONENT_ID as REAR_BUILDER_ID, DEFAULT_PARAMETERS as REAR_DEFAULTS
+from ft17h.components.front_case import COMPONENT_ID as FRONT_BUILDER_ID, DEFAULT_PARAMETERS as FRONT_DEFAULTS
 from ft17h.exploded_views import (
     ExplodedStep, ExplodedView, component_explosion_offsets,
     validate_exploded_view,
@@ -55,6 +56,9 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(REAR_BUILDER_ID, "rear_housing")
         self.assertEqual(REAR_DEFAULTS["wall_thickness"]["value"], 1.0)
         self.assertEqual(REAR_DEFAULTS["wall_thickness"]["status"], "preliminary")
+        self.assertEqual(FRONT_BUILDER_ID, "front_case")
+        self.assertEqual(FRONT_DEFAULTS["terminal_cutout_centre_from_rear"]["value"], 22.0)
+        self.assertEqual(FRONT_DEFAULTS["overall_depth_drawing"]["value"], 49.5)
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
