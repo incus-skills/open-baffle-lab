@@ -1,12 +1,12 @@
 # FT17H front-case axial profile scaffold
 
-_Status: reference-only FreeCAD macro authored; execution and drawing-overlay inspection pending._
+_Status: macro executed successfully in FreeCAD 1.1.3; user saved the document, closed/reloaded it, and confirmed the blue dotted construction geometry persists. Drawing-overlay interpretation remains pending._
 
 ## Purpose and scope
 
 This is the next component-oriented modelling step after the constrained flange baseline. It establishes a shared axial reference for the horn-incorporating front case without inventing an internal passage or closing unknown geometry.
 
-The artefact is deliberately a **construction sketch**, not a solid or surface reconstruction. It places the current drawing-defined radial references and provisional horn-top station in one inspectable coordinate frame. A straight segment between two stations is included only to make the provisional external relationship visible; it is not an assertion that the stock horn has a straight conical profile.
+The artefact is deliberately a **construction sketch**, not a solid or surface reconstruction. It places the current drawing-defined radial references and provisional horn-top station in one inspectable coordinate frame. A straight segment between two stations is included only to make the visible diagonal relationship inspectable. The user observes that the resulting blue dotted lines describe a half-side view resembling the bevelled aluminium screw-cover section. This is a useful component-identification hypothesis; the sketch does not yet establish whether the diagonal belongs to the cover, horn rim, or their interface.
 
 ## Coordinate frame
 
@@ -23,7 +23,7 @@ The artefact is deliberately a **construction sketch**, not a solid or surface r
 | Front horn/waveguide reference diameter | 65 mm | Drawing-stated | Not the throat diameter |
 | Horn top reference plane | -7.7 mm | Raster-derived provisional | Axial station from existing side-view digitisation |
 | Horn rim radius | 20.5 mm | Raster-derived provisional | Approximate midpoint of retained 20–21 mm range |
-| Horn outer interpolation | Straight segment | Model display aid | Not a physical contour claim |
+| External diagonal reference | Straight segment | Provisional visual reference | Resembles the bevelled aluminium cover section; exact component assignment unresolved |
 | Internal passage | Not modelled | Unresolved | No internal wall or passage boundary inferred |
 | Wall thickness | Unresolved | Unresolved | No value supplied by the drawing |
 | Stock tractrix conformity | Not asserted | Unresolved | No stock flare profile established |
@@ -46,7 +46,7 @@ It creates no solid, no shell, no pocket, no horn passage, no internal wall and 
 
 ## Validation status
 
-Authored only. It has not yet been executed in FreeCAD 1.1.3. Therefore no claim is made about successful recompute, Sketcher display, saved FCStd persistence or visual correspondence.
+The user executed the macro in FreeCAD 1.1.3, saved the resulting document, closed/reloaded it, and confirmed that the blue dotted construction lines persist. This confirms basic macro execution and document persistence. It does not yet confirm the geometric interpretation or dimensional correspondence of the diagonal against the source drawing.
 
 After execution, check:
 1. the sketch appears in front view with radial X and axial Z orientation as documented;
@@ -54,7 +54,7 @@ After execution, check:
 3. the horn-top station remains visibly marked at the provisional Z value;
 4. all geometry is construction geometry and no solid is created;
 5. the document saves, closes and reopens with the sketch, spreadsheet and metadata intact;
-6. the orthographic side view can be compared against the source drawing without fitting the straight interpolation as a physical contour.
+6. compare the orthographic side view against the source drawing, paying particular attention to whether the diagonal is the bevelled aluminium screw-cover section, the horn rim, or a shared visible boundary.
 
 ## Next modelling step
 
