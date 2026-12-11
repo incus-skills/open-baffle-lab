@@ -14,6 +14,8 @@ DEFAULT_PARAMETERS = {
                      "provenance": "Integrated macro; user-scaled drawing measurement"},
     "top_land_radial_width": {"value": 1.3, "unit": "mm", "status": "preliminary",
                               "provenance": "Raster-derived provisional top-land width"},
+    "cover_seat_offset": {"value": -0.8, "unit": "mm", "status": "derived",
+                          "provenance": "Integrated macro cover placement; negative of user-confirmed 0.8 mm flange transition height"},
 }
 
 
@@ -140,7 +142,7 @@ def build(doc, parameters=None, context=None):
     doc.recompute()
     reference_placement = context.get(
         "reference_placement",
-        App.Placement(App.Vector(0, 0, -0.8), App.Rotation())
+        App.Placement(App.Vector(0, 0, float(_value(parameters, "cover_seat_offset"))), App.Rotation())
     )
     return {
         "component_id": COMPONENT_ID,
