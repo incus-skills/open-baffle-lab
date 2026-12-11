@@ -141,3 +141,12 @@ The 16 mm manual type label is not a voice-coil specification. The Solen 25 mm v
 ### Annular edge refinement — 2026-12-11
 
 A 360-direction radial intensity-gradient pass about the annular centre (~233.6, 201.2 px) gives median inner/outer transition radii of ~47.6/~57.8 px. At ~7.16 px/mm, median diameters are ~13.3/~16.2 mm, with approximate angular 10th–90th percentile ranges ~12.7–14.0/~15.6–17.1 mm. The outer edge remains close to 16 mm and is inconsistent with 25 mm. Reflective surface/illumination variation affects edge selection; neither edge is yet identified as the former or winding boundary. The earlier 11.2–12.3 mm inner-opening estimate is superseded.
+
+
+## Phase-plug view registration — 2026-12-11
+
+The companion with-phase-plug photograph (356 × 348 px) has now been checked against the corrected ~24.7 mm three-screw pattern. The relevant screw centres are approximately (185, 29), (73, 232), and (312, 226) px; the small fastener on the terminal strip is not part of this fixing pattern. Their circumcentre is approximately (190.9, 164.6) px with radius ~135.8 px, giving ~5.50 px/mm for this smaller raster image.
+
+The central carrier/ring centre is visually around (193–195, 163–165) px; the phase-plug/bullet axis is around (194–196, 158–161) px. These manual estimates put the carrier within roughly 0.4–0.8 mm of the screw-circle centre and the apparent phase-plug axis roughly 0.6–1.1 mm above it in the image plane. This is not yet a physical eccentricity measurement: reflection, occlusion, perspective, different axial planes and manual centre selection remain material uncertainties.
+
+Keep the drawing-derived common acoustic/flange centreline as the nominal CAD datum. Store the screw-circle centre and phase-plug centre as independent image observations/residuals. Do not force the observed offset to zero, but do not promote it to a physical deviation or modify solid geometry without improved projective registration or physical measurement.
