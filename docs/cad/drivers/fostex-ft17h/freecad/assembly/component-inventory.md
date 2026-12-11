@@ -68,3 +68,14 @@ For each extracted builder, record:
 - comparison against the integrated reference output.
 
 Static inspection and analytic prechecks do not establish FreeCAD execution or physical correspondence.
+
+
+## New visual evidence for the motor outline
+
+**Primary pole-piece close-up:** `fostex_ft17h-bare-drive-without-phase-plug.jpg` (Library image; user-identified as the best current pole-piece view).
+
+Use this image to refine the in-progress motor-front outline with a distinct central circular pole-piece feature and its surrounding concentric boundary/annular step. Preserve the broader outer plate as a separate surrounding region. The purple carrier and terminal board at the lower edge are separate electrical/mechanical components, not part of the pole-piece profile.
+
+Evidence level: **observed topology only**. The photograph does not establish exact diameters, axial section, bore-versus-face continuation, voice-coil gap, winding, magnet stack or magnetic-circuit details. Keep any pixel-derived ratios as image observations until calibrated against a dimensioned feature in the same view. Do not silently assign millimetre dimensions or promote them to measured values.
+
+This gives the work-in-progress motor outline a more informative front-face topology, but does not make the integrated macro's `InitialMotorRepresentation` a suitable motor builder. Keep that macro unchanged as the regression reference; incorporate the pole-piece feature only in the in-progress motor reconstruction and retain the unresolved dimensional parameters explicitly.
