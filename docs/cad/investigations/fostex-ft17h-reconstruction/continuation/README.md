@@ -6,7 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
-- [2026-12-11 — Shared nominal datum and magnetic-gap interpretation](2026-12-11-shared-datum-and-magnetic-gap-registration.md): promotes the drawing-indicated common centreline to the nominal CAD datum, separates nominal concentricity from measured image residuals, and corrects the use of the nominal 16 mm voice-coil dimension as an unresolved rather than assumed image-scale reference.
+- [2026-12-11 — Screw-pattern registration and voice-coil diameter test](2026-12-11-screw-pattern-registration-and-coil-diameter-test.md): records first-order registration of the three rear-drive screws to the exposed front-case fixing pattern, a drawing-anchored scale estimate, and the finding that the visible outer annular boundary is approximately 17 mm rather than 25 mm; voice-coil edge correspondence remains unresolved.
+- [2026-12-11 — Shared nominal datum and magnetic-gap interpretation](2026-12-11-shared-datum-and-magnetic-gap-registration.md): promotes the drawing-indicated common centreline to the nominal CAD datum and separates nominal concentricity from measured image residuals.
 
 - [2026-12-10 — Image evidence and placeholder-led component reconstruction](2026-12-10-image-evidence-and-placeholder-modelling.md): reconciles the drawing, assembled and isolated phase-plug photographs; records the provisional cover/flange interpretation, annular passage and tractrix caveats; establishes estimated-feature placeholders as a measurement-planning mechanism.
 
