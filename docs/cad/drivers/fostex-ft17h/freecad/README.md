@@ -58,7 +58,7 @@ The macro uses the two orthogonal technical-drawing views together and creates s
 - phase-plug bullet — separate Revolution placeholder;
 - three phase-plug supports — separate grouped solids;
 - phase-plug carrier — separate annular Pad;
-- three driver-to-horn screw centres and raised horn-mouth rim — separate construction references.
+- central three-feature pattern (~7.1 mm radius), driver-to-horn screw pattern (~24.7 mm radius) and raised horn-mouth rim — separate construction references.
 
 The cover uses user-scaled Ø65 mm OD, Ø41.5 mm ID and 7.1 mm axial section height. The upper bevel height is 0.8 mm, as clarified by the user. Its 1.3 mm radial run and 1.3 mm top-land width remain raster-derived provisional values.
 
