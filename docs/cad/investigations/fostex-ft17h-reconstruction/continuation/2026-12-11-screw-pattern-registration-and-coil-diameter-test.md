@@ -128,3 +128,28 @@ The result supports a useful distinction:
 3. the visible phase-plug centre is a separate observation whose small apparent offset must be retained as a residual, not silently forced to zero or promoted to a manufacturing deviation.
 
 The phase-plug image therefore does not overturn the nominal concentricity datum. It gives a first-order check that the phase-plug/carrier assembly is located near the drive-unit fixing pattern centre. Refine with a projective registration and better edge/axis picks before assigning an offset parameter. No solid dimensions were changed.
+
+
+## Cross-view affine centre check — 2026-12-11
+
+The phase-plug and without-phase-plug photographs were compared directly using the three corresponding fixing-screw centres. The current manual correspondences are:
+
+| Feature | With phase plug (px) | Without phase plug (px) |
+|---|---:|---:|
+| Upper fixing screw | (185, 29) | (220, 30) |
+| Left/lower fixing screw | (73, 232) | (82, 295) |
+| Right/lower fixing screw | (312, 226) | (397, 278) |
+
+The three pairs define an affine transform from the with-phase-plug image into the without-phase-plug image. Its linear part has principal scale magnitudes approximately 1.32 and 1.28, with modest shear/rotation. This is compatible with the different image sizes and modest view/perspective differences, but the three-point fit has zero independent residual degrees of freedom: it cannot validate the landmark picks or the transform.
+
+Applying this transform:
+- A visually selected phase-plug/bullet axis near (195, 163) px maps to approximately (239.6, 201.7) px.
+- The without-phase-plug annular centre from the radial edge pass is approximately (233.6, 201.2) px.
+- The transformed phase-plug axis is therefore about 6 px (~0.8 mm at the without-phase-plug scale) to the right of the annular centre.
+- The transformed three-screw circumcentre maps close to the annular centre, but that comparison is not independent because both derive from the same three screw picks.
+
+This small centre mismatch is not sufficient to establish a real offset. The selected phase-plug axis is visually uncertain because the reflective bullet is partly occluded by its support arms; the two images are not calibrated orthographic views; and the affine transform is exactly determined by only three pairs. The result is best treated as a *registration residual to investigate*, not a physical eccentricity or a reason to move the nominal CAD axis.
+
+A feature-based SIFT/RANSAC homography attempt was also tested. The inliers clustered mainly on background texture and the terminal region, not sufficiently around the central assembly; it is rejected as an independent central-geometry registration. A useful next registration needs additional manually verified common landmarks on the drive plate (e.g. outer perimeter/edge transitions and terminal-block geometry), or a controlled near-normal photograph with a scale in the same plane.
+
+No solid geometry or nominal datum was changed. The phase-plug centre, annular centre and screw-pattern centre remain separate evidence quantities.
