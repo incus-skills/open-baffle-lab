@@ -36,7 +36,7 @@ SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
 INNER_FEATURE_COUNT, INNER_FEATURE_RADIUS, INNER_FEATURE_PHASE = 3, 7.1, 90.0
 
 # Photo-observed phase-plug topology; numeric geometry remains generic scaffold.
-BULLET_LENGTH, BULLET_MAX_RADIUS = 12.0, 4.2
+BULLET_LENGTH, BULLET_MAX_RADIUS, BULLET_BEHIND_THROAT = 12.0, 4.2, 0.8
 BULLET_STATIONS = [(0.35,0.35),(1.2,1.0),(2.4,2.2),(3.5,4.0),
                    (4.2,6.0),(4.0,8.5),(3.5,10.8),(2.4,11.7),(0.0,12.0)]
 SUPPORT_COUNT, SUPPORT_R_IN, SUPPORT_R_OUT = 3, 3.2, 9.0
@@ -190,6 +190,7 @@ def tractrix_axial_from_mouth(mouth_radius, radius):
 # Establish the throat plane once, then register all phase-plug components behind it.
 HORN_THROAT_DEPTH = tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS)
 HORN_THROAT_Z = HORN_RIM_Z + HORN_THROAT_DEPTH
+BULLET_BASE_Z = HORN_THROAT_Z + BULLET_BEHIND_THROAT
 SUPPORT_Z = HORN_THROAT_Z + SUPPORT_BEHIND_THROAT
 CARRIER_Z = HORN_THROAT_Z + CARRIER_BEHIND_THROAT
 
@@ -270,7 +271,7 @@ bs=xz_sketch(bullet,"BulletProfile","Bullet meridian — generic placeholder sta
 bpts=[(0.0,0.0)]+BULLET_STATIONS
 profile(bs,bpts)
 doc.recompute()
-bullet.Placement.Base=App.Vector(0,0,HORN_THROAT_Z)
+bullet.Placement.Base=App.Vector(0,0,BULLET_BASE_Z)
 br=bullet.newObject("PartDesign::Revolution","BulletRevolution")
 br.Profile=bs
 br.ReferenceAxis=(bs,["V_Axis"])
@@ -278,7 +279,7 @@ br.Angle=360.0
 doc.recompute()
 bs.Visibility=False
 prop(bullet,"EvidenceStatus","Bullet topology photograph-observed; numeric profile stations are generic scaffold only")
-prop(bullet,"AxialPlacementStatus","Bullet base registered at the Ø16.9 mm throat plane Z=%.2f mm; placeholder profile extends rearwards (+Z)"%HORN_THROAT_Z)
+prop(bullet,"AxialPlacementStatus","Bullet base placed %.2f mm behind the Ø16.9 mm throat plane at Z=%.2f mm; placeholder profile extends rearwards (+Z)"%(BULLET_BEHIND_THROAT,BULLET_BASE_Z))
 prop(bullet,"ModelBoundary","Separate bullet placeholder below/behind the throat; not a measured or manufacturer-defined profile")
 colour(br,(0.60,0.62,0.65))
 
@@ -370,7 +371,7 @@ rows=[
  ("Horn wall thickness",HORN_WALL,"User-specified first-pass normal offset; assumed constant"),
  ("Tractrix horn depth","%.2f mm"%HORN_THROAT_DEPTH,"Calculated from circular tractrix using provisional IDs"),
  ("Throat plane Z","%.2f mm"%HORN_THROAT_Z,"Mouth Z plus calculated tractrix depth; inherits provisional axial datum"),
- ("Phase plug axial relation","Bullet base at throat; supports/carrier behind throat","Axial offsets are scaffold placeholders; +Z is rearwards"),
+ ("Phase plug axial relation","Bullet, supports and carrier behind throat","Bullet offset %.1f mm; support %.1f mm; carrier %.1f mm; all provisional"%(BULLET_BEHIND_THROAT,SUPPORT_BEHIND_THROAT,CARRIER_BEHIND_THROAT)), 
  ("Horn mouth top Z",HORN_RIM_Z,"Derived from 49.5 overall, 38.5 rear depth and 3.0 mm provisional flange thickness"),
  ("Dome / motor internals","NOT MODELLED","Identified components; insufficient dimensions for solids"),
 ]
@@ -403,7 +404,7 @@ print("Central three-feature reference (r≈7.1 mm) remains separate from driver
 print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")
 print("Aluminium cover retains its own main external bevel; the additional 0.8 mm bevel is no longer applied to the cover.")
 print("Horn mouth top Z=%.2f mm; Ø%.1f throat plane Z=%.2f mm (depth %.2f mm)."%(HORN_RIM_Z,HORN_THROAT_ID,HORN_THROAT_Z,HORN_THROAT_DEPTH))
-print("Phase plug bullet starts at the throat plane and extends rearwards; supports/carrier are positioned behind the throat.")
+print("Phase plug bullet base is %.2f mm behind the throat; supports/carrier are also behind the throat."%BULLET_BEHIND_THROAT)
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
 print("Dome and motor internals remain unmodelled.")
 print("CAD validity does not establish drawing or physical conformance.")
