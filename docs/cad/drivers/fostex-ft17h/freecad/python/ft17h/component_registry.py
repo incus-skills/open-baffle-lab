@@ -36,7 +36,7 @@ COMPONENTS: Tuple[ComponentSpec, ...] = (
                   "build_rear_housing.FCMacro",
                   geometry_state="constructed_placeholder"),
     ComponentSpec("phase_plug", "Phase-plug assembly",
-                  "build_phase_plug.FCMacro",
+                  "build_ft17h_phase_plug_component.FCMacro",
                   geometry_state="constructed_approximation"),
     ComponentSpec("motor", "Motor and pole piece",
                   "build_motor.FCMacro",
