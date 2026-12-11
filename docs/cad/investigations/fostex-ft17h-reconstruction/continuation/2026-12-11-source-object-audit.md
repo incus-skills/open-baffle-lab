@@ -54,7 +54,7 @@ The integrated macro is 721 lines and creates a document named `FT17H_Component_
 - The integrated motor and carrier surround are separate direct Part features. The motor contains three small blind visual bore cuts and three lead-relief cuts; the surround repeats relief geometry. These are not proof of final fastener design.
 - The evidence spreadsheet and custom string properties are annotations, not an authoritative, expression-linked parameter store.
 - The standalone flange macro uses a different feature history from the integrated macro. Compare shapes and parameter provenance before selecting the extracted canonical definition; do not assume the trees are interchangeable.
-- The integrated motor source explicitly omits a pole piece and detailed motor internals. The user has subsequently identified a more developed motor and pole piece with registration relief. That source divergence must be resolved by inspecting all repository construction sources and their revision history—not by reverting to the simpler envelope.
+- The integrated motor source explicitly omits a pole piece and detailed motor internals. The user has subsequently identified a more developed motor and pole piece with registration relief. A recursive source-tree inventory of this branch finds no separate FT17H motor/pole-piece construction macro or builder: the only motor solid source in the FT17H FreeCAD directory is `InitialMotorRepresentation` inside the integrated macro; `build_ft17h_drive_unit_registration.FCMacro` is reference-sketch-only. Therefore the more-developed motor/pole-piece geometry is not yet represented as a discoverable construction source in this branch. Do not extract or promote the simpler envelope as the definitive motor. Reconcile by locating/committing the actual later source before implementing `motor`.
 - The integrated macro's terminal board is a visual block, not the actual terminal carrier PCB.
 
 ## Current component status
@@ -95,6 +95,14 @@ The assembly orchestrator owns document setup when needed, calls component build
 4. **Compare outputs.** In FreeCAD 1.1.3, compare component inventory, shape validity, solid count, bounding boxes, placements, interface locations and parameter/evidence records against the legacy reference within declared tolerances.
 5. **Construct missing components.** Add voice coil/dome, actual terminal PCB and fastener solids using preliminary parameters where necessary. Coordinate host holes/counterbores through explicit interfaces.
 6. **Add exploded presentations.** Use stable component identities and verified assembled placements; store presentation offsets separately from physical placements.
+
+## First extraction result
+
+The first component builder has been extracted: `python/ft17h/components/mounting_flange.py`, with standalone entry point `build_ft17h_mounting_flange_component.FCMacro`. It preserves the integrated macro's `MountingFlange` section sketch, Revolution, bevel-side mounting-hole sketch and PartDesign Hole configuration. The older `build_ft17h_mounting_flange.FCMacro` is a distinct plan-only Pad experiment with a different feature history; it is not used as the geometry source for this builder. The builder records per-parameter value, unit, status and provenance on its Body and exposes the M4 counterbore candidate as an input.
+
+The builder reuses a supplied document, preserves the stable Body identity and removes/recreates only its own child feature history on rerun. It does not close/create documents or remove sibling objects. This update strategy is implemented but has not yet been exercised in FreeCAD 1.1.3. Its standalone macro entry point reuses the active document when present.
+
+The source-tree inventory also establishes a current motor-source gap: no separate motor/pole-piece construction macro exists in this branch. The motor builder remains blocked until the more-developed source is located or added. The next available extraction candidates are components whose geometry is actually present in the integrated or standalone macros, such as the phase-plug assembly.
 
 ## Validation boundary
 
