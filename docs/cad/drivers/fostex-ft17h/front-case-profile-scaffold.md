@@ -6,7 +6,7 @@ _Status: macro executed successfully in FreeCAD 1.1.3; user saved the document, 
 
 This is the next component-oriented modelling step after the constrained flange baseline. It establishes a shared axial reference for the horn-incorporating front case without inventing an internal passage or closing unknown geometry.
 
-The artefact is deliberately a **construction sketch**, not a solid or surface reconstruction. It places the current drawing-defined radial references and provisional horn-top station in one inspectable coordinate frame. A straight segment between two stations is included only to make the visible diagonal relationship inspectable. The user observes that the resulting blue dotted lines describe a half-side view resembling the bevelled aluminium screw-cover section. This is a useful component-identification hypothesis; the sketch does not yet establish whether the diagonal belongs to the cover, horn rim, or their interface.
+The artefact is deliberately a **construction sketch**, not a solid or surface reconstruction. It places the current drawing-defined radial references and provisional horn-top station in one inspectable coordinate frame. A straight segment between two stations is included only to make the visible diagonal relationship inspectable. The user observes that the resulting blue dotted lines describe a half-side view resembling the bevelled aluminium screw-cover section. Comparison with the stored technical drawing supports assigning this diagonal to the external bevel of the aluminium cover section. It is not the internal horn flare or acoustic passage. The raised horn-mouth rim remains a distinct, proud feature above the cover.
 
 ## Coordinate frame
 
