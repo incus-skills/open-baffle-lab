@@ -41,29 +41,31 @@ Drawing-stated parameters are grouped separately from raster-derived placeholder
 
 The first raster-derived station set currently gives a 0.3 mm closure discrepancy. This is recorded in the spreadsheet and body metadata; it must be investigated against the source drawing rather than hidden by altering a drawing-stated dimension.
 
-## Current modelling direction
+## Earlier component-oriented experiments
 
-The next FT17H reconstruction is to be evidence-led and component-oriented. FreeCAD operations should be selected per feature according to its geometry and source evidence. The external `freecad-scripts` skill made additional affordances visible (including constrained Sketcher geometry, Part curves/surfaces, lofting, BSplines and topology inspection), but its generic examples are not automatically validated project procedures.
+The constrained flange macro, phase-plug placeholder macro and front-case reference scaffold are retained as separate construction experiments. Their CAD and evidence limits remain in their respective records. The old standalone aluminium-cover trapezoid macro was removed after the user identified that its assumed profile did not resemble the part.
 
-The agreed first implementation target is the mounting flange, using constrained native FreeCAD features. The horn-incorporating case/rolled cage, rear housing, cover ring, driver-to-horn joint and driver mechanism should be considered separately where the physical evidence supports distinct representations. The rolled cage method remains open; no tractrix profile is presumed.
+## Current component assembly
 
-See [FT17H modelling strategy](../../investigations/fostex-ft17h-reconstruction/MODELLING-STRATEGY.md) and the [2026-12-10 continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-freecad-approach-reassessment.md).
+The current implementation is [`build_ft17h_component_assembly.FCMacro`](build_ft17h_component_assembly.FCMacro), documented in the [component assembly reconstruction record](../component-assembly-reconstruction.md).
 
-## Remaining validation of this experiment
+The macro uses the two orthogonal technical-drawing views together and creates separate objects for:
 
-If this proxy is revisited, the following checks remain useful:
+- mounting flange — constrained Sketcher plan and PartDesign Pad;
+- aluminium cover — annular PartDesign Revolution with a main external bevel and a separate upper bevel;
+- horn-incorporating front case — external cylindrical reference surface;
+- rear housing — external cylindrical and tapered reference surfaces;
+- phase-plug bullet — separate Revolution placeholder;
+- three phase-plug supports — separate grouped solids;
+- phase-plug carrier — separate annular Pad;
+- three driver-to-horn screw centres and raised horn-mouth rim — separate construction references.
 
-- Confirm the outer Pocket produces four Ø4.5 mm through-holes on the Ø76 mm PCD.
-- Confirm the inner reference sketch contains exactly three construction markers at 120° spacing; verify no inner Pocket feature exists.
-- Compare front and side orthographic views against the source drawing.
-- Close and reopen the FCStd; confirm the feature tree, spreadsheet, labels and geometry persist.
-- Record FreeCAD version, macro revision/hash, FCStd artifact identity, validity checks, visual comparison and any corrections in a dated continuation trace.
+The cover uses user-scaled Ø65 mm OD, Ø41.5 mm ID and 7.1 mm axial section height. The upper bevel height is 0.8 mm, as clarified by the user. Its 1.3 mm radial run and 1.3 mm top-land width remain raster-derived provisional values.
 
-These checks complete the evaluation of the experiment; they do not determine the definitive component-oriented modelling method.
+The front-case and rear-housing objects are surfaces, not filled solids. The drawing does not establish their internal walls, the acoustic passage or wall thickness. The dome and motor internals also remain unmodelled. The Ø41.5 mm flange aperture is a provisional mating-interface assumption derived from the cover ID, not a separate drawing callout.
 
+## Current validation status
 
-## First constrained flange implementation
+The new assembly macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so FreeCAD recompute, shape validity, save/reopen and drawing-overlay comparison remain pending. Run the macro in FreeCAD 1.1.3 and record CAD validity, drawing correspondence and physical conformance separately.
 
-The component-oriented follow-on is now represented by `build_ft17h_mounting_flange.FCMacro`. It creates a flange-only PartDesign Body from a native, dimension-constrained Sketcher profile containing the Ø87 outer boundary, Ø76 construction pitch circle and four Ø4.5 holes at the calculated diagonal positions.
-
-The macro uses 3.0 mm as a **raster-derived provisional Pad length**, not a drawing-stated thickness. The three inner fixing features are deliberately excluded. The macro contains CAD checks and opens an explicit Save As dialog, but it has not yet been executed in FreeCAD. See [the flange reconstruction record](../mounting-flange-reconstruction.md) and [the 2026-12-10 implementation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-constrained-flange-implementation.md).
+See the [2026-12-11 component-assembly continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-11-component-assembly-reconstruction.md).
