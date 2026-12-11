@@ -111,10 +111,10 @@ Updated `build_ft17h_component_assembly.FCMacro` to establish one calculated thr
 
 - Throat ID remains **Ø16.9 mm**; it is the first concentric boundary outside the phase plug in the front view.
 - With the provisional Ø43.0 mm mouth ID and mouth datum Z=-8.0 mm, the circular-tractrix depth is approximately 14.33 mm and the throat plane is approximately Z=+6.33 mm.
-- The bullet base is now placed at the throat plane and its provisional profile extends rearwards (+Z), i.e. below/behind the throat.
-- The three supports and carrier are placed further rearwards than the throat plane. Their offsets (0.8 mm and 0.4 mm) remain generic scaffold placeholders, not measured seating dimensions.
+- The bullet base is now placed 0.8 mm behind the throat plane (approximately Z=+7.13 mm) and its provisional profile extends further rearwards (+Z).
+- The three supports and carrier are also placed behind the throat plane, using separate provisional offsets of 1.2 mm and 0.4 mm. These are generic scaffold placeholders, not measured seating dimensions.
 - The macro evidence properties and spreadsheet now expose the throat station and phase-plug axial relationship.
 
 The component reconstruction record now states the Ø16.9 mm throat and explicitly records the phase-plug ordering. The flange shoulder and aluminium-cover mating geometry were left unchanged.
 
-FreeCAD execution and visual validation are still pending. In FreeCAD 1.1.3, inspect the assembly in side elevation first: verify that the bullet begins at the throat plane and extends rearwards, with the supports and carrier behind that plane. Then inspect the plan view to confirm the throat remains the first concentric boundary outside the phase plug. No shape-validity or physical-conformance result is claimed by this edit.
+FreeCAD execution and visual validation are still pending. In FreeCAD 1.1.3, inspect the assembly in side elevation first: verify that the bullet begins 0.8 mm behind the throat plane and extends rearwards, with the supports and carrier also behind that plane. Then inspect the plan view to confirm the throat remains the first concentric boundary outside the phase plug. No shape-validity or physical-conformance result is claimed by this edit.
