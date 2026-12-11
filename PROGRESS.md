@@ -1702,7 +1702,7 @@ Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-p
 ## 2026-12-11 — FT17H component-oriented assembly
 
 - Retrieved and inspected the original orthogonal technical drawing and existing phase-plug photographs; treated front and side views as complementary constraints.
-- Added `build_ft17h_component_assembly.FCMacro` to PR #62. It creates separate flange and aluminium-cover PartDesign solids, external front-case/rear-housing surfaces, phase-plug bullet/support/carrier objects, and distinct screw/rim reference sketches.
+- Added `build_ft17h_component_assembly.FCMacro` to PR #62. It creates separate flange and aluminium-cover PartDesign solids, external front-case/rear-housing surfaces, phase-plug bullet/support/carrier objects, and distinct references for the central three-feature pattern (~7.1 mm radius), driver-to-horn screw pattern (~24.7 mm radius) and horn-mouth rim.
 - Corrected the cover interpretation: Ø65 OD, Ø41.5 ID, 7.1 mm axial section height; 0.8 mm is the upper bevel's axial height. The 1.3 mm radial run and 1.3 mm top-land width are provisional raster readings. Removed the rejected trapezoidal cover macro.
 - Recorded the Ø41.5 mm flange aperture as a provisional interface assumption, not a separate drawing callout. Kept unestablished wall thickness, horn passage, dome and motor internals out of the model.
 - Preserved the 0.3 mm closure discrepancy between the drawing-stated 49.5 mm overall depth and current provisional axial stations (49.2 mm); did not force closure by changing a stated dimension.
