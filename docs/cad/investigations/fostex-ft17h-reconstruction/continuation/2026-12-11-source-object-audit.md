@@ -107,3 +107,19 @@ The source-tree inventory also establishes a current motor-source gap: no separa
 ## Validation boundary
 
 This is a source-code and parameter audit, not a FreeCAD execution report. It does not establish that every macro recomputes successfully, that generated solids are valid, or that all later user-constructed geometry is present in the currently audited source files. No saved `.FCStd` document or live FreeCAD session is required to begin source-level modularisation. FreeCAD 1.1.3 execution, recompute, save/reopen and regression comparison are validation stages after builders are implemented.
+
+
+## Additional motor/pole-piece visual evidence — 2026-12-11
+
+The Library photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` is now identified by the user as the best available close-up reference for the pole piece. It should be added to the motor evidence set and used to improve the current motor-front outline as a work-in-progress reconstruction.
+
+Visible topology to preserve as observations, not dimensioned facts:
+- a central circular pole-piece face/opening;
+- a narrow, darker concentric boundary immediately around that central feature;
+- a broader concentric annular land/step surrounding it;
+- a further outer plate region, which provides context for the relative placement of the central feature;
+- the lower purple carrier and terminal board are separate from the pole-piece geometry and must not be absorbed into its outline.
+
+The image supports adding a distinct concentric pole-piece feature and its surrounding stepped interface to the motor-front outline. It does not establish the feature's exact section, whether the central visible region is a bore or a face at every depth, axial heights, diameters, gap clearance, material boundaries or magnetic-circuit construction. Do not infer winding, magnet-stack or voice-coil-gap geometry from this photograph alone. Pixel ratios may be retained as image observations, but must not be converted into millimetres until the image is registered against a dimensioned reference in the same view.
+
+This evidence improves the observable topology of the work-in-progress outline, but it does not resolve the source divergence: the current integrated macro still contains only the simpler `InitialMotorRepresentation`, explicitly without pole-piece detail. Keep that legacy macro unchanged as the regression reference. Add the new feature to the in-progress motor reconstruction/builder only, with observed topology separated from provisional dimensions and with a source link to this photograph.
