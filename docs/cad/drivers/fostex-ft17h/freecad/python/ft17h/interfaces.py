@@ -61,6 +61,14 @@ INTERFACES = (
         ("PCB outline/thickness", "terminal details", "lead route", "slot seating"),
     ),
     InterfaceSpec(
+        "voice_coil_magnetic_gap_fit",
+        ("voice_coil", "motor_front"),
+        "Former and winding envelopes run concentrically within the motor pole-piece/top-plate magnetic gap; radial clearance and axial overlap are evaluated as a coupled fit.",
+        "preliminary_parameterized_fit",
+        ("former ID/OD", "winding radial build", "pole-piece OD", "gap outer ID",
+         "inner/outer radial clearance", "concentricity allowance", "axial registration"),
+    ),
+    InterfaceSpec(
         "front_rear_case_joint",
         ("front_case", "rear_housing"),
         "Front case and rear housing form the external case assembly.",
