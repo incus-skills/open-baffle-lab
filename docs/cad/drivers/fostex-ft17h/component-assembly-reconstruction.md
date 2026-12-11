@@ -24,6 +24,33 @@ The two orthogonal views are interpreted together. The front view constrains con
 | Driver-to-horn screw positions | Separate construction-only reference sketch | Three positions cross-identified in photographs; 24.7 mm pattern radius is image-registration provisional. This is distinct from both the central three-feature pattern and the four flange mounting holes. |
 | Raised horn-mouth rim | Separate construction reference circle | Radius 21.5 mm follows the provisional Ø43.0 mm mouth ID; Z=-8.0 mm follows the overall/rear depth relation and provisional flange thickness. It remains separate from the aluminium cover. |
 
+## Established component inventory and current macro coverage
+
+The assembly macro is a partial component projection, not yet a complete representation of all previously established FT17H features. The following inventory preserves the distinctions made during the drawing/photo registration work:
+
+| Established component or feature | Current macro representation | Coverage status |
+|---|---|---|
+| Mounting flange and four flange fixing holes | Revolved flange Body and PartDesign Hole feature | Present; hole geometry still requires live validation |
+| Aluminium cover, including its external bevel | Separate revolved Body | Present as a provisional section |
+| Raised horn-mouth rim | Construction reference circle only | Reference present; physical rim component/section not modelled |
+| Internal acoustic horn passage | Separate tractrix revolved wall | Present as an unverified first-pass profile; curvature interpretation is under review |
+| Front case / horn-incorporating case | External cylindrical surface only | Partial; no complete case solid or internal interfaces |
+| Rear housing | External cylindrical and tapered surfaces only | Partial; no complete housing solid or internal motor/chamber |
+| Drive-unit body/envelope | No corresponding Ø50 envelope object in the current macro | Missing; earlier registration scaffold used a provisional Ø50 envelope |
+| Three drive-unit fixing holes / registration landmarks | Three driver-to-horn screw-centre construction markers at provisional radius 24.7 mm | Partial; markers are not hole cuts or screw solids |
+| Voice-coil gap | No dedicated Ø16 reference or physical feature | Missing; earlier registration scaffold included a nominal Ø16 reference, with its physical interpretation still provisional |
+| Dome / diaphragm | Not modelled | Missing as a component; remains an identified physical part with insufficient section dimensions for a solid |
+| Dome/carrier registration indentation | No dedicated Ø22 reference or geometry | Missing; earlier registration scaffold included a Ø22 placeholder |
+| Phase-plug bullet | Separate revolved placeholder | Present; profile remains generic |
+| Phase-plug three arms/supports | Three rectangular solids | Present; geometry remains generic |
+| Phase-plug carrier | Separate annular Pad | Present; dimensions remain generic |
+| Three central front-view features | Construction-only reference sketch | Reference present; exact slot/hole form and dimensions unresolved |
+| Driver-to-horn screw positions | Three construction-only reference markers | Reference present; not physical screw geometry |
+| Terminal tabs and original fasteners | Not modelled | Missing; require source/physical evidence before geometry is asserted |
+
+The macro also contains a raised-rim reference circle and screw-pattern construction markers; these must not be counted as completed physical components. The driver-to-horn screw pattern, the four flange mounting holes and the three central front-view features are distinct feature sets.
+
+This inventory is a coverage audit, not an instruction to invent dimensions. Missing parts should be represented as named reference geometry or explicit placeholders when that makes unresolved interfaces measurable; otherwise retain them in the evidence ledger as unmodelled. Restore missing registration references and component boundaries before attempting unsupported detailed solids.
 ## Flange-to-cover bevel correction
 
 The user clarified the location and endpoints of the additional 0.8 mm bevel: it starts at the **Ø87 mm outside diameter of the mounting flange** and connects to the **Ø65 mm outside diameter of the aluminium cover**. It belongs on the top of the flange at the cover-mating transition, not on the aluminium cover.
@@ -79,3 +106,7 @@ The assembly macro has been updated to generate the first-pass tractrix horn wal
 ## Method correction
 
 The modelling task is now to construct component geometry from the orthogonal views, rather than continue expanding a reference-only specification. The FreeCAD Scripts skill informs the use of Sketcher, PartDesign Revolution/Pad and analytic surface objects; it does not substitute for drawing interpretation. Geometry that is not established by the source remains a visible, editable placeholder or an explicitly omitted interior.
+
+## Development approach
+
+The project supports two complementary modelling modes: live-document, agent-driven iteration through FreeCAD RPC/NEKA MCP, and macro-driven reproducible reconstruction. Live iteration is preferred for feature diagnosis and exploratory edits; the macro is the reproducible build/regression artefact after a change is understood and validated. See [FreeCAD development workflow](../../investigations/fostex-ft17h-reconstruction/freecad-development-workflow.md) for the inspect–modify–recompute–test–persist cycle and its evidence rules.
