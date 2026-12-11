@@ -1,6 +1,6 @@
 # FT17H drive-unit registration and internal-diameter scaffold
 
-_Status: evidence relationship identified; reference macro authored; quantitative cross-image registration pending._
+_Status: common nominal mechanical datum established from the dimension drawing; reference macro authored; quantitative cross-image registration pending._
 
 ## Purpose
 
@@ -20,7 +20,9 @@ The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-w
 
 The Library images are not committed to the repository. Their Library paths and source identities must remain in the evidence record.
 
-## Coordinate frame and registration hypothesis
+## Coordinate frame and nominal concentricity datum
+
+The technical drawing `fostex_FT17H.png` strongly indicates a common nominal centreline for the front-case and acoustic assembly. This is not merely an unconstrained working hypothesis: the four-hole flange pattern, three inner drive-unit fixing positions, and the concentric throat/mouth/phase-plug geometry are represented about the same drawing centre and centre axes. The three inner fixing positions are therefore interpreted as nominally concentric with the four outer mounting-hole pattern and the acoustic features.
 
 Use the front-view frame already adopted in [the axial profile and mounting-pattern specification](axial-profile-and-mounting-pattern.md):
 
@@ -30,17 +32,23 @@ Use the front-view frame already adopted in [the axial profile and mounting-patt
 - +Z: rearwards;
 - angular phase measured counter-clockwise from +X.
 
-The three drive-unit fixing landmarks and the three front-case fixing features are a user-identified correspondence. Treat the correspondence as a testable registration constraint, not as permission to force exact coincidence. Preserve:
-- independent drive-pattern and front-case-pattern centre offsets;
-- independently adjustable pattern radius and angular phase;
-- residuals for each matched landmark;
+The three drive-unit fixing landmarks and the three front-case fixing features are a user-identified correspondence, and the drawing supplies the nominal common-centre relationship. The CAD nominal configuration should therefore use the shared flange/assembly origin: the three inner fixing positions, throat, mouth and phase-plug axis are nominally concentric with the four-hole mounting datum. This is the intended design geometry inferred from the drawing, not a claim about measured manufacturing tolerances.
+
+Retain independent measured centre offsets and per-landmark residuals as *inspection/evidence quantities*, not as the default nominal design geometry. This allows photographs or physical inspection to reveal deviations without weakening the drawing-derived nominal datum. Preserve:
+- the common nominal XY origin;
+- independently recorded observed centre estimates and residuals for each image/pattern;
+- independently adjustable pattern radius and angular phase where not dimensioned;
 - image identity, selected pixel centres, calibration boundary and uncertainty.
 
 The existing approximately 7.1 mm inner-pattern radius is an image-derived estimate from the drawing. It is not a dimensioned value. Cross-photo registration should test it. Do not silently replace it with a different radius or constrain the two patterns to coincide if the photographs show a residual.
 
 ## 16 mm voice-coil reference and internal envelope
 
-The user identifies a nominal 16 mm voice-coil gap in the photograph without the phase plug. Use this as a local image calibration only after selecting the two exact visible boundaries to which the 16 mm specification applies.
+The user identifies a nominal 16 mm voice-coil dimension in the photograph without the phase plug, but the corresponding physical boundary convention is not yet clear. The voice-coil diameter and radial clearances are not sufficiently identified in the drawing/photo pair to use the 16 mm value as a direct pixel calibration. Do not assign 16 mm to either annular gap boundary or to the radial width of the gap.
+
+The typical former-to-pole-piece radial clearance of 0.15–0.25 mm supplied in the discussion is an external engineering plausibility range, not an FT17H-specific specification. It does not resolve the opposite-side clearance, former wall thickness, winding build or the exact 16 mm diameter convention. Treat it as a qualified plausibility constraint only, not as a calibration datum.
+
+Use the nominal common centre to measure the inner and outer magnetic-gap boundaries as separate radii. Record their eccentricity relative to the drawing datum. Only use 16 mm for scale if a physical diameter with an unambiguous correspondence is identified in the same image plane.
 
 For selected pixel diameter (d_{VC,px}):
 
@@ -78,13 +86,15 @@ The three landmark marker diameter, indentation diameter and drive-unit envelope
 1. Mark the centre of each of the three fixing holes in the with-phase-plug image.
 2. Mark the corresponding three locations in the exposed front-case image.
 3. Mark the three front-case features in the dimension drawing.
-4. Identify the two exact image boundaries represented by the nominal 16 mm voice-coil gap in the without-phase-plug image; record pixel diameter and edge-selection rationale.
-5. Mark the dome/carrier registration indentation's inner and outer boundaries independently.
-6. Mark the drive-unit external envelope boundary, taking care not to include connector tabs or shadows.
-7. Calculate a first-order local scale from the selected 16 mm reference; derive the indentation and envelope diameters with uncertainty.
-8. Compare the drive-unit fixing-pattern radius/phase with the front-case pattern. Report each landmark residual and the fitted centre/rotation; do not suppress non-rigid residuals.
-9. Locate the phase-plug centre relative to the drive-unit pattern, then transfer it into the front-case frame using the measured registration transform.
-10. Keep axial placement as a separate unknown. Front-view registration does not establish Z position.
+4. Use the drawing-derived common centre as the nominal datum and identify the three screw-hole centres in both drive-unit and front-case images; fit image transforms and retain individual residuals.
+5. In the without-phase-plug image, mark the inner and outer magnetic-gap boundaries independently as concentric/radial features about the common datum; record measured pixel radii, edge-selection rationale and any eccentricity.
+6. Keep the nominal 16 mm voice-coil dimension separate from those gap boundaries until its diameter convention and physical edge correspondence are resolved. Record former thickness, winding build and both radial clearances as separate unknowns.
+7. Mark the dome/carrier registration indentation's inner and outer boundaries independently.
+8. Mark the drive-unit external envelope boundary, taking care not to include connector tabs or shadows.
+9. Establish image scale from a drawing dimension or another unambiguous same-plane reference; do not derive it from an ambiguous 16 mm interpretation.
+10. Compare the measured drive-unit fixing-pattern radius/phase with the drawing-derived front-case pattern. Report each landmark residual and the fitted transform; do not suppress non-rigid residuals.
+11. Locate the phase-plug centre relative to the drive-unit pattern, then test it against the drawing's common acoustic axis.
+12. Keep axial placement as a separate unknown. Front-view registration does not establish Z position.
 
 ## Current parameter status
 
@@ -93,8 +103,11 @@ The three landmark marker diameter, indentation diameter and drive-unit envelope
 | Three drive-unit fixing landmarks | User-identified correspondence | Pixel centres in source photograph |
 | Front-case three-feature pattern count and 120° arrangement | Drawing-visible | Confirm individual centre coordinates |
 | Front-case pattern radius ~7.1 mm | Image-estimated | Cross-photo residual check |
-| Voice-coil gap nominal 16 mm | User-identified | Confirm exact image edges and nominal dimension convention |
-| Voice-coil calibration pixel diameter | Unresolved | Image edge selection |
+| Voice-coil nominal diameter/dimension | User-identified nominal 16 mm; convention unresolved | Establish whether it denotes former OD, winding OD or another nominal reference |
+| Inner magnetic-gap boundary | Photograph-observed; diameter unresolved | Measure radius from common datum and retain eccentricity |
+| Outer magnetic-gap boundary | Photograph-observed; diameter unresolved | Measure radius from common datum and retain eccentricity |
+| Radial clearances | Typical former-to-pole-piece range 0.15–0.25 mm supplied as external context; FT17H-specific values unresolved | Establish both sides separately, including former/winding build |
+| Voice-coil calibration pixel diameter | Unresolved; 16 mm not currently a valid direct calibration | Identify an unambiguous physical diameter and image-plane correspondence |
 | Dome/carrier indentation diameter | Observed; dimension unresolved | Pixel boundaries and local scale |
 | Drive-unit outer diameter | Observed; dimension unresolved | Envelope pixel boundary and local scale |
 | Phase-plug centre relative to drive-unit fixing pattern | Observable relationship | Registered pixel centres |
@@ -113,3 +126,12 @@ A successful sketch or macro execution proves only that the reference artefact i
 ## Macro execution report — 2026-12-10
 
 The user ran `build_ft17h_drive_unit_registration.FCMacro` in FreeCAD and confirmed that it executes and displays two concentric dotted circles plus three equally spaced fixing-landmark markers. The authored macro defines three concentric construction circles (nominal Ø16 mm voice-coil reference, Ø22 mm dome/carrier indentation scaffold and Ø50 mm drive-envelope scaffold). The user's report of two visible circles is retained as observed UI output; do not assume which circle is absent or hidden. Resolve this display discrepancy before interpreting the sketch as showing all three references. Macro execution is confirmed; image calibration and dimensional validation remain pending.
+
+
+## Datum interpretation update — 2026-12-11
+
+Review of the original Library drawing `fostex_FT17H.png` establishes the shared centreline as the nominal design datum for the front-case assembly. The four outer mounting holes define the flange pattern around the drawing centre; the three inner fixing positions are drawn around that same centre; and the throat, mouth and central phase-plug geometry are represented on the same axis. The CAD nominal model should encode this concentricity. Photograph-derived offsets are retained as measured residuals/uncertainty, not as independent nominal offsets.
+
+This drawing interpretation does not provide a manufacturing concentricity tolerance. It establishes intended nominal geometry, while actual deviations remain measurable.
+
+The nominal 16 mm voice-coil dimension is not yet an image-scale reference. The two visible magnetic-gap boundaries must be measured independently from the common centre. The 0.15–0.25 mm radial clearance range is external typical engineering context only; it is not an FT17H specification and cannot resolve both gap boundaries without the former and winding geometry.
