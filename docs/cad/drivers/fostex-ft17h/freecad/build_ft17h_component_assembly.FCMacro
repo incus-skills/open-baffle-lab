@@ -174,7 +174,7 @@ flange_holes.ThreadType = "ISOMetricProfile"
 flange_holes.ThreadSize = "M4"
 flange_holes.Diameter = OUTER_HOLE_DIA
 flange_holes.HoleCutType = "Counterbore"
-flange_holes.DepthType = "Through all"
+flange_holes.DepthType = "ThroughAll"
 flange_holes.Reversed = True
 doc.recompute()
 fh.Visibility = False
