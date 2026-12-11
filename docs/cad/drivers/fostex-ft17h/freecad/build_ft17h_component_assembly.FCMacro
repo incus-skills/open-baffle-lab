@@ -8,9 +8,10 @@ except Exception:
 # FT17H component-oriented assembly reconstruction — FreeCAD 1.1.3
 # Z=0 flange front face; +Z rearwards; horn/cover projects into -Z.
 #
-# Solid bodies: mounting flange, aluminium cover, first-pass tractrix horn wall, phase-plug bullet and carrier.
-# Surface references: front-case and rear-housing external envelopes.
-# Placeholders: phase-plug dimensions; screw references; raster stations.
+# Solid components: mounting flange, aluminium cover, tractrix horn wall, hollow front/rear cases,
+# phase-plug bullet/supports/carrier, cardboard carrier surround and initial motor representation.
+# Explicit placeholders: phase-plug dimensions, motor envelope/interface dimensions, motor-hole bore size,
+# thread specification, lead-relief geometry and raster-derived stations.
 # Horn profile is a geometric first approximation, not a claim about the manufactured flare.
 
 import math
