@@ -120,3 +120,35 @@ The modelling task is now to construct component geometry from the orthogonal vi
 ## Development approach
 
 The project supports two complementary modelling modes: live-document, agent-driven iteration through FreeCAD RPC/NEKA MCP, and macro-driven reproducible reconstruction. Live iteration is preferred for feature diagnosis and exploratory edits; the macro is the reproducible build/regression artefact after a change is understood and validated. See [FreeCAD development workflow](../../investigations/fostex-ft17h-reconstruction/freecad-development-workflow.md) for the inspect–modify–recompute–test–persist cycle and its evidence rules.
+
+
+## Motor-front interface and terminal-board breakout — 2026-12-11
+
+The user clarified the mechanical relationship between the motor, carrier and phase-plug support. The circular phase-plug support bears on the cardboard surround of the dome/voice-coil carrier. Tightening the three mounting screws clamps that surround against its locating recess in the front of the motor. The forward motor/carrier/phase-plug relationship is therefore a **clamped interface stack**, not an arbitrary axial placement:
+
+`horn throat / phase-plug support ring → cardboard carrier surround → motor-front locating recess`
+
+The three screw locations provide the clamping interface. The motor-front recess is not a simple uninterrupted annulus: local non-annular reliefs allow the voice-coil lead wires to leave the coil region and reach the PCB/terminal board. The terminal board is a distinct component; it is not to be fused into the motor body.
+
+### Accepted and user-specified dimensions
+
+| Parameter | Value | Status |
+|---|---:|---|
+| Voice-coil nominal diameter | Ø16.0 mm | User-confirmed accepted nominal; 25 mm retailer claim rejected |
+| Voice-coil radial clearance | Unspecified | Required, but numeric value remains unresolved |
+| Terminal-board case cutout | 29.6 × 5.3 mm | User-specified |
+| Cutout horizontal location | Centred | User-specified |
+| Cutout centreline from rear datum | 22 mm | User-corrected; supersedes the earlier 19.3 mm measurement |
+
+The macro records the Ø16 mm nominal as construction geometry only and records the terminal cutout dimensions/location in the evidence ledger. It does not fabricate a pole-piece diameter, coil clearance, terminal-board thickness, cutout face/orientation, or motor axial depth. The cutout's location in the current axial coordinate frame is represented as a derived reference only if the drawing rear-face datum is the referenced “back” datum; its physical face and orientation still need confirmation before a solid case cut is made.
+
+### Geometry and evidence boundaries
+
+- Keep the motor body, pole piece, carrier/cardboard surround, phase-plug support ring, PCB and terminal board as distinct components/interfaces.
+- Represent the motor-front locating recess and its wire-breakout reliefs as a future motor-front feature set. Their diameters, depths and exact angular positions remain unmeasured.
+- Preserve the lead-wire route from the coil region through the non-annular reliefs to the terminal board.
+- Keep the terminal-board cutout separate from the board itself. Do not assume board thickness or mounting details.
+- The Ø62.5 mm drawing-stated rear external housing feature is not re-labelled as the pole-piece diameter.
+- Do not promote the ~16.2 mm image-derived outer annular transition to a pole-piece dimension merely because it is close to the accepted Ø16 mm coil nominal.
+
+The current macro therefore advances the parameter/evidence model and construction references, but does not claim a complete motor solid or a validated terminal opening. Those require the remaining interface dimensions and a confirmed case-face orientation.
