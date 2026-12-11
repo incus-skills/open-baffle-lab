@@ -68,3 +68,19 @@ The user clarified that the first concentric circle outside the phase plug in th
 The assembly macro is updated to use throat ID 16.9 mm. With the retained provisional mouth ID Ø43.0 mm (R=21.5 mm), the circular tractrix equation gives a revised axial mouth-to-throat depth of approximately 14.33 mm. With the current derived mouth datum Z=-8.0 mm, the provisional throat plane is Z=+6.33 mm.
 
 The mouth ID remains provisional. The support ring's exact axial position, dimensions and interface with the phase plug/horn remain unresolved. FreeCAD execution and visual overlay validation are pending.
+
+## Flange-to-cover bevel relocation — 2026-12-11
+
+The user clarified the bevel endpoints: it **starts at the outside diameter of the mounting flange and connects to the outside diameter of the aluminium cover, Ø65 mm**. The 0.8 mm value is the axial height of this transition. The feature belongs on the top of the flange, not on the aluminium cover.
+
+Updated `build_ft17h_component_assembly.FCMacro` accordingly:
+- Replaced the simple flange Pad with a revolved XZ section.
+- The flange bevel starts at radius 43.5 mm (Ø87 flange OD) and terminates at radius 32.5 mm (Ø65 cover OD).
+- The radial run is therefore 11.0 mm, derived from the two diameters; it supersedes the earlier provisional 1.3 mm radial-run estimate for this feature.
+- The bevel axial height remains 0.8 mm, user-confirmed.
+- Preserved the four drawing-stated Ø4.5 mm flange through-holes on the Ø76 mm PCD as a separate PartDesign Pocket.
+- Removed the additional 0.8 mm bevel from the aluminium-cover section. The cover retains its distinct main external bevel; its top-land width remains raster-derived and provisional.
+
+The flange's 3.0 mm axial thickness remains raster-derived. The section orientation and resulting mating relationship must be checked in FreeCAD against the source side elevation and component photographs. No FreeCAD execution or shape-validity result is claimed.
+
+Also corrected the component reconstruction record's tractrix throat station: with Ø43.0 mm mouth ID and Ø16.9 mm throat ID, calculated depth is approximately 14.33 mm and the derived throat plane is Z=+6.33 mm when the mouth top is Z=-8.0 mm. Earlier 11.84 mm / Z=+3.84 mm values are superseded.
