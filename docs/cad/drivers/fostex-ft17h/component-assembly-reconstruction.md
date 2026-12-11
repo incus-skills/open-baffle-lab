@@ -6,7 +6,7 @@ _Status: component-oriented FreeCAD macro authored; FreeCAD execution and drawin
 
 Primary drawing: the user's Library file `/fostex_FT17H/fostex_FT17H.png` (front plan and side elevation). The model uses the established frame: X/Y are the front-view plane, Z=0 is the flange front face, +Z points rearwards, and the horn/cover projects into negative Z.
 
-The two orthogonal views are interpreted together. The front view constrains concentric diameters and fixing patterns; the side elevation constrains axial stations, shoulders and external bevels. Photograph evidence is used for the phase-plug topology and the separate driver-to-horn screw pattern.
+The two orthogonal views are interpreted together. The front view constrains concentric diameters and fixing patterns; the side elevation constrains axial stations, shoulders and external bevels. Photograph evidence is used for the phase-plug topology and the separate driver-to-horn screw pattern. The drawing-stated 49.5 mm overall depth and 38.5 mm rear depth are both retained. Current raster-derived flange thickness (3.0 mm) and horn-rim station (-7.7 mm) imply 49.2 mm, leaving a 0.3 mm closure discrepancy; the macro records it rather than forcing a drawing-stated dimension to fit.
 
 ## Components generated
 
@@ -46,7 +46,7 @@ Macro: [build_ft17h_component_assembly.FCMacro](freecad/build_ft17h_component_as
 
 The macro creates a single assembly document with separate component objects and an evidence spreadsheet. It checks that the flange, cover, phase-plug bullet and carrier each produce one valid solid, and checks the flange/cover bounding dimensions. It also asserts that the front-case and rear-housing references remain zero-thickness surfaces.
 
-The macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
+The assembly macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
 
 ## Validation after execution
 
