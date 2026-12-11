@@ -6,7 +6,7 @@ _Status: component-oriented FreeCAD macro authored; FreeCAD execution and drawin
 
 Primary drawing: the user's Library file `/fostex_FT17H/fostex_FT17H.png` (front plan and side elevation). The model uses the established frame: X/Y are the front-view plane, Z=0 is the flange front face, +Z points rearwards, and the horn/cover projects into negative Z.
 
-The two orthogonal views are interpreted together. The front view constrains concentric diameters and fixing patterns; the side elevation constrains axial stations, shoulders and external bevels. Photograph evidence is used for the phase-plug topology and the separate driver-to-horn screw pattern. The drawing-stated 49.5 mm overall depth and 38.5 mm rear depth are both retained. Current raster-derived flange thickness (3.0 mm) and horn-rim station (-7.7 mm) imply 49.2 mm, leaving a 0.3 mm closure discrepancy; the macro records it rather than forcing a drawing-stated dimension to fit.
+The two orthogonal views are interpreted together. The front view constrains concentric diameters and fixing patterns; the side elevation constrains axial stations, shoulders and external bevels. Photograph evidence is used for the phase-plug topology and the separate driver-to-horn screw pattern. The drawing-stated 49.5 mm overall depth and 38.5 mm rear depth are both retained. Together with the provisional 3.0 mm flange thickness, these locate the horn-mouth top at Z=-8.0 mm relative to the flange front-face datum: Z = 3.0 + 38.5 - 49.5. The axial station therefore inherits the provisional status of flange thickness.
 
 ## Components generated
 
@@ -14,14 +14,15 @@ The two orthogonal views are interpreted together. The front view constrains con
 |---|---|---|
 | Mounting flange | PartDesign Body, constrained Sketcher plan, Pad | Ø87, 4 × Ø4.5 on Ø76 PCD are drawing-stated. 3.0 mm thickness is raster-derived. The Ø41.5 central aperture is a provisional interface derived from the cover ID, not a separate drawing callout. |
 | Aluminium cover | Separate PartDesign Body and 360° Revolution | Ø65 OD, Ø41.5 ID and 7.1 mm axial section height are user-scaled measurements. The upper bevel height is 0.8 mm, as clarified by the user. |
-| Front case / horn-incorporating case | External cylindrical reference surface | Radius 30.0 mm and Z stations 3.0–23.5 mm are raster-derived. Zero-thickness surface only; no internal passage or wall thickness is invented. |
+| Tractrix horn passage | Separate PartDesign Body and 360° Revolution | Mouth ID Ø43.0 mm and throat ID Ø19.2 mm are provisional raster-derived readings from the front view. Circular tractrix expansion gives 11.84 mm axial depth. A 0.8 mm normal-offset wall is a user-specified first-pass assumption. Not asserted as the manufacturer's actual flare. |
+| Front case / horn-incorporating case | External cylindrical reference surface | Radius 30.0 mm and Z stations 3.0–23.5 mm are raster-derived. Zero-thickness external surface only; horn passage is now represented separately as a provisional solid. |
 | Rear housing | Separate external cylindrical and tapered reference surfaces | Ø62.5 and 38.5 mm rear depth are drawing-stated. Intermediate station and rear-cap radius are raster-derived. No internal motor or chamber is represented. |
 | Phase-plug bullet | Separate PartDesign Revolution | Bullet topology is photograph-observed; profile values remain generic model-scaffold placeholders. |
 | Phase-plug supports | Three separate rectangular solids in a grouped Part feature | Three supports are photograph-observed; dimensions and phase remain scaffold placeholders. |
 | Phase-plug carrier | Separate PartDesign annular Pad | Ring topology is photograph-observed; dimensions and axial position remain scaffold placeholders. |
 | Central front-view features | Separate construction-only reference sketch | Three features and 120° spacing are drawing-visible; approximately 7.1 mm radius is raster-derived. Exact slot/hole geometry and diameter remain unresolved. |
 | Driver-to-horn screw positions | Separate construction-only reference sketch | Three positions cross-identified in photographs; 24.7 mm pattern radius is image-registration provisional. This is distinct from both the central three-feature pattern and the four flange mounting holes. |
-| Raised horn-mouth rim | Separate construction reference circle | Radius about 20–21 mm and Z=-7.7 mm are raster-derived placeholders. It is not merged into the aluminium cover. |
+| Raised horn-mouth rim | Separate construction reference circle | Radius 21.5 mm follows the provisional Ø43.0 mm mouth ID; Z=-8.0 mm follows the overall/rear depth relation and provisional flange thickness. It remains separate from the aluminium cover. |
 
 ## Corrected aluminium-cover section
 
@@ -31,9 +32,21 @@ The new revolved section retains the larger external bevel and adds the upper-su
 
 These section stations are editable macro parameters. The top-land and bevel radial values must remain image-derived until the generated profile has been compared with the source drawing.
 
+## First-pass tractrix horn geometry
+
+The horn passage is now represented as a separate revolved wall rather than left entirely unmodelled. The front-view concentric boundaries are provisionally interpreted as Ø43.0 mm mouth ID and Ø19.2 mm throat ID. These are raster-derived estimates, not labelled drawing dimensions. They must be checked against the two views and the photographs before being treated as measured values.
+
+For a circular tractrix with mouth radius `R` and local radius `r`, the axial distance measured rearwards from the mouth plane is:
+
+`z(r) = R ln((R + sqrt(R² - r²))/r) - sqrt(R² - r²)`
+
+Using `R=21.5 mm` and `r=9.6 mm` gives a first-pass throat depth of approximately **11.84 mm**. With the mouth top located at `Z=-8.0 mm`, the throat plane is approximately `Z=+3.84 mm` relative to the flange front-face datum. The mouth top location uses the 49.5 mm overall depth, 38.5 mm rear depth and provisional 3.0 mm flange thickness.
+
+The outer horn wall is generated by offsetting the sampled inner tractrix profile by **0.8 mm along its local meridian normal**. This is a constant-normal-thickness geometric approximation, not a wall dimension found in the drawing. The current model does not yet establish the horn's attachment to the front case, throat termination, phase-plug clearance, lip details or whether the physical flare is truly tractrix.
+
 ## What is deliberately not modelled
 
-- Internal horn passage, throat flare, wall thickness or hidden front-case geometry.
+- Hidden front-case geometry, throat termination, phase-plug clearance or the horn-to-case joint.
 - Magnet/motor internals and dome diaphragm, for which the current drawing does not provide sufficient section dimensions.
 - Actual screw head, thread, counterbore or seat geometry.
 - Terminal-tab geometry and unshown rear details.
@@ -47,13 +60,14 @@ Macro: [build_ft17h_component_assembly.FCMacro](freecad/build_ft17h_component_as
 
 The macro creates a single assembly document with separate component objects and an evidence spreadsheet. It checks that the flange, cover, phase-plug bullet and carrier each produce one valid solid, and checks the flange/cover bounding dimensions. It also asserts that the front-case and rear-housing references remain zero-thickness surfaces.
 
-The assembly macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
+The assembly macro has been updated to generate the first-pass tractrix horn wall and to include it in the one-solid validity checks. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
 
 ## Validation after execution
 
 1. Confirm the macro completes without a PartDesign or OpenCASCADE error.
 2. Confirm the flange sketch is fully constrained and the Pad is one valid solid.
 3. Confirm the cover is one valid revolved solid with Ø65 × 7.1 mm bounding dimensions and a visible upper bevel.
+4. Confirm the tractrix horn is one valid revolved solid, inspect the mouth/throat openings and compare the inner and outer profiles against both drawing views.
 4. Inspect the cover in side view against the original drawing, especially the main bevel, upper bevel and top-land transition.
 5. Confirm the front-case and rear-housing objects are surfaces with no solids.
 6. Inspect the separate phase-plug bodies and the two reference sketches; do not promote scaffold dimensions to physical measurements.
