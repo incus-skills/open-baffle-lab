@@ -120,13 +120,31 @@ flange_points = [(ri,0.0),(ro,0.0),(r_cover,FLANGE_COVER_BEVEL_HEIGHT),
                  (r_cover,FLANGE_THICKNESS),(ri,FLANGE_THICKNESS)]
 profile(fs, flange_points)
 doc.recompute()
-fp = flange.newObject("PartDesign::Revolution", "FlangeRevolution")
-fp.Profile = fs
-fp.ReferenceAxis = (fs, ["V_Axis"])
-fp.Angle = 360.0
+flange_rev = flange.newObject("PartDesign::Revolution", "FlangeRevolution")
+flange_rev.Profile = fs
+flange_rev.ReferenceAxis = (fs, ["V_Axis"])
+flange_rev.Angle = 360.0
 doc.recompute()
 fs.Visibility = False
-prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 on Ø76 PCD: drawing-stated; hole pattern retained as reference dimensions")
+# Preserve the four drawing-stated flange mounting holes as through-holes.
+fh = flange.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
+fh.Label = "4 × Ø4.5 mounting holes on Ø76 PCD"
+fh.Placement.Base = App.Vector(0,0,0)
+rp, rh = OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
+for k in range(OUTER_HOLE_COUNT):
+    a = math.radians(OUTER_HOLE_PHASE + k*360.0/OUTER_HOLE_COUNT)
+    fh.addGeometry(Part.Circle(App.Vector(rp*math.cos(a),rp*math.sin(a),0),
+                               App.Vector(0,0,1),rh),False)
+doc.recompute()
+flange_holes = flange.newObject("PartDesign::Pocket", "FlangeMountingHolePocket")
+flange_holes.Profile = fh
+flange_holes.Length = FLANGE_THICKNESS
+flange_holes.Reversed = True
+doc.recompute()
+fh.Visibility = False
+flange_rev.Visibility = False
+fp = flange_holes
+prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 through-holes on Ø76 PCD: drawing-stated")
 prop(flange,"ThicknessStatus","3.0 mm raster-derived placeholder")
 prop(flange,"CentralApertureStatus","Ø41.5 derived from cover ID as provisional mating interface; not separately dimensioned")
 prop(flange,"CoverMatingBevelStatus","0.8 mm axial height: user-confirmed; runs from flange OD Ø87 to cover OD Ø65")
