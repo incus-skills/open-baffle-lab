@@ -75,3 +75,28 @@ The present result is sufficient to reject using 25 mm as the pixel calibration 
 6. If the retailer's 25 mm value is retained, identify the physical feature it could describe in the actual assembly; do not use it as a gap scale merely because the product listing labels it “voice coil diameter”.
 
 No FreeCAD solid dimensions were changed in this work unit. No ferrofluid modelling was undertaken.
+
+
+## Registration correction — 2026-12-11
+
+A closer inspection of the dimension drawing and source photographs exposed a feature-association error in the first-pass note above. The drawing's three small central rectangular features are not the three drive-unit fixing screws visible in the exposed front-case photograph. The earlier approximately 7.1 mm raster radius therefore must not be used as the radius of the photographed three-screw fixing pattern. It belongs to a different central drawing feature and its physical role remains to be identified.
+
+The three user-identified corresponding fixing locations are the larger-radius three-screw pattern visible in the exposed front-case and rear-drive photographs. Manual first-pass centre selections are:
+
+- Front-case fixing centres: (245, 90), (105, 265), (331, 278) px.
+- Rear-drive screw centres: (220, 30), (82, 295), (397, 278) px.
+- Front-case outer flange mounting-hole centres: (85, 72), (378, 110), (74, 331), (347, 379) px.
+
+A least-squares circle fit gives approximate radii of 126.8 px for the front-case three-screw pattern, 177.0 px for the rear-drive three-screw pattern, and 195.1 px for the front-case outer four-hole pattern. The drawing's Ø76 mm PCD has 38 mm radius. The front-case scale is therefore approximately 195.1/38 = 5.13 px/mm. The corresponding physical three-screw radius is approximately 126.8/195.1 × 38 = 24.7 mm. Transferring that pattern radius to the rear-drive image gives approximately 177.0/24.7 = 7.16 px/mm (about 7.17 px/mm using unrounded values).
+
+The three-point similarity fit has roughly 10 px RMS landmark residual with these manual picks. The affine fit absorbs all three pairs exactly and is therefore not an independent residual test; its principal scales are approximately 1.48 and 1.32, indicating perspective/selection distortion. The pattern-radius ratio is retained as a first-order isotropic scale estimate, not a precision camera calibration. The four outer mounting-hole centres also have several-pixel radial residuals, so the Ø76-based scale inherits manual selection and perspective uncertainty.
+
+Revised annular diameters at approximately 7.16 px/mm:
+- inner opening, approximately 80–88 px: 11.2–12.3 mm;
+- outer annular boundary, approximately 112–116 px: 15.6–16.2 mm.
+
+The conclusion is unchanged but the numerical estimates are corrected: 25 mm is substantially larger than either visible central boundary; the outer annular boundary is close to 16 mm. This still does not prove that the outer edge is the former or winding boundary. The 16 mm manual product-type wording is not an explicit coil specification; Solen's 25 mm coil listing remains a conflicting secondary-source assertion.
+
+The registration macro's three fixing landmarks must use an approximately 24.7 mm radius, not 7.1 mm. The image-derived front-case phase is approximately 281° in the adopted +X-right/+Y-up frame; retain it as provisional. The earlier 7.1 mm central feature must remain separately represented/unresolved rather than being conflated with the fixing pattern.
+
+No physical solid dimensions were changed. Ferrofluid remains outside the user's modelling scope.
