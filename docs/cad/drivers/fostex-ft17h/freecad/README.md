@@ -62,7 +62,7 @@ The macro uses the two orthogonal technical-drawing views together and creates s
 
 The cover uses user-scaled Ø65 mm OD, Ø41.5 mm ID and 7.1 mm axial section height. The upper bevel height is 0.8 mm, as clarified by the user. Its 1.3 mm radial run and 1.3 mm top-land width remain raster-derived provisional values.
 
-The front-case and rear-housing objects are surfaces, not filled solids. The drawing does not establish their internal walls, the acoustic passage or wall thickness. The dome and motor internals also remain unmodelled. The Ø41.5 mm flange aperture is a provisional mating-interface assumption derived from the cover ID, not a separate drawing callout.
+The current integrated macro has since advanced the front case and rear housing to hollow shell geometry with a parameterised 1.0 mm wall placeholder, and includes the initial motor-front/rear-envelope representation and terminal-board breakout. These are visible model placeholders, not measured wall or motor dimensions. The Ø41.5 mm flange aperture remains a provisional mating-interface assumption derived from the cover ID, not a separate drawing callout.
 
 ## Current validation status
 
