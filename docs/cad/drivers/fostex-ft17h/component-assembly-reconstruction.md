@@ -19,7 +19,8 @@ The two orthogonal views are interpreted together. The front view constrains con
 | Phase-plug bullet | Separate PartDesign Revolution | Bullet topology is photograph-observed; profile values remain generic model-scaffold placeholders. |
 | Phase-plug supports | Three separate rectangular solids in a grouped Part feature | Three supports are photograph-observed; dimensions and phase remain scaffold placeholders. |
 | Phase-plug carrier | Separate PartDesign annular Pad | Ring topology is photograph-observed; dimensions and axial position remain scaffold placeholders. |
-| Driver-to-horn screw positions | Construction-only reference sketch | Three positions cross-identified in photographs; 24.7 mm pattern radius is image-registration provisional. This is distinct from the four flange mounting holes. |
+| Central front-view features | Separate construction-only reference sketch | Three features and 120° spacing are drawing-visible; approximately 7.1 mm radius is raster-derived. Exact slot/hole geometry and diameter remain unresolved. |
+| Driver-to-horn screw positions | Separate construction-only reference sketch | Three positions cross-identified in photographs; 24.7 mm pattern radius is image-registration provisional. This is distinct from both the central three-feature pattern and the four flange mounting holes. |
 | Raised horn-mouth rim | Separate construction reference circle | Radius about 20–21 mm and Z=-7.7 mm are raster-derived placeholders. It is not merged into the aluminium cover. |
 
 ## Corrected aluminium-cover section
