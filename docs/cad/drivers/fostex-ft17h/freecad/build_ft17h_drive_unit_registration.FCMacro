@@ -13,9 +13,11 @@
 #   The user identifies the three drive-unit fixing holes in
 #   fostex_ft17h-bare-drive-with-phase-plug.jpg as corresponding to the
 #   three hidden front-case fixing locations.
-#   The inner fixing-pattern radius of ~7.1 mm is a prior raster-derived
-#   drawing estimate, NOT a dimensioned value. Keep it independently
-#   adjustable and test it against the photographs.
+#   The photographed three-screw fixing pattern has a first-pass radius of
+#   ~24.7 mm, derived by registering its front-case image to the drawing's
+#   Ø76 mm flange PCD. The earlier ~7.1 mm raster feature in the drawing is
+#   a separate small central three-part feature, not these fixing screws.
+#   Its physical role remains unresolved.
 #   A first-order screw-pattern registration puts the visible outer annular
 #   boundary near 17 mm, while the inner opening is near 12–13 mm. The
 #   retailer-listed 25 mm voice-coil claim conflicts with this image scale.
@@ -43,8 +45,8 @@ import Sketcher
 # ---------------------------------------------------------------------------
 
 INNER_PATTERN_COUNT = 3
-INNER_PATTERN_RADIUS = 7.1       # mm; prior drawing-raster estimate
-INNER_PATTERN_PHASE_DEG = 90.0   # drawing/view convention; verify in photo
+INNER_PATTERN_RADIUS = 24.7      # mm; first-pass image-derived fixing pattern
+INNER_PATTERN_PHASE_DEG = 281.0  # deg; first-pass front-case photo phase, +X right/+Y up
 INNER_PATTERN_CENTRE_X = 0.0     # mm; nominal drawing centre, editable
 INNER_PATTERN_CENTRE_Y = 0.0     # mm; nominal drawing centre, editable
 
@@ -58,7 +60,7 @@ DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD = 22.0
 DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD = 50.0
 LANDMARK_MARKER_DIAMETER_SCAFFOLD = 1.0
 
-PARAM_STATUS_PATTERN = "IMAGE_ESTIMATED — prior drawing raster; cross-photo validation pending"
+PARAM_STATUS_PATTERN = "IMAGE_ESTIMATED — ~24.7 mm radius and ~281° phase from photo/Ø76 PCD registration; refine residuals"
 PARAM_STATUS_VC = "CANDIDATE — approximately 16 mm annular feature; not validated as voice-coil diameter"
 PARAM_STATUS_SCAFFOLD = "MODEL_SCAFFOLD_ONLY — generic display geometry, not a physical estimate"
 PARAM_STATUS_UNRESOLVED = "UNRESOLVED — no pixel measurement recorded"
@@ -120,8 +122,8 @@ sheet.Label = "Drive-unit registration parameters and evidence"
 rows = [
     ("Parameter", "Value", "Unit", "Evidence status / interpretation"),
     ("Fixing landmark count", INNER_PATTERN_COUNT, "count", "User identifies three corresponding drive-unit/front-case landmarks"),
-    ("Inner pattern radius", INNER_PATTERN_RADIUS, "mm", PARAM_STATUS_PATTERN),
-    ("Inner pattern phase", INNER_PATTERN_PHASE_DEG, "deg", "Drawing-visible/view convention; photo registration to verify"),
+    ("Photographed three-screw fixing-pattern radius", INNER_PATTERN_RADIUS, "mm", PARAM_STATUS_PATTERN),
+    ("Photographed three-screw fixing-pattern phase", INNER_PATTERN_PHASE_DEG, "deg", "First-pass front-case photo estimate; refine registration"),
     ("Pattern centre X", INNER_PATTERN_CENTRE_X, "mm", "Nominal drawing centre; independently editable"),
     ("Pattern centre Y", INNER_PATTERN_CENTRE_Y, "mm", "Nominal drawing centre; independently editable"),
     ("Candidate central-feature diameter", CENTRAL_FEATURE_CANDIDATE_DIAMETER, "mm", PARAM_STATUS_VC),
@@ -129,7 +131,7 @@ rows = [
     ("Dome/carrier indentation diameter", DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
     ("Drive-unit envelope diameter", DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
     ("Landmark marker diameter", LANDMARK_MARKER_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
-    ("Image scale", "preliminary screw-pattern registration ≈ 6.72 px/mm", "px/mm", "First-order only; refine transform and residuals before promoting dimensions"),
+    ("Rear-drive image scale", "preliminary screw-pattern registration ≈ 7.16 px/mm", "px/mm", "Corrected first-order estimate; manual picks/perspective remain; refine transform and residuals"),
     ("Drive envelope diameter", "pixel envelope diameter × image scale", "mm", "Derived only after image edge selection and distortion assessment"),
     ("Registration residual", "UNRESOLVED", "mm / px", "Compare the three-hole pattern across bare drive and front-case images"),
 ]
