@@ -167,3 +167,33 @@ For the current provisional dimensions (mouth ID Ø43.0 mm, throat ID Ø16.9 mm)
 Updated build_ft17h_component_assembly.FCMacro to fail if sampled axial stations reverse, radius or circular area fails to increase, the throat-to-mouth meridian ceases to be convex, or the numerically estimated tangent length departs from the mouth radius beyond tolerance. The macro records all three checks and the area ratio as horn properties, spreadsheet evidence and console diagnostics.
 
 These are geometric regression checks on the generated inner meridian, not a full acoustic simulation. The constant-radius spherical wavefronts are a classical tractrix design assumption, not a guarantee of actual wavefront shape at all frequencies; Kolbrek notes that measured/theoretical behavior departs from the ideal at the mouth. The checks do not prove that the manufactured FT17H horn is a circular tractrix. The provisional IDs, wall thickness, mouth datum and correspondence to the physical unit remain unresolved. FreeCAD execution is still pending; the new checks have been added to the macro but have not yet been run in the user's live document.
+
+
+## Motor interface clarification and accepted coil nominal — 2026-12-11
+
+The user confirmed that the **Ø16 mm voice-coil nominal, with clearance, is the accepted interpretation**. The 25 mm retailer voice-coil value is incorrect for this unit/reconstruction and is rejected as a modelling input. This supersedes the earlier “16 mm candidate / 25 mm conflict” status in the initial registration work. The Ø16 mm nominal is now a construction reference; radial clearance remains a separate unresolved value. Do not infer the pole-piece OD, magnetic-gap boundary or winding/former envelope from the nominal alone.
+
+The user also clarified the physical clamp and lead-out arrangement:
+
+1. The circular phase-plug support ring provides the clamping force on the cardboard dome/voice-coil carrier surround when the three mounting screws are tightened.
+2. The carrier surround sits in a locating recess in the front of the motor. The axial stack is horn throat/phase-plug support ring → cardboard carrier surround → motor-front recess.
+3. The motor-front recess has non-annular relief sectors to permit the coil leads to exit toward the PCB/terminal board.
+4. The case has a corresponding terminal-board cutout.
+
+User-specified terminal interface dimensions:
+- Cutout: **29.6 × 5.3 mm**.
+- Horizontally centred.
+- Cutout centreline: **22 mm from the rear datum**. This corrects and supersedes the earlier 19.3 mm value.
+
+The assembly macro now records Ø16 mm as the accepted nominal voice-coil construction reference, the clearance as unresolved, and the terminal cutout dimensions/location in the evidence ledger. It does not treat the nominal circle as the pole-piece/gap boundary, and does not fabricate motor internal solids, recess dimensions, wire-relief angular positions, terminal-board thickness, or the cutout's face/orientation. The cutout location's conversion into the current Z frame is conditional on the drawing rear-face datum matching the user's “back” datum. FreeCAD execution, sketch/feature inspection, save/reopen and drawing/photo conformance checks remain pending; no live FreeCAD document was available in this session.
+
+### Next modelling unit
+
+Proceed with a distinct motor-front interface model containing:
+- Ø16 mm nominal coil reference plus a separately parameterised radial clearance;
+- the carrier locating recess and non-annular wire-breakout reliefs as provisional features with explicit unknown dimensions;
+- the three-screw clamping interface, keeping the carrier and phase-plug support ring separate;
+- a separate terminal board and a case cutout driven by 29.6 × 5.3 mm and the 22 mm rear-datum centreline;
+- motor external envelope and axial depth constrained by the case, without conflating the Ø62.5 mm rear external feature with pole-piece diameter.
+
+Before converting the terminal cutout reference into a case solid cut, confirm its plane/orientation and the exact rear datum correspondence. Before finalising motor geometry, resolve the motor external diameter, pole-piece diameter, recess seat dimensions and axial depth from the existing drawing/photos or direct measurement.
