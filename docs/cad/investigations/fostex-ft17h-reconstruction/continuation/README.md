@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-11 — Modular assembly and exploded-view foundation](2026-12-11-modular-assembly-and-exploded-view.md): introduces stable component identities, interface records, placement/explosion separation and the staged extraction plan; native FreeCAD exploded-view API inspection remains pending.
+
 - [2026-12-11 — Component assembly reconstruction](2026-12-11-component-assembly-reconstruction.md): moves from reference scaffolding to separate FreeCAD component objects using the two orthogonal drawing views and existing photographs; corrects the cover's 0.8 mm upper-bevel height and records the assembly macro's validation boundary.
 
 - [2026-12-11 — Front-case axial profile scaffold](2026-12-11-front-case-profile-scaffold.md): adds a reference-only XZ construction sketch for the horn-incorporating front case, retaining drawing-stated radial references and provisional raster-derived horn-top/rim stations without creating unsupported solid or internal geometry.
