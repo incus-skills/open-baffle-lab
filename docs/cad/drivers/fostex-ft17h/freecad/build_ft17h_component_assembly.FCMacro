@@ -124,25 +124,41 @@ flange_rev.ReferenceAxis = (fs, ["V_Axis"])
 flange_rev.Angle = 360.0
 doc.recompute()
 fs.Visibility = False
-# Preserve the four drawing-stated flange mounting holes as through-holes.
+# Four mounting holes: drawing-defined Ø4.5 through-holes with ISO 4762
+# M4 socket-head-cap-screw counterbores entered from the sloping bevel face.
+# All four centres lie at radius 38 mm, where the annular bevel surface is Z=-0.4 mm.
+# The PartDesign Hole feature reads its counterbore dimensions from the selected
+# ISO metric / M4 / Counterbore (ISO 4762) screw-cut definition. The M4 screw
+# remains a provisional candidate, not an identified original FT17H fastener.
 fh = flange.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
-fh.Label = "4 × Ø4.5 mounting holes on Ø76 PCD"
-fh.Placement.Base = App.Vector(0,0,-FLANGE_COVER_BEVEL_HEIGHT)
+fh.Label = "4 × Ø4.5 mounting-hole centres on Ø76 PCD — bevel-side entry"
 rp, rh = OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
+bevel_surface_z = -FLANGE_COVER_BEVEL_HEIGHT * (rp-r_cover) / (ro-r_cover)
+fh.Placement.Base = App.Vector(0,0,bevel_surface_z)
 for k in range(OUTER_HOLE_COUNT):
     a = math.radians(OUTER_HOLE_PHASE + k*360.0/OUTER_HOLE_COUNT)
     fh.addGeometry(Part.Circle(App.Vector(rp*math.cos(a),rp*math.sin(a),0),
                                App.Vector(0,0,1),rh),False)
 doc.recompute()
-flange_holes = flange.newObject("PartDesign::Pocket", "FlangeMountingHolePocket")
+flange_holes = flange.newObject("PartDesign::Hole", "FlangeMountingHole")
+flange_holes.Label = "4 × Ø4.5 through — ISO 4762 M4 counterbore from bevel side"
 flange_holes.Profile = fh
-flange_holes.Length = FLANGE_THICKNESS + FLANGE_COVER_BEVEL_HEIGHT
+flange_holes.Threaded = False
+flange_holes.ThreadType = "ISOMetricProfile"
+flange_holes.ThreadSize = "M4"
+flange_holes.Diameter = OUTER_HOLE_DIA
+flange_holes.HoleCutType = "Counterbore"
+flange_holes.DepthType = "Through all"
 flange_holes.Reversed = True
 doc.recompute()
 fh.Visibility = False
 flange_rev.Visibility = False
 fp = flange_holes
 prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 through-holes on Ø76 PCD: drawing-stated")
+prop(flange,"FastenerDefinitionStatus","Provisional M4 socket-head cap screw; ISO 4762 counterbore definition selected in PartDesign Hole; not confirmed as original FT17H hardware")
+prop(flange,"HoleDefinitionPolicy","PartDesign Hole feature uses ISO metric M4 screw cut definition for the counterbore; drawing-defined Ø4.5 through-hole diameter is retained")
+prop(flange,"CounterboreEntrySide","Bevel/front side; hole axes remain parallel to global Z; sketch plane is placed on the bevel at the Ø76 PCD radius")
+prop(flange,"CounterboreSeatStatus","Check computed ISO 4762 counterbore depth against provisional 3.0 mm flange thickness; counterbore may break through and fail to leave a seating floor")
 prop(flange,"ThicknessStatus","3.0 mm raster-derived placeholder; base plate retains full Ø87 OD")
 prop(flange,"CentralApertureStatus","Ø41.5 derived from cover ID as provisional mating interface; not separately dimensioned")
 prop(flange,"CoverMatingBevelStatus","0.8 mm axial height: user-confirmed; annular shoulder runs from flange OD Ø87 to cover OD Ø65 on front face")
@@ -352,13 +368,13 @@ rows=[
  ("Component / parameter","Value","Evidence / status"),
  ("Flange OD",FLANGE_OD,"Drawing-stated"),
  ("Outer PCD",OUTER_PCD,"Drawing-stated"),
- ("Outer holes","4 × Ø4.5","Drawing-stated"),
- ("Flange thickness",FLANGE_THICKNESS,"Raster-derived placeholder"),
+ ("Outer holes","4 × Ø4.5 through; ISO 4762 M4 counterbore from bevel side","Through-hole drawing-stated; M4 screw/counterbore definition provisional"),
+ ("Flange thickness",FLANGE_THICKNESS,"Raster-derived placeholder; verify counterbore seat depth against this thickness"),
  ("Flange aperture",COVER_ID,"Provisional interface derived from cover ID; not separately dimensioned"),
  ("Cover OD / ID","Ø65 / Ø41.5","User-scaled drawing measurements"),
  ("Cover axial height",COVER_HEIGHT,"User-scaled measurement interpreted axially from side elevation"),
  ("Flange-to-cover bevel height",FLANGE_COVER_BEVEL_HEIGHT,"User-confirmed axial height; feature on flange"),
- ("Flange-to-cover bevel radial run","%.1f mm"%FLANGE_COVER_BEVEL_RADIAL_RUN,"Derived from flange OD 87 and cover OD 65"),
+ ("Flange-to-cover bevel radial run","%.1f mm"%FLANGE_COVER_BEVEL_RADIAL_RUN,"Derived from flange OD 87 and cover OD 65"),\n ("Mounting-hole counterbore","ISO 4762 / M4 / counterbore","PartDesign Hole screw-cut definition; M4 candidate provisional; entered from bevel side; verify seat remains within flange"),
  ("Cover top-land radial width",TOP_LAND_RADIAL_WIDTH,"Raster-derived provisional value"),
  ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
  ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
@@ -401,7 +417,7 @@ for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Bullet",br),("Carrie
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
 print("Front-case and rear-housing are zero-thickness external surface references.")
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
-print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")
+print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")\nprint("Four Ø4.5 mounting holes use ISO metric M4 / ISO 4762 counterbores entered from the bevel side; M4 remains provisional.")\nprint("Inspect computed counterbore depth against the provisional 3.0 mm flange thickness; a through-breakthrough would leave no seating floor.")
 print("Aluminium cover retains its own main external bevel; the additional 0.8 mm bevel is no longer applied to the cover.")
 print("Horn mouth top Z=%.2f mm; Ø%.1f throat plane Z=%.2f mm (depth %.2f mm)."%(HORN_RIM_Z,HORN_THROAT_ID,HORN_THROAT_Z,HORN_THROAT_DEPTH))
 print("Phase plug bullet base is %.2f mm behind the throat; supports/carrier are also behind the throat."%BULLET_BEHIND_THROAT)
