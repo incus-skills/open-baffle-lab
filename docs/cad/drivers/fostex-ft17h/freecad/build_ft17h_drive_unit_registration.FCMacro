@@ -5,7 +5,7 @@
 # PURPOSE
 #   Provide a shared front-view reference frame for:
 #     - the three drive-unit fixing landmarks,
-#     - the nominal 16 mm voice-coil-gap reference,
+#     - the Ø16 mm candidate central-feature reference,
 #     - the dome/carrier registration indentation,
 #     - the drive-unit outer envelope.
 #
@@ -16,10 +16,12 @@
 #   The inner fixing-pattern radius of ~7.1 mm is a prior raster-derived
 #   drawing estimate, NOT a dimensioned value. Keep it independently
 #   adjustable and test it against the photographs.
-#   The user identifies a 16 mm voice-coil gap. The exact visible image
-#   boundaries representing that nominal dimension still need to be
-#   selected; the Ø16 circle below is a calibration reference, not a
-#   claim that any arbitrary dark/light edge is the measured gap boundary.
+#   A first-order screw-pattern registration puts the visible outer annular
+#   boundary near 17 mm, while the inner opening is near 12–13 mm. The
+#   retailer-listed 25 mm voice-coil claim conflicts with this image scale.
+#   The manual's “16 mm horn tweeter” wording is not a coil specification.
+#   The Ø16 circle below is only a candidate comparison annotation; it is
+#   not a validated voice-coil boundary or image-scale calibration.
 #   Dome/carrier indentation and drive-unit envelope diameters are generic
 #   scaffold values only. They are not physical estimates.
 #
@@ -46,9 +48,9 @@ INNER_PATTERN_PHASE_DEG = 90.0   # drawing/view convention; verify in photo
 INNER_PATTERN_CENTRE_X = 0.0     # mm; nominal drawing centre, editable
 INNER_PATTERN_CENTRE_Y = 0.0     # mm; nominal drawing centre, editable
 
-VOICE_COIL_REFERENCE_DIAMETER = 16.0  # mm; user-identified nominal dimension
-# Exact pixel boundaries for this reference have not yet been registered.
-VOICE_COIL_REFERENCE_PIXEL_DIAMETER = 0.0  # unresolved; enter after edge selection
+CENTRAL_FEATURE_CANDIDATE_DIAMETER = 16.0  # mm; candidate only, correspondence unresolved
+# Pixel diameter for the selected annular boundary remains provisional.
+CENTRAL_FEATURE_CANDIDATE_PIXEL_DIAMETER = 0.0  # unresolved; not a coil calibration
 
 # Generic values solely to instantiate visible reference circles.
 # They must not be reported as physical estimates.
@@ -57,7 +59,7 @@ DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD = 50.0
 LANDMARK_MARKER_DIAMETER_SCAFFOLD = 1.0
 
 PARAM_STATUS_PATTERN = "IMAGE_ESTIMATED — prior drawing raster; cross-photo validation pending"
-PARAM_STATUS_VC = "USER_IDENTIFIED — nominal 16 mm; image boundary registration pending"
+PARAM_STATUS_VC = "CANDIDATE — approximately 16 mm annular feature; not validated as voice-coil diameter"
 PARAM_STATUS_SCAFFOLD = "MODEL_SCAFFOLD_ONLY — generic display geometry, not a physical estimate"
 PARAM_STATUS_UNRESOLVED = "UNRESOLVED — no pixel measurement recorded"
 
@@ -100,7 +102,7 @@ for k in range(INNER_PATTERN_COUNT):
                         "Fixing landmark %d" % (k + 1))
 
 # Concentric calibration and scaffold boundaries.
-construction_circle(0.0, 0.0, VOICE_COIL_REFERENCE_DIAMETER, "Nominal 16 mm voice-coil reference")
+construction_circle(0.0, 0.0, CENTRAL_FEATURE_CANDIDATE_DIAMETER, "Ø16 mm candidate central-feature reference — not coil-validated")
 construction_circle(0.0, 0.0, DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD,
                     "Dome/carrier indentation — scaffold only")
 construction_circle(0.0, 0.0, DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD,
@@ -122,12 +124,12 @@ rows = [
     ("Inner pattern phase", INNER_PATTERN_PHASE_DEG, "deg", "Drawing-visible/view convention; photo registration to verify"),
     ("Pattern centre X", INNER_PATTERN_CENTRE_X, "mm", "Nominal drawing centre; independently editable"),
     ("Pattern centre Y", INNER_PATTERN_CENTRE_Y, "mm", "Nominal drawing centre; independently editable"),
-    ("Voice-coil reference diameter", VOICE_COIL_REFERENCE_DIAMETER, "mm", PARAM_STATUS_VC),
-    ("Voice-coil reference pixel diameter", VOICE_COIL_REFERENCE_PIXEL_DIAMETER, "px", PARAM_STATUS_UNRESOLVED),
+    ("Candidate central-feature diameter", CENTRAL_FEATURE_CANDIDATE_DIAMETER, "mm", PARAM_STATUS_VC),
+    ("Candidate feature pixel diameter", CENTRAL_FEATURE_CANDIDATE_PIXEL_DIAMETER, "px", PARAM_STATUS_UNRESOLVED),
     ("Dome/carrier indentation diameter", DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
     ("Drive-unit envelope diameter", DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
     ("Landmark marker diameter", LANDMARK_MARKER_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
-    ("Image scale", "16 / selected VC boundary pixel diameter", "mm/px", "Derived only after selecting the correct two image edges"),
+    ("Image scale", "preliminary screw-pattern registration ≈ 6.72 px/mm", "px/mm", "First-order only; refine transform and residuals before promoting dimensions"),
     ("Drive envelope diameter", "pixel envelope diameter × image scale", "mm", "Derived only after image edge selection and distortion assessment"),
     ("Registration residual", "UNRESOLVED", "mm / px", "Compare the three-hole pattern across bare drive and front-case images"),
 ]
@@ -160,6 +162,6 @@ except Exception as exc:
 
 App.Console.PrintMessage(
     "Drive-unit registration reference created. Pattern radius is image-derived; "
-    "16 mm is user-identified with image-edge registration pending; other circles "
+     "Ø16 mm is a candidate central-feature comparison only, not a validated coil diameter; other circles "
     "are scaffold-only. No physical envelope diameter is asserted.\\n"
 )
