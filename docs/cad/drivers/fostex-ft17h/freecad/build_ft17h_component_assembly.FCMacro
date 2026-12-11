@@ -26,6 +26,9 @@ FRONT_CASE_RADIUS, FRONT_CASE_Z0, FRONT_CASE_Z1 = 30.0, 3.0, 23.5
 REAR_RADIUS, REAR_Z0, REAR_Z1, REAR_CAP_RADIUS = 31.25, 23.5, 40.5, 25.5
 REAR_FACE_Z = FLANGE_THICKNESS + 38.5
 HORN_RIM_RADIUS, HORN_RIM_Z = 20.5, -7.7
+OVERALL_DEPTH_DRAWING = 49.5
+AXIAL_DEPTH_MODEL = REAR_FACE_Z - HORN_RIM_Z
+AXIAL_CLOSURE_RESIDUAL = AXIAL_DEPTH_MODEL - OVERALL_DEPTH_DRAWING
 SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
 
 # Photo-observed phase-plug topology; numeric geometry remains generic scaffold.
@@ -94,6 +97,7 @@ if doc_name in App.listDocuments():
 doc = App.newDocument(doc_name)
 assembly = doc.addObject("App::Part", "FT17HAssembly")
 assembly.Label = "Fostex FT17H — component-oriented reconstruction"
+prop(assembly,"AxialClosureStatus","49.5 mm drawing-stated overall depth vs %.1f mm from current provisional stations; residual %.1f mm retained, not forced closed" % (AXIAL_DEPTH_MODEL, AXIAL_CLOSURE_RESIDUAL))
 
 # 1. Mounting flange: drawing-defined plan, raster-derived thickness.
 flange = doc.addObject("PartDesign::Body", "MountingFlange")
@@ -283,6 +287,7 @@ rows=[
  ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
  ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
  ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
+ ("Overall depth from horn-top datum",OVERALL_DEPTH_DRAWING,"Drawing-stated; current provisional stations imply %.1f mm, residual %.1f mm"%(AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL)),
  ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
  ("Phase plug components","Bullet / 3 supports / carrier","Topology photo-observed; dimensions generic scaffold"),
  ("Horn-mouth rim",HORN_RIM_RADIUS,"Separate raster-derived reference only"),
@@ -315,6 +320,7 @@ for label,feat in [("Flange",fp),("Cover",cr),("Bullet",br),("Carrier",cap)]:
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
 print("Front-case and rear-housing are zero-thickness external surface references.")
 print("Cover upper bevel height = 0.8 mm (user-confirmed); radial run and top land remain image-derived.")
+print("Overall axial depth: drawing %.1f mm; current provisional stations %.1f mm; residual %.1f mm retained."%(OVERALL_DEPTH_DRAWING,AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL))
 print("Internal horn passage, wall thickness, dome and motor internals remain unmodelled.")
 print("CAD validity does not establish drawing or physical conformance.")
 
