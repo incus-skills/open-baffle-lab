@@ -134,3 +134,19 @@ Updated `build_ft17h_component_assembly.FCMacro`:
 A dimensional conflict is explicitly exposed rather than hidden: the current 3.0 mm flange thickness is raster-derived and may be less than the ISO 4762 M4 counterbore depth. If so, the recess will break through the rear face and will not leave a counterbore seating floor. Inspect the computed HoleCutDepth and resulting shape in FreeCAD; do not truncate the standard depth or treat the provisional flange thickness as confirmed.
 
 Documentation was updated to record the fastener definition, bevel-side entry, and thickness/seat validation requirement. The macro has not been run in FreeCAD; recompute and visual validation remain pending.
+
+## Development workflow and assembly coverage audit — 2026-12-11
+
+The development approach is corrected to support two complementary modes: agent-driven iteration against the live FreeCAD document through RPC/NEKA MCP, and macro-driven reproducible reconstruction. Live-document iteration is preferred for exploratory feature work and diagnosis; the macro becomes the reproducible build/regression artefact after the live change has been understood and validated. The workflow is recorded in docs/cad/investigations/fostex-ft17h-reconstruction/freecad-development-workflow.md.
+
+The current macro was audited against the previously established component inventory. It does not yet represent the drive-unit body/envelope, nominal Ø16 voice-coil-gap reference, Ø22 dome/carrier registration indentation, dome/diaphragm component, or raised horn-mouth rim as a physical component. It does contain the phase-plug bullet, three supports and carrier, but these remain generic placeholders. The three driver-to-horn screw-centre markers are references only, not physical screw geometry or the four flange mounting holes. The front and rear cases remain external surfaces rather than complete components. The full coverage table is in component-assembly-reconstruction.md.
+
+These omissions are not to be silently filled with guessed dimensions. Restore the missing registration references and component boundaries first; retain unresolved physical geometry as explicit placeholders or unmodelled inventory entries.
+
+## Horn flare curvature question — 2026-12-11
+
+The macro's current circular-tractrix implementation is not accepted as the final horn profile. The user has raised a specific concern that the generated expansion appears concave where a convex expansion may be required. This is a geometry-interpretation issue, not something to settle by retaining the label tractrix.
+
+The current implementation samples the meridian from the mouth radius toward the throat radius using the tractrix axial-distance equation, then revolves a 0.8 mm normal-offset wall. The next iteration must compare the actual section curve against both orthogonal drawing views and relevant photographs, with the mouth and throat endpoints held fixed. Record which side of the meridian the curvature bows toward in the adopted XZ view, and distinguish this visual concavity/convexity from the direction of acoustic expansion (throat-to-mouth). If the source supports a convex flare instead, replace the curve with the appropriate profile rather than merely reversing the point order or the wall offset.
+
+No change to the horn profile is made in this documentation update. The current profile remains a provisional candidate pending live-document section inspection and source comparison.
