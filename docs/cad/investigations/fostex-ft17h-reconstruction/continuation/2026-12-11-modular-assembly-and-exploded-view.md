@@ -64,6 +64,10 @@ The next live-instance investigation must inspect native exploded-view creation,
 - No FreeCAD execution, recompute, topology, fit, persistence or visual validation is claimed.
 - The current registry and interface records are architectural scaffolding, not a declaration that every listed interface is dimensionally resolved.
 
+## Review handoff
+
+Opened draft follow-on [PR #64 — Establish modular FT17H assembly and exploded-view architecture](https://github.com/incus-skills/open-baffle-lab/pull/64), based on the component-assembly branch. PR #62's integrated assembly work remains the parent contribution; this branch does not modify its macro.
+
 ## Resume from
 
 1. Run `python tests/test_assembly_architecture.py` from the FreeCAD source directory using the Python version bundled with FreeCAD 1.1.3. The test script is authored but has not yet been executed in this session.
