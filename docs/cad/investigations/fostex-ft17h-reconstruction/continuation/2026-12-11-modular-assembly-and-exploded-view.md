@@ -75,3 +75,36 @@ Opened draft follow-on [PR #64 — Establish modular FT17H assembly and exploded
 3. Choose a bounded pilot builder (flange or phase-plug subcomponents are candidates because they already have independent construction experiments). Preserve stable document object names and prove that rerunning the builder leaves unrelated siblings intact.
 4. Obtain live FreeCAD 1.1.3/Neko access and inspect the native Assembly exploded-view API. Compare the native behaviour with the presentation-only data model before implementing an adapter.
 5. Only after assembled placements and component identities are stable, author the primary and detail exploded sequences and verify that switching views never alters the assembled state.
+
+
+## User clarification — actual modelling status
+
+The user clarified that most of the parts listed above have already been constructed. The work is not at the stage of creating the flange, cover, phase plug, motor/pole piece or outer case from scratch.
+
+Already constructed:
+- the phase plug as a free-standing approximation;
+- the aluminium cover;
+- the mounting flange, including its bevel;
+- the locations of the three hidden screws;
+- the motor and pole piece, including the registration relief;
+- the outer case with provisional wall thickness;
+- the associated reference/registration geometry and other assembly details already present in the integrated macro.
+
+Not yet drawn:
+- the dome and voice-coil former;
+- the screws themselves, together with the coordinated hole/counterbore geometry they define;
+- the terminal carrier PCB, to which the coil is wired and which extends through the slot in the case.
+
+The screw status must be represented carefully: the three hidden screw locations are already identified, but the fastener solids and final coordinated hole/counterbore definition are outstanding. Do not conflate these with the four flange mounting holes.
+
+The terminal PCB is not merely a loose board placeholder to add at the end. It is an interface component: it receives the coil wiring and passes through the slot in the case. Its seating, board geometry and lead routing must be represented together.
+
+This clarification supersedes the earlier extraction suggestion that the flange or phase plug should be treated as initial new construction. They are existing geometry to preserve and modularise. The phase plug is an approximation, but it is already free-standing.
+
+## Corrected next implementation step
+
+Begin with a source-to-component ownership audit of the existing integrated macro and saved FreeCAD document. Capture exact object names, types, feature dependencies, placements and current state. Then extract the already constructed geometry into independent builders without changing shape or placement. The missing dome/former, screw geometry and PCB should be explicit incomplete registry entries; they do not block extraction of the existing components.
+
+The immediate pilot should be chosen from the actual dependency/object tree. Do not assume the flange is the first builder merely because it is geometrically simple: choose a component whose existing feature history can be isolated without rebuilding or perturbing sibling geometry.
+
+The acceptance criterion for the first extraction is preservation: the modular builder must reproduce the existing component's geometry and placement, and repeated execution must leave every non-owned object unchanged.
