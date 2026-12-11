@@ -1697,3 +1697,13 @@ Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-p
 
 
 - User executed the drive-unit registration macro successfully in FreeCAD; reported two concentric dotted circles and three equally spaced fixing markers. Source defines three concentric construction circles (Ø16 mm nominal reference, Ø22 mm indentation scaffold, Ø50 mm envelope scaffold), so the difference in visible-circle count remains to be checked. No image calibration or physical dimensions are validated by this execution.
+
+
+## 2026-12-11 — FT17H component-oriented assembly
+
+- Retrieved and inspected the original orthogonal technical drawing and existing phase-plug photographs; treated front and side views as complementary constraints.
+- Added `build_ft17h_component_assembly.FCMacro` to PR #62. It creates separate flange and aluminium-cover PartDesign solids, external front-case/rear-housing surfaces, phase-plug bullet/support/carrier objects, and distinct screw/rim reference sketches.
+- Corrected the cover interpretation: Ø65 OD, Ø41.5 ID, 7.1 mm axial section height; 0.8 mm is the upper bevel's axial height. The 1.3 mm radial run and 1.3 mm top-land width are provisional raster readings. Removed the rejected trapezoidal cover macro.
+- Recorded the Ø41.5 mm flange aperture as a provisional interface assumption, not a separate drawing callout. Kept unestablished wall thickness, horn passage, dome and motor internals out of the model.
+- Preserved the 0.3 mm closure discrepancy between the drawing-stated 49.5 mm overall depth and current provisional axial stations (49.2 mm); did not force closure by changing a stated dimension.
+- Python syntax checked outside FreeCAD. FreeCAD 1.1.3 execution and geometric comparison remain pending. PR #62 remains draft pending user execution and drawing-overlay inspection.
