@@ -1,98 +1,101 @@
-# FT17H source-level object and feature audit
+# FT17H source-code and parameter audit
 
 _Date: 2026-12-11_  
 _Branch: `investigation/ft17h-modular-assembly`  
-_Scope: repository source audit of the integrated assembly macro and retained component macros._
+_Scope: committed construction macros, their parameter definitions, source-object ownership and the mapping to component builders._
 
-## Audit boundary
+## Audit boundary and governing decision
 
-This is a source-level audit of the committed FreeCAD macro definitions. It is **not** an audit of the user's current saved `.FCStd` document or live FreeCAD object tree. No current saved document was available to inspect in this session. The source audit must not override the user's direct clarification of what has since been constructed in FreeCAD.
+The repository's construction macros and their parameter definitions are the authoritative construction sources. A generated `.FCStd` document is a build artefact, not a prerequisite or authority for modularisation. The earlier saved FreeCAD document contained only the mounting flange and bevel; it cannot inventory the subsequent assembly work.
 
-The integrated reference macro is:
+This audit therefore examines source code. It does not claim that every later user-constructed feature is already represented in the audited macro set, nor does it validate generated geometry in FreeCAD. The user's direct clarification of current construction state remains authoritative where it is newer than repository source.
 
-`docs/cad/drivers/fostex-ft17h/freecad/build_ft17h_component_assembly.FCMacro`
+The target architecture is:
+- one independently callable component builder per component boundary;
+- one assembly macro that calls those builders and owns composition, physical placements and interface validation;
+- separate exploded-view definitions containing presentation-only offsets;
+- evidence records that preserve source, provenance, uncertainty and validation history.
 
-It is 721 lines and constructs a new document named `FT17H_Component_Assembly`. It closes an existing same-named document before recreating it. This behaviour is acceptable only as a legacy one-shot reference macro; it is explicitly excluded from the non-destructive component-builder update contract.
+## Existing source macros
 
-## Object/feature inventory in the integrated macro
-
-| Top-level object | FreeCAD type / feature chain | Source geometry and current boundary |
+| Source macro | Existing responsibility | Migration treatment |
 |---|---|---|
-| `FT17HAssembly` | `App::Part` | Parent assembly container. |
-| `MountingFlange` | `PartDesign::Body` → `FlangeSection` sketch → `FlangeRevolution` → `FlangeMountingHoles` sketch → `FlangeMountingHole` PartDesign Hole | Full flange with integral bevel and four Ø4.5 mounting holes. The M4 / ISO 4762 counterbore is a provisional screw-cut selection; macro metadata warns its nominal ~4 mm depth conflicts with the provisional 3 mm flange thickness and may break through. |
-| `AluminiumCover` | `PartDesign::Body` → `CoverSection` sketch → `CoverRevolution` | Separate annular cover; body placement shifted -0.8 mm in Z. |
-| `TractrixHorn` | `PartDesign::Body` → `TractrixHornSection` sketch → `TractrixHornRevolution` | First-pass tractrix wall, normal-offset 0.8 mm. IDs and axial datum are provisional/raster-derived. |
-| `FrontCaseOuterEnvelope` | `Part::Feature` | Hollow cylindrical shell, 1.0 mm wall placeholder, with a 29.6 × 5.3 mm terminal opening cut into its lower (-Y) side. |
-| `RearHousingOuterEnvelope` | `Part::Feature` | Hollow cylindrical/tapered shell, 1.0 mm wall placeholder. |
-| `TerminalBoardPlaceholder` | `Part::Feature` | Separate 29.6 × 5.3 mm × 1.0 mm visual board placeholder positioned at the case opening. It has no terminals, pads, solder details or lead attachments. This is not the terminal carrier PCB described by the user. |
-| `PhasePlugBullet` | `PartDesign::Body` → `BulletProfile` sketch → `BulletRevolution` | Separate free-standing bullet approximation; profile stations are generic scaffold values. |
-| `PhasePlugSupports` | `Part::Feature` containing a compound of three rotated boxes | Three distinct support solids grouped in one feature; dimensions and phase are scaffold values. |
-| `PhasePlugCarrier` | `PartDesign::Body` → `CarrierAnnulus` sketch → `CarrierPad` | Separate annular carrier approximation. |
-| `InitialMotorRepresentation` | `Part::Feature` | Fused cylindrical front plate/rear envelope with annular locating recess, three blind Ø2.5 × 2.5 mm visual bore cuts and three non-annular lead-relief cuts. This source object explicitly says it does not include a pole piece, winding, magnet stack, voice-coil gap or detailed motor internals. |
-| `CardboardCarrierSurround` | `Part::Feature` | Separate annular surround placeholder with lead reliefs, seated at the motor-front locating recess. |
-| `MechanicalReferences` | `App::DocumentObjectGroup` | Contains construction-only reference sketches: `DriverToHornScrewCentres`, `VoiceCoilNominalReference`, `CentralThreeFeatureReferences`, `HornMouthRimReference`. These are not physical solids. |
-| `AssemblyEvidence` | `Spreadsheet::Sheet` | Evidence ledger; values are written as text and are not expression-linked to geometry. |
+| `build_ft17h_component_assembly.FCMacro` | Integrated reference build containing most current source-level geometry | Retain unchanged as regression reference while extracting; do not extend as the long-term geometry owner. |
+| `build_ft17h_mounting_flange.FCMacro` | Earlier standalone flange sketch/Pad construction | Compare with integrated flange definition; preserve both histories as source evidence until the canonical extracted shape is selected. |
+| `build_ft17h_phase_plug_placeholders.FCMacro` | Standalone bullet, supports and carrier approximation | Source for the `phase_plug` builder; preserve the three independently identifiable subcomponents. |
+| `build_ft17h_drive_unit_registration.FCMacro` | Reference-only registration sketches and evidence sheet | Retain as reference/evidence input to `motor` and `fasteners`; it is not itself a motor-solid builder. |
+| `build_ft17h_front_case_profile_scaffold.FCMacro` | Construction-only axial reference sketch | Retain as reference input to `front_case`; it is not itself the later case/horn geometry. |
 
-## Source-level dependencies and ownership observations
+The integrated macro is 721 lines and creates a document named `FT17H_Component_Assembly`, closing an existing same-named document before recreating it. That destructive whole-document behaviour is acceptable only for this legacy one-shot reference macro. It is expressly excluded from the component-builder and assembly-orchestrator contracts.
 
-- The flange and cover are independently owned PartDesign bodies. The flange hole sketch is placed on the bevel surface at the Ø76 PCD radius; the Hole feature follows the flange revolution.
-- The cover's axial placement is applied to the body after its Revolution is built.
-- The horn is an independent PartDesign body. Its meridian is calculated in the macro from the mouth/throat parameters and then revolved.
-- Front and rear case shells are direct Part shapes, not PartDesign feature histories. The terminal opening is cut into the front shell before it is assigned to the `Part::Feature`.
-- The board placeholder is a separately assigned Part shape. It is positioned by coordinates calculated from the same cutout constants, but there is no explicit mating constraint or parametric link to the case cut.
-- The phase-plug bullet and carrier are PartDesign bodies; supports are a compound Part feature. Their axial positions are calculated from the tractrix throat plane.
-- The motor and carrier surround are separate Part features built from direct Part booleans. The motor shape contains its three bore cuts and three lead-relief cuts; the surround independently repeats the relief geometry. The screw reference sketch is separate construction geometry.
-- The spreadsheet and custom string properties are evidence annotations, not a live parameter-expression system. Editing a spreadsheet cell does not update the model.
+## Source-object inventory and target ownership
 
-## Cross-check against retained component macros and records
+| Existing source object(s) | Source-level construction | Target builder | Notes |
+|---|---|---|---|
+| `MountingFlange` | PartDesign body; section sketch, revolution, mounting-hole sketch and Hole feature | `mounting_flange` | Includes flange and bevel. Four flange mounting holes are not the three hidden motor screws. Counterbore depth remains provisional and must be coordinated with actual fastener geometry. |
+| `AluminiumCover` | PartDesign body; section sketch and revolution | `aluminium_cover` | Separate annular cover and assembled axial placement. |
+| `TractrixHorn`, `HornMouthRimReference` | Revolved horn wall plus reference geometry | `front_case` | User's intended boundary groups horn and front case construction; retain their internal identities/features. Do not conflate horn mouth rim with cover. |
+| `FrontCaseOuterEnvelope`, terminal opening | Hollow Part shape with provisional wall and terminal slot | `front_case` | Slot is an interface to the terminal PCB. Preserve provisional wall thickness as an editable parameter. |
+| `RearHousingOuterEnvelope` | Hollow/tapered Part shape | `rear_housing` | Preserve current envelope and parameter status. |
+| `PhasePlugBullet`, `PhasePlugSupports`, `PhasePlugCarrier` | Separate bullet and carrier bodies; support compound | `phase_plug` | One component macro may build the phase-plug assembly, but bullet, supports and carrier remain separate named outputs and interface participants. |
+| `InitialMotorRepresentation`, `CardboardCarrierSurround`, motor references | Fused motor envelope, recess/reliefs and a separate annular surround; registration sketches | `motor` and `carrier_surround` | Do not use the simple integrated motor envelope as a substitute for the user's later motor/pole-piece construction. Select the best available repository source when all construction macros are reconciled. |
+| `TerminalBoardPlaceholder` | Plain 29.6 × 5.3 × 1.0 mm visual block | `terminal_pcb` | This is not the actual PCB. The builder must create the board, terminals and lead interface; the placeholder is only a dimensional/source reference. |
+| `DriverToHornScrewCentres`, `CentralThreeFeatureReferences` | Construction sketches | `motor` / `fasteners` interface inputs | Preserve distinct registration patterns and provenance; do not infer final screw dimensions from visual bores. |
+| `VoiceCoilNominalReference` | Construction reference sketch | `voice_coil` | Reference only; dome and former geometry remain to be constructed. |
+| Four flange holes, three hidden motor fixing locations and visual bore cuts | Hole features and reference/boolean geometry in different source contexts | `mounting_flange`, `motor`, `fasteners` | Fastener builder owns screw solids and publishes mating/cutter definitions. Host component builders own their own holes/counterbores; no builder may modify another builder's geometry directly. |
+| `AssemblyEvidence` | Spreadsheet and custom string annotations | Evidence records / parameter metadata | Existing annotations are not a live expression-linked parameter system. Preserve their provenance during migration. |
 
-- `build_ft17h_mounting_flange.FCMacro` is an earlier standalone flange construction using a plan sketch and Pad. It is not the same feature history as the integrated assembly macro's revolved section plus Hole feature. Do not assume the two object trees are interchangeable without comparing resulting geometry.
-- `build_ft17h_phase_plug_placeholders.FCMacro` is an earlier standalone phase-plug construction. The integrated assembly macro independently reconstructs bullet, supports and carrier as separate objects. The user's current free-standing phase-plug approximation remains an extraction target, not a reason to rebuild it.
-- `build_ft17h_drive_unit_registration.FCMacro` creates a reference-only Sketcher drawing and evidence spreadsheet. It does not create a pole piece or motor solid.
-- `build_ft17h_front_case_profile_scaffold.FCMacro` creates a construction-only axial reference sketch, not the later hollow case or motor assembly.
-- The integrated assembly macro contains a motor envelope and registration/recess/relief geometry, but its own model boundary explicitly excludes a pole piece. The user's later clarification says a motor and pole piece with registration relief have since been constructed. That later geometry is not represented by the audited macro source and must be inspected in the actual saved document or its newer construction source before extraction. Do not replace it with `InitialMotorRepresentation`.
+## Source-level dependency and divergence findings
 
-## Reconciliation with the user's latest component status
+- The integrated flange and cover are independently owned PartDesign bodies. The flange Hole feature follows its revolved section; the cover has a separate axial body placement.
+- The integrated horn is a separate PartDesign body. The case shells are direct Part shapes. The terminal opening is cut into the front shell before assignment to its feature.
+- The board placeholder is positioned from shared constants but has no explicit mating constraint or parametric link to the case opening.
+- Phase-plug bullet and carrier are PartDesign bodies; supports are a compound. Their individual identities must survive extraction.
+- The integrated motor and carrier surround are separate direct Part features. The motor contains three small blind visual bore cuts and three lead-relief cuts; the surround repeats relief geometry. These are not proof of final fastener design.
+- The evidence spreadsheet and custom string properties are annotations, not an authoritative, expression-linked parameter store.
+- The standalone flange macro uses a different feature history from the integrated macro. Compare shapes and parameter provenance before selecting the extracted canonical definition; do not assume the trees are interchangeable.
+- The integrated motor source explicitly omits a pole piece and detailed motor internals. The user has subsequently identified a more developed motor and pole piece with registration relief. That source divergence must be resolved by inspecting all repository construction sources and their revision history—not by reverting to the simpler envelope.
+- The integrated macro's terminal board is a visual block, not the actual terminal carrier PCB.
 
-The user's latest direct account remains authoritative for the current FreeCAD model:
+## Current component status
 
-**Already constructed and to be preserved**
-- free-standing phase-plug approximation;
-- aluminium cover;
-- mounting flange including bevel;
-- three hidden-screw locations;
-- motor and pole piece with registration relief;
-- outer case with provisional wall thickness.
+**Constructed and to preserve:** mounting flange with bevel; aluminium cover; horn/front case; rear housing envelope; free-standing phase-plug approximation; motor and pole piece with registration relief; carrier surround; identified three hidden-screw locations and relevant reference geometry.
 
-**Still to construct**
-- dome and voice-coil former;
-- hidden screw solids and the final coordinated hole/counterbore definition;
-- actual terminal carrier PCB, including its relationship to the coil leads and case slot.
+**Genuinely outstanding:** dome and voice-coil former; hidden screw solids and final coordinated hole/counterbore definitions; actual terminal carrier PCB with terminals and coil-lead interface.
 
-Important distinctions exposed by this source audit:
+A preliminary parameter does not make a component absent. Geometry state and parameter certainty remain independent.
 
-1. The integrated macro's `TerminalBoardPlaceholder` is only a plain rectangular visual block. It does not satisfy the actual PCB requirement.
-2. The integrated macro's motor has three small blind visual bore cuts at the fixing locations, but no screw solids. These cuts are not a verified final hole/counterbore design and must not be mistaken for the user's outstanding fastener work.
-3. The macro's motor object does not contain the pole piece described by the user as already constructed. Its absence from this source is a source/document divergence, not evidence that the user's current pole piece is absent.
-4. The three hidden motor screws are distinct from the four flange mounting holes.
-5. The macro's `CardboardCarrierSurround` is an annular placeholder; the user's clarification of the phase-plug support's retaining/clamping role remains the governing interface interpretation.
+## Component-builder contract
 
-## Extraction implications
+Each component macro exposes a reusable builder with the common call shape:
 
-The integrated macro is useful as a source for dimensions, feature recipes and provisional relationships, but it is not a safe canonical document to rebuild from blindly. The first extraction target cannot yet be selected from source code alone because the user's current saved geometry may contain later features absent from this macro.
+```python
+def build(doc, parameters, context):
+    ...
+    return component_handle
+```
 
-Once the actual document is available, record for every object:
-- internal name, label, type and owning Body/Part/group;
-- Shape validity, solid count and bounding box;
-- Placement in global coordinates and parent-relative placement;
-- BaseFeature/Profile/Support/Link dependencies and visibility;
-- parameter properties and expressions;
-- whether it is physical geometry, construction/reference geometry or evidence annotation.
+The builder:
+- creates or updates only its own stable group/Body/features in the supplied document;
+- never closes, creates or clears the document as a side effect;
+- uses stable internal names and labels;
+- reads named, unit-bearing parameters with provenance and evidence status;
+- accepts explicitly marked preliminary values;
+- returns a handle containing its principal Body/object, interfaces and relevant reference geometry;
+- is independently executable through a thin macro entry point, while remaining callable by the assembly orchestrator;
+- recomputes its owned features without deleting unrelated objects.
 
-Then map the existing objects to stable component IDs without changing their shape or placement. The pilot builder should be selected from a component with a verified ownership boundary and minimal external dependencies. The current source suggests the cover or phase-plug bodies may be tractable extraction candidates, but that is only a hypothesis until the live object tree is inspected.
+The assembly orchestrator owns document setup when needed, calls component builders, establishes assembled placements and validates declared interfaces. It does not duplicate component geometry. Fastener solids belong to `fasteners`; holes and counterbores in a host part remain owned by that host's builder and are driven by an explicit shared fastener/interface definition.
+
+## Migration sequence
+
+1. **Complete source audit.** Trace every existing component's geometry, named parameters, provenance, source macro and competing definitions. Resolve the motor source divergence and identify the best available motor/pole-piece construction.
+2. **Extract existing builders.** Preserve geometry and parameter values; do not redraw flange, cover, front/rear case, phase plug, motor or carrier surround. Start with a component whose source ownership and dependencies are clear, then proceed component by component.
+3. **Introduce assembly orchestration.** Replace duplicated geometry definitions in the legacy integrated macro with calls to the extracted builders only after equivalent builders exist. Keep the legacy macro unchanged as regression reference.
+4. **Compare outputs.** In FreeCAD 1.1.3, compare component inventory, shape validity, solid count, bounding boxes, placements, interface locations and parameter/evidence records against the legacy reference within declared tolerances.
+5. **Construct missing components.** Add voice coil/dome, actual terminal PCB and fastener solids using preliminary parameters where necessary. Coordinate host holes/counterbores through explicit interfaces.
+6. **Add exploded presentations.** Use stable component identities and verified assembled placements; store presentation offsets separately from physical placements.
 
 ## Validation boundary
 
-This audit reads source definitions only. It does not establish that the integrated macro has been executed successfully in FreeCAD 1.1.3, that its booleans/revolutions recompute, or that its generated shapes fit. The user's earlier execution of the separate front-case profile scaffold does not validate the integrated macro.
-
-The next required artefact is the current saved `.FCStd` document (or a live FreeCAD/Neko inspection session). Without it, an object-level audit of the current model and a shape-preserving extraction plan cannot be honestly completed.
+This is a source-code and parameter audit, not a FreeCAD execution report. It does not establish that every macro recomputes successfully, that generated solids are valid, or that all later user-constructed geometry is present in the currently audited source files. No saved `.FCStd` document or live FreeCAD session is required to begin source-level modularisation. FreeCAD 1.1.3 execution, recompute, save/reopen and regression comparison are validation stages after builders are implemented.
