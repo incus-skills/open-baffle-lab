@@ -27,9 +27,17 @@ FLANGE_COVER_BEVEL_HEIGHT = 0.8  # user-confirmed axial height of flange-to-cove
 # Raster-derived provisional inputs (mm)
 FLANGE_THICKNESS = 3.0
 TOP_LAND_RADIAL_WIDTH = 1.3
+# Visible hollow case placeholders. 1.0 mm is the established parameter seed,
+# not a measured wall thickness.
+CASE_WALL_THICKNESS = 1.0
 FRONT_CASE_RADIUS, FRONT_CASE_Z0, FRONT_CASE_Z1 = 30.0, 3.0, 23.5
 REAR_RADIUS, REAR_Z0, REAR_Z1, REAR_CAP_RADIUS = 31.25, 23.5, 40.5, 25.5
 REAR_FACE_Z = FLANGE_THICKNESS + 38.5
+TERMINAL_CUTOUT_WIDTH, TERMINAL_CUTOUT_HEIGHT = 29.6, 5.3
+TERMINAL_CUTOUT_CENTRE_FROM_REAR = 22.0
+TERMINAL_CUTOUT_CENTRE_Z = REAR_FACE_Z - TERMINAL_CUTOUT_CENTRE_FROM_REAR
+TERMINAL_CUTOUT_ANGLE = -90.0  # lower-side photo-based orientation placeholder
+TERMINAL_BOARD_THICKNESS = 1.0  # visual placeholder, not measured
 HORN_MOUTH_ID, HORN_THROAT_ID, HORN_WALL = 43.0, 16.9, 0.8
 HORN_MOUTH_RADIUS, HORN_THROAT_RADIUS = HORN_MOUTH_ID/2.0, HORN_THROAT_ID/2.0
 OVERALL_DEPTH_DRAWING = 49.5
@@ -331,34 +339,71 @@ prop(horn,"CalculatedHornDepth","%.2f mm from mouth plane to throat plane"%HORN_
 prop(horn,"ModelBoundary","Separate revolved horn-wall solid; phase-plug support ring is a distinct structure below/behind throat, not the throat boundary; exact interface remains unresolved")
 colour(hr,(0.34,0.37,0.42))
 
-# 4. Front case: external cylindrical surface only.
-front_primitive=Part.makeCylinder(FRONT_CASE_RADIUS,FRONT_CASE_Z1-FRONT_CASE_Z0,
-                                  App.Vector(0,0,FRONT_CASE_Z0),App.Vector(0,0,1))
-front_surface=lateral_face(front_primitive,"cylinder")
+# 4. Front case: hollow visual shell with a parameterised 1.0 mm wall.
+front_outer=Part.makeCylinder(FRONT_CASE_RADIUS,FRONT_CASE_Z1-FRONT_CASE_Z0,
+                              App.Vector(0,0,FRONT_CASE_Z0),App.Vector(0,0,1))
+front_inner=Part.makeCylinder(FRONT_CASE_RADIUS-CASE_WALL_THICKNESS,
+                              FRONT_CASE_Z1-FRONT_CASE_Z0+0.2,
+                              App.Vector(0,0,FRONT_CASE_Z0-0.1),App.Vector(0,0,1))
+front_shell=front_outer.cut(front_inner)
+# Opening is centred horizontally and located from the rear datum. The -Y
+# orientation follows the terminal-board position in the photographs.
+terminal_cut=Part.makeBox(TERMINAL_CUTOUT_WIDTH,CASE_WALL_THICKNESS+2.0,
+                          TERMINAL_CUTOUT_HEIGHT,
+                          App.Vector(-TERMINAL_CUTOUT_WIDTH/2.0,
+                                     -FRONT_CASE_RADIUS-1.0,
+                                     TERMINAL_CUTOUT_CENTRE_Z-TERMINAL_CUTOUT_HEIGHT/2.0))
+front_shell=front_shell.cut(terminal_cut)
 front=doc.addObject("Part::Feature","FrontCaseOuterEnvelope")
-front.Label="Horn-incorporating front case — external reference surface"
-front.Shape=Part.Compound([front_surface])
+front.Label="Horn-incorporating front case — hollow 1.0 mm wall placeholder"
+front.Shape=front_shell
 assembly.addObject(front)
-prop(front,"EvidenceStatus","External radius and axial stations are raster-derived from side elevation")
-prop(front,"ModelBoundary","Zero-thickness external case envelope only; separate tractrix horn wall is a provisional component")
-colour(front,(0.48,0.52,0.56),72)
+prop(front,"EvidenceStatus","Outer radius and axial stations raster-derived; 1.0 mm wall is an established parameter placeholder")
+prop(front,"WallThicknessStatus","1.0 mm parameterised placeholder; not a measured manufactured thickness")
+prop(front,"TerminalCutoutStatus","29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; lower (-Y) orientation is photo-based placeholder")
+prop(front,"ModelBoundary","Visible hollow shell with terminal opening; inner features remain visual approximations")
+colour(front,(0.48,0.52,0.56),8)
 
-# 5. Rear housing: Ø62.5 / 38.5 mm drawing references; intermediate profile raster-derived.
+# 5. Rear housing: hollow cylindrical/tapered shell; Ø62.5 / 38.5 mm are
+# drawing references, while the intermediate profile remains raster-derived.
 rear_cyl=Part.makeCylinder(REAR_RADIUS,REAR_Z1-REAR_Z0,
                            App.Vector(0,0,REAR_Z0),App.Vector(0,0,1))
-rear_cyl_face=lateral_face(rear_cyl,"cylinder")
 rear_cone=Part.makeCone(REAR_RADIUS,REAR_CAP_RADIUS,REAR_FACE_Z-REAR_Z1,
                         App.Vector(0,0,REAR_Z1),App.Vector(0,0,1))
-rear_cone_face=lateral_face(rear_cone,"cone")
+rear_outer=rear_cyl.fuse(rear_cone)
+rear_inner_cyl=Part.makeCylinder(REAR_RADIUS-CASE_WALL_THICKNESS,
+                                 REAR_Z1-REAR_Z0+0.2,
+                                 App.Vector(0,0,REAR_Z0-0.1),App.Vector(0,0,1))
+rear_inner_cone=Part.makeCone(REAR_RADIUS-CASE_WALL_THICKNESS,
+                              REAR_CAP_RADIUS-CASE_WALL_THICKNESS,
+                              REAR_FACE_Z-REAR_Z1+0.2,
+                              App.Vector(0,0,REAR_Z1),App.Vector(0,0,1))
+rear_inner=rear_inner_cyl.fuse(rear_inner_cone)
+rear_shell=rear_outer.cut(rear_inner)
 rear=doc.addObject("Part::Feature","RearHousingOuterEnvelope")
-rear.Label="Rear motor housing — external cylindrical and tapered surfaces"
-rear.Shape=Part.Compound([rear_cyl_face,rear_cone_face])
+rear.Label="Rear motor housing — hollow tapered shell, 1.0 mm wall placeholder"
+rear.Shape=rear_shell
 assembly.addObject(rear)
-prop(rear,"EvidenceStatus","Ø62.5 and 38.5 mm rear depth: drawing-stated; rear cap station/radius raster-derived")
-prop(rear,"ModelBoundary","Zero-thickness external surfaces only; motor, chamber, wall and internal geometry not asserted")
+prop(rear,"EvidenceStatus","Ø62.5 and 38.5 mm rear depth drawing-stated; rear cap station/radius raster-derived")
+prop(rear,"WallThicknessStatus","1.0 mm parameterised placeholder; not a measured manufactured thickness")
+prop(rear,"ModelBoundary","Visible hollow rear housing shell; motor internals and rear closure details remain approximate")
 prop(rear,"VoiceCoilNominalStatus","Ø16.0 mm nominal voice coil accepted by user; radial clearance is a separate unresolved parameter; 25 mm retailer claim rejected for this reconstruction")
-prop(rear,"TerminalBoardInterfaceStatus","Cutout 29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; cutout face/orientation and board thickness remain unresolved")
-colour(rear,(0.42,0.45,0.49),72)
+prop(rear,"TerminalBoardInterfaceStatus","Cutout 29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; lower (-Y) orientation is a visual placeholder")
+colour(rear,(0.42,0.45,0.49),8)
+
+# 5a. Terminal board: separate visual placeholder seated in the case opening.
+board=doc.addObject("Part::Feature","TerminalBoardPlaceholder")
+board.Label="Terminal board — 29.6 × 5.3 mm visual placeholder"
+board.Shape=Part.makeBox(TERMINAL_CUTOUT_WIDTH,TERMINAL_BOARD_THICKNESS,
+                         TERMINAL_CUTOUT_HEIGHT,
+                         App.Vector(-TERMINAL_CUTOUT_WIDTH/2.0,
+                                    -FRONT_CASE_RADIUS+0.2,
+                                    TERMINAL_CUTOUT_CENTRE_Z-TERMINAL_CUTOUT_HEIGHT/2.0))
+assembly.addObject(board)
+prop(board,"DimensionStatus","29.6 × 5.3 mm follows user-specified case cutout; 1.0 mm board thickness is a visual placeholder")
+prop(board,"PlacementStatus","Lower (-Y) case wall; exact seating depth/orientation remains photo-based")
+prop(board,"ModelBoundary","Separate board placeholder; terminals, solder pads and lead attachments not yet modelled")
+colour(board,(0.78,0.62,0.32),0)
 
 # 6. Phase-plug bullet: separate provisional revolved body.
 bullet=doc.addObject("PartDesign::Body","PhasePlugBullet")
@@ -466,6 +511,7 @@ rows=[
  ("Mounting-hole counterbore","ISO 4762 / M4 / counterbore","PartDesign Hole screw-cut definition; M4 candidate provisional; entered from bevel side; verify seat remains within flange"),
  ("Cover top-land radial width",TOP_LAND_RADIAL_WIDTH,"Raster-derived provisional value"),
  ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
+  ("Case wall thickness",CASE_WALL_THICKNESS,"Established 1.0 mm modelling placeholder; parameterised, not measured"),
  ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
  ("Voice-coil nominal diameter",VOICE_COIL_NOMINAL_DIA,"User-confirmed accepted nominal; 25 mm retailer claim rejected; radial clearance remains unresolved"),
  ("Motor/carrier clamp stack","Support ring → cardboard carrier surround → motor-front locating recess","User-confirmed load path; axial stack dimensions unresolved"),
@@ -473,7 +519,7 @@ rows=[
  ("Voice-coil radial clearance","UNRESOLVED","Keep separate from Ø16 mm nominal; do not infer from annular image edges"),
  ("Terminal cutout", "%.1f × %.1f mm"%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT),"User-specified; horizontally centred; centreline %.1f mm from rear datum"%TERMINAL_CUTOUT_CENTRE_FROM_REAR),
  ("Terminal cutout centre Z","%.1f mm"%TERMINAL_CUTOUT_CENTRE_Z,"Derived from rear-face datum Z=%.1f mm; cutout face/orientation not yet established"%REAR_FACE_Z),
- ("Terminal board thickness","UNRESOLVED","Separate board component; do not infer thickness from photograph"),
+ ("Terminal board thickness",TERMINAL_BOARD_THICKNESS,"1.0 mm visual placeholder; not measured"),
  ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
  ("Overall depth from horn-top datum",OVERALL_DEPTH_DRAWING,"Drawing-stated; current provisional stations imply %.1f mm, residual %.1f mm"%(AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL)),
  ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
@@ -497,9 +543,10 @@ for col,width in [("A",280),("B",180),("C",540)]:
     try: sheet.setColumnWidth(col,width)
     except Exception: pass
 
-# 11. CAD checks. Surface objects intentionally contain no solids.
+# 11. CAD checks: major components including hollow case shells.
 doc.recompute()
-for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Bullet",br),("Carrier",cap)]:
+for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Front case",front),("Rear housing",rear),
+                   ("Terminal board",board),("Bullet",br),("Carrier",cap)]:
     sh=feat.Shape
     if sh.isNull() or not sh.isValid() or len(sh.Solids)!=1:
         raise RuntimeError("%s failed non-null/valid/one-solid checks"%label)
@@ -509,13 +556,14 @@ if abs(cr.Shape.BoundBox.XLength-COVER_OD)>0.02 or abs(cr.Shape.BoundBox.YLength
     raise RuntimeError("Cover OD does not match Ø65")
 if abs(cr.Shape.BoundBox.ZLength-COVER_HEIGHT)>0.02:
     raise RuntimeError("Cover axial height does not match 7.1 mm")
-if len(front.Shape.Solids)!=0 or len(rear.Shape.Solids)!=0:
-    raise RuntimeError("External case references must remain surfaces, not filled solids")
+if CASE_WALL_THICKNESS <= 0 or CASE_WALL_THICKNESS >= min(FRONT_CASE_RADIUS,REAR_RADIUS):
+    raise RuntimeError("Case wall thickness placeholder is outside valid range")
 
 print("FT17H component assembly created.")
-for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Bullet",br),("Carrier",cap)]:
+for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Front case",front),("Rear housing",rear),
+                   ("Terminal board",board),("Bullet",br),("Carrier",cap)]:
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
-print("Front-case and rear-housing are zero-thickness external surface references.")
+print("Front and rear cases are hollow solids with %.1f mm parameterised wall placeholders."%CASE_WALL_THICKNESS)
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
 print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")
 print("Four Ø4.5 mounting holes use ISO metric M4 / ISO 4762 counterbores entered from the bevel side; M4 remains provisional.")
@@ -530,7 +578,8 @@ print("Circular mouth/throat area ratio: %.3f:1 (provisional IDs)."%HORN_AREA_EX
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
 print("Accepted voice-coil nominal: Ø%.1f mm; radial clearance remains unresolved; 25 mm claim rejected."%VOICE_COIL_NOMINAL_DIA)
 print("Terminal cutout: %.1f × %.1f mm, centred, centreline %.1f mm from rear datum (reference only; face/orientation unresolved)."%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT,TERMINAL_CUTOUT_CENTRE_FROM_REAR))
-print("Dome and motor internal solids remain unmodelled; coil and terminal interfaces are explicit references, not inferred solids.")
+print("Case walls use a %.1f mm parameterised placeholder; terminal board is a separate visual placeholder."%CASE_WALL_THICKNESS)
+print("Dome and detailed motor internals remain provisional; photo-derived visual features are represented as editable placeholders.")
 print("CAD validity does not establish drawing or physical conformance.")
 
 # 12. Display and Save As.
