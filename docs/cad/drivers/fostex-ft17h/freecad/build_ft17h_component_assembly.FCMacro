@@ -104,64 +104,45 @@ assembly = doc.addObject("App::Part", "FT17HAssembly")
 assembly.Label = "Fostex FT17H — component-oriented reconstruction"
 prop(assembly,"AxialClosureStatus","49.5 mm overall depth is used to locate horn-mouth top; 38.5 mm rear depth and provisional 3.0 mm flange thickness give Z=%.2f mm" % HORN_RIM_Z)
 
-# 1. Mounting flange: drawing-defined plan, raster-derived thickness.
+# 1. Mounting flange: revolved section with the user-identified cover-mating bevel.
 flange = doc.addObject("PartDesign::Body", "MountingFlange")
-flange.Label = "Mounting flange — Ø87 / 4 × Ø4.5 on Ø76 PCD"
+flange.Label = "Mounting flange — Ø87 outer edge tapering to Ø65 cover interface"
 assembly.addObject(flange)
-fs = flange.newObject("Sketcher::SketchObject", "FlangePlan")
-fs.Label = "Flange plan — central aperture is a provisional interface"
-ri, ro, rp, rh = COVER_ID/2.0, FLANGE_OD/2.0, OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
-outer = fs.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),ro),False)
-aperture = fs.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),ri),False)
-pcd = fs.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),rp),True)
-holes=[]
-for k in range(OUTER_HOLE_COUNT):
-    a=math.radians(OUTER_HOLE_PHASE+k*360.0/OUTER_HOLE_COUNT)
-    x,y=rp*math.cos(a),rp*math.sin(a)
-    holes.append((x,y))
-    fs.addGeometry(Part.Circle(App.Vector(x,y,0),App.Vector(0,0,1),rh),False)
-
-def con(sk, c, n):
-    i=sk.addConstraint(c)
-    try: sk.renameConstraint(i,n)
-    except Exception: pass
-
-for g,r,n in [(outer,ro,"Outer"),(aperture,ri,"Aperture"),(pcd,rp,"PCD")]:
-    con(fs,Sketcher.Constraint("DistanceX",g,3,0.0),n+"CentreX")
-    con(fs,Sketcher.Constraint("DistanceY",g,3,0.0),n+"CentreY")
-    con(fs,Sketcher.Constraint("Radius",g,r),n+"Radius")
-for k,(x,y) in enumerate(holes):
-    g=k+3
-    con(fs,Sketcher.Constraint("DistanceX",g,3,x),"Hole%dX"%(k+1))
-    con(fs,Sketcher.Constraint("DistanceY",g,3,y),"Hole%dY"%(k+1))
-    con(fs,Sketcher.Constraint("Radius",g,rh),"Hole%dRadius"%(k+1))
+fs = xz_sketch(flange, "FlangeSection", "Flange section — Ø87 to Ø65 cover-mating bevel")
+ri, ro = COVER_ID/2.0, FLANGE_OD/2.0
+r_cover = COVER_OD/2.0
+# The 0.8 mm axial bevel starts at the flange OD and terminates at the
+# aluminium cover OD. Its radial run is therefore fixed by those diameters:
+# (87 - 65) / 2 = 11 mm, not the earlier 1.3 mm image estimate.
+FLANGE_COVER_BEVEL_HEIGHT = UPPER_BEVEL_HEIGHT
+FLANGE_COVER_BEVEL_RADIAL_RUN = ro - r_cover
+flange_points = [(ri,0.0),(ro,0.0),(r_cover,FLANGE_COVER_BEVEL_HEIGHT),
+                 (r_cover,FLANGE_THICKNESS),(ri,FLANGE_THICKNESS)]
+profile(fs, flange_points)
 doc.recompute()
-try:
-    if not bool(fs.FullyConstrained):
-        raise RuntimeError("Flange plan sketch is not fully constrained")
-except AttributeError:
-    pass
-fp=flange.newObject("PartDesign::Pad","FlangePad")
-fp.Profile=fs
-fp.Length=FLANGE_THICKNESS
+fp = flange.newObject("PartDesign::Revolution", "FlangeRevolution")
+fp.Profile = fs
+fp.ReferenceAxis = (fs, ["V_Axis"])
+fp.Angle = 360.0
 doc.recompute()
-fs.Visibility=False
-prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 on Ø76 PCD: drawing-stated")
+fs.Visibility = False
+prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 on Ø76 PCD: drawing-stated; hole pattern retained as reference dimensions")
 prop(flange,"ThicknessStatus","3.0 mm raster-derived placeholder")
 prop(flange,"CentralApertureStatus","Ø41.5 derived from cover ID as provisional mating interface; not separately dimensioned")
-prop(flange,"ModelBoundary","Flange solid; no unshown recesses or edge treatments inferred")
+prop(flange,"CoverMatingBevelStatus","0.8 mm axial height: user-confirmed; runs from flange OD Ø87 to cover OD Ø65")
+prop(flange,"CoverMatingBevelRadialRun","11.0 mm derived directly from (87 - 65) / 2; supersedes 1.3 mm provisional estimate")
+prop(flange,"ModelBoundary","Revolved flange solid; bevel is on flange, not aluminium cover; no unshown recesses inferred")
 colour(fp,(0.28,0.30,0.33))
 
-# 2. Aluminium cover: annular revolution with main external bevel and upper bevel.
+# 2. Aluminium cover: separate annular revolution with its main external bevel.
+# The short 0.8 mm bevel belongs to the flange-to-cover transition, not this part.
 cover=doc.addObject("PartDesign::Body","AluminiumCover")
 cover.Label="Aluminium cover — Ø65 / Ø41.5, 7.1 mm axial section"
 assembly.addObject(cover)
-cs=xz_sketch(cover,"CoverSection","Cover section — main bevel, upper bevel and top land")
+cs=xz_sketch(cover,"CoverSection","Cover section — main external bevel and top land")
 r_inner,r_outer=COVER_ID/2.0,COVER_OD/2.0
 r_top=r_inner+TOP_LAND_RADIAL_WIDTH
-r_bevel=r_top+UPPER_BEVEL_RADIAL_RUN
-z_bevel=-(COVER_HEIGHT-UPPER_BEVEL_HEIGHT)
-cover_points=[(r_inner,0.0),(r_outer,0.0),(r_bevel,z_bevel),
+cover_points=[(r_inner,0.0),(r_outer,0.0),
               (r_top,-COVER_HEIGHT),(r_inner,-COVER_HEIGHT)]
 profile(cs,cover_points)
 doc.recompute()
@@ -172,8 +153,9 @@ cr.Angle=360.0
 doc.recompute()
 cs.Visibility=False
 prop(cover,"DimensionStatus","Ø65 OD, Ø41.5 ID, 7.1 mm axial height: user-scaled drawing measurements")
-prop(cover,"UpperBevelStatus","0.8 mm axial height: user clarification; 1.3 mm radial run is raster-derived provisional")
-prop(cover,"TopLandStatus","1.3 mm radial width is raster-derived provisional; not the 0.8 mm user measurement")
+prop(cover,"ExternalBevelStatus","Main cover contour retained as a separate raster-derived profile; detailed radial station remains provisional")
+prop(cover,"TopLandStatus","1.3 mm radial width is raster-derived provisional")
+prop(cover,"TransferredFeatureStatus","The additional 0.8 mm bevel is not on this cover; it is modelled on the mounting flange at the Ø65 mating interface")
 prop(cover,"ModelBoundary","Separate cover solid; no adhesive, screw seats or hidden underside detail inferred")
 colour(cr,(0.78,0.80,0.82))
 
@@ -346,8 +328,9 @@ rows=[
  ("Flange aperture",COVER_ID,"Provisional interface derived from cover ID; not separately dimensioned"),
  ("Cover OD / ID","Ø65 / Ø41.5","User-scaled drawing measurements"),
  ("Cover axial height",COVER_HEIGHT,"User-scaled measurement interpreted axially from side elevation"),
- ("Upper bevel height",UPPER_BEVEL_HEIGHT,"User-confirmed axial height"),
- ("Upper bevel radial run / top land","1.3 / 1.3 mm","Raster-derived provisional values"),
+ ("Flange-to-cover bevel height",FLANGE_COVER_BEVEL_HEIGHT,"User-confirmed axial height; feature on flange"),
+ ("Flange-to-cover bevel radial run","%.1f mm"%FLANGE_COVER_BEVEL_RADIAL_RUN,"Derived from flange OD 87 and cover OD 65"),
+ ("Cover top-land radial width",TOP_LAND_RADIAL_WIDTH,"Raster-derived provisional value"),
  ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
  ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
  ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
@@ -387,7 +370,8 @@ for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Bullet",br),("Carrie
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
 print("Front-case and rear-housing are zero-thickness external surface references.")
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
-print("Cover upper bevel height = 0.8 mm (user-confirmed); radial run and top land remain image-derived.")
+print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")
+print("Aluminium cover retains its own main external bevel; the additional 0.8 mm bevel is no longer applied to the cover.")
 print("Horn mouth top Z=%.2f mm; tractrix depth=%.2f mm; throat station Z=%.2f mm."%(HORN_RIM_Z,tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS),HORN_RIM_Z+tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS)))
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
 print("Dome and motor internals remain unmodelled.")
