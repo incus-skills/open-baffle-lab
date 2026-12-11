@@ -1,6 +1,6 @@
 # FT17H component assembly reconstruction
 
-_Status: component-oriented FreeCAD macro authored; FreeCAD execution and drawing-overlay validation pending._
+_Status: component-oriented FreeCAD macro extended through an initial motor-front/interface and rear-envelope representation; FreeCAD execution and drawing-overlay validation pending._
 
 ## Source and coordinate frame
 
@@ -21,7 +21,7 @@ The two orthogonal views are interpreted together. The front view constrains con
 | Phase-plug supports | Three separate rectangular solids in a grouped Part feature | Three supports are photograph-observed; dimensions and phase remain scaffold placeholders. They are positioned behind the throat plane. |
 | Phase-plug carrier | Separate PartDesign annular Pad | Ring topology is photograph-observed; dimensions and axial offset behind the throat remain scaffold placeholders. |
 | Central front-view features | Separate construction-only reference sketch | Three features and 120° spacing are drawing-visible; approximately 7.1 mm radius is raster-derived. Exact slot/hole geometry and diameter remain unresolved. |
-| Driver-to-horn screw positions | Separate construction-only reference sketch | Three positions cross-identified in photographs; 24.7 mm pattern radius is image-registration provisional. This is distinct from both the central three-feature pattern and the four flange mounting holes. |
+| Motor-front fixing holes | Three blind bore placeholders cut into the initial motor-front solid | Three locations are cross-identified in photographs; radius ≈24.7 mm and phase ≈281° are image-registration provisional. Ø2.5 × 2.5 mm is only a visible cut placeholder, not a tap-drill or thread specification. |
 | Raised horn-mouth rim | Separate construction reference circle | Radius 21.5 mm follows the provisional Ø43.0 mm mouth ID; Z=-8.0 mm follows the overall/rear depth relation and provisional flange thickness. It remains separate from the aluminium cover. |
 
 ## Established component inventory and current macro coverage
@@ -36,21 +36,21 @@ The assembly macro is a partial component projection, not yet a complete represe
 | Internal acoustic horn passage | Separate tractrix revolved wall | Present as an unverified first-pass profile; curvature interpretation is under review |
 | Front case / horn-incorporating case | External cylindrical surface only | Partial; no complete case solid or internal interfaces |
 | Rear housing | External cylindrical and tapered surfaces only | Partial; no complete housing solid or internal motor/chamber |
-| Drive-unit body/envelope | No corresponding Ø50 envelope object in the current macro | Missing; earlier registration scaffold used a provisional Ø50 envelope |
-| Three drive-unit fixing holes / registration landmarks | Three driver-to-horn screw-centre construction markers at provisional radius 24.7 mm | Partial; markers are not hole cuts or screw solids |
+| Initial motor representation | Separate Part feature combining a provisional motor-front plate and rear cylindrical envelope | Present as a fit-constrained visual placeholder; outer radius and axial extent are not measured or manufacturer-defined |
+| Three drive-unit fixing holes / registration landmarks | Three blind bore placeholders in the motor-front solid at provisional radius 24.7 mm and phase ≈281° | Physical hole locations represented; bore diameter/depth are visual placeholders; thread, tap-drill and engagement remain unresolved |
 | Voice-coil gap | No dedicated Ø16 reference or physical feature | Missing; earlier registration scaffold included a nominal Ø16 reference, with its physical interpretation still provisional |
-| Dome / diaphragm | Not modelled | Missing as a component; remains an identified physical part with insufficient section dimensions for a solid |
+| Cardboard carrier surround | Separate annular placeholder seated in the motor-front locating recess | Present as a topology/interface placeholder; radii and thickness are not measured |\n| Dome / diaphragm | Not modelled | Still missing as a component; remains an identified physical part with insufficient section dimensions for a solid |
 | Dome/carrier registration indentation | No dedicated Ø22 reference or geometry | Missing; earlier registration scaffold included a Ø22 placeholder |
 | Phase-plug bullet | Separate revolved placeholder | Present; profile remains generic |
 | Phase-plug three arms/supports | Three rectangular solids | Present; geometry remains generic |
 | Phase-plug carrier | Separate annular Pad | Present; dimensions remain generic |
 | Three central front-view features | Construction-only reference sketch | Reference present; exact slot/hole form and dimensions unresolved |
-| Driver-to-horn screw positions | Three construction-only reference markers | Reference present; not physical screw geometry |
+| Driver-to-horn screw positions | Three physical blind bore placeholders in the initial motor-front solid; a separate sketch retains their centres | Locations represented as geometry; screw solids and thread specification are not modelled |
 | Terminal tabs and original fasteners | Not modelled | Missing; require source/physical evidence before geometry is asserted |
 
-The macro also contains a raised-rim reference circle and screw-pattern construction markers; these must not be counted as completed physical components. The driver-to-horn screw pattern, the four flange mounting holes and the three central front-view features are distinct feature sets.
+The macro also contains a raised-rim reference circle. The three driver-to-horn fixing locations are no longer construction markers alone: they are represented by blind bore placeholders in the motor-front solid, while their separate sketch remains an inspection reference. Do not conflate this pattern with the four flange mounting holes or the three central front-view features.
 
-This inventory is a coverage audit, not an instruction to invent dimensions. Missing parts should be represented as named reference geometry or explicit placeholders when that makes unresolved interfaces measurable; otherwise retain them in the evidence ledger as unmodelled. Restore missing registration references and component boundaries before attempting unsupported detailed solids.
+This inventory is a coverage audit, not an instruction to invent dimensions. Unresolved parameters are retained as named editable placeholders where possible; the dome/diaphragm, voice-coil gap, magnetic circuit, terminal tabs and detailed internal motor parts remain outside this initial representation.
 ## Flange-to-cover bevel correction
 
 The user clarified the location and endpoints of the additional 0.8 mm bevel: it starts at the **Ø87 mm outside diameter of the mounting flange** and connects to the **Ø65 mm outside diameter of the aluminium cover**. It belongs on the top of the flange at the cover-mating transition, not on the aluminium cover.
@@ -97,9 +97,9 @@ The front-case and rear-housing objects are now hollow solids, using the establi
 
 Macro: [build_ft17h_component_assembly.FCMacro](freecad/build_ft17h_component_assembly.FCMacro)
 
-The macro creates a single assembly document containing the flange, aluminium cover, horn, front and rear case shells, phase-plug bullet/supports/carrier, terminal-board placeholder, construction references and an evidence spreadsheet. It checks that the flange, cover, horn, front case, rear housing, terminal board, phase-plug bullet and carrier each produce one valid solid, and checks the flange/cover bounding dimensions. The case wall parameter and terminal opening are explicit macro inputs.
+The macro creates a single assembly document containing the flange, aluminium cover, horn, front and rear case shells, phase-plug bullet/supports/carrier, cardboard carrier-surround placeholder, initial motor-front/rear-envelope representation, terminal-board placeholder, construction references and an evidence spreadsheet. It checks that the flange, cover, horn, front case, rear housing, terminal board, phase-plug bullet, carrier, initial motor and surround each produce one valid solid, and checks the flange/cover bounding dimensions. The case wall and motor-interface parameters are explicit macro inputs.
 
-The assembly macro has been updated to generate the first-pass tractrix horn wall and to include it in the one-solid validity checks. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
+The assembly macro now generates the first-pass tractrix horn wall and an initial motor-front/interface plus rear-envelope placeholder, and includes them in the one-solid validity checks. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
 
 ## Validation after execution
 
@@ -109,7 +109,7 @@ The assembly macro has been updated to generate the first-pass tractrix horn wal
 4. Confirm the tractrix horn is one valid revolved solid, inspect the Ø43.0 mm mouth and Ø16.9 mm throat openings, and compare the inner and outer profiles against both drawing views.
 4. Inspect the cover in side view against the original drawing, especially the main bevel, upper bevel and top-land transition.
 5. Confirm the front-case and rear-housing are hollow one-solid shells with nominal 1.0 mm walls; inspect the terminal-board opening and separate board placeholder in the lower-side view.
-6. Inspect the phase-plug bullet beginning at the throat plane and the supports/carrier behind it; verify this axial ordering in side view. Inspect the two reference sketches and do not promote scaffold dimensions to physical measurements.
+6. Inspect the phase-plug bullet, supports and carrier relative to the throat; inspect the cardboard surround in the motor-front recess and the three motor fixing bores at the registered phase. Verify the non-annular lead reliefs and rear motor envelope in side view. Keep all scaffold dimensions provisional.
 7. Save, close and reopen the FCStd; record persistence separately from dimensional correspondence.
 8. Compare front and side projections with the original drawing. CAD validity and reconstruction validity remain separate outcomes.
 
@@ -151,7 +151,7 @@ The macro records the Ø16 mm nominal as construction geometry only and records 
 - The Ø62.5 mm drawing-stated rear external housing feature is not re-labelled as the pole-piece diameter.
 - Do not promote the ~16.2 mm image-derived outer annular transition to a pole-piece dimension merely because it is close to the accepted Ø16 mm coil nominal.
 
-The current macro therefore advances the parameter/evidence model and construction references, but does not claim a complete motor solid or a validated terminal opening. Those require the remaining interface dimensions and a confirmed case-face orientation.
+The current macro now includes a first motor-front/interface and rear-envelope representation with explicit placeholder geometry. It is not a dimensionally complete motor and does not validate the thread specification, internal magnetic circuit or terminal opening orientation. Those remain separate evidence questions.
 
 
 ## Integrated visual assembly and 1 mm case-wall placeholder — 2026-12-11
