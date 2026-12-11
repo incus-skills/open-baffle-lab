@@ -1,16 +1,66 @@
 # FT17H FreeCAD assembly architecture
 
-## Purpose
+## Purpose and source-of-truth hierarchy
 
-Separate component construction, parameter/evidence records, assembly relationships and presentation from the current integrated reconstruction macro. The architecture must preserve the existing assembly while allowing every component to be built and revised independently.
+The repository's component construction macros and their parameter definitions are the authoritative construction sources. A generated `.FCStd` file is a build artefact, not a prerequisite for modularisation and not the authority for component geometry.
 
-The existing `build_ft17h_component_assembly.FCMacro` remains the integrated reference implementation during the transition. Do not replace it with wrappers or delete it until extracted builders have equivalent coverage and have been exercised in FreeCAD 1.1.3.
+The architecture has four distinct responsibilities:
+
+1. **Component macros/builders** own component geometry and component parameters.
+2. **Assembly macro** composes builder outputs, owns assembled placements and validates interfaces. It contains no duplicate component geometry definitions.
+3. **Exploded-view definitions** describe presentation-only displacement from the assembled configuration.
+4. **Evidence records** preserve provenance, uncertainty, source revisions and validation history.
+
+The earlier saved FreeCAD document contained only the flange and bevel. It is not a complete assembly inventory. Source audit and extraction proceed from repository macros; generated documents are used later for execution and regression validation.
+
+## Component macro architecture
+
+Each component has one independently callable builder. The intended builder set is:
+
+| Builder | Ownership |
+|---|---|
+| `mounting_flange` | Flange, bevel and its own mounting-hole features |
+| `aluminium_cover` | Cover profile and bevels |
+| `front_case` | Front case, horn passage and their internal reference geometry |
+| `rear_housing` | Rear shell and its interfaces |
+| `phase_plug` | Bullet, supports and carrier as separately identifiable outputs |
+| `motor` | Motor, pole piece and registration/relief geometry |
+| `carrier_surround` | Surround and locating/clamping interface |
+| `voice_coil` | Dome and former; to construct |
+| `terminal_pcb` | PCB, terminals and coil-lead/case-slot interface; to construct |
+| `fasteners` | Screw solids and shared fastener specifications; host-part holes/counterbores remain owned by the corresponding host builder |
+
+A builder can be run independently for component inspection or called by the assembly macro. A thin standalone macro entry point may create a document for inspection, but the builder itself must operate on the supplied document and must not create or close documents as a side effect.
+
+### Common builder contract
+
+```python
+def build(doc, parameters, context):
+    """Create/update this component in doc and return its component handle."""
+```
+
+The returned handle exposes, at minimum:
+- stable component ID;
+- principal Body or object (or a named set of outputs for a multi-part component such as the phase plug);
+- declared interfaces;
+- relevant reference geometry.
+
+Builder requirements:
+- stable internal object names and human-readable labels;
+- named, unit-bearing parameters with provenance, evidence status and dependencies;
+- preliminary values are valid construction inputs when explicitly identified;
+- update only objects owned by that builder;
+- no document close/recreate, whole-document clear or sibling-object deletion;
+- repeated execution updates/recomputes the builder's own geometry;
+- explicit failure if a safe in-place update is not possible, rather than destructive fallback.
+
+For fasteners, the screw solids and common fastener dimensions are owned by the `fasteners` builder. A host component owns its own hole/counterbore features. The builders exchange an explicit interface/cutter specification; one builder must not directly modify another builder's Body.
 
 ## Governing modelling rule
 
 **Construct parameterized components; do not wait for every parameter to be final.**
 
-Each component is defined by a builder that consumes named, unit-bearing parameters. Parameter values may be drawing-specified, measured, derived, preliminary or unknown. Preliminary values are legitimate inputs when they are explicitly labelled, sourced or explained, and straightforward to revise later.
+Each component is defined by a builder that consumes named, unit-bearing parameters. Parameter values may be drawing-specified, measured, derived, preliminary or unknown. Preliminary values are legitimate inputs when explicitly labelled, sourced or explained, and straightforward to revise later.
 
 A preliminary parameter must not be confused with missing geometry. For example:
 - the front case is constructed although its wall thickness is provisional;
@@ -19,16 +69,6 @@ A preliminary parameter must not be confused with missing geometry. For example:
 - the dome/former and terminal carrier PCB are genuinely not yet modelled.
 
 Geometry state and parameter evidence state are independent. Do not mark a constructed component as absent merely because one or more dimensions are uncertain.
-
-## Responsibility boundaries
-
-- **Component builders** own one component or explicitly bounded subassembly. They generate/update geometry from that component's parameter set and modify only objects they own.
-- **Parameters and evidence** preserve names, values, units, provenance, epistemic status and dependencies. Unknown is not zero; preliminary is not measured.
-- **Component registry** identifies stable component identities, geometry state, hierarchy and builder ownership. It is not a source of dimensions.
-- **Assembly composition** creates/updates the parent structure and places component instances. It must not duplicate component geometry definitions.
-- **Interfaces** describe relationships and mating contracts without silently inventing dimensions or fastening details.
-- **Physical placements** describe the assembled configuration.
-- **Exploded views** describe presentation-only displacement from the assembled configuration. They must never overwrite physical placements.
 
 ## Parameter revision contract
 
@@ -41,15 +81,18 @@ Geometry state and parameter evidence state are independent. Do not mark a const
 
 The first parameter model is intentionally small and FreeCAD-independent. It should be extended only when real component needs demonstrate additional semantics.
 
-## Transition strategy
+## Source audit and migration sequence
 
-1. Preserve the integrated macro as a source snapshot and inspect its complete object inventory.
-2. Introduce the pure-Python registry, parameter/evidence records, interface vocabulary and placement/explosion data model.
-3. Extract existing geometry into parameterized component builders, retaining stable object names and feature histories where practical.
-4. Add individually executable entry points only when they invoke a real builder with a defined ownership boundary.
-5. Make the assembly entry point orchestrate builders and composition; it must not become a second copy of their geometry.
-6. Compare generated object inventory, shape validity, placements and evidence properties against the integrated reference in FreeCAD 1.1.3.
-7. Retire or reduce the integrated macro only after coverage and regression checks show that no component or evidence record has been lost.
+The source-code and parameter audit maps repository macros—not a saved document—to component builder ownership. The legacy integrated macro is retained unchanged as a regression reference.
+
+1. Trace each existing component's source macro, source objects/features, named parameters, provenance and dependencies. Identify competing definitions and source divergence, especially the later motor/pole-piece construction versus the simpler integrated motor envelope.
+2. Extract existing geometry into component builders, retaining source dimensions, feature histories and stable names where practical. Do not redraw already constructed components to make them modular.
+3. Introduce the assembly orchestrator and replace duplicated integrated geometry with builder calls only as each extraction is shown equivalent.
+4. Compare modular output against the legacy integrated macro in FreeCAD 1.1.3: object inventory, shape validity, placements, interfaces and parameter/evidence records.
+5. Construct genuinely missing geometry: voice coil/dome, actual terminal PCB and fastener solids.
+6. Add exploded-view definitions over verified assembled placements.
+
+The previous saved document, which contained only the flange and bevel, is not a prerequisite for steps 1–3. A generated document or live FreeCAD session becomes necessary for execution, recompute and geometric regression validation.
 
 ## Non-destructive update contract
 
@@ -58,8 +101,6 @@ The current integrated macro begins by closing an existing document named `FT17H
 A component update must not close/recreate the document, clear the assembly, or delete objects owned by another builder. Builders locate their own stable group/body by identity, update owned features in place where practical, and fail explicitly if an unsafe migration is required.
 
 The document distinguishes component definition/source geometry, component instance/assembled placement, interfaces and exploded presentation displacement.
-
-A generated `.FCStd` file is a build artefact. Macro/Python source, parameters and evidence records remain the reproducible construction inputs.
 
 ## Exploded-view contract
 
@@ -75,4 +116,4 @@ The initial explosion data model is independent of FreeCAD's native Assembly wor
 
 ## Current state
 
-The architecture and data-model scaffolding are in the follow-on branch. No component geometry has yet been extracted into independent builders, and no native FreeCAD exploded-view object/API is claimed as implemented. The next productive step is the object/feature ownership audit, followed by extraction of existing geometry—not repeated reconstruction of the mounting flange.
+The architecture and data-model scaffolding are in the follow-on branch. Component geometry has not yet been extracted into independent builders. The next implementation increment is source-macro/parameter reconciliation followed by the first shape-preserving component extraction—not a saved-document inventory and not another flange reconstruction.
