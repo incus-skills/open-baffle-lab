@@ -83,10 +83,15 @@ def build(doc, parameters=None, context=None):
     ro = values["dome_outer_radius"]
     ri = values["dome_inner_radius"]
     h = values["dome_cap_height"]
-    outer_sphere = Part.makeSphere(ro, App.Vector(0, 0, ro - h))
-    inner_sphere = Part.makeSphere(ri, App.Vector(0, 0, ro - h))
+    # Treat dome_outer_radius as the skirt radius, not the sphere radius.
+    # Derive spherical radii from the skirt radius and cap height.
+    sphere_ro = (ro * ro + h * h) / (2.0 * h)
+    inner_skirt = ro - (ro - ri)
+    sphere_ri = (inner_skirt * inner_skirt + h * h) / (2.0 * h)
+    outer_sphere = Part.makeSphere(sphere_ro, App.Vector(0, 0, h - sphere_ro))
+    inner_sphere = Part.makeSphere(sphere_ri, App.Vector(0, 0, h - sphere_ri))
     cap_clip = Part.makeBox(2 * ro + 2, 2 * ro + 2, h,
-                            App.Vector(-ro - 1, -ro - 1, ro - h))
+                            App.Vector(-ro - 1, -ro - 1, 0))
     dome_shape = outer_sphere.cut(inner_sphere).common(cap_clip)
 
     dome = doc.getObject("VoiceCoilDome")
