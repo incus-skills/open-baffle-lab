@@ -13,7 +13,7 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 from ft17h.component_registry import COMPONENTS, validate_registry
 from ft17h.interfaces import INTERFACES, validate_interfaces
 from ft17h.parameters import ParameterSpec, validate_parameter, validate_parameters
-from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, DEFAULT_PARAMETERS as FLANGE_DEFAULTS, _value as flange_parameter_value
+from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, DEFAULT_PARAMETERS as FLANGE_DEFAULTS, _record as flange_parameter_record, _value as flange_parameter_value
 from ft17h.exploded_views import (
     ExplodedStep, ExplodedView, component_explosion_offsets,
     validate_exploded_view,
@@ -37,6 +37,11 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(flange_parameter_value({}, "flange_od"), 87.0)
         self.assertEqual(FLANGE_DEFAULTS["flange_thickness"]["status"], "preliminary")
         self.assertEqual(FLANGE_DEFAULTS["bevel_height"]["value"], 0.8)
+        self.assertEqual(FLANGE_DEFAULTS["bevel_height"]["status"], "user_confirmed")
+        self.assertEqual(
+            flange_parameter_record({}, "flange_thickness")["provenance"],
+            "Raster-derived placeholder; not dimensioned",
+        )
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
@@ -48,6 +53,12 @@ class AssemblyArchitectureTests(unittest.TestCase):
         )
         validate_parameter(parameter)
         validate_parameters((parameter,), {item.component_id for item in COMPONENTS})
+
+        confirmed = ParameterSpec(
+            "flange.bevel_height", "mounting_flange", 0.8, "mm",
+            "user_confirmed", "User explicitly confirmed axial bevel height",
+        )
+        validate_parameter(confirmed)
 
     def test_unknown_parameter_is_not_zero(self):
         parameter = ParameterSpec(
