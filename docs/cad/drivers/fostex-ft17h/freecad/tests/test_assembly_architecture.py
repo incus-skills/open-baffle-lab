@@ -53,6 +53,8 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(COVER_BUILDER_ID, "aluminium_cover")
         self.assertEqual(COVER_DEFAULTS["cover_height"]["value"], 7.1)
         self.assertEqual(COVER_DEFAULTS["top_land_radial_width"]["status"], "preliminary")
+        self.assertEqual(COVER_DEFAULTS["cover_seat_offset"]["value"], -0.8)
+        self.assertEqual(COVER_DEFAULTS["cover_seat_offset"]["status"], "derived")
         self.assertEqual(REAR_BUILDER_ID, "rear_housing")
         self.assertEqual(REAR_DEFAULTS["wall_thickness"]["value"], 1.0)
         self.assertEqual(REAR_DEFAULTS["wall_thickness"]["status"], "preliminary")
