@@ -165,3 +165,14 @@ Manual first-pass coordinates and calculations are preserved in [the screw-patte
 This first-order comparison does not support 25 mm as the diameter of either selected central boundary. The approximately 17 mm outer boundary is closer to 16 mm, but the image does not yet prove that this edge is the voice-coil former or winding boundary. The owner-manual phrase “16 mm horn tweeter” is not an explicit voice-coil specification. Solen's product listing explicitly says 25 mm voice-coil diameter, so a source conflict remains. Keep 25 mm as a conflicting secondary-source claim and 16 mm as a candidate feature correspondence, not as validated physical voice-coil geometry.
 
 The three-point circle fits and manual landmark selections are first-order only; a higher-confidence transform, explicit per-landmark residuals and fitted circle/ellipse edge measurements remain necessary. No solid dimensions were changed. No ferrofluid properties or volume are included.
+
+
+## Corrected three-screw registration — 2026-12-11
+
+A closer source-image/drawing comparison corrected the first-pass association between the small central three-part drawing feature and the three larger-radius fixing screws visible in the photographs. They are not the same feature. The ~7.1 mm drawing-raster radius must not be assigned to the photographed three-screw fixing pattern; the physical identity of the small central drawing feature remains unresolved.
+
+Manual first-pass circle radii are ~126.8 px for the three exposed front-case fixing locations, ~177.0 px for the corresponding rear-drive screws, and ~195.1 px for the four outer flange mounting holes. Anchoring the latter to the drawing's Ø76 mm PCD gives ~5.13 px/mm in the front-case image, a photographed screw-pattern radius of ~24.7 mm, and a transferred rear-drive scale of ~7.16 px/mm. At this corrected scale, the rear-drive inner opening is ~11.2–12.3 mm and the outer annular boundary ~15.6–16.2 mm.
+
+This remains a first-order manual registration: the similarity fit has ~10 px RMS landmark residual, while an affine transform through three point pairs has no independent residual degrees of freedom. Perspective and edge-selection uncertainty remain. The result continues to reject 25 mm as the diameter of either selected central boundary, while the outer annular edge is close to 16 mm; its correspondence to the actual former/winding remains unresolved. See the corrected calculation in [the screw-pattern registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md).
+
+The registration macro's three fixing landmarks are now specified at an image-derived radius of ~24.7 mm and provisional phase ~281° in the adopted front-view frame. The ~7.1 mm feature remains separate and unresolved. No FreeCAD solid dimensions changed; ferrofluid remains out of scope.
