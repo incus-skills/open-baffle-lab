@@ -1,12 +1,12 @@
 # FT17H drive-unit registration and internal-diameter scaffold
 
-_Status: common nominal mechanical datum established from the dimension drawing; reference macro authored; quantitative cross-image registration pending._
+_Status: common nominal mechanical datum established; first-order three-screw cross-image registration performed; annular edge correspondence and voice-coil diameter remain unresolved._
 
 ## Purpose
 
 Establish a shared front-view coordinate frame connecting the drive-unit internals to the horn-incorporating front case. This is a registration layer, not a new claim about the driver's internal construction and not a solid reconstruction.
 
-The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-with-phase-plug.jpg` as corresponding to the three hidden front-case fixing locations previously derived from the drawing and exposed-case photograph. The phase-plug centre and supporting assembly are visible in the same drive-unit view. The companion photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` exposes the central dome/voice-coil carrier registration indentation and the nominal 16 mm voice-coil gap.
+The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-with-phase-plug.jpg` as corresponding to the three hidden front-case fixing locations previously derived from the drawing and exposed-case photograph. The phase-plug centre and supporting assembly are visible in the same drive-unit view. The companion photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` exposes the central carrier and annular magnetic-circuit region. The retailer-listed 25 mm voice-coil diameter conflicts with the approximately 17 mm outer annular boundary inferred from first-order screw-pattern registration; neither visible edge has yet been proven to be the former or winding boundary.
 
 ## Evidence roles
 
