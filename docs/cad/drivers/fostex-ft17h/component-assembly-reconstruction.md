@@ -12,8 +12,8 @@ The two orthogonal views are interpreted together. The front view constrains con
 
 | Component | FreeCAD representation | Evidence / boundary |
 |---|---|---|
-| Mounting flange | PartDesign Body, constrained Sketcher plan, Pad | Ø87, 4 × Ø4.5 on Ø76 PCD are drawing-stated. 3.0 mm thickness is raster-derived. The Ø41.5 central aperture is a provisional interface derived from the cover ID, not a separate drawing callout. |
-| Aluminium cover | Separate PartDesign Body and 360° Revolution | Ø65 OD, Ø41.5 ID and 7.1 mm axial section height are user-scaled measurements. The upper bevel height is 0.8 mm, as clarified by the user. |
+| Mounting flange | PartDesign Body, revolved XZ section and mounting-hole Pocket | Ø87 OD and 4 × Ø4.5 through-holes on Ø76 PCD are drawing-stated. 3.0 mm thickness is raster-derived. The Ø41.5 central aperture is a provisional interface derived from the cover ID. The 0.8 mm axial bevel runs from the flange OD Ø87 to the aluminium-cover OD Ø65; its 11.0 mm radial run is derived directly from those diameters. |
+| Aluminium cover | Separate PartDesign Body and 360° Revolution | Ø65 OD, Ø41.5 ID and 7.1 mm axial section height are user-scaled measurements. Its own main external bevel is retained; the additional 0.8 mm bevel is not part of this component. |
 | Tractrix horn passage | Separate PartDesign Body and 360° Revolution | Mouth ID Ø43.0 mm remains a provisional raster-derived reading. Throat ID is approximately Ø16.9 mm, identified by the user as the first concentric circle outside the phase plug in the front view. Circular tractrix expansion gives 11.84 mm axial depth. A 0.8 mm normal-offset wall is a user-specified first-pass assumption. Not asserted as the manufacturer's actual flare. |
 | Front case / horn-incorporating case | External cylindrical reference surface | Radius 30.0 mm and Z stations 3.0–23.5 mm are raster-derived. Zero-thickness external surface only; horn passage is now represented separately as a provisional solid. |
 | Rear housing | Separate external cylindrical and tapered reference surfaces | Ø62.5 and 38.5 mm rear depth are drawing-stated. Intermediate station and rear-cap radius are raster-derived. No internal motor or chamber is represented. |
@@ -24,13 +24,15 @@ The two orthogonal views are interpreted together. The front view constrains con
 | Driver-to-horn screw positions | Separate construction-only reference sketch | Three positions cross-identified in photographs; 24.7 mm pattern radius is image-registration provisional. This is distinct from both the central three-feature pattern and the four flange mounting holes. |
 | Raised horn-mouth rim | Separate construction reference circle | Radius 21.5 mm follows the provisional Ø43.0 mm mouth ID; Z=-8.0 mm follows the overall/rear depth relation and provisional flange thickness. It remains separate from the aluminium cover. |
 
-## Corrected aluminium-cover section
+## Flange-to-cover bevel correction
 
-The previous cover sketch was an incorrect trapezoidal approximation. It assumed a constant axial thickness and treated 0.8 mm as a radial flat-land width. The user clarified that **0.8 mm is the height of the upper bevel**. That earlier interpretation is superseded.
+The user clarified the location and endpoints of the additional 0.8 mm bevel: it starts at the **Ø87 mm outside diameter of the mounting flange** and connects to the **Ø65 mm outside diameter of the aluminium cover**. It belongs on the top of the flange at the cover-mating transition, not on the aluminium cover.
 
-The new revolved section retains the larger external bevel and adds the upper-surface bevel as a separate transition. The macro uses a 0.8 mm axial upper-bevel height. Its 1.3 mm radial run and 1.3 mm top-land width are provisional readings from the scaled side elevation, not user-supplied dimensions. The 7.1 mm section height includes the upper bevel.
+The macro now models this as a revolved flange-section transition with 0.8 mm axial height. The radial run is no longer an image-derived 1.3 mm estimate; it is fixed by the two stated diameters:
 
-These section stations are editable macro parameters. The top-land and bevel radial values must remain image-derived until the generated profile has been compared with the source drawing.
+`(87 - 65) / 2 = 11.0 mm`.
+
+The aluminium cover no longer carries the extra short 0.8 mm bevel. Its separate main external bevel and provisional top-land geometry remain distinct. The flange thickness (3.0 mm) and exact axial orientation of the section still retain their existing provisional status; FreeCAD execution and comparison against the source drawing are required to validate the resulting solid.
 
 ## First-pass tractrix horn geometry
 
@@ -40,7 +42,7 @@ For a circular tractrix with mouth radius `R` and local radius `r`, the axial di
 
 `z(r) = R ln((R + sqrt(R² - r²))/r) - sqrt(R² - r²)`
 
-Using `R=21.5 mm` and `r=8.45 mm` gives a revised first-pass throat depth of approximately **14.33 mm**. With the mouth top located at `Z=-8.0 mm`, the throat plane is approximately `Z=+3.84 mm` relative to the flange front-face datum. The mouth top location uses the 49.5 mm overall depth, 38.5 mm rear depth and provisional 3.0 mm flange thickness.
+Using `R=21.5 mm` and `r=8.45 mm` gives a revised first-pass throat depth of approximately **14.33 mm**. With the mouth top located at `Z=-8.0 mm`, the throat plane is approximately `Z=+6.33 mm` relative to the flange front-face datum. The mouth top location uses the 49.5 mm overall depth, 38.5 mm rear depth and provisional 3.0 mm flange thickness.
 
 The phase-plug support ring is a separate structure below/behind the throat; it must not be mistaken for the throat boundary or incorporated into the throat diameter. Its exact axial seating and interface remain to be established. The outer horn wall is generated by offsetting the sampled inner tractrix profile by **0.8 mm along its local meridian normal**. This is a constant-normal-thickness geometric approximation, not a wall dimension found in the drawing. The current model does not yet establish the horn's attachment to the front case, throat termination, phase-plug clearance, lip details or whether the physical flare is truly tractrix.
 
