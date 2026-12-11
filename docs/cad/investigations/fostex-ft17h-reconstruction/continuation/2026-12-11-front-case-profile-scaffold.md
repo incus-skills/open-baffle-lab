@@ -84,3 +84,18 @@ Updated `build_ft17h_component_assembly.FCMacro` accordingly:
 The flange's 3.0 mm axial thickness remains raster-derived. The section orientation and resulting mating relationship must be checked in FreeCAD against the source side elevation and component photographs. No FreeCAD execution or shape-validity result is claimed.
 
 Also corrected the component reconstruction record's tractrix throat station: with Ø43.0 mm mouth ID and Ø16.9 mm throat ID, calculated depth is approximately 14.33 mm and the derived throat plane is Z=+6.33 mm when the mouth top is Z=-8.0 mm. Earlier 11.84 mm / Z=+3.84 mm values are superseded.
+
+
+## Correction of flange shoulder geometry — 2026-12-11
+
+The user identified that the previous bevel implementation was inverted and had unnecessarily reduced the flange's main OD. Inspection of the original orthogonal drawing confirmed the distinction: the Ø87 flange plate remains full diameter; the bevel is an annular sloping shoulder on the front face connecting the flange perimeter to the Ø65 aluminium-cover perimeter.
+
+The previous flange section is superseded. The macro now:
+- Retains the full Ø87 flange OD throughout the 3.0 mm provisional base-plate thickness.
+- Forms the integral front-face shoulder from radius 43.5 mm at the flange perimeter to radius 32.5 mm at the cover perimeter.
+- Uses the user-confirmed 0.8 mm axial height, with the shoulder's inner end forward of the flange face.
+- Derives the 11.0 mm radial run from the two diameters.
+- Shifts the aluminium cover forward by 0.8 mm so its Ø65 outer edge meets the inner end of the shoulder.
+- Retains the four Ø4.5 mm through-holes on the Ø76 mm PCD.
+
+The former tapered-flange interpretation must not be reused. The revised revolved section has been authored but not run in FreeCAD; shape validity, recompute, and visual alignment against the drawing remain pending.
