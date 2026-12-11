@@ -23,7 +23,7 @@ class ComponentSpec:
 COMPONENTS: Tuple[ComponentSpec, ...] = (
     # Independently callable component builders.
     ComponentSpec("mounting_flange", "Mounting flange",
-                  "build_mounting_flange.FCMacro",
+                  "build_ft17h_mounting_flange_component.FCMacro",
                   geometry_state="constructed"),
     ComponentSpec("aluminium_cover", "Aluminium cover",
                   "build_aluminium_cover.FCMacro",
