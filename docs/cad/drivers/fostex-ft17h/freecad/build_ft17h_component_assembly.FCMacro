@@ -478,10 +478,10 @@ MOTOR_RECESS_DEPTH = 1.0            # visual placeholder
 SURROUND_RADIAL_WIDTH = 1.0         # visual placeholder
 SURROUND_AXIAL_THICKNESS = 0.8      # visual placeholder
 LEAD_RELIEF_COUNT = 3               # topology placeholder; count and routing unverified
-LEAD_RELIEF_START_RADIUS = MOTOR_RECESS_OUTER_RADIUS
+LEAD_RELIEF_START_RADIUS = VOICE_COIL_NOMINAL_DIA/2.0
 LEAD_RELIEF_END_RADIUS = 15.0       # visual placeholder
 LEAD_RELIEF_WIDTH = 1.0             # visual placeholder
-LEAD_RELIEF_DEPTH = 0.8             # visual placeholder
+LEAD_RELIEF_DEPTH = MOTOR_RECESS_DEPTH  # visual placeholder; cuts through the recess floor
 
 motor_plate = Part.makeCylinder(MOTOR_ENVELOPE_RADIUS, MOTOR_FRONT_PLATE_DEPTH,
                                 App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
@@ -543,10 +543,19 @@ colour(motor,(0.38,0.40,0.44),0)
 # Separate cardboard carrier surround seated in the annular motor-front recess.
 surround = doc.addObject('Part::Feature','CardboardCarrierSurround')
 surround.Label = 'Cardboard carrier surround — annular placeholder'
-surround.Shape = Part.makeCylinder(MOTOR_RECESS_OUTER_RADIUS, SURROUND_AXIAL_THICKNESS,
-                                   App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)).cut(
+surround_shape = Part.makeCylinder(MOTOR_RECESS_OUTER_RADIUS, SURROUND_AXIAL_THICKNESS,
+                                     App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)).cut(
     Part.makeCylinder(MOTOR_RECESS_INNER_RADIUS, SURROUND_AXIAL_THICKNESS,
                       App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)))
+for k in range(LEAD_RELIEF_COUNT):
+    a = math.radians(SCREW_PHASE + k*120.0)
+    relief = Part.makeBox(LEAD_RELIEF_END_RADIUS-LEAD_RELIEF_START_RADIUS,
+                          LEAD_RELIEF_WIDTH, SURROUND_AXIAL_THICKNESS,
+                          App.Vector(LEAD_RELIEF_START_RADIUS, -LEAD_RELIEF_WIDTH/2.0,
+                                     MOTOR_FRONT_FACE_Z))
+    relief.rotate(App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1), math.degrees(a))
+    surround_shape = surround_shape.cut(relief)
+surround.Shape = surround_shape
 assembly.addObject(surround)
 prop(surround,'EvidenceStatus','Cardboard carrier surround and its clamping role are user-identified; annular dimensions and material thickness are provisional')
 prop(surround,'MechanicalRelationship','Occupies the annular motor-front locating recess; phase-plug support/carrier ring bears on the surround; three motor fixing screws clamp the stack')
