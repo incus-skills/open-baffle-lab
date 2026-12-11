@@ -22,6 +22,8 @@ DEFAULT_PARAMETERS = {
                                          "provenance": "User-confirmed centreline distance from rear datum"},
     "rear_depth_from_flange_rear": {"value": 38.5, "unit": "mm", "status": "drawing_specified",
                                     "provenance": "Integrated macro drawing-stated rear depth"},
+    "overall_depth_drawing": {"value": 49.5, "unit": "mm", "status": "drawing_specified",
+                              "provenance": "Integrated macro drawing-stated overall depth from horn-top datum"},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
                          "provenance": "Integrated macro raster-derived placeholder"},
     "horn_mouth_id": {"value": 43.0, "unit": "mm", "status": "preliminary",
@@ -138,6 +140,7 @@ def build(doc, parameters=None, context=None):
     slot_height = float(_value(parameters, "terminal_cutout_height"))
     slot_from_rear = float(_value(parameters, "terminal_cutout_centre_from_rear"))
     rear_depth = float(_value(parameters, "rear_depth_from_flange_rear"))
+    overall_depth = float(_value(parameters, "overall_depth_drawing"))
     flange_thickness = float(_value(parameters, "flange_thickness"))
     mouth_radius = float(_value(parameters, "horn_mouth_id")) / 2.0
     throat_radius = float(_value(parameters, "horn_throat_id")) / 2.0
@@ -264,10 +267,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
 
     doc.recompute()
-    mouth_global_z = flange_thickness + rear_depth - (
-        flange_thickness + rear_depth + 49.5
-    )  # retained as a check expression; overall-depth datum is fixed below
-    mouth_global_z = flange_thickness + rear_depth - 49.5
+    mouth_global_z = flange_thickness + rear_depth - overall_depth
     return {
         "component_id": COMPONENT_ID,
         "objects": {"front_case": case, "horn_passage": horn},
