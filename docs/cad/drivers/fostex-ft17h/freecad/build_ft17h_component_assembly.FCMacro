@@ -224,6 +224,37 @@ for i in range(41):
     axial = tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,radius)
     horn_inner.append((radius,HORN_RIM_Z+axial))
 
+# Regression checks for the intended throat-to-mouth tractrix geometry.
+# Measure axial distance forward from the throat (s=0) toward the mouth.
+# For this axisymmetric passage, A(s)=pi*r(s)^2 must increase monotonically.
+# The selected circular-tractrix branch must also be convex in this
+# throat-to-mouth coordinate: successive secant slopes dr/ds increase.
+horn_throat_to_mouth = list(reversed(horn_inner))
+horn_axial_from_throat = [HORN_THROAT_Z-z for radius,z in horn_throat_to_mouth]
+horn_radii_throat_to_mouth = [radius for radius,z in horn_throat_to_mouth]
+horn_areas_throat_to_mouth = [math.pi*radius*radius for radius in horn_radii_throat_to_mouth]
+if len(horn_throat_to_mouth) < 3:
+    raise RuntimeError("Tractrix expansion check requires at least three meridian samples")
+for i in range(len(horn_throat_to_mouth)-1):
+    ds = horn_axial_from_throat[i+1]-horn_axial_from_throat[i]
+    dr = horn_radii_throat_to_mouth[i+1]-horn_radii_throat_to_mouth[i]
+    darea = horn_areas_throat_to_mouth[i+1]-horn_areas_throat_to_mouth[i]
+    if ds <= 0.0:
+        raise RuntimeError("Tractrix axial stations do not progress throat-to-mouth")
+    if dr <= 0.0 or darea <= 0.0:
+        raise RuntimeError("Tractrix passage does not expand monotonically throat-to-mouth at sample %d"%i)
+horn_radial_slopes = []
+for i in range(len(horn_throat_to_mouth)-1):
+    ds = horn_axial_from_throat[i+1]-horn_axial_from_throat[i]
+    dr = horn_radii_throat_to_mouth[i+1]-horn_radii_throat_to_mouth[i]
+    horn_radial_slopes.append(dr/ds)
+for i in range(len(horn_radial_slopes)-1):
+    if horn_radial_slopes[i+1] <= horn_radial_slopes[i] + 1e-9:
+        raise RuntimeError("Tractrix meridian is not convex throat-to-mouth at sample interval %d"%i)
+HORN_AREA_EXPANSION_RATIO = horn_areas_throat_to_mouth[-1]/horn_areas_throat_to_mouth[0]
+HORN_EXPANSION_CHECK = "PASS: radius and circular area increase at every throat-to-mouth sample"
+HORN_CONVEXITY_CHECK = "PASS: dr/ds secant slope increases at every sampled interval"
+
 # Offset the sampled inner meridian along its local outward normal.
 horn_outer=[]
 for i,(radius,z) in enumerate(horn_inner):
@@ -253,6 +284,10 @@ prop(horn,"MouthIDStatus","Ø43.0 mm: raster-derived from plan-view concentric b
 prop(horn,"ThroatIDStatus","Ø16.9 mm: user-identified first concentric circle outside phase plug in plan view; approximate/raster-derived")
 prop(horn,"WallThicknessStatus","0.8 mm: user-specified first-pass assumption; normal offset from internal tractrix")
 prop(horn,"ExpansionStatus","Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry")
+prop(horn,"ThroatToMouthAreaCheck",HORN_EXPANSION_CHECK)
+prop(horn,"MeridianConvexityCheck",HORN_CONVEXITY_CHECK)
+prop(horn,"AreaExpansionRatio","%.3f:1 mouth-to-throat cross-sectional area ratio"%HORN_AREA_EXPANSION_RATIO)
+prop(horn,"ConvexityCoordinate","Radius as a function of axial distance measured forward from throat toward mouth; successive sampled dr/ds secant slopes must increase")
 prop(horn,"AxialDatumStatus","Mouth top Z=%.2f mm derived from 49.5 mm overall and 38.5 mm rear-depth dimensions plus provisional 3.0 mm flange thickness"%HORN_RIM_Z)
 prop(horn,"CalculatedHornDepth","%.2f mm from mouth plane to throat plane"%HORN_THROAT_DEPTH)
 prop(horn,"ModelBoundary","Separate revolved horn-wall solid; phase-plug support ring is a distinct structure below/behind throat, not the throat boundary; exact interface remains unresolved")
@@ -393,6 +428,9 @@ rows=[
  ("Horn mouth ID / throat ID","Ø%.1f / Ø%.1f mm"%(HORN_MOUTH_ID,HORN_THROAT_ID),"Raster-derived from plan view; provisional"),
  ("Horn wall thickness",HORN_WALL,"User-specified first-pass normal offset; assumed constant"),
  ("Tractrix horn depth","%.2f mm"%HORN_THROAT_DEPTH,"Calculated from circular tractrix using provisional IDs"),
+ ("Throat-to-mouth expansion",HORN_EXPANSION_CHECK,"Every sampled radius and circular cross-sectional area must increase"),
+ ("Tractrix meridian convexity",HORN_CONVEXITY_CHECK,"Radius-versus-axial-distance secant slopes increase from throat toward mouth"),
+ ("Mouth/throat area ratio","%.3f:1"%HORN_AREA_EXPANSION_RATIO,"Calculated from provisional circular IDs; not a measured acoustic performance ratio"),
  ("Throat plane Z","%.2f mm"%HORN_THROAT_Z,"Mouth Z plus calculated tractrix depth; inherits provisional axial datum"),
  ("Phase plug axial relation","Bullet, supports and carrier behind throat","Bullet offset %.1f mm; support %.1f mm; carrier %.1f mm; all provisional"%(BULLET_BEHIND_THROAT,SUPPORT_BEHIND_THROAT,CARRIER_BEHIND_THROAT)), 
  ("Horn mouth top Z",HORN_RIM_Z,"Derived from 49.5 overall, 38.5 rear depth and 3.0 mm provisional flange thickness"),
@@ -430,6 +468,9 @@ print("Inspect computed counterbore depth against the provisional 3.0 mm flange 
 print("Aluminium cover retains its own main external bevel; the additional 0.8 mm bevel is no longer applied to the cover.")
 print("Horn mouth top Z=%.2f mm; Ø%.1f throat plane Z=%.2f mm (depth %.2f mm)."%(HORN_RIM_Z,HORN_THROAT_ID,HORN_THROAT_Z,HORN_THROAT_DEPTH))
 print("Phase plug bullet base is %.2f mm behind the throat; supports/carrier are also behind the throat."%BULLET_BEHIND_THROAT)
+print("Horn throat-to-mouth expansion check: %s."%HORN_EXPANSION_CHECK)
+print("Horn meridian convexity check: %s."%HORN_CONVEXITY_CHECK)
+print("Circular mouth/throat area ratio: %.3f:1 (provisional IDs)."%HORN_AREA_EXPANSION_RATIO)
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
 print("Dome and motor internals remain unmodelled.")
 print("CAD validity does not establish drawing or physical conformance.")
