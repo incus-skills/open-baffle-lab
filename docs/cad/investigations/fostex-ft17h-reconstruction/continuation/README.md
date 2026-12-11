@@ -1,0 +1,18 @@
+# FT17H reconstruction continuation traces
+
+Continuation traces are created at genuine session or agent handoff points. Each trace records the observer/working position at handoff, actions performed in that session, changed artefacts, results created, tooling state, failures and the next useful action.
+
+Do not create a trace that pretends to describe work not actually performed. The initial investigation state was reconstructed from repository records and the preceding conversation; it is not a verbatim session trace.
+
+## Current status
+
+- [2026-12-11 — Screw-pattern registration and voice-coil diameter test](2026-12-11-screw-pattern-registration-and-coil-diameter-test.md): records first-order registration of the three rear-drive screws to the exposed front-case fixing pattern; a correction distinguishes the photographed ~24.7 mm screw-pattern radius from the separate ~7.1 mm central drawing feature and revises the annular outer boundary to ~15.6–16.2 mm; coil-edge correspondence remains unresolved.
+- [2026-12-11 — Shared nominal datum and magnetic-gap interpretation](2026-12-11-shared-datum-and-magnetic-gap-registration.md): promotes the drawing-indicated common centreline to the nominal CAD datum and separates nominal concentricity from measured image residuals.
+
+- [2026-12-10 — Image evidence and placeholder-led component reconstruction](2026-12-10-image-evidence-and-placeholder-modelling.md): reconciles the drawing, assembled and isolated phase-plug photographs; records the provisional cover/flange interpretation, annular passage and tractrix caveats; establishes estimated-feature placeholders as a measurement-planning mechanism.
+
+- [2026-12-10 — Constrained flange implementation](2026-12-10-constrained-flange-implementation.md): records direct inspection of the original Library drawing, the flange datum and evidence split, the first constrained native FreeCAD macro, and the remaining execution/validation work.
+- [2026-12-10 — FreeCAD approach reassessment](2026-12-10-freecad-approach-reassessment.md): clarifies the purpose and provenance of the revolved-profile experiment, records the external skill affordances inspected, and establishes the agreed evidence-led component modelling direction.
+- [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns and initial macro authoring.
+
+The current working position remains in INVESTIGATION-STATE.md, read together with the later modelling-strategy decision and continuation trace. Create further dated traces only at genuine session/task handoffs; link to models, scripts, calculations and validation records rather than duplicating them.

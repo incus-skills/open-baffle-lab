@@ -1,0 +1,191 @@
+# FT17H CAD reconstruction — investigation state
+
+_Status: source-derived inputs assembled; constrained flange macro executed by user in FreeCAD 1.1.3 with limited CAD validity checks; image-led component reconstruction and measurement-driven placeholder modelling in progress_  
+_Last reconciled with repository: 2026-12-11_
+
+## Objective
+
+Develop an inspectable, editable FreeCAD representation of the Fostex FT17H from available drawings, photographs and (if justified) physical measurements. Preserve the distinction between the as-manufactured assembly, its reusable electroacoustic mechanism, and alternative acoustic integrations.
+
+The CAD model is also a measurement-planning instrument: it should expose unknowns and identify what needs to be measured before any decision to disassemble a physical driver. The eventual use of the mechanism is open. Candidate configurations include retaining the original horn, using the mechanism with a custom horn, or investigating its integration into the open-baffle design. These choices depend on mechanical characterisation and acoustic simulation/measurement; none is selected or validated here.
+
+## Relationship to project state
+
+This is a scoped investigation within the wider Open Baffle Lab project. It does not define the project or settle a universal CAD document structure. Root PROJECT-STATE.md remains authoritative for project-wide understanding; root PROGRESS.md remains the shared chronology.
+
+## Current working position
+
+### Source evidence
+
+The user's Library folder `/fostex_FT17H` contains the dimension drawing `fostex_FT17H.png` and four photographs `fostex_ft17h-ldsound.ru-1.jpg`, `-3.jpg`, `-4.jpg` and `-5.jpg`. All five images were inspected on 2026-12-09.
+
+The drawing visibly states Ø87 flange, 4 × Ø4.5 holes, Ø76 PCD, Ø65 front horn/waveguide reference diameter, Ø62.5 rear housing, and 38.5 / 49.5 depth dimensions. The four-hole arrangement is diagonal. See the model-input inventory for source status and datum caveats.
+
+The photographs show assembled front geometry and several disassembly states, including a detached ring and exposed driver components. The user's direct physical description clarifies that the case incorporates the horn; a brushed-aluminium ring is adhesively attached as a cover over three screws; those three screws secure the driver assembly to the horn. The driver internals comprise a magnet/motor, an aluminium dome diaphragm and a bullet-shaped aluminium phase plug. The photograph `fostex_ft17h-ldsound.ru-4.jpg` reveals the screw locations, but does not dimension them. The user's description establishes their fastening role; exact positions, axes, thread details and joint geometry remain to be measured or otherwise established. The photographs do not provide scale-calibrated dimensions for internal geometry.
+
+The Library originals are not yet present in this Git repository. A clean clone cannot independently inspect them until the source assets are committed or otherwise made available through a durable repository-accessible source reference. Check redistribution provenance/permissions before committing third-party photographs.
+
+### Cross-source image correspondence
+
+Four newer Library images isolate the phase plug, the exposed drive with phase plug, the exposed drive without phase plug, and the front case/horn with its three driver-to-horn fixing locations exposed. The user identifies landmark correspondences between these isolated views, the earlier physical-unit photographs and the dimensioned manual drawing.
+
+The drawing front view shows three small central rectangular/sector-like features at nominal 120° spacing. A prior raster estimate of ~7.1 mm radius describes those small central features, not the three larger-radius driver-to-horn fixing screws visible in the exposed front-case photograph. Their physical role is unresolved; the earlier interpretation of them as the photographed fixing screws is superseded. The photographed fixing screws form a separate pattern at approximately 24.7 mm radius by first-pass registration against the drawing's Ø76 mm flange PCD. The drawing still establishes the shared nominal acoustic/flange centreline, but it does not dimension the photographed three-screw pattern. Preserve the small central features and the photographed fixing pattern as separate geometries with separate provenance.
+
+This is an instance of a general capability now documented in [Image-to-Geometry Registration](../../../../skills/image-to-geometry-registration/SKILL.md). Agents should look for shared landmarks across source images and dimensioned drawings, transfer only justified geometric constraints, and keep observed, user-identified, registered, derived and unresolved information distinct.
+
+### CAD and tooling
+
+- FreeCAD 1.1.3 was used with the Neka FreeCAD MCP add-on in earlier workflow exploration. The initial macro-to-FreeCAD experiment was subsequently run by the user in the FreeCAD GUI.
+- The user-proposed `build_ft17h_envelope.FCMacro` experiment creates a closed revolved external-envelope proxy, four outer mounting-hole cuts and a separate three-marker inner fixing reference sketch. The macro was already present in the repository; the revolved profile was proposed to test the macro-to-3D workflow, not as the definitive reconstruction strategy.
+- The user generated and supplied an FCStd document. The macro remains the reproducible construction source for that experiment; the generated document is its inspectable instance. The FCStd is not committed to the repository.
+- The user reported that `EnvelopeRevolution` and `OuterMountingHolePocket` both exist, expose non-null shapes and return `True` from `Shape.isValid()` in FreeCAD 1.1.3. This is limited CAD shape-validity evidence, not proof of dimensional fidelity or physical reconstruction validity.
+- A separate close-and-reopen persistence check has not been recorded. Outer-hole dimensional/through-cut correspondence, full silhouette comparison and physical conformance remain distinct checks.
+- The external `github/awesome-copilot#freecad-scripts` skill and five bundled references were inspected on 2026-12-10. They make constrained Sketcher geometry, Part curves/surfaces, lofts, BSplines, topology inspection and parametric objects visible as possible approaches. Generic examples have not all been validated in the installed environment.
+- The agreed next direction is an evidence-led, component-oriented reconstruction. See [modelling strategy](MODELLING-STRATEGY.md) and the [2026-12-10 continuation trace](continuation/2026-12-10-freecad-approach-reassessment.md).
+
+### Geometry and configuration scenario
+
+The model-input inventory records drawing dimensions and clearly separated estimated placeholders. Keep the horn-incorporating case, brushed-aluminium adhesive-attached cover ring, three-screw driver-to-horn joint and driver assembly independently identifiable. Within the driver assembly, distinguish the magnet/motor, aluminium dome diaphragm and bullet-shaped aluminium phase plug. Do not treat the cover ring as the fastening mechanism, conflate the horn/case with the driver internals, or invent undocumented dimensions and interfaces.
+
+The reconstruction has three linked but distinct concerns: (1) as-manufactured reconstruction, (2) electroacoustic mechanism characterisation independent of the original housing/horn, and (3) alternative acoustic integration. Candidate alternatives include a custom horn and possible open-baffle integration. Their feasibility depends on measured/simulated driver behaviour and on understanding the mechanism's acoustic termination; they are not design decisions at this stage.
+
+The CAD model should expose unresolved parameters and drive a measurement plan. The user has physical units but prefers not to disassemble one without an advance list of missing dimensions and observations. Capture non-invasive assembly-state evidence first, then identify which unknowns are decision-critical before preparing any disassembly procedure.
+
+The outer mounting-pattern calculation is preserved in the driver calculations directory. Its Ø76 PCD input and diagonal four-hole arrangement have been visually checked against the drawing. The derived centres have not yet been inspected in FreeCAD.
+
+The new [axial profile and mounting-pattern specification](../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md) resolves the drawing's axial dimension endpoints: 38.5 mm runs from the flange rear face to the rear-most face; 49.5 mm runs from the raised horn-top reference plane to the same rear-most face. The difference is 11.0 mm. It also records the separate inner three-feature pattern and an initial raster-derived axial silhouette. Flange thickness and profile transition stations remain approximate; the exact dimensioned axial relations are preserved separately from those placeholders.
+
+## Completed in this investigation record
+
+- Created a provisional CAD documentation entry point and task route.
+- Preserved the earlier FT17H geometric input transcriptions and placeholder assumptions.
+- Inspected the original Library dimension drawing and four disassembly/appearance photographs.
+- Checked the drawing callouts and diagonal mounting pattern against the original dimension image.
+- Formalised the four-hole mounting-pattern calculation and identified CAD verification steps.
+- Interpreted the 38.5 mm and 49.5 mm dimension endpoints from the side-view extension lines.
+- Digitised the three inner fixing-feature centres from the drawing front view as a provisional 120° pattern, keeping its radius and feature geometry explicitly image-derived/unresolved.
+- Created a parameterised axial-profile and mounting-pattern specification for the first FreeCAD envelope.
+- Distinguished existing published chart calculations/observations from CAD geometric calculations.
+- Authored and executed the first macro-to-FreeCAD envelope workflow experiment; the user reported valid, non-null shapes for the Revolution and final Pocket features.
+- Preserved the generated FCStd as a local artefact and the repository macro as its construction source; neither is treated as the definitive component-oriented reconstruction.
+- Inspected the external FreeCAD Scripts skill and used its affordance inventory to reassess the modelling strategy.
+- Agreed and documented an evidence-led, component-oriented modelling direction, with constrained native modelling of the mounting flange as the proposed first implementation.
+
+The macro experiment has produced a CAD proxy, but the definitive component-oriented FT17H reconstruction has not yet been built. Shape validity does not establish dimensional correspondence or physical conformance.
+
+## Open questions and dependencies
+
+1. Revisit the drawing and physical-unit photographs to establish evidence-backed component boundaries for the horn-incorporating case/rolled cage, rear housing, cover ring, three-screw joint and driver mechanism.
+2. Verify the coordinate convention and drawing-derived flange dimensions before constructing its constrained sketch.
+3. Determine the appropriate native Sketcher/PartDesign feature sequence for the flange and validate it against the drawing.
+4. Reassess the rolled cage/case representation from the available views. Revolution, constrained section curves, BSplines, lofts or surface/shell approaches remain candidates; no tractrix profile is presumed.
+5. Resolve the outer mounting-hole positions and through-cut in the generated experiment by explicit geometric inspection; record the separate save/reopen check.
+6. Compare image-derived axial profile stations and inner-pattern radius with higher-resolution or registered evidence; retain their provisional status until checked.
+7. Annotate the additional screw locations visible in `fostex_ft17h-ldsound.ru-4.jpg`; establish coordinates, axes and functions only to the level supported by evidence.
+8. Check provenance and redistribution permissions; decide whether original drawing and photographs can be committed or otherwise referenced durably for clean-clone reproducibility.
+9. Continue the non-invasive measurement register and identify which unknowns are decision-critical before any disassembly.
+10. Preserve source identity, macro revision/hash, FreeCAD version, generated document identity, construction output and validation evidence for each subsequent model instance.
+
+## Next useful action
+
+Execute [the constrained flange macro](../../drivers/fostex-ft17h/freecad/build_ft17h_mounting_flange.FCMacro) in FreeCAD 1.1.3. Inspect the Sketcher constraint state, Pad validity, one-solid topology, four outer holes, bounding box and analytical volume check. Save to an explicit path and perform a separate close/reopen check. Then compare the front orthographic view against the original drawing. Record CAD validity separately from reconstruction correspondence. The 3.0 mm Pad length is raster-derived and provisional. Keep the three inner fixing features, horn/cage, rear housing and internal geometry out of this first flange model.
+
+## Continuity pointers
+
+- CAD workspace entry: docs/cad/README.md
+- FT17H driver record: docs/cad/drivers/fostex-ft17h/README.md
+- Model inputs: docs/cad/drivers/fostex-ft17h/model-input-inventory.md
+- Axial profile and mounting-pattern specification: ../../drivers/fostex-ft17h/axial-profile-and-mounting-pattern.md
+- FreeCAD construction macro and validation checklist: ../../drivers/fostex-ft17h/freecad/README.md
+- Measurement and access plan: measurement-plan.md
+- Calculation record: docs/cad/drivers/fostex-ft17h/calculations/mounting-pattern.md
+- Continuation directory: continuation/README.md
+- Modelling strategy: [MODELLING-STRATEGY.md](MODELLING-STRATEGY.md).
+- Latest continuation trace: [2026-12-10 — constrained flange implementation](continuation/2026-12-10-constrained-flange-implementation.md). This is a trace of the current work unit, not a verbatim transcript.
+
+
+## Current image-led reconstruction position — 2026-12-10
+
+The user has now supplied a second visual source for the assembled unit, `fostex_ft17h-ldsound.ru-1.jpg`, and an isolated phase-plug source, `fostex_ft17h-phase-plug.jpg`, both in the Library folder `/fostex_FT17H`. They remain external to the repository.
+
+The assembled photograph provides registration landmarks (flange perimeter and four outer mounting locations) and distinguishes the Ø65/Ø44 aluminium cover boundaries, the raised horn-mouth rim, recessed passage and central phase-plug assembly. The horn-mouth rim is proud of the cover; do not merge those surfaces or identify the cover's Ø44 inner boundary as the acoustic mouth.
+
+The user supplied Ø44 mm cover ID, Ø65 mm cover OD and 11.5 mm combined cover-plus-flange axial thickness. A rough drawing-scale interpretation suggests a flange thickness near 4 mm, but this is provisional until the bevel/cover axial surfaces and physical stack datums are reconciled. Do not change the macro's 3.0 mm Pad yet.
+
+The four outer holes are drawing-defined Ø4.5 mm through holes and are physically counterbored for non-tapered screw heads. Counterbore existence is observed; diameter and depth remain image-estimated/unresolved pending registration. Do not infer a fastener standard.
+
+The isolated phase-plug image shows a bullet, three radial supports and an outer carrier/ring. Represent these as independently identifiable parametric features even when dimensions are estimated. The model is also a measurement-planning instrument: an estimated feature is a useful placeholder, not a reason to omit the feature. Keep values editable, mark provenance/status/uncertainty, propagate provisional status to dependent geometry, and derive a measurement list from unresolved parameters.
+
+Earlier raster estimates (phase-plug boundary 16.8 mm, throat boundary 19.2 mm, and apparent 43.0 mm mouth) are not established dimensions. The 43 mm circle may instead be the Ø44 mm cover ID. A circular tractrix depth of about 11.8 mm is conditional on unconfirmed 43/19.2 mm diameters and is not a validated FT17H depth. The earlier area-equivalent-annulus depth is withdrawn as a horn-depth estimate. Keep a tractrix profile as a separate hypothesis, not as the asserted stock profile.
+
+For registration, use the flange plane as the primary plane in the oblique assembly photograph. A single planar correction cannot remove parallax between the flange, cover, raised mouth and recessed throat. Register each depth level separately, use the orthographic drawing for axial constraints, and report landmark residuals/uncertainty. The isolated phase-plug photograph is useful for topology and correspondence, not a dimensioned source.
+
+The next implementation is a separate parametric phase-plug assembly (bullet, three supports, carrier), with provisional parameters and an exposed measurement register. Position it provisionally relative to the throat and derive the annular passage from independently represented boundaries. Preserve the horn wall as an alternative profile family, including tractrix as a testable candidate.
+
+See [the 2026-12-10 image-evidence continuation](continuation/2026-12-10-image-evidence-and-placeholder-modelling.md).
+
+
+## Drive-unit internal registration — 2026-12-10 (revised 2026-12-11)
+
+The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-with-phase-plug.jpg` as corresponding to the three hidden front-case fixing locations derived from the drawing and exposed-case photograph. The drawing establishes the nominal shared centreline for these inner fixing positions, the four outer mounting holes and the acoustic features. The same view locates the phase-plug assembly relative to those drive-unit landmarks.
+
+The companion `fostex_ft17h-bare-drive-without-phase-plug.jpg` exposes the central dome/voice-coil carrier registration indentation and the magnetic-gap boundaries. The nominal 16 mm voice-coil dimension is not yet a direct local image calibration: the exact diameter convention and visible corresponding feature are unresolved. Measure both gap boundaries independently from the common centre. The typical 0.15–0.25 mm former-to-pole-piece radial clearance is external engineering context, not an FT17H specification; do not infer the other-side clearance or either gap diameter from it.
+
+A reference-only FreeCAD macro and evidence record have been added:
+- [Drive-unit registration specification](../../drivers/fostex-ft17h/drive-unit-registration.md)
+- [Drive-unit registration macro](../../drivers/fostex-ft17h/freecad/build_ft17h_drive_unit_registration.FCMacro)
+
+The macro originally used the ~7.1 mm central drawing-feature radius for the three photographed fixing landmarks; that association is now corrected. The macro's fixing landmarks use the first-pass photographed pattern radius of ~24.7 mm and phase ~281°, while the separate ~7.1 mm central drawing feature remains unresolved. The Ø16 mm circle is a candidate comparison annotation, not a validated coil diameter; other scaffold circles are not physical estimates.
+
+The nominal drawing datum is shared; image-registration transforms must still retain measured centre/rotation residuals rather than suppressing them. The phase-plug centre can then be transferred from the drive-unit frame into the front-case frame. Axial placement remains a separate unknown. This registration increment precedes further bullet/horn-passage refinement.
+
+
+## Drive-unit registration macro execution
+
+The user confirms that the earlier registration macro runs in FreeCAD and displays three equally spaced screw-hole landmark markers plus concentric construction references. That earlier macro used a 7.1 mm fixing-pattern radius; this is now superseded by the corrected ~24.7 mm photographed fixing-pattern radius. The macro's construction/selectability report does not validate dimensional calibration or physical conformance.
+
+## Shared nominal centreline and voice-coil-gap interpretation — 2026-12-11
+
+Review of `fostex_FT17H.png` changes the status of the concentricity relationship. The drawing strongly indicates one nominal centreline shared by the four-hole flange mounting pattern and the acoustic geometry (throat, mouth and central phase-plug axis). The photographed three-screw driver-to-horn fixing pattern is also approximately centred on this axis, but its radius is established from photographs rather than a drawing callout. Adopt the flange/drawing centre as the primary XY datum. Model these features nominally concentric; retain photograph-derived centre offsets and per-landmark residuals as inspection quantities, not as independent nominal offsets. The drawing indicates intended nominal geometry but does not specify manufacturing tolerances.
+
+The nominal 16 mm voice-coil dimension is not yet a valid image calibration because the exact physical diameter convention and corresponding visible image boundaries are unresolved. Measure the inner and outer magnetic-gap boundaries separately from the common datum. Keep the former-to-pole-piece clearance range of 0.15–0.25 mm as external typical engineering context only, not an FT17H-specific value. Former wall thickness, winding radial build and opposite-side clearance remain unknown. Front-view registration still does not establish axial placement.
+
+
+## Three-screw image registration and diameter perturbation — 2026-12-11
+
+The user requested a direct comparison of the central annular gap region against the three fixing screws, rather than relying on generic voice-coil clearance assumptions. The ferrofluid topic is explicitly out of scope for physical-unit CAD modelling.
+
+A first-order pixel registration was performed using:
+- the three rear-drive fixing screw centres in the without-phase-plug photograph;
+- their user-identified corresponding three front-case fixing locations;
+- the four outer flange mounting holes in the front-case photograph, calibrated from the drawing's Ø76 mm PCD.
+
+Manual first-pass coordinates and calculations are preserved in [the screw-pattern registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md). The resulting rear-drive scale estimate is approximately 6.72 px/mm. The central inner opening is approximately 12.2–13.1 mm; the outer boundary of the visible annular feature is approximately 16.7–17.3 mm.
+
+This first-order comparison does not support 25 mm as the diameter of either selected central boundary. The approximately 17 mm outer boundary is closer to 16 mm, but the image does not yet prove that this edge is the voice-coil former or winding boundary. The owner-manual phrase “16 mm horn tweeter” is not an explicit voice-coil specification. Solen's product listing explicitly says 25 mm voice-coil diameter, so a source conflict remains. Keep 25 mm as a conflicting secondary-source claim and 16 mm as a candidate feature correspondence, not as validated physical voice-coil geometry.
+
+The three-point circle fits and manual landmark selections are first-order only; a higher-confidence transform, explicit per-landmark residuals and fitted circle/ellipse edge measurements remain necessary. No solid dimensions were changed. No ferrofluid properties or volume are included.
+
+
+## Corrected three-screw registration — 2026-12-11
+
+A closer source-image/drawing comparison corrected the first-pass association between the small central three-part drawing feature and the three larger-radius fixing screws visible in the photographs. They are not the same feature. The ~7.1 mm drawing-raster radius must not be assigned to the photographed three-screw fixing pattern; the physical identity of the small central drawing feature remains unresolved.
+
+Manual first-pass circle radii are ~126.8 px for the three exposed front-case fixing locations, ~177.0 px for the corresponding rear-drive screws, and ~195.1 px for the four outer flange mounting holes. Anchoring the latter to the drawing's Ø76 mm PCD gives ~5.13 px/mm in the front-case image, a photographed screw-pattern radius of ~24.7 mm, and a transferred rear-drive scale of ~7.16 px/mm. At this corrected scale, the rear-drive inner opening is ~11.2–12.3 mm and the outer annular boundary ~15.6–16.2 mm.
+
+This remains a first-order manual registration: the similarity fit has ~10 px RMS landmark residual, while an affine transform through three point pairs has no independent residual degrees of freedom. Perspective and edge-selection uncertainty remain. The result continues to reject 25 mm as the diameter of either selected central boundary, while the outer annular edge is close to 16 mm; its correspondence to the actual former/winding remains unresolved. See the corrected calculation in [the screw-pattern registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md).
+
+The registration macro's three fixing landmarks are now specified at an image-derived radius of ~24.7 mm and provisional phase ~281° in the adopted front-view frame. The ~7.1 mm feature remains separate and unresolved. No FreeCAD solid dimensions changed; ferrofluid remains out of scope.
+
+
+The radial edge pass centres the annular feature near (233.6, 201.2) px and finds median radii ~47.6 px and ~57.8 px for the inner and outer transitions. These are image-edge estimates affected by reflection/illumination, not metrology. The previous 11.2–12.3 mm inner-opening estimate is superseded. The outer edge remains close to 16 mm and far below 25 mm; physical coil-edge correspondence is still unresolved.
+
+
+## Phase-plug image registration — 2026-12-11
+
+The with-phase-plug photograph has been registered at first order using the corrected ~24.7 mm drive-unit fixing-pattern radius. Three fixing screw centres are approximately (185, 29), (73, 232), and (312, 226) px; the terminal-strip fastener is excluded. Their circumcentre is ~ (190.9, 164.6) px and radius ~135.8 px, giving ~5.50 px/mm for this 356 × 348 px image. The central carrier/ring appears centred near (193–195, 163–165) px and the phase-plug/bullet axis near (194–196, 158–161) px. These are manual visual estimates; the apparent ~0.4–0.8 mm carrier and ~0.6–1.1 mm phase-plug offsets from the screw-circle centre are not evidence of physical eccentricity because perspective, occlusion, reflection and non-coplanar features remain unresolved. Retain the common drawing-derived centreline as nominal CAD datum and record image centres as independent residual observations. No solid dimensions changed. See the phase-plug section in the [screw-pattern registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md).
+
+
+## Cross-view centre check — 2026-12-11
+
+The two rear-drive photographs have been compared with a three-pair affine transform from the corresponding fixing screws. It maps a visually selected phase-plug axis near (195,163) px to ~ (239.6,201.7) px in the without-phase-plug image, versus the radial-pass annular centre ~ (233.6,201.2) px. The ~6 px (~0.8 mm) mismatch is not a physical eccentricity finding: the affine fit is exactly determined by three pairs, and the phase-plug axis pick is uncertain. A SIFT/RANSAC homography did not produce adequate central-assembly inliers and was rejected. Retain the mismatch as a registration residual; do not change the nominal centreline or solid geometry. See the cross-view affine check in the [dated registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md).

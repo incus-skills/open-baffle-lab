@@ -1619,3 +1619,81 @@ Use the datasheet and forum-average projections separately for bounded explorato
 ### Resume from
 
 Use the retained run artifacts to inspect the numerical outputs and check that their provenance and qualifications remain clear. Any extension to acoustic summation requires separately grounded driver phase/time references, driver geometry, baffle/environment transfer and physical measurement correspondence. Do not reinterpret source-range intersections as crossover recommendations.
+
+
+## 2026-12-10 — FT17H source review and constrained flange macro
+
+### Work undertaken
+
+- Recovered and inspected the original `fostex_FT17H.png` dimension drawing from the user's Library (1385 × 583 px). The source image remains in the Library and is not copied into the repository.
+- Reconfirmed the drawing-stated flange plan: Ø87 mm outer diameter; four Ø4.5 mm holes; Ø76 mm pitch circle.
+- Calculated the diagonal hole centres as (±26.8700577, ±26.8700577) mm from the PCD and visible 45° phase.
+- Retained the flange-front-face datum at Z=0, with positive Z rearwards.
+- Kept the 3.0 mm flange thickness as a raster-derived provisional Pad length, not a drawing dimension.
+- Authored `build_ft17h_mounting_flange.FCMacro` using a native Sketcher profile and PartDesign Pad. The sketch contains the outer boundary, a construction PCD and four outer hole circles with dimensional constraints.
+- Excluded the three inner fixing features, horn/cage, rear housing and internal mechanism from this first flange model.
+- Audited the live `main` tree and found the CAD workspace introduced by merged PR #58 absent. Restored the 21 original CAD methodology, FT17H reconstruction and image-registration artifacts from the exact PR #58 merge tree on the new investigation branch.
+
+### Validation boundaries
+
+- The macro has not yet been executed in FreeCAD 1.1.3.
+- No Sketcher solver result, Pad recompute, shape validity, topology, save/reopen persistence or drawing overlay is claimed.
+- No physical flange thickness measurement or physical conformance result is claimed.
+- The spreadsheet and object metadata in the macro preserve evidence status; they do not make the raster-derived thickness dimensioned.
+
+### Resume from
+
+Run the new flange macro in FreeCAD 1.1.3. Inspect full constraint status, Pad validity, one-solid topology, hole positions, bounding box and analytical volume comparison. Save to an explicit path, close/reopen, then compare the front orthographic projection with the original drawing. Record CAD validity and reconstruction correspondence separately.
+
+
+## 2026-12-10 — FT17H image evidence and placeholder-led reconstruction
+
+- Reconciled the original technical drawing with the oblique assembled photograph `fostex_ft17h-ldsound.ru-1.jpg` and isolated phase-plug photograph `fostex_ft17h-phase-plug.jpg` (both remain in the user's Library, not Git).
+- Recorded the distinction between the Ø44 mm ID / Ø65 mm OD aluminium cover, the raised horn-mouth rim, the recessed acoustic passage and the phase-plug assembly. The horn-mouth rim is proud of the cover; the cover ID is not established as the acoustic mouth.
+- Recorded the user's 11.5 mm combined cover/flange axial stack and a provisional drawing-scale flange estimate near 4 mm. The 3.0 mm macro Pad is not changed until the cover bevel and axial measurement datums are reconciled.
+- Preserved the user-observed cylindrical counterbores and non-tapered screw heads as separate from drawing-defined Ø4.5 mm through holes. Counterbore diameter/depth remain unresolved.
+- Corrected the status of earlier raster estimates: Ø16.8 mm phase-plug boundary, Ø19.2 mm throat boundary and Ø43 mm apparent mouth are not accepted dimensions. The latter may be the cover's Ø44 mm ID. The ~11.8 mm circular-tractrix depth is conditional on unconfirmed boundaries; the area-equivalent-annulus result is not a valid horn-depth estimate.
+- Formalised the placeholder principle: represent supported features with editable provisional parameters rather than omit them; preserve provenance, uncertainty and dependencies; propagate status; use unresolved parameters to generate a measurement list.
+- Recorded the separate phase-plug bullet, three supports and carrier/ring as component features for the next parametric FreeCAD implementation.
+- User has executed the constrained flange macro in FreeCAD 1.1.3; reported sketch constraint, Pad validity, one-solid topology and analytical volume agreement are recorded in the investigation history. This is limited CAD validity, not physical conformance.
+- Added the [image-evidence and placeholder-led continuation trace](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-10-image-evidence-and-placeholder-modelling.md) and updated the investigation state, model-input inventory, measurement plan and driver record.
+
+### Resume from
+
+Create the phase-plug assembly as a separate parametric FreeCAD component: bullet, three supports and carrier/ring must remain separately identifiable. Start with explicitly provisional editable dimensions where required to instantiate geometry; do not present scaffold values as measurements. Place it provisionally relative to an independently represented horn throat, then derive the annular passage. Keep the stock horn-wall profile unresolved and compare a tractrix candidate only as an alternative. The next deliverable should include a measurement register generated from the unresolved model parameters. Do not alter the flange Pad thickness until the 11.5 mm stack and cover/bevel axial datums are reconciled.
+
+
+### Phase-plug placeholder implementation authored
+
+- Added `build_ft17h_phase_plug_placeholders.FCMacro`, creating separate PartDesign Bodies for the bullet, three-support spider and carrier/ring.
+- Added evidence properties and a spreadsheet parameter register. The macro constants drive the generated features; spreadsheet cells are annotations, not live expressions.
+- Numeric geometry defaults are explicitly labelled **model scaffold only**, not measured or image-estimated physical dimensions. The macro is authored but has not been executed in FreeCAD 1.1.3.
+- Added [phase-plug placeholder model record](docs/cad/drivers/fostex-ft17h/phase-plug-placeholder-model.md), linked it from the FT17H driver record, and updated investigation state and continuation trace.
+
+### Resume from
+
+Execute `build_ft17h_phase_plug_placeholders.FCMacro` in FreeCAD 1.1.3. Inspect the bullet Revolution, support Pad, carrier Pad, evidence properties and spreadsheet; check shape validity and one-solid topology per Body. Save to an explicit path and perform a close/reopen check. Then compare component topology and relative proportions with the isolated phase-plug and installed photographs. Do not interpret the scaffold dimensions as physical estimates; replace them only after defensible image registration or physical measurement.
+
+
+### Phase-plug macro executed — first approximation
+
+- User reports that `build_ft17h_phase_plug_placeholders.FCMacro` runs successfully and generates a good first approximation of the phase plug, supporting ring and arms.
+- This validates the usefulness of the initial component decomposition and placeholder scaffold as a geometric starting point.
+- It does not validate the numeric scaffold defaults as physical dimensions; those remain explicitly scaffold-only.
+- Updated the phase-plug model record, investigation state, PROJECT-STATE and continuation trace with the execution feedback.
+
+### Resume from
+
+Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-plug.jpg` and the installed-unit photograph. Capture a front and axonometric view. Identify specific differences in bullet contour, support geometry and carrier ring; refine only the relevant parameters, upgrading status only where image registration or physical measurement supports it. After that, position the phase plug relative to an independently reconstructed throat and derive the annular passage.
+
+
+### 2026-12-10 — FT17H drive-unit registration
+
+- Recorded the user-identified correspondence between the three fixing holes on the bare drive with phase plug and the three hidden front-case fixing locations.
+- Recorded the companion bare-drive-without-phase-plug photograph as evidence for the dome/carrier registration indentation and nominal 16 mm voice-coil gap.
+- Added a reference-only FreeCAD registration macro and specification. The prior ~7.1 mm inner pattern radius remains image-derived; the 16 mm reference requires explicit pixel-edge selection; indentation and drive-unit envelope diameters remain unresolved.
+- Updated the phase-plug model record, investigation state, measurement plan, driver index and continuation trace.
+- Macro execution, image-coordinate digitisation, local-scale calculation and three-hole registration residual assessment remain pending.
+
+
+- User executed the drive-unit registration macro successfully in FreeCAD; reported two concentric dotted circles and three equally spaced fixing markers. Source defines three concentric construction circles (Ø16 mm nominal reference, Ø22 mm indentation scaffold, Ø50 mm envelope scaffold), so the difference in visible-circle count remains to be checked. No image calibration or physical dimensions are validated by this execution.

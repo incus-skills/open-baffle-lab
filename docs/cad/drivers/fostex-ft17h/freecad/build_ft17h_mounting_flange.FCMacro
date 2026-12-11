@@ -1,0 +1,320 @@
+# -*- coding: utf-8 -*-
+# FreeCAD Macro: FT17H constrained mounting flange
+# Status: first native, constrained flange implementation; execution pending.
+#
+# Scope:
+#   - flange plan geometry only
+#   - Ø87 outer boundary
+#   - four Ø4.5 mm outer mounting holes on Ø76 mm PCD
+#   - fully constrained Sketcher geometry, followed by a PartDesign Pad
+#
+# Explicit exclusions:
+#   - no three inner fixing features (their exact shape is not dimensioned)
+#   - no horn/cage, rear housing, cover ring, screws or driver internals
+#   - no fillets/chamfers or material assumptions
+#
+# Datum:
+#   - sketch origin = flange central axis
+#   - sketch XY plane = flange front face
+#   - Z=0 at flange front face; positive Z points rearwards
+#
+# Evidence:
+#   - OD, outer-hole diameter/count, and PCD are drawing-stated
+#   - hole centre coordinates are calculated from the stated PCD and
+#     the diagonal 45-degree arrangement visible in the drawing
+#   - flange thickness is NOT dimensioned; 3.0 mm is a raster-derived
+#     provisional value only and must be physically checked.
+
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+
+# ---------------------------------------------------------------------------
+# Evidence-backed plan parameters (mm / degrees)
+# ---------------------------------------------------------------------------
+
+FLANGE_OD = 87.0                  # drawing-stated
+OUTER_PCD = 76.0                  # drawing-stated
+OUTER_HOLE_DIA = 4.5              # drawing-stated
+OUTER_HOLE_COUNT = 4              # drawing-stated by 4-Ø4.5 callout
+OUTER_HOLE_PHASE_DEG = 45.0       # visible diagonal arrangement
+OUTER_HOLE_STEP_DEG = 90.0        # four equally spaced holes
+
+# Required only to create a 3D Pad. This is not a drawing dimension.
+FLANGE_THICKNESS = 3.0
+FLANGE_THICKNESS_STATUS = "Raster-derived provisional placeholder; not dimensioned"
+
+# ---------------------------------------------------------------------------
+# Document
+# ---------------------------------------------------------------------------
+
+doc = App.newDocument("FT17H_MountingFlange")
+body = doc.addObject("PartDesign::Body", "FT17H_MountingFlange")
+body.Label = "FT17H — mounting flange only"
+
+# ---------------------------------------------------------------------------
+# Constrained native Sketcher profile
+#
+# The sketch contains:
+#   0: flange outer boundary circle
+#   1: construction pitch circle (Ø76)
+#   2–5: four Ø4.5 mounting-hole circles
+#
+# Each circle is fully dimension-constrained by centre X/Y and radius.
+# The hole coordinates are calculated from PCD/2 and the drawing's diagonal
+# pattern. They are derived values, not independent drawing dimensions.
+# ---------------------------------------------------------------------------
+
+sketch = doc.addObject("Sketcher::SketchObject", "FlangePlanSketch")
+body.addObject(sketch)
+sketch.Label = "Flange plan — Ø87 and 4 × Ø4.5 on Ø76 PCD"
+
+outer_radius = FLANGE_OD / 2.0
+pcd_radius = OUTER_PCD / 2.0
+hole_radius = OUTER_HOLE_DIA / 2.0
+
+outer_idx = sketch.addGeometry(
+    Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), outer_radius),
+    False
+)
+
+pcd_idx = sketch.addGeometry(
+    Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), pcd_radius),
+    True
+)
+
+hole_centres = []
+for i in range(OUTER_HOLE_COUNT):
+    angle_deg = OUTER_HOLE_PHASE_DEG + i * OUTER_HOLE_STEP_DEG
+    angle = math.radians(angle_deg)
+    x = pcd_radius * math.cos(angle)
+    y = pcd_radius * math.sin(angle)
+    hole_centres.append((angle_deg, x, y))
+    sketch.addGeometry(
+        Part.Circle(App.Vector(x, y, 0), App.Vector(0, 0, 1), hole_radius),
+        False
+    )
+
+def add_named_constraint(constraint, name):
+    """Add a dimensional constraint and name it when the API supports it."""
+    index = sketch.addConstraint(constraint)
+    try:
+        sketch.renameConstraint(index, name)
+    except Exception:
+        # Constraint naming is descriptive only; geometry remains constrained.
+        pass
+    return index
+
+# Outer boundary: centre at origin, radius 43.5 mm.
+add_named_constraint(
+    Sketcher.Constraint("DistanceX", outer_idx, 3, 0.0),
+    "FlangeCentreX"
+)
+add_named_constraint(
+    Sketcher.Constraint("DistanceY", outer_idx, 3, 0.0),
+    "FlangeCentreY"
+)
+add_named_constraint(
+    Sketcher.Constraint("Radius", outer_idx, outer_radius),
+    "FlangeOuterRadius"
+)
+
+# Pitch circle: construction geometry, concentric with the flange datum.
+add_named_constraint(
+    Sketcher.Constraint("DistanceX", pcd_idx, 3, 0.0),
+    "PitchCircleCentreX"
+)
+add_named_constraint(
+    Sketcher.Constraint("DistanceY", pcd_idx, 3, 0.0),
+    "PitchCircleCentreY"
+)
+add_named_constraint(
+    Sketcher.Constraint("Radius", pcd_idx, pcd_radius),
+    "OuterPitchCircleRadius"
+)
+
+# Four outer holes: centre coordinates derived from the Ø76 PCD and 45° phase.
+for i, (angle_deg, x, y) in enumerate(hole_centres):
+    geo_idx = i + 2
+    add_named_constraint(
+        Sketcher.Constraint("DistanceX", geo_idx, 3, x),
+        "Hole%d_CentreX" % (i + 1)
+    )
+    add_named_constraint(
+        Sketcher.Constraint("DistanceY", geo_idx, 3, y),
+        "Hole%d_CentreY" % (i + 1)
+    )
+    add_named_constraint(
+        Sketcher.Constraint("Radius", geo_idx, hole_radius),
+        "Hole%d_Radius" % (i + 1)
+    )
+
+doc.recompute()
+
+# The sketch is expected to be fully constrained. Do not silently continue
+# if the installed FreeCAD version reports remaining degrees of freedom.
+try:
+    fully_constrained = bool(sketch.FullyConstrained)
+except Exception:
+    fully_constrained = None
+
+if fully_constrained is False:
+    raise RuntimeError(
+        "FlangePlanSketch is not fully constrained. "
+        "Inspect the Sketcher solver before creating the Pad."
+    )
+
+# ---------------------------------------------------------------------------
+# Native PartDesign Pad
+# ---------------------------------------------------------------------------
+
+pad = body.newObject("PartDesign::Pad", "FlangePad")
+pad.Label = "Flange plate — 3.0 mm raster-derived placeholder"
+pad.Profile = sketch
+pad.Length = FLANGE_THICKNESS
+pad.Reversed = False
+pad.Midplane = False
+doc.recompute()
+sketch.Visibility = False
+
+# ---------------------------------------------------------------------------
+# Evidence/status properties — these do not turn estimates into dimensions.
+# ---------------------------------------------------------------------------
+
+body.addProperty("App::PropertyString", "SourceDrawing", "Evidence")
+body.SourceDrawing = "User Library: /fostex_FT17H/fostex_FT17H.png"
+
+body.addProperty("App::PropertyString", "DatumDefinition", "Evidence")
+body.DatumDefinition = (
+    "Sketch XY = flange front face; origin = central axis; "
+    "Z=0 front face; +Z rearwards"
+)
+
+body.addProperty("App::PropertyString", "PlanDimensionStatus", "Evidence")
+body.PlanDimensionStatus = (
+    "Ø87 flange OD, 4 x Ø4.5 holes, Ø76 PCD: drawing-stated"
+)
+
+body.addProperty("App::PropertyString", "HoleCentreStatus", "Evidence")
+body.HoleCentreStatus = (
+    "Derived from Ø76 PCD and diagonal 45/135/225/315 degree arrangement"
+)
+
+body.addProperty("App::PropertyString", "ThicknessStatus", "Evidence")
+body.ThicknessStatus = FLANGE_THICKNESS_STATUS
+
+body.addProperty("App::PropertyString", "ReconstructionStatus", "Evidence")
+body.ReconstructionStatus = (
+    "Flange-only first model; not physically measured or conformance validated"
+)
+
+pad.addProperty("App::PropertyString", "ThicknessEvidence", "Evidence")
+pad.ThicknessEvidence = FLANGE_THICKNESS_STATUS
+
+# Spreadsheet is an evidence ledger, not a second source of editable geometry.
+sheet = doc.addObject("Spreadsheet::Sheet", "FlangeEvidence")
+sheet.Label = "FT17H flange — parameter and evidence ledger"
+ledger = [
+    ("Parameter", "Value", "Evidence status"),
+    ("Flange_OD", "87 mm", "Drawing-stated"),
+    ("Outer_PCD", "76 mm", "Drawing-stated"),
+    ("Outer_Hole_Diameter", "4.5 mm", "Drawing-stated"),
+    ("Outer_Hole_Count", "4", "Drawing-stated"),
+    ("Outer_Hole_Angles", "45, 135, 225, 315 deg", "Drawing-visible arrangement"),
+    ("Hole_Centre_Offset", "±26.8701 mm X/Y", "Calculated from Ø76 PCD and 45 deg"),
+    ("Flange_Thickness", "3.0 mm", FLANGE_THICKNESS_STATUS),
+    ("Datum", "Z=0 flange front face; +Z rearwards", "CAD coordinate convention"),
+    ("Inner_Fixing_Features", "Excluded from this sketch", "3 at 120 deg visible; exact geometry unresolved"),
+]
+for row_index, row in enumerate(ledger, start=1):
+    for col_index, value in enumerate(row):
+        cell = chr(ord("A") + col_index) + str(row_index)
+        sheet.set(cell, str(value))
+try:
+    sheet.setColumnWidth("A", 220)
+    sheet.setColumnWidth("B", 220)
+    sheet.setColumnWidth("C", 390)
+except Exception:
+    pass
+
+doc.recompute()
+
+# ---------------------------------------------------------------------------
+# CAD validity and dimensional sanity checks
+# ---------------------------------------------------------------------------
+
+shape = pad.Shape
+if shape.isNull():
+    raise RuntimeError("FlangePad produced a null shape.")
+if not shape.isValid():
+    raise RuntimeError("FlangePad produced an invalid Part shape.")
+if len(shape.Solids) != 1:
+    raise RuntimeError(
+        "Expected one flange solid; found %d." % len(shape.Solids)
+    )
+
+expected_volume = math.pi * (
+    outer_radius ** 2 - OUTER_HOLE_COUNT * hole_radius ** 2
+) * FLANGE_THICKNESS
+volume_delta = abs(shape.Volume - expected_volume)
+
+bb = shape.BoundBox
+if abs(bb.XLength - FLANGE_OD) > 0.01:
+    raise RuntimeError("Flange X extent does not match the Ø87 drawing value.")
+if abs(bb.YLength - FLANGE_OD) > 0.01:
+    raise RuntimeError("Flange Y extent does not match the Ø87 drawing value.")
+if abs(bb.ZLength - FLANGE_THICKNESS) > 0.01:
+    raise RuntimeError("Flange Z extent does not match the provisional thickness.")
+
+print("FT17H flange sketch fully constrained: %s" % str(fully_constrained))
+print("FT17H flange Pad valid: %s" % str(shape.isValid()))
+print("FT17H flange solid count: %d" % len(shape.Solids))
+print("FT17H flange bounding box (mm): %.3f x %.3f x %.3f" %
+      (bb.XLength, bb.YLength, bb.ZLength))
+print("FT17H flange volume (mm^3): %.6f" % shape.Volume)
+print("Analytical volume difference (mm^3): %.9f" % volume_delta)
+print("Outer hole centres (mm):")
+for angle_deg, x, y in hole_centres:
+    print("  %6.1f deg: X=%+.6f, Y=%+.6f" % (angle_deg, x, y))
+print("Thickness status: %s" % FLANGE_THICKNESS_STATUS)
+print("NOTE: CAD checks do not establish physical reconstruction validity.")
+
+# ---------------------------------------------------------------------------
+# View and explicit save location
+# ---------------------------------------------------------------------------
+
+if App.GuiUp:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+
+    QtWidgets = None
+    for module_name in ("PySide6", "PySide", "PySide2"):
+        try:
+            module = __import__(module_name, fromlist=["QtWidgets"])
+            QtWidgets = module.QtWidgets
+            break
+        except Exception:
+            continue
+
+    if QtWidgets is not None:
+        result = QtWidgets.QFileDialog.getSaveFileName(
+            None,
+            "Save FT17H mounting flange",
+            "FT17H_MountingFlange.FCStd",
+            "FreeCAD document (*.FCStd)"
+        )
+        save_path = result[0] if isinstance(result, tuple) else result
+        if save_path:
+            if not save_path.lower().endswith(".fcstd"):
+                save_path += ".FCStd"
+            doc.recompute()
+            doc.saveAs(save_path)
+            print("Saved FT17H mounting flange to: " + save_path)
+        else:
+            print("Save cancelled; document remains open and unsaved.")
+    else:
+        print("Qt file dialog unavailable; use File > Save As in FreeCAD.")
+else:
+    print("GUI unavailable; document created but not saved by this macro.")

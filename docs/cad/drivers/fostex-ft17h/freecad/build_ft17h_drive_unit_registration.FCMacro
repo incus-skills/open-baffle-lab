@@ -1,0 +1,169 @@
+# -*- coding: utf-8 -*-
+# FreeCAD Macro: FT17H drive-unit registration and internal-diameter scaffold
+# Status: authored; execution in FreeCAD 1.1.3 pending.
+#
+# PURPOSE
+#   Provide a shared front-view reference frame for:
+#     - the three drive-unit fixing landmarks,
+#     - the Ø16 mm candidate central-feature reference,
+#     - the dome/carrier registration indentation,
+#     - the drive-unit outer envelope.
+#
+# EVIDENCE LIMITS
+#   The user identifies the three drive-unit fixing holes in
+#   fostex_ft17h-bare-drive-with-phase-plug.jpg as corresponding to the
+#   three hidden front-case fixing locations.
+#   The photographed three-screw fixing pattern has a first-pass radius of
+#   ~24.7 mm, derived by registering its front-case image to the drawing's
+#   Ø76 mm flange PCD. The earlier ~7.1 mm raster feature in the drawing is
+#   a separate small central three-part feature, not these fixing screws.
+#   Its physical role remains unresolved.
+#   A first-order screw-pattern registration puts the visible outer annular
+#   boundary near 17 mm, while the inner opening is near 12–13 mm. The
+#   retailer-listed 25 mm voice-coil claim conflicts with this image scale.
+#   The manual's “16 mm horn tweeter” wording is not a coil specification.
+#   The Ø16 circle below is only a candidate comparison annotation; it is
+#   not a validated voice-coil boundary or image-scale calibration.
+#   Dome/carrier indentation and drive-unit envelope diameters are generic
+#   scaffold values only. They are not physical estimates.
+#
+# COORDINATES
+#   Front view, right-handed: +X right, +Y up, +Z rearwards.
+#   Pattern centre offsets remain independent parameters.
+#
+# This is a reference sketch and evidence register, not a solid model.
+# Construction geometry is intentional; no hole diameters or fastener
+# standards are inferred.
+
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+
+# ---------------------------------------------------------------------------
+# INPUTS — change only with evidence status preserved
+# ---------------------------------------------------------------------------
+
+INNER_PATTERN_COUNT = 3
+INNER_PATTERN_RADIUS = 24.7      # mm; first-pass image-derived fixing pattern
+INNER_PATTERN_PHASE_DEG = 281.0  # deg; first-pass front-case photo phase, +X right/+Y up
+INNER_PATTERN_CENTRE_X = 0.0     # mm; nominal drawing centre, editable
+INNER_PATTERN_CENTRE_Y = 0.0     # mm; nominal drawing centre, editable
+
+CENTRAL_FEATURE_CANDIDATE_DIAMETER = 16.0  # mm; candidate only, correspondence unresolved
+# Pixel diameter for the selected annular boundary remains provisional.
+CENTRAL_FEATURE_CANDIDATE_PIXEL_DIAMETER = 0.0  # unresolved; not a coil calibration
+
+# Generic values solely to instantiate visible reference circles.
+# They must not be reported as physical estimates.
+DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD = 22.0
+DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD = 50.0
+LANDMARK_MARKER_DIAMETER_SCAFFOLD = 1.0
+
+PARAM_STATUS_PATTERN = "IMAGE_ESTIMATED — ~24.7 mm radius and ~281° phase from photo/Ø76 PCD registration; refine residuals"
+PARAM_STATUS_VC = "CANDIDATE — approximately 16 mm annular feature; not validated as voice-coil diameter"
+PARAM_STATUS_SCAFFOLD = "MODEL_SCAFFOLD_ONLY — generic display geometry, not a physical estimate"
+PARAM_STATUS_UNRESOLVED = "UNRESOLVED — no pixel measurement recorded"
+
+SOURCE_WITH_PLUG = "Library: fostex_ft17h-bare-drive-with-phase-plug.jpg"
+SOURCE_WITHOUT_PLUG = "Library: fostex_ft17h-bare-drive-without-phase-plug.jpg"
+SOURCE_CASE = "Library: fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg"
+SOURCE_DRAWING = "Library: fostex_FT17H.png"
+
+doc = App.newDocument("FT17H_DriveUnit_Registration")
+
+# A single sketch carries reference/construction geometry only.
+body = doc.addObject("PartDesign::Body", "DriveUnitRegistration")
+body.Label = "FT17H drive-unit registration — reference only"
+body.addProperty("App::PropertyString", "EvidenceStatus", "Evidence")
+body.EvidenceStatus = "Mixed: user-identified landmarks, image-derived pattern, scaffold circles"
+body.addProperty("App::PropertyString", "SourceReferences", "Evidence")
+body.SourceReferences = "; ".join([SOURCE_WITH_PLUG, SOURCE_WITHOUT_PLUG, SOURCE_CASE, SOURCE_DRAWING])
+body.addProperty("App::PropertyString", "ModelBoundary", "Evidence")
+body.ModelBoundary = "Reference sketch only; not a solid or validated dimensional reconstruction"
+
+sketch = doc.addObject("Sketcher::SketchObject", "DriveUnitRegistrationSketch")
+body.addObject(sketch)
+sketch.Label = "Drive-unit landmarks and concentric reference boundaries"
+
+def construction_circle(cx, cy, diameter, label):
+    idx = sketch.addGeometry(
+        Part.Circle(App.Vector(cx, cy, 0), App.Vector(0, 0, 1), diameter / 2.0),
+        True
+    )
+    # Geometry labels are not consistently exposed by all Sketcher versions;
+    # the spreadsheet below is the authoritative parameter/evidence register.
+    return idx
+
+# Three fixing landmarks: marker diameter is purely a visual glyph.
+for k in range(INNER_PATTERN_COUNT):
+    angle = math.radians(INNER_PATTERN_PHASE_DEG + 360.0 * k / INNER_PATTERN_COUNT)
+    x = INNER_PATTERN_CENTRE_X + INNER_PATTERN_RADIUS * math.cos(angle)
+    y = INNER_PATTERN_CENTRE_Y + INNER_PATTERN_RADIUS * math.sin(angle)
+    construction_circle(x, y, LANDMARK_MARKER_DIAMETER_SCAFFOLD,
+                        "Fixing landmark %d" % (k + 1))
+
+# Concentric calibration and scaffold boundaries.
+construction_circle(0.0, 0.0, CENTRAL_FEATURE_CANDIDATE_DIAMETER, "Ø16 mm candidate central-feature reference — not coil-validated")
+construction_circle(0.0, 0.0, DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD,
+                    "Dome/carrier indentation — scaffold only")
+construction_circle(0.0, 0.0, DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD,
+                    "Drive-unit envelope — scaffold only")
+
+# A separate centre marker makes independent centre-offset testing explicit.
+sketch.addGeometry(Part.Point(App.Vector(INNER_PATTERN_CENTRE_X,
+                                         INNER_PATTERN_CENTRE_Y, 0)), True)
+doc.recompute()
+
+# Evidence spreadsheet. Values here annotate the macro inputs; they do not
+# drive the sketch through expressions. Edit constants and rerun the macro.
+sheet = doc.addObject("Spreadsheet::Sheet", "DriveUnitRegistrationEvidence")
+sheet.Label = "Drive-unit registration parameters and evidence"
+rows = [
+    ("Parameter", "Value", "Unit", "Evidence status / interpretation"),
+    ("Fixing landmark count", INNER_PATTERN_COUNT, "count", "User identifies three corresponding drive-unit/front-case landmarks"),
+    ("Photographed three-screw fixing-pattern radius", INNER_PATTERN_RADIUS, "mm", PARAM_STATUS_PATTERN),
+    ("Photographed three-screw fixing-pattern phase", INNER_PATTERN_PHASE_DEG, "deg", "First-pass front-case photo estimate; refine registration"),
+    ("Pattern centre X", INNER_PATTERN_CENTRE_X, "mm", "Nominal drawing centre; independently editable"),
+    ("Pattern centre Y", INNER_PATTERN_CENTRE_Y, "mm", "Nominal drawing centre; independently editable"),
+    ("Candidate central-feature diameter", CENTRAL_FEATURE_CANDIDATE_DIAMETER, "mm", PARAM_STATUS_VC),
+    ("Candidate feature pixel diameter", CENTRAL_FEATURE_CANDIDATE_PIXEL_DIAMETER, "px", PARAM_STATUS_UNRESOLVED),
+    ("Dome/carrier indentation diameter", DOME_CARRIER_INDENTATION_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
+    ("Drive-unit envelope diameter", DRIVE_UNIT_ENVELOPE_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
+    ("Landmark marker diameter", LANDMARK_MARKER_DIAMETER_SCAFFOLD, "mm", PARAM_STATUS_SCAFFOLD),
+    ("Rear-drive image scale", "preliminary screw-pattern registration ≈ 7.16 px/mm", "px/mm", "Corrected first-order estimate; manual picks/perspective remain; refine transform and residuals"),
+    ("Drive envelope diameter", "pixel envelope diameter × image scale", "mm", "Derived only after image edge selection and distortion assessment"),
+    ("Registration residual", "UNRESOLVED", "mm / px", "Compare the three-hole pattern across bare drive and front-case images"),
+]
+for r, row in enumerate(rows, start=1):
+    for c, value in enumerate(row):
+        sheet.set(chr(ord("A") + c) + str(r), str(value))
+sheet.setColumnWidth("A", 250)
+sheet.setColumnWidth("B", 260)
+sheet.setColumnWidth("C", 90)
+sheet.setColumnWidth("D", 520)
+
+doc.recompute()
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewTop()
+    Gui.activeDocument().activeView().fitAll()
+    save_path = Gui.getSaveFileName(
+        "Save FT17H drive-unit registration scaffold",
+        "FT17H_DriveUnit_Registration.FCStd",
+        "FreeCAD document (*.FCStd)"
+    )
+    if save_path:
+        doc.saveAs(save_path)
+        App.Console.PrintMessage("Saved: " + save_path + "\\n")
+    else:
+        App.Console.PrintMessage("Save cancelled; document remains open.\\n")
+except Exception as exc:
+    App.Console.PrintMessage("Document created; save manually. " + str(exc) + "\\n")
+
+App.Console.PrintMessage(
+    "Drive-unit registration reference created. Pattern radius is image-derived; "
+     "Ø16 mm is a candidate central-feature comparison only, not a validated coil diameter; other circles "
+    "are scaffold-only. No physical envelope diameter is asserted.\\n"
+)

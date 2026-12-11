@@ -1,0 +1,264 @@
+# -*- coding: utf-8 -*-
+# FreeCAD Macro: FT17H phase-plug assembly — provisional parametric scaffold
+# Status: authored; execution in FreeCAD 1.1.3 pending.
+#
+# PURPOSE
+#   Establish independently identifiable parametric features for:
+#     1. bullet phase plug,
+#     2. three radial supports,
+#     3. outer carrier/ring.
+#
+# IMPORTANT EVIDENCE LIMIT
+#   The Library photograph supports feature existence/topology, but is not a
+#   calibrated dimensioned source. Numeric values below are MODEL SCAFFOLD
+#   PLACEHOLDERS ONLY. They are not measurements, manufacturer dimensions,
+#   or asserted estimates of the physical FT17H.
+#
+#   Replace scaffold values only when a registered image measurement or
+#   physical observation supports them. The macro deliberately exposes each
+#   value in a spreadsheet and as body metadata. Geometry is generated from
+#   the constants below; spreadsheet cells are evidence annotations and are
+#   not live expressions driving the features.
+#
+# COORDINATES
+#   Local assembly axis = global Z.
+#   Bullet tip is at z=0; positive Z points towards the rear/base.
+#   Support/carrier plane is provisional.
+#
+# This is a separate internal-component scaffold. It does not construct the
+# horn wall, throat, acoustic mouth, aluminium cover or annular passage.
+
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+
+# ---------------------------------------------------------------------------
+# MODEL-SCAFFOLD PLACEHOLDERS (mm / degrees)
+# ---------------------------------------------------------------------------
+# These values are intentionally generic starting geometry so that the
+# component topology and measurement dependencies can be inspected.
+# They must not be cited as physical FT17H dimensions.
+
+BULLET_LENGTH = 12.0
+BULLET_MAX_RADIUS = 4.2
+BULLET_TIP_RADIUS = 0.35
+BULLET_PROFILE_STATIONS = [
+    (BULLET_TIP_RADIUS, 0.35),
+    (1.2, 1.0),
+    (2.4, 2.2),
+    (3.5, 4.0),
+    (BULLET_MAX_RADIUS, 6.0),
+    (4.0, 8.5),
+    (3.5, 10.8),
+    (2.4, 11.7),
+    (0.0, BULLET_LENGTH),
+]
+
+SUPPORT_COUNT = 3                 # photograph-observed
+SUPPORT_PHASE_DEG = 0.0           # scaffold; angular phase unresolved
+SUPPORT_THICKNESS = 1.2
+SUPPORT_RADIAL_INNER = 3.2
+SUPPORT_RADIAL_OUTER = 9.0
+SUPPORT_TANGENTIAL_WIDTH = 1.0
+SUPPORT_PLANE_Z = 8.5
+
+CARRIER_INNER_RADIUS = 9.0
+CARRIER_OUTER_RADIUS = 11.5
+CARRIER_AXIAL_HEIGHT = 2.0
+CARRIER_PLANE_Z = 8.1
+
+PARAMETER_STATUS = "MODEL_SCAFFOLD_ONLY — not a physical estimate"
+SOURCE_REFERENCE = "Library image: fostex_ft17h-phase-plug.jpg; topology only"
+
+# ---------------------------------------------------------------------------
+# Helpers
+# ---------------------------------------------------------------------------
+
+def add_rectangle(sketch, r0, r1, half_width, angle_deg):
+    angle = math.radians(angle_deg)
+    ca = math.cos(angle)
+    sa = math.sin(angle)
+    local = [(r0, -half_width), (r1, -half_width),
+             (r1, half_width), (r0, half_width)]
+    pts = []
+    for x, y in local:
+        pts.append(App.Vector(x * ca - y * sa, x * sa + y * ca, 0))
+    for i in range(4):
+        sketch.addGeometry(Part.LineSegment(pts[i], pts[(i + 1) % 4]), False)
+
+def set_evidence_properties(obj, feature_status, note):
+    obj.addProperty("App::PropertyString", "EvidenceStatus", "Evidence")
+    obj.EvidenceStatus = feature_status
+    obj.addProperty("App::PropertyString", "SourceReference", "Evidence")
+    obj.SourceReference = SOURCE_REFERENCE
+    obj.addProperty("App::PropertyString", "ReconstructionNote", "Evidence")
+    obj.ReconstructionNote = note
+
+# ---------------------------------------------------------------------------
+# Document and bullet body
+# ---------------------------------------------------------------------------
+
+doc = App.newDocument("FT17H_PhasePlug_Placeholders")
+
+bullet_body = doc.addObject("PartDesign::Body", "PhasePlugBullet")
+bullet_body.Label = "Phase plug — bullet (provisional)"
+set_evidence_properties(
+    bullet_body, PARAMETER_STATUS,
+    "Profile stations are generic scaffold values. Replace after calibrated "
+    "registration or physical measurement."
+)
+
+bullet_sketch = doc.addObject("Sketcher::SketchObject", "BulletProfileSketch")
+bullet_body.addObject(bullet_sketch)
+bullet_sketch.Label = "Bullet meridian — scaffold profile"
+# Sketch local Y is global Z; local X is radial distance from the axis.
+bullet_sketch.Placement = App.Placement(
+    App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
+)
+
+profile = [(0.0, 0.0)]
+profile.extend(BULLET_PROFILE_STATIONS)
+profile.append((0.0, 0.0))
+for i in range(len(profile) - 1):
+    p1 = App.Vector(profile[i][0], profile[i][1], 0)
+    p2 = App.Vector(profile[i + 1][0], profile[i + 1][1], 0)
+    bullet_sketch.addGeometry(Part.LineSegment(p1, p2), False)
+
+doc.recompute()
+bullet_revolution = bullet_body.newObject("PartDesign::Revolution", "BulletRevolution")
+bullet_revolution.Label = "Bullet revolution — provisional"
+bullet_revolution.Profile = bullet_sketch
+bullet_revolution.ReferenceAxis = (bullet_sketch, ["V_Axis"])
+bullet_revolution.Angle = 360
+bullet_sketch.Visibility = False
+doc.recompute()
+
+# ---------------------------------------------------------------------------
+# Three-support spider body
+# ---------------------------------------------------------------------------
+
+support_body = doc.addObject("PartDesign::Body", "PhasePlugSupports")
+support_body.Label = "Phase plug — three supports (provisional)"
+set_evidence_properties(
+    support_body, "Topology observed; dimensions and angular phase provisional",
+    "Three supports are visible in the isolated photograph. Equal 120-degree "
+    "spacing is a modelling placeholder pending image registration."
+)
+
+support_sketch = doc.addObject("Sketcher::SketchObject", "SupportPlanSketch")
+support_body.addObject(support_sketch)
+support_sketch.Label = "Three radial support footprints — scaffold"
+support_sketch.Placement.Base = App.Vector(0, 0, SUPPORT_PLANE_Z)
+
+for k in range(SUPPORT_COUNT):
+    add_rectangle(
+        support_sketch,
+        SUPPORT_RADIAL_INNER,
+        SUPPORT_RADIAL_OUTER,
+        SUPPORT_TANGENTIAL_WIDTH / 2.0,
+        SUPPORT_PHASE_DEG + 360.0 * k / SUPPORT_COUNT
+    )
+
+doc.recompute()
+support_pad = support_body.newObject("PartDesign::Pad", "SupportPad")
+support_pad.Label = "Support thickness — provisional"
+support_pad.Profile = support_sketch
+support_pad.Length = SUPPORT_THICKNESS
+support_sketch.Visibility = False
+doc.recompute()
+
+# ---------------------------------------------------------------------------
+# Outer carrier/ring body
+# ---------------------------------------------------------------------------
+
+carrier_body = doc.addObject("PartDesign::Body", "PhasePlugCarrier")
+carrier_body.Label = "Phase plug — outer carrier/ring (provisional)"
+set_evidence_properties(
+    carrier_body, PARAMETER_STATUS,
+    "Ring is visually identifiable. Inner/outer diameters and axial position "
+    "are unmeasured scaffold values."
+)
+
+carrier_sketch = doc.addObject("Sketcher::SketchObject", "CarrierAnnulusSketch")
+carrier_body.addObject(carrier_sketch)
+carrier_sketch.Label = "Carrier annulus — scaffold"
+carrier_sketch.Placement.Base = App.Vector(0, 0, CARRIER_PLANE_Z)
+carrier_sketch.addGeometry(
+    Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), CARRIER_OUTER_RADIUS),
+    False
+)
+carrier_sketch.addGeometry(
+    Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), CARRIER_INNER_RADIUS),
+    False
+)
+doc.recompute()
+carrier_pad = carrier_body.newObject("PartDesign::Pad", "CarrierPad")
+carrier_pad.Label = "Carrier height — provisional"
+carrier_pad.Profile = carrier_sketch
+carrier_pad.Length = CARRIER_AXIAL_HEIGHT
+carrier_sketch.Visibility = False
+doc.recompute()
+
+# ---------------------------------------------------------------------------
+# Evidence / parameter register
+# --------------------------------------------------------------------------------------
+
+sheet = doc.addObject("Spreadsheet::Sheet", "PhasePlugEvidence")
+sheet.Label = "Phase-plug parameters and evidence status"
+rows = [
+    ("Parameter", "Value", "Unit", "Status / provenance"),
+    ("Bullet length", BULLET_LENGTH, "mm", PARAMETER_STATUS),
+    ("Bullet maximum radius", BULLET_MAX_RADIUS, "mm", PARAMETER_STATUS),
+    ("Support count", SUPPORT_COUNT, "count", "Photograph-observed"),
+    ("Support angular phase", SUPPORT_PHASE_DEG, "deg", "Unresolved; scaffold"),
+    ("Support spacing", 360.0 / SUPPORT_COUNT, "deg", "120° provisional"),
+    ("Support thickness", SUPPORT_THICKNESS, "mm", PARAMETER_STATUS),
+    ("Support radial inner", SUPPORT_RADIAL_INNER, "mm", PARAMETER_STATUS),
+    ("Support radial outer", SUPPORT_RADIAL_OUTER, "mm", PARAMETER_STATUS),
+    ("Support tangential width", SUPPORT_TANGENTIAL_WIDTH, "mm", PARAMETER_STATUS),
+    ("Support plane Z", SUPPORT_PLANE_Z, "mm", PARAMETER_STATUS),
+    ("Carrier inner radius", CARRIER_INNER_RADIUS, "mm", PARAMETER_STATUS),
+    ("Carrier outer radius", CARRIER_OUTER_RADIUS, "mm", PARAMETER_STATUS),
+    ("Carrier axial height", CARRIER_AXIAL_HEIGHT, "mm", PARAMETER_STATUS),
+    ("Carrier plane Z", CARRIER_PLANE_Z, "mm", PARAMETER_STATUS),
+    ("Acoustic throat clearance", "UNRESOLVED", "mm", "Requires horn-wall and plug profiles"),
+]
+for r, row in enumerate(rows, start=1):
+    for col, value in enumerate(row):
+        cell = chr(ord("A") + col) + str(r)
+        sheet.set(cell, str(value))
+sheet.setColumnWidth("A", 230)
+sheet.setColumnWidth("B", 110)
+sheet.setColumnWidth("C", 65)
+sheet.setColumnWidth("D", 420)
+
+doc.recompute()
+
+# Set a useful axonometric view if a GUI is available.
+try:
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+# No automatic save path: user chooses where the native document is stored.
+try:
+    import FreeCADGui as Gui
+    save_path = Gui.getSaveFileName(
+        "Save provisional FT17H phase-plug assembly",
+        "FT17H_PhasePlug_Placeholders.FCStd",
+        "FreeCAD document (*.FCStd)"
+    )
+    if save_path:
+        doc.saveAs(save_path)
+        App.Console.PrintMessage("Saved: " + save_path + "\n")
+    else:
+        App.Console.PrintMessage("Save cancelled; document remains open.\n")
+except Exception as exc:
+    App.Console.PrintMessage("Document created; save manually. " + str(exc) + "\n")
+
+App.Console.PrintMessage(
+    "FT17H phase-plug placeholder assembly created. All dimensions are "
+    "scaffold-only; no physical dimensions are asserted.\n"
+)
