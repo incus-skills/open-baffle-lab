@@ -1,0 +1,347 @@
+# -*- coding: utf-8 -*-
+# FT17H component-oriented assembly reconstruction — FreeCAD 1.1.3
+# Z=0 flange front face; +Z rearwards; horn/cover projects into -Z.
+#
+# Solid bodies: mounting flange, aluminium cover, phase-plug bullet, carrier.
+# Surface references: front-case and rear-housing external envelopes.
+# Placeholders: phase-plug dimensions; screw/rim references; raster stations.
+# Internal horn passage, wall thickness, dome and motor internals are NOT modelled.
+
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+
+# Drawing-stated / user-scaled inputs (mm)
+FLANGE_OD, OUTER_PCD, OUTER_HOLE_DIA = 87.0, 76.0, 4.5
+OUTER_HOLE_COUNT, OUTER_HOLE_PHASE = 4, 45.0
+COVER_OD, COVER_ID, COVER_HEIGHT = 65.0, 41.5, 7.1
+UPPER_BEVEL_HEIGHT = 0.8  # user clarified: axial bevel height, not land width
+
+# Raster-derived provisional inputs (mm)
+FLANGE_THICKNESS = 3.0
+UPPER_BEVEL_RADIAL_RUN = 1.3
+TOP_LAND_RADIAL_WIDTH = 1.3
+FRONT_CASE_RADIUS, FRONT_CASE_Z0, FRONT_CASE_Z1 = 30.0, 3.0, 23.5
+REAR_RADIUS, REAR_Z0, REAR_Z1, REAR_CAP_RADIUS = 31.25, 23.5, 40.5, 25.5
+REAR_FACE_Z = FLANGE_THICKNESS + 38.5
+HORN_RIM_RADIUS, HORN_RIM_Z = 20.5, -7.7
+SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
+
+# Photo-observed phase-plug topology; numeric geometry remains generic scaffold.
+BULLET_LENGTH, BULLET_MAX_RADIUS = 12.0, 4.2
+BULLET_STATIONS = [(0.35,0.35),(1.2,1.0),(2.4,2.2),(3.5,4.0),
+                   (4.2,6.0),(4.0,8.5),(3.5,10.8),(2.4,11.7),(0.0,12.0)]
+SUPPORT_COUNT, SUPPORT_R_IN, SUPPORT_R_OUT = 3, 3.2, 9.0
+SUPPORT_WIDTH, SUPPORT_THICKNESS, SUPPORT_Z = 1.0, 1.2, 0.8
+CARRIER_R_IN, CARRIER_R_OUT, CARRIER_HEIGHT, CARRIER_Z = 9.0, 11.5, 2.0, 0.4
+
+
+def prop(obj, name, value):
+    if not hasattr(obj, name):
+        obj.addProperty("App::PropertyString", name, "Evidence")
+    setattr(obj, name, str(value))
+
+
+def xz_sketch(body, name, label):
+    s = body.newObject("Sketcher::SketchObject", name)
+    s.Label = label
+    s.Placement = App.Placement(App.Vector(0,0,0), App.Rotation(App.Vector(1,0,0),90))
+    return s
+
+
+def profile(sketch, points):
+    for i, p in enumerate(points):
+        q = points[(i+1) % len(points)]
+        sketch.addGeometry(Part.LineSegment(App.Vector(p[0],p[1],0), App.Vector(q[0],q[1],0)), False)
+
+
+def lateral_face(shape, token):
+    for face in shape.Faces:
+        if token.lower() in type(face.Surface).__name__.lower():
+            return face
+    candidates=[f for f in shape.Faces if len(f.Edges) >= 2]
+    if candidates:
+        return max(candidates, key=lambda f: f.Area)
+    if token.lower() == "cylinder":
+        return max(shape.Faces, key=lambda f: f.Area)
+    raise RuntimeError("Cannot find %s surface" % token)
+
+
+def colour(obj, rgb, transparency=0):
+    try:
+        obj.ViewObject.ShapeColor = rgb
+        obj.ViewObject.LineColor = (0.12,0.12,0.12)
+        obj.ViewObject.Transparency = transparency
+    except Exception:
+        pass
+
+
+def add_reference(doc, group, name, label, z, circles):
+    s = doc.addObject("Sketcher::SketchObject", name)
+    s.Label = label
+    s.Placement.Base = App.Vector(0,0,z)
+    group.addObject(s)
+    for x,y,r in circles:
+        i = s.addGeometry(Part.Circle(App.Vector(x,y,0),App.Vector(0,0,1),r),False)
+        s.toggleConstruction(i)
+    return s
+
+
+doc_name = "FT17H_Component_Assembly"
+if doc_name in App.listDocuments():
+    App.closeDocument(doc_name)
+doc = App.newDocument(doc_name)
+assembly = doc.addObject("App::Part", "FT17HAssembly")
+assembly.Label = "Fostex FT17H — component-oriented reconstruction"
+
+# 1. Mounting flange: drawing-defined plan, raster-derived thickness.
+flange = doc.addObject("PartDesign::Body", "MountingFlange")
+flange.Label = "Mounting flange — Ø87 / 4 × Ø4.5 on Ø76 PCD"
+assembly.addObject(flange)
+fs = flange.newObject("Sketcher::SketchObject", "FlangePlan")
+fs.Label = "Flange plan — central aperture is a provisional interface"
+ri, ro, rp, rh = COVER_ID/2.0, FLANGE_OD/2.0, OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
+outer = fs.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),ro),False)
+aperture = fs.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),ri),False)
+pcd = fs.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),rp),True)
+holes=[]
+for k in range(OUTER_HOLE_COUNT):
+    a=math.radians(OUTER_HOLE_PHASE+k*360.0/OUTER_HOLE_COUNT)
+    x,y=rp*math.cos(a),rp*math.sin(a)
+    holes.append((x,y))
+    fs.addGeometry(Part.Circle(App.Vector(x,y,0),App.Vector(0,0,1),rh),False)
+
+def con(sk, c, n):
+    i=sk.addConstraint(c)
+    try: sk.renameConstraint(i,n)
+    except Exception: pass
+
+for g,r,n in [(outer,ro,"Outer"),(aperture,ri,"Aperture"),(pcd,rp,"PCD")]:
+    con(fs,Sketcher.Constraint("DistanceX",g,3,0.0),n+"CentreX")
+    con(fs,Sketcher.Constraint("DistanceY",g,3,0.0),n+"CentreY")
+    con(fs,Sketcher.Constraint("Radius",g,r),n+"Radius")
+for k,(x,y) in enumerate(holes):
+    g=k+3
+    con(fs,Sketcher.Constraint("DistanceX",g,3,x),"Hole%dX"%(k+1))
+    con(fs,Sketcher.Constraint("DistanceY",g,3,y),"Hole%dY"%(k+1))
+    con(fs,Sketcher.Constraint("Radius",g,rh),"Hole%dRadius"%(k+1))
+doc.recompute()
+try:
+    if not bool(fs.FullyConstrained):
+        raise RuntimeError("Flange plan sketch is not fully constrained")
+except AttributeError:
+    pass
+fp=flange.newObject("PartDesign::Pad","FlangePad")
+fp.Profile=fs
+fp.Length=FLANGE_THICKNESS
+doc.recompute()
+fs.Visibility=False
+prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 on Ø76 PCD: drawing-stated")
+prop(flange,"ThicknessStatus","3.0 mm raster-derived placeholder")
+prop(flange,"CentralApertureStatus","Ø41.5 derived from cover ID as provisional mating interface; not separately dimensioned")
+prop(flange,"ModelBoundary","Flange solid; no unshown recesses or edge treatments inferred")
+colour(fp,(0.28,0.30,0.33))
+
+# 2. Aluminium cover: annular revolution with main external bevel and upper bevel.
+cover=doc.addObject("PartDesign::Body","AluminiumCover")
+cover.Label="Aluminium cover — Ø65 / Ø41.5, 7.1 mm axial section"
+assembly.addObject(cover)
+cs=xz_sketch(cover,"CoverSection","Cover section — main bevel, upper bevel and top land")
+r_inner,r_outer=COVER_ID/2.0,COVER_OD/2.0
+r_top=r_inner+TOP_LAND_RADIAL_WIDTH
+r_bevel=r_top+UPPER_BEVEL_RADIAL_RUN
+z_bevel=-(COVER_HEIGHT-UPPER_BEVEL_HEIGHT)
+cover_points=[(r_inner,0.0),(r_outer,0.0),(r_bevel,z_bevel),
+              (r_top,-COVER_HEIGHT),(r_inner,-COVER_HEIGHT)]
+profile(cs,cover_points)
+doc.recompute()
+cr=cover.newObject("PartDesign::Revolution","CoverRevolution")
+cr.Profile=cs
+cr.ReferenceAxis=(cs,["V_Axis"])
+cr.Angle=360.0
+doc.recompute()
+cs.Visibility=False
+prop(cover,"DimensionStatus","Ø65 OD, Ø41.5 ID, 7.1 mm axial height: user-scaled drawing measurements")
+prop(cover,"UpperBevelStatus","0.8 mm axial height: user clarification; 1.3 mm radial run is raster-derived provisional")
+prop(cover,"TopLandStatus","1.3 mm radial width is raster-derived provisional; not the 0.8 mm user measurement")
+prop(cover,"ModelBoundary","Separate cover solid; no adhesive, screw seats or hidden underside detail inferred")
+colour(cr,(0.78,0.80,0.82))
+
+# 3. Front case: external cylindrical surface only, no wall thickness/passage.
+front_primitive=Part.makeCylinder(FRONT_CASE_RADIUS,FRONT_CASE_Z1-FRONT_CASE_Z0,
+                                  App.Vector(0,0,FRONT_CASE_Z0),App.Vector(0,0,1))
+front_surface=lateral_face(front_primitive,"cylinder")
+front=doc.addObject("Part::Feature","FrontCaseOuterEnvelope")
+front.Label="Horn-incorporating front case — external reference surface"
+front.Shape=Part.Compound([front_surface])
+assembly.addObject(front)
+prop(front,"EvidenceStatus","External radius and axial stations are raster-derived from side elevation")
+prop(front,"ModelBoundary","Zero-thickness external surface only; internal passage, wall thickness and flare are not asserted")
+colour(front,(0.48,0.52,0.56),72)
+
+# 4. Rear housing: Ø62.5 / 38.5 mm drawing references; intermediate profile raster-derived.
+rear_cyl=Part.makeCylinder(REAR_RADIUS,REAR_Z1-REAR_Z0,
+                           App.Vector(0,0,REAR_Z0),App.Vector(0,0,1))
+rear_cyl_face=lateral_face(rear_cyl,"cylinder")
+rear_cone=Part.makeCone(REAR_RADIUS,REAR_CAP_RADIUS,REAR_FACE_Z-REAR_Z1,
+                        App.Vector(0,0,REAR_Z1),App.Vector(0,0,1))
+rear_cone_face=lateral_face(rear_cone,"cone")
+rear=doc.addObject("Part::Feature","RearHousingOuterEnvelope")
+rear.Label="Rear motor housing — external cylindrical and tapered surfaces"
+rear.Shape=Part.Compound([rear_cyl_face,rear_cone_face])
+assembly.addObject(rear)
+prop(rear,"EvidenceStatus","Ø62.5 and 38.5 mm rear depth: drawing-stated; rear cap station/radius raster-derived")
+prop(rear,"ModelBoundary","Zero-thickness external surfaces only; motor, chamber, wall and internal geometry not asserted")
+colour(rear,(0.42,0.45,0.49),72)
+
+# 5. Phase-plug bullet: separate provisional revolved body.
+bullet=doc.addObject("PartDesign::Body","PhasePlugBullet")
+bullet.Label="Phase plug — bullet (model scaffold)"
+assembly.addObject(bullet)
+bs=xz_sketch(bullet,"BulletProfile","Bullet meridian — generic placeholder stations")
+bpts=[(0.0,0.0)]+BULLET_STATIONS
+profile(bs,bpts)
+doc.recompute()
+bullet.Placement.Base=App.Vector(0,0,HORN_RIM_Z)
+br=bullet.newObject("PartDesign::Revolution","BulletRevolution")
+br.Profile=bs
+br.ReferenceAxis=(bs,["V_Axis"])
+br.Angle=360.0
+doc.recompute()
+bs.Visibility=False
+prop(bullet,"EvidenceStatus","Bullet topology photograph-observed; numeric profile stations are generic scaffold only")
+prop(bullet,"ModelBoundary","Separate bullet placeholder; not a measured or manufacturer-defined profile")
+colour(br,(0.60,0.62,0.65))
+
+# 6. Three radial supports: separate solids grouped as a component set.
+support_shapes=[]
+for k in range(SUPPORT_COUNT):
+    sh=Part.makeBox(SUPPORT_R_OUT-SUPPORT_R_IN,SUPPORT_WIDTH,SUPPORT_THICKNESS,
+                    App.Vector(SUPPORT_R_IN,-SUPPORT_WIDTH/2.0,SUPPORT_Z))
+    sh.rotate(App.Vector(0,0,0),App.Vector(0,0,1),k*360.0/SUPPORT_COUNT)
+    support_shapes.append(sh)
+supports=doc.addObject("Part::Feature","PhasePlugSupports")
+supports.Label="Phase plug — three radial supports (model scaffold)"
+supports.Shape=Part.Compound(support_shapes)
+assembly.addObject(supports)
+prop(supports,"EvidenceStatus","Three supports photograph-observed; dimensions, thickness and angular phase are scaffold placeholders")
+prop(supports,"ModelBoundary","Three rectangular support solids; no fillets or attachment details inferred")
+colour(supports,(0.58,0.60,0.63))
+
+# 7. Carrier: separate provisional annular pad.
+carrier=doc.addObject("PartDesign::Body","PhasePlugCarrier")
+carrier.Label="Phase plug — carrier ring (model scaffold)"
+assembly.addObject(carrier)
+cas=carrier.newObject("Sketcher::SketchObject","CarrierAnnulus")
+cas.Label="Carrier annulus — placeholder radii"
+cas.Placement.Base=App.Vector(0,0,CARRIER_Z)
+cas.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),CARRIER_R_OUT),False)
+cas.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),CARRIER_R_IN),False)
+doc.recompute()
+cap=carrier.newObject("PartDesign::Pad","CarrierPad")
+cap.Profile=cas
+cap.Length=CARRIER_HEIGHT
+doc.recompute()
+cas.Visibility=False
+prop(carrier,"EvidenceStatus","Carrier topology photograph-observed; radii, height and axial position are generic scaffold values")
+prop(carrier,"ModelBoundary","Separate carrier placeholder; no material or fastening detail inferred")
+colour(cap,(0.66,0.68,0.70))
+
+# 8. Separate reference patterns: screw locations and raised horn-mouth rim.
+refs=doc.addObject("App::DocumentObjectGroup","MechanicalReferences")
+refs.Label="Mechanical references — construction geometry only"
+assembly.addObject(refs)
+screw_centres=[]
+for k in range(3):
+    a=math.radians(SCREW_PHASE+k*120.0)
+    screw_centres.append((SCREW_PATTERN_RADIUS*math.cos(a),SCREW_PATTERN_RADIUS*math.sin(a),0.45))
+screw_ref=add_reference(doc,refs,"DriverToHornScrewCentres",
+                        "Three driver-to-horn screw centres — photo registration",-0.15,screw_centres)
+prop(screw_ref,"EvidenceStatus","Three fixing locations cross-identified in photographs; pattern radius 24.7 mm is image-registration provisional")
+prop(screw_ref,"ModelBoundary","Construction markers only; not the four Ø4.5 flange holes and not screw geometry")
+rim_ref=add_reference(doc,refs,"HornMouthRimReference",
+                      "Raised horn-mouth rim — separate raster-derived reference",HORN_RIM_Z,
+                      [(0.0,0.0,HORN_RIM_RADIUS)])
+prop(rim_ref,"EvidenceStatus","Radius about 20–21 mm and Z=-7.7 mm are raster-derived placeholders")
+prop(rim_ref,"ModelBoundary","Reference circle only; distinct from aluminium cover and internal horn passage")
+
+# 9. Evidence ledger.
+sheet=doc.addObject("Spreadsheet::Sheet","AssemblyEvidence")
+sheet.Label="FT17H component dimensions and evidence"
+rows=[
+ ("Component / parameter","Value","Evidence / status"),
+ ("Flange OD",FLANGE_OD,"Drawing-stated"),
+ ("Outer PCD",OUTER_PCD,"Drawing-stated"),
+ ("Outer holes","4 × Ø4.5","Drawing-stated"),
+ ("Flange thickness",FLANGE_THICKNESS,"Raster-derived placeholder"),
+ ("Flange aperture",COVER_ID,"Provisional interface derived from cover ID; not separately dimensioned"),
+ ("Cover OD / ID","Ø65 / Ø41.5","User-scaled drawing measurements"),
+ ("Cover axial height",COVER_HEIGHT,"User-scaled measurement interpreted axially from side elevation"),
+ ("Upper bevel height",UPPER_BEVEL_HEIGHT,"User-confirmed axial height"),
+ ("Upper bevel radial run / top land","1.3 / 1.3 mm","Raster-derived provisional values"),
+ ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
+ ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
+ ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
+ ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
+ ("Phase plug components","Bullet / 3 supports / carrier","Topology photo-observed; dimensions generic scaffold"),
+ ("Horn-mouth rim",HORN_RIM_RADIUS,"Separate raster-derived reference only"),
+ ("Internal passage / wall thickness","NOT MODELLED","No supporting internal section"),
+ ("Dome / motor internals","NOT MODELLED","Identified components; insufficient dimensions for solids"),
+]
+for r,row in enumerate(rows,1):
+    for c,v in enumerate(row): sheet.set(chr(65+c)+str(r),str(v))
+for col,width in [("A",280),("B",180),("C",540)]:
+    try: sheet.setColumnWidth(col,width)
+    except Exception: pass
+
+# 10. CAD checks. Surface objects intentionally contain no solids.
+doc.recompute()
+for label,feat in [("Flange",fp),("Cover",cr),("Bullet",br),("Carrier",cap)]:
+    sh=feat.Shape
+    if sh.isNull() or not sh.isValid() or len(sh.Solids)!=1:
+        raise RuntimeError("%s failed non-null/valid/one-solid checks"%label)
+if abs(fp.Shape.BoundBox.XLength-FLANGE_OD)>0.02 or abs(fp.Shape.BoundBox.YLength-FLANGE_OD)>0.02:
+    raise RuntimeError("Flange plan extents do not match Ø87")
+if abs(cr.Shape.BoundBox.XLength-COVER_OD)>0.02 or abs(cr.Shape.BoundBox.YLength-COVER_OD)>0.02:
+    raise RuntimeError("Cover OD does not match Ø65")
+if abs(cr.Shape.BoundBox.ZLength-COVER_HEIGHT)>0.02:
+    raise RuntimeError("Cover axial height does not match 7.1 mm")
+if len(front.Shape.Solids)!=0 or len(rear.Shape.Solids)!=0:
+    raise RuntimeError("External case references must remain surfaces, not filled solids")
+
+print("FT17H component assembly created.")
+for label,feat in [("Flange",fp),("Cover",cr),("Bullet",br),("Carrier",cap)]:
+    print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
+print("Front-case and rear-housing are zero-thickness external surface references.")
+print("Cover upper bevel height = 0.8 mm (user-confirmed); radial run and top land remain image-derived.")
+print("Internal horn passage, wall thickness, dome and motor internals remain unmodelled.")
+print("CAD validity does not establish drawing or physical conformance.")
+
+# 11. Display and Save As.
+sheet.Visibility=True
+if App.GuiUp:
+    import FreeCADGui as Gui
+    try:
+        Gui.activeDocument().activeView().viewAxonometric()
+        Gui.activeDocument().activeView().fitAll()
+    except Exception: pass
+    QtWidgets=None
+    for module_name in ("PySide6","PySide","PySide2"):
+        try:
+            module=__import__(module_name,fromlist=["QtWidgets"])
+            QtWidgets=module.QtWidgets
+            break
+        except Exception: pass
+    if QtWidgets is not None:
+        result=QtWidgets.QFileDialog.getSaveFileName(None,"Save FT17H component assembly",
+            "FT17H_Component_Assembly.FCStd","FreeCAD document (*.FCStd)")
+        path=result[0] if isinstance(result,tuple) else result
+        if path:
+            if not path.lower().endswith(".fcstd"): path+=".FCStd"
+            doc.recompute(); doc.saveAs(path)
+            print("Saved: "+path)
+        else: print("Save cancelled; document remains open and unsaved.")
+    else: print("Qt file dialog unavailable; use File > Save As.")
+else:
+    print("GUI unavailable; document created but not saved by this macro.")
