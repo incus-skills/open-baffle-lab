@@ -40,8 +40,8 @@ BULLET_LENGTH, BULLET_MAX_RADIUS = 12.0, 4.2
 BULLET_STATIONS = [(0.35,0.35),(1.2,1.0),(2.4,2.2),(3.5,4.0),
                    (4.2,6.0),(4.0,8.5),(3.5,10.8),(2.4,11.7),(0.0,12.0)]
 SUPPORT_COUNT, SUPPORT_R_IN, SUPPORT_R_OUT = 3, 3.2, 9.0
-SUPPORT_WIDTH, SUPPORT_THICKNESS, SUPPORT_Z = 1.0, 1.2, 0.8
-CARRIER_R_IN, CARRIER_R_OUT, CARRIER_HEIGHT, CARRIER_Z = 9.0, 11.5, 2.0, 0.4
+SUPPORT_WIDTH, SUPPORT_THICKNESS, SUPPORT_BEHIND_THROAT = 1.0, 1.2, 0.8
+CARRIER_R_IN, CARRIER_R_OUT, CARRIER_HEIGHT, CARRIER_BEHIND_THROAT = 9.0, 11.5, 2.0, 0.4
 
 
 def prop(obj, name, value):
@@ -187,6 +187,12 @@ def tractrix_axial_from_mouth(mouth_radius, radius):
     q = math.sqrt(max(0.0, mouth_radius*mouth_radius-radius*radius))
     return mouth_radius*math.log((mouth_radius+q)/radius)-q
 
+# Establish the throat plane once, then register all phase-plug components behind it.
+HORN_THROAT_DEPTH = tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS)
+HORN_THROAT_Z = HORN_RIM_Z + HORN_THROAT_DEPTH
+SUPPORT_Z = HORN_THROAT_Z + SUPPORT_BEHIND_THROAT
+CARRIER_Z = HORN_THROAT_Z + CARRIER_BEHIND_THROAT
+
 theta_throat = math.asin(HORN_THROAT_RADIUS/HORN_MOUTH_RADIUS)
 horn_inner=[]
 for i in range(41):
@@ -225,7 +231,7 @@ prop(horn,"ThroatIDStatus","Ø16.9 mm: user-identified first concentric circle o
 prop(horn,"WallThicknessStatus","0.8 mm: user-specified first-pass assumption; normal offset from internal tractrix")
 prop(horn,"ExpansionStatus","Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry")
 prop(horn,"AxialDatumStatus","Mouth top Z=%.2f mm derived from 49.5 mm overall and 38.5 mm rear-depth dimensions plus provisional 3.0 mm flange thickness"%HORN_RIM_Z)
-prop(horn,"CalculatedHornDepth","%.2f mm from mouth plane to throat plane"%tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS))
+prop(horn,"CalculatedHornDepth","%.2f mm from mouth plane to throat plane"%HORN_THROAT_DEPTH)
 prop(horn,"ModelBoundary","Separate revolved horn-wall solid; phase-plug support ring is a distinct structure below/behind throat, not the throat boundary; exact interface remains unresolved")
 colour(hr,(0.34,0.37,0.42))
 
@@ -264,7 +270,7 @@ bs=xz_sketch(bullet,"BulletProfile","Bullet meridian — generic placeholder sta
 bpts=[(0.0,0.0)]+BULLET_STATIONS
 profile(bs,bpts)
 doc.recompute()
-bullet.Placement.Base=App.Vector(0,0,HORN_RIM_Z)
+bullet.Placement.Base=App.Vector(0,0,HORN_THROAT_Z)
 br=bullet.newObject("PartDesign::Revolution","BulletRevolution")
 br.Profile=bs
 br.ReferenceAxis=(bs,["V_Axis"])
@@ -272,7 +278,8 @@ br.Angle=360.0
 doc.recompute()
 bs.Visibility=False
 prop(bullet,"EvidenceStatus","Bullet topology photograph-observed; numeric profile stations are generic scaffold only")
-prop(bullet,"ModelBoundary","Separate bullet placeholder; not a measured or manufacturer-defined profile")
+prop(bullet,"AxialPlacementStatus","Bullet base registered at the Ø16.9 mm throat plane Z=%.2f mm; placeholder profile extends rearwards (+Z)"%HORN_THROAT_Z)
+prop(bullet,"ModelBoundary","Separate bullet placeholder below/behind the throat; not a measured or manufacturer-defined profile")
 colour(br,(0.60,0.62,0.65))
 
 # 7. Three radial supports: separate solids grouped as a component set.
@@ -287,7 +294,8 @@ supports.Label="Phase plug — three radial supports (model scaffold)"
 supports.Shape=Part.Compound(support_shapes)
 assembly.addObject(supports)
 prop(supports,"EvidenceStatus","Three supports photograph-observed; dimensions, thickness and angular phase are scaffold placeholders")
-prop(supports,"ModelBoundary","Three rectangular support solids; no fillets or attachment details inferred")
+prop(supports,"AxialPlacementStatus","Support solids positioned %.2f mm behind the throat plane; axial offset is a scaffold placeholder"%SUPPORT_BEHIND_THROAT)
+prop(supports,"ModelBoundary","Three rectangular support solids below/behind the throat; no fillets or attachment details inferred")
 colour(supports,(0.58,0.60,0.63))
 
 # 8. Carrier: separate provisional annular pad.
@@ -306,7 +314,8 @@ cap.Length=CARRIER_HEIGHT
 doc.recompute()
 cas.Visibility=False
 prop(carrier,"EvidenceStatus","Carrier topology photograph-observed; radii, height and axial position are generic scaffold values")
-prop(carrier,"ModelBoundary","Separate carrier placeholder; no material or fastening detail inferred")
+prop(carrier,"AxialPlacementStatus","Carrier positioned %.2f mm behind the throat plane; axial offset is a scaffold placeholder"%CARRIER_BEHIND_THROAT)
+prop(carrier,"ModelBoundary","Separate carrier placeholder below/behind the throat; no material or fastening detail inferred")
 colour(cap,(0.66,0.68,0.70))
 
 # 9. Separate reference patterns: screw locations and raised horn-mouth rim.
@@ -356,10 +365,12 @@ rows=[
  ("Overall depth from horn-top datum",OVERALL_DEPTH_DRAWING,"Drawing-stated; current provisional stations imply %.1f mm, residual %.1f mm"%(AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL)),
  ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
  ("Central front-view features","3 at 120°, r≈7.1 mm","Drawing-visible; radius raster-derived; shape/diameter unresolved"),
- ("Phase plug components","Bullet / 3 supports / carrier","Topology photo-observed; dimensions generic scaffold"),
+ ("Phase plug components","Bullet / 3 supports / carrier","Photo-observed topology; bullet base at throat plane; supports/carrier positioned behind throat; offsets provisional"),
  ("Horn mouth ID / throat ID","Ø%.1f / Ø%.1f mm"%(HORN_MOUTH_ID,HORN_THROAT_ID),"Raster-derived from plan view; provisional"),
  ("Horn wall thickness",HORN_WALL,"User-specified first-pass normal offset; assumed constant"),
- ("Tractrix horn depth","%.2f mm"%tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS),"Calculated from circular tractrix using provisional IDs"),
+ ("Tractrix horn depth","%.2f mm"%HORN_THROAT_DEPTH,"Calculated from circular tractrix using provisional IDs"),
+ ("Throat plane Z","%.2f mm"%HORN_THROAT_Z,"Mouth Z plus calculated tractrix depth; inherits provisional axial datum"),
+ ("Phase plug axial relation","Bullet base at throat; supports/carrier behind throat","Axial offsets are scaffold placeholders; +Z is rearwards"),
  ("Horn mouth top Z",HORN_RIM_Z,"Derived from 49.5 overall, 38.5 rear depth and 3.0 mm provisional flange thickness"),
  ("Dome / motor internals","NOT MODELLED","Identified components; insufficient dimensions for solids"),
 ]
@@ -391,7 +402,8 @@ print("Front-case and rear-housing are zero-thickness external surface reference
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
 print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")
 print("Aluminium cover retains its own main external bevel; the additional 0.8 mm bevel is no longer applied to the cover.")
-print("Horn mouth top Z=%.2f mm; tractrix depth=%.2f mm; throat station Z=%.2f mm."%(HORN_RIM_Z,tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS),HORN_RIM_Z+tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS)))
+print("Horn mouth top Z=%.2f mm; Ø%.1f throat plane Z=%.2f mm (depth %.2f mm)."%(HORN_RIM_Z,HORN_THROAT_ID,HORN_THROAT_Z,HORN_THROAT_DEPTH))
+print("Phase plug bullet starts at the throat plane and extends rearwards; supports/carrier are positioned behind the throat.")
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
 print("Dome and motor internals remain unmodelled.")
 print("CAD validity does not establish drawing or physical conformance.")
