@@ -189,3 +189,12 @@ The with-phase-plug photograph has been registered at first order using the corr
 ## Cross-view centre check — 2026-12-11
 
 The two rear-drive photographs have been compared with a three-pair affine transform from the corresponding fixing screws. It maps a visually selected phase-plug axis near (195,163) px to ~ (239.6,201.7) px in the without-phase-plug image, versus the radial-pass annular centre ~ (233.6,201.2) px. The ~6 px (~0.8 mm) mismatch is not a physical eccentricity finding: the affine fit is exactly determined by three pairs, and the phase-plug axis pick is uncertain. A SIFT/RANSAC homography did not produce adequate central-assembly inliers and was rejected. Retain the mismatch as a registration residual; do not change the nominal centreline or solid geometry. See the cross-view affine check in the [dated registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md).
+
+
+## Front-case axial reference scaffold — 2026-12-11
+
+Following merge of PR #61, the next modelling step is a reference-only axial sketch for the horn-incorporating front case. The new macro places the drawing-stated Ø87 mm flange outside reference and Ø65 mm front horn/waveguide reference diameter in the adopted axial frame. It also places the existing provisional horn-top station (-7.7 mm) and horn-rim radius (20.5 mm) as raster-derived references.
+
+The sketch is construction geometry only. A straight segment between the Ø65 radial station and the provisional horn-rim station is a display interpolation, not an assertion of a straight-sided horn. The macro creates no solid, shell, internal passage, wall thickness, diaphragm clearance or tractrix geometry. It does not change the 49.5 mm drawing-stated axial relation.
+
+The macro and [component record](../../drivers/fostex-ft17h/front-case-profile-scaffold.md) are authored on branch `investigation/ft17h-front-case-profile-scaffold`. FreeCAD 1.1.3 execution, sketch inspection, save/reopen persistence and drawing-overlay comparison remain pending. See the [2026-12-11 continuation trace](continuation/2026-12-11-front-case-profile-scaffold.md).
