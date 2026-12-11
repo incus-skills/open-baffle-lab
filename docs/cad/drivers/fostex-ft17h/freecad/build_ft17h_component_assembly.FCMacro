@@ -46,7 +46,7 @@ HORN_RIM_Z = FLANGE_THICKNESS + 38.5 - OVERALL_DEPTH_DRAWING
 HORN_RIM_RADIUS = HORN_MOUTH_RADIUS
 AXIAL_DEPTH_MODEL = REAR_FACE_Z - HORN_RIM_Z
 AXIAL_CLOSURE_RESIDUAL = AXIAL_DEPTH_MODEL - OVERALL_DEPTH_DRAWING
-SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
+SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 281.0
 INNER_FEATURE_COUNT, INNER_FEATURE_RADIUS, INNER_FEATURE_PHASE = 3, 7.1, 90.0
 
 # Accepted voice-coil nominal and user-specified terminal-board interface.
@@ -461,6 +461,97 @@ prop(carrier,"AxialPlacementStatus","Carrier positioned %.2f mm behind the throa
 prop(carrier,"ModelBoundary","Separate carrier placeholder below/behind the throat; no material or fastening detail inferred")
 colour(cap,(0.66,0.68,0.70))
 
+# 9. Initial motor representation and the carrier-surround clamp interface.
+# The motor is deliberately an envelope/interface model, not a reconstruction of
+# the magnetic circuit. The 28.5 mm radius is a fit-constrained visual placeholder
+# inside the 29.0 mm front-case internal radius; axial extent is likewise provisional.
+MOTOR_ENVELOPE_RADIUS = FRONT_CASE_RADIUS - CASE_WALL_THICKNESS - 0.5
+MOTOR_FRONT_FACE_Z = CARRIER_Z + CARRIER_HEIGHT
+MOTOR_FRONT_PLATE_DEPTH = 3.0       # visual placeholder
+MOTOR_REAR_CLEARANCE = 1.0          # visual placeholder
+MOTOR_HOLE_VISUAL_DIA = 2.5         # display/cut placeholder only; NOT a tap-drill specification
+MOTOR_HOLE_VISUAL_DEPTH = 2.5       # visual placeholder; thread engagement unresolved
+MOTOR_RECESS_INNER_RADIUS = CARRIER_R_OUT
+MOTOR_RECESS_OUTER_RADIUS = 12.5    # visual placeholder for cardboard carrier surround
+MOTOR_RECESS_DEPTH = 1.0            # visual placeholder
+SURROUND_RADIAL_WIDTH = 1.0         # visual placeholder
+SURROUND_AXIAL_THICKNESS = 0.8      # visual placeholder
+LEAD_RELIEF_COUNT = 3               # topology placeholder; count and routing unverified
+LEAD_RELIEF_START_RADIUS = MOTOR_RECESS_OUTER_RADIUS
+LEAD_RELIEF_END_RADIUS = 15.0       # visual placeholder
+LEAD_RELIEF_WIDTH = 1.0             # visual placeholder
+LEAD_RELIEF_DEPTH = 0.8             # visual placeholder
+
+motor_plate = Part.makeCylinder(MOTOR_ENVELOPE_RADIUS, MOTOR_FRONT_PLATE_DEPTH,
+                                App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+motor_core_z = MOTOR_FRONT_FACE_Z + MOTOR_FRONT_PLATE_DEPTH
+motor_core_height = REAR_FACE_Z - MOTOR_REAR_CLEARANCE - motor_core_z
+if motor_core_height <= 0:
+    raise RuntimeError('Motor envelope axial extent is non-positive')
+motor_core = Part.makeCylinder(MOTOR_ENVELOPE_RADIUS, motor_core_height,
+                               App.Vector(0,0,motor_core_z), App.Vector(0,0,1))
+motor_shape = motor_plate.fuse(motor_core)
+
+# Annular locating recess for the separate cardboard carrier surround.
+recess_outer = Part.makeCylinder(MOTOR_RECESS_OUTER_RADIUS, MOTOR_RECESS_DEPTH,
+                                 App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+recess_inner = Part.makeCylinder(MOTOR_RECESS_INNER_RADIUS, MOTOR_RECESS_DEPTH,
+                                 App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+motor_shape = motor_shape.cut(recess_outer.cut(recess_inner))
+
+# Three registered motor fixing locations are now real blind bore placeholders
+# in the motor-front solid. Their angular phase follows the adopted front-view
+# frame (~281 degrees CCW from +X), not the former 90-degree macro placeholder.
+# The 2.5 mm diameter is solely a visible provisional cut size; thread, tap-drill
+# diameter, axis detail and engagement remain unresolved.
+motor_hole_centres = []
+for k in range(3):
+    a = math.radians(SCREW_PHASE + k*120.0)
+    x = SCREW_PATTERN_RADIUS*math.cos(a)
+    y = SCREW_PATTERN_RADIUS*math.sin(a)
+    motor_hole_centres.append((x,y))
+    bore = Part.makeCylinder(MOTOR_HOLE_VISUAL_DIA/2.0, MOTOR_HOLE_VISUAL_DEPTH,
+                             App.Vector(x,y,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+    motor_shape = motor_shape.cut(bore)
+
+# Three non-annular lead-wire reliefs interrupt the locating recess. Their
+# count, angular positions and dimensions are editable visual placeholders.
+for k in range(LEAD_RELIEF_COUNT):
+    a = math.radians(SCREW_PHASE + k*120.0)
+    slot = Part.makeBox(LEAD_RELIEF_END_RADIUS-LEAD_RELIEF_START_RADIUS,
+                        LEAD_RELIEF_WIDTH, LEAD_RELIEF_DEPTH,
+                        App.Vector(LEAD_RELIEF_START_RADIUS, -LEAD_RELIEF_WIDTH/2.0,
+                                   MOTOR_FRONT_FACE_Z))
+    slot.rotate(App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1), math.degrees(a))
+    motor_shape = motor_shape.cut(slot)
+
+motor = doc.addObject('Part::Feature','InitialMotorRepresentation')
+motor.Label = 'Initial motor representation — front interface and provisional rear envelope'
+motor.Shape = motor_shape
+assembly.addObject(motor)
+prop(motor,'EvidenceStatus','Initial envelope/interface representation only; motor external diameter and axial extent are not dimensionally established')
+prop(motor,'EnvelopeStatus','Radius %.2f mm fit-constrained visual placeholder; front plate depth %.2f mm and rear clearance %.2f mm are visual placeholders'%(MOTOR_ENVELOPE_RADIUS,MOTOR_FRONT_PLATE_DEPTH,MOTOR_REAR_CLEARANCE))
+prop(motor,'FixingPatternStatus','Three photo-identified fixing locations at provisional radius %.2f mm and approximate front-view phase %.1f degrees; 120-degree spacing'%(SCREW_PATTERN_RADIUS,SCREW_PHASE))
+prop(motor,'HoleGeometryStatus','Three blind bore placeholders Ø%.1f × %.1f mm; display/cut dimensions only, NOT a tap-drill or thread specification'%(MOTOR_HOLE_VISUAL_DIA,MOTOR_HOLE_VISUAL_DEPTH))
+prop(motor,'ThreadStatus','Thread form, nominal size, tap-drill diameter, engagement length and original fastener remain unresolved; no thread is modelled')
+prop(motor,'LocatingRecessStatus','Annular recess receives separate cardboard carrier-surround placeholder; radii and depth are provisional')
+prop(motor,'LeadReliefStatus','Non-annular lead-wire reliefs are represented as editable cutouts; count, phase, width, depth and routing are provisional')
+prop(motor,'ModelBoundary','No pole-piece, winding, magnet stack, voice-coil gap, ferrofluid or detailed motor internals inferred')
+colour(motor,(0.38,0.40,0.44),0)
+
+# Separate cardboard carrier surround seated in the annular motor-front recess.
+surround = doc.addObject('Part::Feature','CardboardCarrierSurround')
+surround.Label = 'Cardboard carrier surround — annular placeholder'
+surround.Shape = Part.makeCylinder(MOTOR_RECESS_OUTER_RADIUS, SURROUND_AXIAL_THICKNESS,
+                                   App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)).cut(
+    Part.makeCylinder(MOTOR_RECESS_INNER_RADIUS, SURROUND_AXIAL_THICKNESS,
+                      App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)))
+assembly.addObject(surround)
+prop(surround,'EvidenceStatus','Cardboard carrier surround and its clamping role are user-identified; annular dimensions and material thickness are provisional')
+prop(surround,'MechanicalRelationship','Occupies the annular motor-front locating recess; phase-plug support/carrier ring bears on the surround; three motor fixing screws clamp the stack')
+prop(surround,'ModelBoundary','Separate annular placeholder; no material properties, tabs or exact edge profile inferred')
+colour(surround,(0.58,0.43,0.29),0)
+
 # 9. Separate reference patterns: screw locations and raised horn-mouth rim.
 refs=doc.addObject("App::DocumentObjectGroup","MechanicalReferences")
 refs.Label="Mechanical references — construction geometry only"
@@ -535,7 +626,9 @@ rows=[
  ("Throat plane Z","%.2f mm"%HORN_THROAT_Z,"Mouth Z plus calculated tractrix depth; inherits provisional axial datum"),
  ("Phase plug axial relation","Bullet, supports and carrier behind throat","Bullet offset %.1f mm; support %.1f mm; carrier %.1f mm; all provisional"%(BULLET_BEHIND_THROAT,SUPPORT_BEHIND_THROAT,CARRIER_BEHIND_THROAT)), 
  ("Horn mouth top Z",HORN_RIM_Z,"Derived from 49.5 overall, 38.5 rear depth and 3.0 mm provisional flange thickness"),
- ("Dome / motor internals","NOT MODELLED","Identified components; insufficient dimensions for solids"),
+ ("Initial motor representation","Front interface, three fixing bores, annular locating recess, lead reliefs and provisional rear envelope","Envelope and all non-drawing dimensions are editable placeholders; no motor internals or thread specification inferred"),
+ ("Motor fixing holes","3 × blind visual bores at r≈24.7 mm, phase≈281°","Locations photo-registered; Ø2.5 × 2.5 mm is a visual placeholder only; thread/tap-drill/engagement unresolved"),
+ ("Cardboard carrier surround","Separate annular placeholder in motor-front locating recess","Topology and clamping role user-identified; dimensions/material thickness provisional"),
 ]
 for r,row in enumerate(rows,1):
     for c,v in enumerate(row): sheet.set(chr(65+c)+str(r),str(v))
@@ -546,7 +639,7 @@ for col,width in [("A",280),("B",180),("C",540)]:
 # 11. CAD checks: major components including hollow case shells.
 doc.recompute()
 for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Front case",front),("Rear housing",rear),
-                   ("Terminal board",board),("Bullet",br),("Carrier",cap)]:
+                   ("Terminal board",board),("Bullet",br),("Carrier",cap),("Initial motor",motor),("Carrier surround",surround)]:
     sh=feat.Shape
     if sh.isNull() or not sh.isValid() or len(sh.Solids)!=1:
         raise RuntimeError("%s failed non-null/valid/one-solid checks"%label)
@@ -579,7 +672,9 @@ print("Horn is a first-pass circular tractrix with raster-derived IDs and assume
 print("Accepted voice-coil nominal: Ø%.1f mm; radial clearance remains unresolved; 25 mm claim rejected."%VOICE_COIL_NOMINAL_DIA)
 print("Terminal cutout: %.1f × %.1f mm, centred, centreline %.1f mm from rear datum (reference only; face/orientation unresolved)."%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT,TERMINAL_CUTOUT_CENTRE_FROM_REAR))
 print("Case walls use a %.1f mm parameterised placeholder; terminal board is a separate visual placeholder."%CASE_WALL_THICKNESS)
-print("Dome and detailed motor internals remain provisional; photo-derived visual features are represented as editable placeholders.")
+print("Initial motor front interface and rear envelope are generated with explicit provisional dimensions; detailed motor internals remain outside this first representation.")
+print("Three motor fixing locations are cut as Ø%.1f × %.1f mm visual bores at r=%.1f mm, phase=%.1f degrees; thread specification remains unresolved."%(MOTOR_HOLE_VISUAL_DIA,MOTOR_HOLE_VISUAL_DEPTH,SCREW_PATTERN_RADIUS,SCREW_PHASE))
+print("Separate cardboard carrier surround, annular locating recess and non-annular lead relief placeholders are included.")
 print("CAD validity does not establish drawing or physical conformance.")
 
 # 12. Display and Save As.
