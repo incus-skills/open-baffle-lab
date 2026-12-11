@@ -1,0 +1,144 @@
+# -*- coding: utf-8 -*-
+# FreeCAD Macro: FT17H aluminium cover annular section (provisional)
+#
+# Creates an inspectable Sketcher half-section only. It does not create a
+# solid or claim a verified manufactured contour.
+#
+# Coordinates: sketch X = radius; sketch Y maps to global Z.
+# Global Z=0 is the adopted flange/front-face datum; negative Z projects
+# towards the front. The 7.1 mm overall thickness is provisionally treated
+# as axial. Confirm its datum faces against the drawing before promotion.
+#
+# Evidence:
+# - Ø65 OD and Ø41.5 ID: user-scaled technical drawing measurements.
+# - 0.8 mm: user-confirmed radial width of the flat annular land at the
+#   upper end of the bevel.
+# - 7.1 mm: user-scaled overall thickness; axial interpretation provisional.
+# - Bevel endpoint assignment and underside contour: provisional construction
+#   hypotheses, not directly dimensioned manufacturing geometry.
+
+import FreeCAD as App
+import Part
+import Sketcher
+
+try:
+    from PySide import QtWidgets
+except ImportError:
+    from PySide2 import QtWidgets
+
+# Drawing-scaled/user-measured inputs (mm)
+COVER_OD = 65.0
+COVER_ID = 41.5
+TOP_LAND_RADIAL_WIDTH = 0.8
+OVERALL_THICKNESS = 7.1
+
+# Adopted datum / derived parameters
+TOP_Z = 0.0
+BOTTOM_Z = TOP_Z + OVERALL_THICKNESS
+OUTER_RADIUS = COVER_OD / 2.0
+INNER_RADIUS = COVER_ID / 2.0
+TOP_OUTER_RADIUS = OUTER_RADIUS - TOP_LAND_RADIAL_WIDTH
+
+# The following polygon is an explicit provisional interpretation:
+# the outer bevel runs from the maximum OD at the lower face to the inner
+# edge of the top land; the top annular face then runs to the measured ID.
+# The underside and inner cylindrical boundary are simple closure references,
+# not claims about hidden details or actual edge radii.
+SECTION_POINTS = [
+    (OUTER_RADIUS, BOTTOM_Z),
+    (TOP_OUTER_RADIUS, TOP_Z),
+    (INNER_RADIUS, TOP_Z),
+    (INNER_RADIUS, BOTTOM_Z),
+]
+
+doc_name = "FT17H_Aluminium_Cover_Section"
+if doc_name in App.listDocuments():
+    App.closeDocument(doc_name)
+doc = App.newDocument(doc_name)
+
+sheet = doc.addObject("Spreadsheet::Sheet", "CoverEvidence")
+sheet.Label = "Aluminium cover measurements and evidence"
+rows = [
+    ("Parameter", "Value", "Unit", "Evidence / interpretation"),
+    ("Cover outside diameter", COVER_OD, "mm", "User-scaled technical drawing measurement"),
+    ("Cover inside diameter", COVER_ID, "mm", "User-scaled technical drawing measurement"),
+    ("Outer radius", OUTER_RADIUS, "mm", "Derived from measured Ø65 mm OD"),
+    ("Inner radius", INNER_RADIUS, "mm", "Derived from measured Ø41.5 mm ID"),
+    ("Radial span", OUTER_RADIUS - INNER_RADIUS, "mm", "Derived; (OD-ID)/2"),
+    ("Top annular land width", TOP_LAND_RADIAL_WIDTH, "mm", "User-confirmed: flat land width measured radially"),
+    ("Top land outer radius", TOP_OUTER_RADIUS, "mm", "Derived from OD radius minus 0.8 mm land width"),
+    ("Overall thickness", OVERALL_THICKNESS, "mm", "User-scaled drawing measurement; axial interpretation provisional"),
+    ("Top datum Z", TOP_Z, "mm", "Adopted sketch datum; confirm drawing face correspondence"),
+    ("Bottom datum Z", BOTTOM_Z, "mm", "Derived only if 7.1 mm is axial thickness"),
+    ("Outer bevel", "Straight segment", "-", "Provisional interpolation between OD at lower face and top-land outer edge"),
+    ("Underside", "Straight closure reference", "-", "Not dimensioned/reconstructed; placeholder boundary only"),
+    ("Inner edge", "Straight closure reference", "-", "ID measured; edge treatment and hidden contour unresolved"),
+    ("Solid / revolution", "NOT CREATED", "-", "Section sketch only; no manufacturing solid asserted"),
+]
+for r, row in enumerate(rows, start=1):
+    for c, value in enumerate(row):
+        sheet.set(chr(ord("A") + c) + str(r), str(value))
+for col, width in [("A", 260), ("B", 170), ("C", 80), ("D", 560)]:
+    sheet.setColumnWidth(col, width)
+
+part = doc.addObject("App::Part", "AluminiumCover")
+part.Label = "FT17H aluminium cover — provisional section"
+
+sketch = doc.addObject("Sketcher::SketchObject", "AluminiumCoverHalfSection")
+part.addObject(sketch)
+sketch.Label = "Aluminium cover radial/axial half-section — provisional"
+sketch.Placement = App.Placement(
+    App.Vector(0, 0, 0),
+    App.Rotation(App.Vector(1, 0, 0), 90)
+)
+
+for i, p1 in enumerate(SECTION_POINTS):
+    p2 = SECTION_POINTS[(i + 1) % len(SECTION_POINTS)]
+    sketch.addGeometry(
+        Part.LineSegment(
+            App.Vector(p1[0], p1[1], 0),
+            App.Vector(p2[0], p2[1], 0)
+        ),
+        False
+    )
+
+sketch.addProperty("App::PropertyString", "EvidenceStatus", "Evidence")
+sketch.EvidenceStatus = "Provisional section from user-scaled drawing measurements; axial thickness interpretation and contour assignment require drawing overlay"
+sketch.addProperty("App::PropertyString", "CoordinateConvention", "Evidence")
+sketch.CoordinateConvention = "Sketch X=radius; sketch Y=global Z; global Z=0 adopted front/top datum"
+sketch.addProperty("App::PropertyString", "ProfileAssumptions", "Evidence")
+sketch.ProfileAssumptions = "Outer bevel interpolated from OD at lower face to outer edge of 0.8 mm top land; top annular face spans to ID; underside and inner edge are closure placeholders"
+sketch.addProperty("App::PropertyString", "ModelBoundary", "Evidence")
+sketch.ModelBoundary = "Sketch only; no revolution, solid, edge radii, hidden underside detail, adhesive interface or fastener seats"
+sketch.addProperty("App::PropertyString", "SourceRecord", "Evidence")
+sketch.SourceRecord = "docs/cad/drivers/fostex-ft17h/aluminium-cover-section.md"
+
+doc.recompute()
+sheet.Visibility = True
+sketch.Visibility = True
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewFront()
+    Gui.activeDocument().activeView().fitAll()
+    save_path = QtWidgets.QFileDialog.getSaveFileName(
+        None,
+        "Save FT17H aluminium cover section",
+        "FT17H_Aluminium_Cover_Section.FCStd",
+        "FreeCAD document (*.FCStd)"
+    )
+    if isinstance(save_path, tuple):
+        save_path = save_path[0]
+    if save_path:
+        if not save_path.lower().endswith(".fcstd"):
+            save_path += ".FCStd"
+        doc.recompute()
+        doc.saveAs(save_path)
+        print("Saved: " + save_path)
+    else:
+        print("Save cancelled; document remains open and unsaved.")
+except Exception as exc:
+    print("Document created; save manually. " + str(exc))
+
+print("FT17H aluminium cover section sketch created.")
+print("Profile is provisional; no solid or manufacturing contour is asserted.")
