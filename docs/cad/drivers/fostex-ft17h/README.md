@@ -56,7 +56,7 @@ The macro and generated document are preserved as a workflow experiment, not the
 
 ## Current image-led reconstruction
 
-The assembled photograph and isolated phase-plug photograph are now included in the evidence inventory by Library identity. The cover (Ø65 mm OD, Ø44 mm ID), raised horn-mouth rim, recessed passage and phase-plug assembly remain separate geometric entities. The phase-plug bullet, three supports and carrier/ring should be separately identifiable parametric features.
+The assembled photograph and isolated phase-plug photograph are now included in the evidence inventory by Library identity. The cover, raised horn-mouth rim, recessed passage and phase-plug assembly remain separate geometric entities. The latest user-scaled cover measurements are Ø65 mm OD, Ø41.5 mm ID, 0.8 mm radial top-land width and 7.1 mm overall thickness (axial interpretation provisional); see [aluminium cover section](aluminium-cover-section.md). The phase-plug bullet, three supports and carrier/ring should be separately identifiable parametric features.
 
 Estimated or unresolved features should still be represented as editable placeholders where their existence/topology is supported. Their status and provenance must remain explicit, and dependent geometry inherits provisional status. The unresolved parameters form a model-led measurement list.
 
@@ -73,4 +73,4 @@ See [drive-unit registration](drive-unit-registration.md), the [reference-only F
 
 ## Front-case axial reference scaffold
 
-The next component-oriented artefact is the [front-case profile scaffold](front-case-profile-scaffold.md) and [FreeCAD macro](freecad/build_ft17h_front_case_profile_scaffold.FCMacro). It places the drawing-stated Ø87 flange and Ø65 horn/waveguide references, plus provisional horn-top/rim stations, in a reference-only axial Sketcher drawing. It creates no solid, shell, wall thickness or internal horn passage. The straight construction interpolation is not a claim about the physical horn contour. Macro execution in FreeCAD 1.1.3 remains pending.
+The [front-case profile scaffold](front-case-profile-scaffold.md) and [FreeCAD macro](freecad/build_ft17h_front_case_profile_scaffold.FCMacro) place the drawing-stated Ø87 flange and Ø65 horn/waveguide references, plus provisional horn-top/rim stations, in a reference-only axial Sketcher drawing. The user executed it in FreeCAD 1.1.3 and confirmed save/reload persistence. Its diagonal is provisionally assigned to the external aluminium cover bevel, not the internal horn passage. A separate [aluminium cover section record](aluminium-cover-section.md) and [FreeCAD macro](freecad/build_ft17h_aluminium_cover_section.FCMacro) now use the user's scaled drawing measurements (Ø65 OD, Ø41.5 ID, 0.8 mm radial top land, 7.1 mm overall thickness). The 7.1 mm axial interpretation and bevel/underside profile remain provisional pending user overlay validation. No solid is created.
