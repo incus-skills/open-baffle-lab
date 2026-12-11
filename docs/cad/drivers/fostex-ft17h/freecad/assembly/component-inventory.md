@@ -107,3 +107,19 @@ The interface parameter set must keep distinct, as applicable:
 These are construction parameters and constraints, not assertions that the photograph or nominal reference supplies their measured values. Use editable `preliminary` values where needed to construct a coherent model; mark explicitly constrained values `derived` with their dependencies. The nominal Ø16 mm voice-coil reference is not, by itself, a former diameter, winding envelope, gap diameter or clearance specification. Do not infer those equivalences.
 
 The motor-front topology and case envelope constrain the available space, while the former/winding-to-gap fit constrains the pole-piece and gap dimensions in return. Preserve this as a coupled dependency/interface relationship so changing a former or winding parameter updates the required gap/clearance checks, and changing the motor gap updates the fit assessment. A preliminary fit is acceptable; an unrecorded or silently assumed fit is not.
+
+
+## Voice-coil / magnetic-gap construction update
+
+The former and magnetic gap are now represented as a coupled mechanical fit rather than unrelated component dimensions.
+
+A new FreeCAD-independent interface contract is provided at `python/ft17h/interfaces/voice_coil_gap.py`. It evaluates:
+- inner radial clearance between the pole-piece OD and former ID;
+- outer radial clearance between winding OD and the outer gap boundary;
+- axial overlap between the winding envelope and the gap.
+
+The initial editable construction seed is explicitly preliminary: pole-piece OD 15.0 mm, former ID/OD 15.4/15.8 mm, winding OD 16.6 mm and outer gap ID 17.2 mm. This yields 0.2 mm inner and 0.3 mm outer radial clearances. The axial seed provides 2.5 mm winding/gap overlap. These numbers are not measurements or manufacturing tolerances; they are a coherent starting geometry for iteration. The nominal Ø16 mm reference is not treated as the former or winding diameter.
+
+A new `voice_coil` builder creates three distinct outputs: hollow former, dome cap and winding-clearance envelope. The winding envelope is a reference solid, not a representation of individual wire turns. Its standalone entry point is `build_ft17h_voice_coil_component.FCMacro`. The builder exports the fit report and rejects inverted radial nesting, non-positive clearances and absent axial overlap.
+
+The motor builder/source still needs reconciliation before these interface dimensions can be connected to verified physical pole-piece and top-plate solids. Until then the motor-side diameters and axial gap stations are explicit provisional interface inputs, not geometry silently inferred from the simplified integrated motor envelope. This preserves progress on the former while keeping the motor-source discrepancy visible.
