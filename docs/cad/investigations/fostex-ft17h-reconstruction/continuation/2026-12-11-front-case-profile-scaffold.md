@@ -150,3 +150,17 @@ The macro's current circular-tractrix implementation is not accepted as the fina
 The current implementation samples the meridian from the mouth radius toward the throat radius using the tractrix axial-distance equation, then revolves a 0.8 mm normal-offset wall. The next iteration must compare the actual section curve against both orthogonal drawing views and relevant photographs, with the mouth and throat endpoints held fixed. Record which side of the meridian the curvature bows toward in the adopted XZ view, and distinguish this visual concavity/convexity from the direction of acoustic expansion (throat-to-mouth). If the source supports a convex flare instead, replace the curve with the appropriate profile rather than merely reversing the point order or the wall offset.
 
 No change to the horn profile is made in this documentation update. The current profile remains a provisional candidate pending live-document section inspection and source comparison.
+
+
+## Tractrix expansion and convexity regression checks — 2026-12-11
+
+The user asked to ground the previously asserted acoustic-expansion requirement rather than treating the assertion as its own evidence. The distinction is now explicit:
+
+- **Acoustic/geometric expansion condition:** for an axisymmetric passage, the internal cross-sectional area is A(s)=πr(s)². An expanding horn must have increasing area from throat toward mouth. For a circular section this is equivalent to an increasing internal radius. This is the general area-function condition; convexity is not a universal requirement for every possible expanding horn.
+- **Selected tractrix profile condition:** for the circular-tractrix branch used here, the meridian is required to be convex when represented as radius r versus axial distance s measured forward from throat toward mouth. In this coordinate convention, convexity means the sampled secant slopes Δr/Δs increase successively. This makes the curvature claim explicit and testable rather than relying on the visual impression of a revolved solid.
+
+For the current provisional dimensions (mouth ID Ø43.0 mm, throat ID Ø16.9 mm), the radii are 21.5 mm and 8.45 mm. The corresponding circular cross-sectional area ratio is approximately **6.474:1** (mouth/throat), and the calculated tractrix depth remains approximately **14.33 mm**. The current 41-point meridian samples have increasing radius and area throat-to-mouth, and increasing Δr/Δs secant slopes in that same direction.
+
+Updated build_ft17h_component_assembly.FCMacro to fail if any sampled axial station reverses, if radius or circular area fails to increase, or if the sampled throat-to-mouth meridian ceases to be convex under the stated coordinate convention. The macro also records the two check outcomes and area ratio as horn properties, spreadsheet evidence and console diagnostics.
+
+These are geometric regression checks on the generated inner meridian, not a complete acoustic simulation and not proof that the manufactured FT17H horn is a circular tractrix. The provisional IDs, wall thickness, mouth datum and correspondence to the physical unit remain unresolved. FreeCAD execution is still pending; the new checks have been added to the macro but have not yet been run in the user's live document.
