@@ -138,11 +138,16 @@ def build(doc, parameters=None, context=None):
     except Exception:
         pass
     doc.recompute()
+    reference_placement = context.get(
+        "reference_placement",
+        App.Placement(App.Vector(0, 0, -0.8), App.Rotation())
+    )
     return {
         "component_id": COMPONENT_ID,
         "body": body,
         "shape": revolution,
         "interfaces": ("flange_cover_mating", "cover_horn_case_relationship"),
         "references": {"section_sketch": sketch},
+        "reference_placement": reference_placement,
         "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
     }
