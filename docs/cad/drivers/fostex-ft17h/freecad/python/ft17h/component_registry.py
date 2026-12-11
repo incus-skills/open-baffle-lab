@@ -1,9 +1,9 @@
 """Stable component identities for the FT17H assembly.
 
-This registry records component identity and intended ownership only. It does
-not define geometry, dimensions, FreeCAD object types or evidence upgrades.
+Geometry state is independent of parameter evidence status. A constructed
+component may contain preliminary parameters. This registry records identity,
+ownership and geometry state; it does not define dimensions.
 """
-
 from dataclasses import dataclass
 from typing import Optional, Tuple
 
@@ -14,38 +14,52 @@ class ComponentSpec:
     label: str
     builder: Optional[str]
     parent_id: Optional[str] = None
-    status: str = "planned"
+    geometry_state: str = "not_modelled"
     notes: str = ""
 
 
 COMPONENTS: Tuple[ComponentSpec, ...] = (
-    ComponentSpec("mounting_flange", "Mounting flange", None, status="integrated_macro"),
-    ComponentSpec("aluminium_cover", "Aluminium cover", None, status="integrated_macro"),
-    ComponentSpec("horn_passage", "Horn passage", None, status="integrated_macro",
-                  notes="Tractrix is a first-pass profile hypothesis."),
-    ComponentSpec("front_case", "Front case", None, status="integrated_macro"),
-    ComponentSpec("rear_housing", "Rear housing", None, status="integrated_macro"),
-    ComponentSpec("phase_plug", "Phase-plug assembly", None, status="planned"),
+    ComponentSpec("mounting_flange", "Mounting flange", None,
+                  geometry_state="constructed"),
+    ComponentSpec("aluminium_cover", "Aluminium cover", None,
+                  geometry_state="constructed"),
+    ComponentSpec("horn_passage", "Horn passage", None,
+                  geometry_state="constructed_approximation",
+                  notes="First-pass profile hypothesis; retain revisable parameters."),
+    ComponentSpec("front_case", "Front case", None,
+                  geometry_state="constructed",
+                  notes="Outer case exists; wall-thickness parameter is preliminary."),
+    ComponentSpec("rear_housing", "Rear housing", None,
+                  geometry_state="constructed_placeholder"),
+    ComponentSpec("phase_plug", "Phase-plug assembly", None,
+                  geometry_state="constructed_approximation"),
     ComponentSpec("phase_plug_bullet", "Phase-plug bullet", None, "phase_plug",
-                  status="integrated_macro"),
+                  geometry_state="constructed_approximation"),
     ComponentSpec("phase_plug_supports", "Phase-plug supports", None, "phase_plug",
-                  status="integrated_macro"),
+                  geometry_state="constructed_approximation"),
     ComponentSpec("phase_plug_carrier", "Phase-plug carrier", None, "phase_plug",
-                  status="integrated_macro"),
-    ComponentSpec("motor_assembly", "Initial motor representation", None, status="planned"),
-    ComponentSpec("motor_front", "Motor-front interface", None, "motor_assembly",
-                  status="integrated_macro"),
-    ComponentSpec("motor_rear_envelope", "Motor rear envelope", None, "motor_assembly",
-                  status="integrated_macro"),
+                  geometry_state="constructed_approximation"),
+    ComponentSpec("motor_assembly", "Initial motor representation", None,
+                  geometry_state="constructed"),
+    ComponentSpec("motor_front", "Motor-front and pole-piece interface", None,
+                  "motor_assembly", geometry_state="constructed",
+                  notes="Includes registration relief."),
+    ComponentSpec("motor_rear_envelope", "Motor rear envelope", None,
+                  "motor_assembly", geometry_state="constructed_provisional"),
     ComponentSpec("carrier_surround", "Cardboard carrier surround", None,
-                  status="integrated_macro"),
-    ComponentSpec("terminal_board", "Terminal board", None, status="integrated_macro"),
+                  geometry_state="constructed_provisional"),
+    ComponentSpec("hidden_screws", "Three hidden screws", None,
+                  geometry_state="locations_identified_solids_absent"),
+    ComponentSpec("terminal_carrier_pcb", "Terminal carrier PCB", None,
+                  geometry_state="not_modelled"),
+    ComponentSpec("dome_voice_coil_former", "Dome and voice-coil former", None,
+                  geometry_state="not_modelled"),
     ComponentSpec("central_front_features", "Central front-feature references", None,
-                  status="integrated_macro"),
+                  geometry_state="constructed_reference"),
     ComponentSpec("motor_fixing_pattern", "Motor fixing pattern", None,
-                  status="integrated_macro"),
+                  geometry_state="constructed_reference"),
     ComponentSpec("horn_mouth_rim", "Raised horn-mouth rim reference", None,
-                  status="integrated_macro"),
+                  geometry_state="constructed_reference"),
 )
 
 
