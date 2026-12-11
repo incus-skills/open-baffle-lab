@@ -102,7 +102,7 @@ if doc_name in App.listDocuments():
 doc = App.newDocument(doc_name)
 assembly = doc.addObject("App::Part", "FT17HAssembly")
 assembly.Label = "Fostex FT17H — component-oriented reconstruction"
-prop(assembly,"AxialClosureStatus","49.5 mm drawing-stated overall depth vs %.1f mm from current provisional stations; residual %.1f mm retained, not forced closed" % (AXIAL_DEPTH_MODEL, AXIAL_CLOSURE_RESIDUAL))
+prop(assembly,"AxialClosureStatus","49.5 mm overall depth is used to locate horn-mouth top; 38.5 mm rear depth and provisional 3.0 mm flange thickness give Z=%.2f mm" % HORN_RIM_Z)
 
 # 1. Mounting flange: drawing-defined plan, raster-derived thickness.
 flange = doc.addObject("PartDesign::Body", "MountingFlange")
@@ -383,12 +383,12 @@ if len(front.Shape.Solids)!=0 or len(rear.Shape.Solids)!=0:
     raise RuntimeError("External case references must remain surfaces, not filled solids")
 
 print("FT17H component assembly created.")
-for label,feat in [("Flange",fp),("Cover",cr),("Bullet",br),("Carrier",cap)]:
+for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Bullet",br),("Carrier",cap)]:
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
 print("Front-case and rear-housing are zero-thickness external surface references.")
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
 print("Cover upper bevel height = 0.8 mm (user-confirmed); radial run and top land remain image-derived.")
-print("Overall axial depth: drawing %.1f mm; current provisional stations %.1f mm; residual %.1f mm retained."%(OVERALL_DEPTH_DRAWING,AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL))
+print("Horn mouth top Z=%.2f mm; tractrix depth=%.2f mm; throat station Z=%.2f mm."%(HORN_RIM_Z,tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS),HORN_RIM_Z+tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS)))
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
 print("Dome and motor internals remain unmodelled.")
 print("CAD validity does not establish drawing or physical conformance.")
