@@ -1,0 +1,77 @@
+# FT17H — screw-pattern registration and voice-coil diameter test
+
+_Date: 2026-12-11_  
+_Working branch: `investigation/ft17h-constrained-mounting-flange`  
+_Status: first-order cross-image registration performed; 16 mm is geometrically more consistent with the visible annular feature than 25 mm, pending higher-confidence edge and landmark measurement._
+
+## Question
+
+Test the retailer-listed 25 mm voice-coil diameter against the visible magnetic-gap/carrier geometry by using the three drive-unit fixing screws as common landmarks between the exposed rear drive photograph and the exposed front-case photograph. The user explicitly directs that ferrofluid is outside the scope of this physical-geometry reconstruction.
+
+## Source assets
+
+The following original Library images were materialized for direct pixel inspection; they remain Library assets and were not copied into the repository:
+
+- `/fostex_FT17H/fostex_ft17h-bare-drive-without-phase-plug.jpg` — 444 × 439 px.
+- `/fostex_FT17H/fostex_ft17h-bare-drive-with-phase-plug.jpg` — 356 × 348 px.
+- `/fostex_FT17H/fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` — 460 × 458 px.
+- `/fostex_FT17H/fostex_FT17H.png` — 1385 × 626 px dimension drawing.
+
+The dimension drawing gives the outer four-hole mounting PCD as Ø76 mm. The owner-manual drawing also labels the FT17H as a “16 mm horn tweeter”; this wording does not itself specify a voice-coil diameter. The Solen retailer page explicitly lists a 25 mm voice-coil diameter. These are distinct source claims and should not be conflated.
+
+## Landmark selection and first-order registration
+
+Approximate manually selected pixel centres in the front-case photograph:
+
+- Three inner driver-fixing locations: (245, 85), (106, 270), (331, 291) px.
+- Four outer flange mounting-hole centres: (116, 73), (382, 108), (76, 342), (347, 382) px.
+
+A least-squares circle through the four outer-hole centres gives an approximate centre (231.1, 227.8) px and radius 192.8 px. Using the drawing's Ø76 mm PCD (38 mm radius), the front-case image scale is approximately 5.07 px/mm.
+
+Approximate manually selected centres in the bare-drive-without-phase-plug photograph for the three corresponding fixing screws are (220, 30), (94, 291), and (399, 278) px. Their circumcircle has centre approximately (243.0, 202.0) px and radius 173.5 px.
+
+The three front-case fixing landmarks have a circumradius of approximately 131.0 px. Treating the three landmarks as the same physical pattern gives a first-order rear/front image scale ratio of 173.5/131.0 ≈ 1.324. The inferred rear-drive image scale is therefore approximately 6.72 px/mm.
+
+This is a similarity-scale estimate, not a completed homography or a precision calibration. Landmark coordinates are manual selections; the photographs are not orthographic, and the rear plate, exposed gap and front-case features may occupy different axial planes. The three-point circumcircle fits do not provide an independent residual test: three points define a circle exactly. The fourth outer mounting holes provide the independent drawing-based scale anchor in the front-case image.
+
+## Annular feature measurements
+
+In the without-phase-plug photograph, the central annular feature is approximately centred near (230–233, 179–182) px. First-pass visual edge selections give:
+
+- inner opening diameter: approximately 82–88 px;
+- outer boundary of the dark/metallic annular feature: approximately 112–116 px.
+
+At 6.72 px/mm these correspond to:
+
+- inner opening: approximately 12.2–13.1 mm;
+- outer annular boundary: approximately 16.7–17.3 mm.
+
+The edge ranges are deliberately retained rather than reporting false precision. The visible annulus is not yet proven to be the two actual magnetic-gap boundaries; it may include a carrier or pole-piece transition. A dedicated edge-selection pass is still required.
+
+## Interpretation
+
+The first-order screw-pattern registration does **not** support a 25 mm diameter for either of the two central circular boundaries currently visible in the bare-drive photograph: 25 mm would correspond to about 168 px at the inferred scale, substantially larger than the observed 112–116 px outer annular boundary.
+
+The observed outer annular boundary is instead close to 16 mm. This makes the 16 mm figure a plausible description of that central feature, but does not prove it is the voice-coil diameter. The owner-manual wording “16 mm horn tweeter” is not an explicit voice-coil specification. Conversely, the Solen 25 mm voice-coil listing remains a conflicting secondary-source claim; the retailer's 25 mm field may refer to a diaphragm/dome class or may be an incorrect generic specification. Do not silently choose either interpretation.
+
+The present result is sufficient to reject using 25 mm as the pixel calibration for the visible outer annular boundary. It is not sufficient to declare the physical voice coil itself 16 mm or to identify the former/winding convention.
+
+## Modelling consequences
+
+- Keep the shared nominal centreline as the CAD datum.
+- Retain the 25 mm retailer claim as a conflicting source assertion, not a driving geometric constraint.
+- Retain 16 mm as a candidate nominal diameter associated with the approximately 17 mm outer annular feature, with correspondence still unresolved.
+- Mark the prior Ø16 mm macro circle as a candidate annotation, not a validated voice-coil boundary.
+- Do not change physical solids or assign either annular edge as the winding/coil edge until the ring topology is resolved.
+- Ignore ferrofluid properties and volume for this geometry task.
+
+## Next measurement pass
+
+1. Select the three screw centres more precisely (hole centres rather than screw-head highlights) in both views and compute a least-squares similarity transform with per-landmark residuals.
+2. Use the front-case four-hole Ø76 PCD to validate scale and orientation; retain perspective residuals rather than forcing the pattern.
+3. Fit the inner and outer visible annular boundaries independently in the rear photograph (circle/ellipse as warranted), with edge-selection uncertainty.
+4. Compare the measured annular boundaries with the transformed centre and with the phase-plug centre in the companion image.
+5. Determine whether the outer annular edge is the voice-coil winding/former boundary, a magnetic pole/top-plate boundary, or a carrier transition. Only then promote a voice-coil diameter convention.
+6. If the retailer's 25 mm value is retained, identify the physical feature it could describe in the actual assembly; do not use it as a gap scale merely because the product listing labels it “voice coil diameter”.
+
+No FreeCAD solid dimensions were changed in this work unit. No ferrofluid modelling was undertaken.
