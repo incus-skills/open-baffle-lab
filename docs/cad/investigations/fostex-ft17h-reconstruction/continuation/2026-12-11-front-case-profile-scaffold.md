@@ -99,3 +99,22 @@ The previous flange section is superseded. The macro now:
 - Retains the four Ø4.5 mm through-holes on the Ø76 mm PCD.
 
 The former tapered-flange interpretation must not be reused. The revised revolved section has been authored but not run in FreeCAD; shape validity, recompute, and visual alignment against the drawing remain pending.
+
+
+## Restore throat diameter and phase-plug axial ordering — 2026-12-11
+
+The user identified a regression in the current modelling result: the throat must remain **Ø16.9 mm**, and the phase plug must sit below/behind the throat. The older Ø19.2 mm / 11.84 mm passage above is historical only and is superseded by the Ø16.9 mm correction.
+
+Inspection of the current assembly macro confirmed that `HORN_THROAT_ID` was already set to 16.9 mm; the regression was in the phase-plug axial placement. The bullet was being positioned from the horn-mouth datum, while the supports and carrier retained fixed Z positions that did not follow the calculated throat plane.
+
+Updated `build_ft17h_component_assembly.FCMacro` to establish one calculated throat station and register the phase-plug components relative to it:
+
+- Throat ID remains **Ø16.9 mm**; it is the first concentric boundary outside the phase plug in the front view.
+- With the provisional Ø43.0 mm mouth ID and mouth datum Z=-8.0 mm, the circular-tractrix depth is approximately 14.33 mm and the throat plane is approximately Z=+6.33 mm.
+- The bullet base is now placed at the throat plane and its provisional profile extends rearwards (+Z), i.e. below/behind the throat.
+- The three supports and carrier are placed further rearwards than the throat plane. Their offsets (0.8 mm and 0.4 mm) remain generic scaffold placeholders, not measured seating dimensions.
+- The macro evidence properties and spreadsheet now expose the throat station and phase-plug axial relationship.
+
+The component reconstruction record now states the Ø16.9 mm throat and explicitly records the phase-plug ordering. The flange shoulder and aluminium-cover mating geometry were left unchanged.
+
+FreeCAD execution and visual validation are still pending. In FreeCAD 1.1.3, inspect the assembly in side elevation first: verify that the bullet begins at the throat plane and extends rearwards, with the supports and carrier behind that plane. Then inspect the plan view to confirm the throat remains the first concentric boundary outside the phase plug. No shape-validity or physical-conformance result is claimed by this edit.
