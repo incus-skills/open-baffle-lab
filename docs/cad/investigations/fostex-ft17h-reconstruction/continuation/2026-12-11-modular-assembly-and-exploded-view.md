@@ -45,6 +45,7 @@ Added:
 - `freecad/python/ft17h/interfaces.py`: named flange/cover, horn/case, phase-plug clamp-stack, motor fixing, lead/terminal and case-joint relationships.
 - `freecad/python/ft17h/placements.py`: pure translation helpers that keep assembled and presentation transforms distinct.
 - `freecad/python/ft17h/exploded_views.py`: FreeCAD-independent data model for named views and ordered movement steps, with validation and accumulated per-component presentation offsets.
+- `freecad/tests/test_assembly_architecture.py`: standard-library tests for registry consistency, interface participants, exploded-step accumulation and unknown-component rejection.
 
 The two named view definitions currently have empty step lists. This is intentional: component identity and assembled placement need to be verified before presentation vectors are assigned. No arbitrary offsets are being represented as physical dimensions.
 
@@ -65,7 +66,7 @@ The next live-instance investigation must inspect native exploded-view creation,
 
 ## Resume from
 
-1. Run import/syntax checks for the new pure-Python package using the Python version bundled with FreeCAD 1.1.3; add focused tests for registry identity, interface participant references and accumulated explosion offsets.
+1. Run `python tests/test_assembly_architecture.py` from the FreeCAD source directory using the Python version bundled with FreeCAD 1.1.3. The test script is authored but has not yet been executed in this session.
 2. Inspect the full integrated macro and record its exact FreeCAD object names, ownership boundaries and dependency graph before extraction.
 3. Choose a bounded pilot builder (flange or phase-plug subcomponents are candidates because they already have independent construction experiments). Preserve stable document object names and prove that rerunning the builder leaves unrelated siblings intact.
 4. Obtain live FreeCAD 1.1.3/Neko access and inspect the native Assembly exploded-view API. Compare the native behaviour with the presentation-only data model before implementing an adapter.
