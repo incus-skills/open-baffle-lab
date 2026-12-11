@@ -130,3 +130,24 @@ This evidence improves the observable topology of the work-in-progress outline, 
 The absence of calibrated dimensions in the photograph is **not** a reason to defer modelling or to leave the pole-piece outline dimensionless. The visible features are accepted as existing topology. Assign provisional, editable millimetre parameters to construct them now, using the photograph's relative proportions as the initial guide and the known motor-front/case envelope and adjacent interfaces as active geometric constraints. These values are construction parameters, not claims of measurement. Record their status as `preliminary` (or `derived` where a value follows from an explicit envelope/interface constraint), and preserve the evidence link and constraint rationale. Refine them as further views, fit information or measurements become available. The case envelope therefore constrains the parameter choices during construction; it is not merely a later pass/fail check.
 
 The modelling objective is a coherent, editable work-in-progress motor-front geometry. Do not confuse provisional dimensions with false dimensional certainty, and do not use uncertainty as a reason to omit visible features.
+
+
+### Coupled voice-coil / magnetic-gap interface
+
+The voice-coil former and the motor's magnetic gap are a **paired fit**, in the same sense that the terminal carrier PCB and its case cutout are a paired interface. Do not dimension either side in isolation and defer fit until assembly.
+
+Ownership is split across the two physical components:
+- `voice_coil` owns the former, former wall, winding build and the resulting moving-coil envelope.
+- `motor` owns the pole-piece surface, top-plate/gap boundary and magnetic-gap geometry.
+- The assembly/interface definition owns their relative radial and axial registration and evaluates the combined fit. It must not duplicate either component's geometry.
+
+The interface parameter set must keep distinct, as applicable:
+- former inner and outer diameters and wall thickness;
+- winding radial build and its inner/outer envelope (do not substitute former OD for the winding envelope);
+- magnetic-gap inner and outer boundaries and radial width;
+- clearance from the moving winding envelope to each opposing magnetic boundary, including the inner and outer radial clearances;
+- concentricity/eccentricity allowance and the axial overlap/registration of winding within the gap.
+
+These are construction parameters and constraints, not assertions that the photograph or nominal reference supplies their measured values. Use editable `preliminary` values where needed to construct a coherent model; mark explicitly constrained values `derived` with their dependencies. The nominal Ø16 mm voice-coil reference is not, by itself, a former diameter, winding envelope, gap diameter or clearance specification. Do not infer those equivalences.
+
+The motor-front topology and case envelope constrain the available space, while the former/winding-to-gap fit constrains the pole-piece and gap dimensions in return. Preserve this as a coupled dependency/interface relationship so changing a former or winding parameter updates the required gap/clearance checks, and changing the motor gap updates the fit assessment. A preliminary fit is acceptable; an unrecorded or silently assumed fit is not.
