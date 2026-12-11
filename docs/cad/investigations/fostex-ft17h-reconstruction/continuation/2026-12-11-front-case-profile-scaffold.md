@@ -30,8 +30,12 @@ The spreadsheet and sketch metadata annotate the macro inputs; the spreadsheet i
 
 ## Validation and limitations
 
-The macro is authored but has not been executed in FreeCAD 1.1.3. No recompute, visual overlay, save/reopen or dimensional-conformance result is claimed.
+The user ran the front-case reference macro in FreeCAD 1.1.3, saved the document, closed/reloaded it and confirmed that the blue dotted construction geometry persists. This verifies basic macro execution and document persistence, not dimensional conformance. The diagonal is now provisionally assigned to the external aluminium cover bevel based on comparison with the technical drawing; it is not the internal horn flare. The raised horn-mouth rim remains separate.
+
+The user subsequently scaled the technical drawing and supplied cover measurements: Ø65 mm OD, Ø41.5 mm ID, 0.8 mm radial width for the flat annular land at the top of the bevel, and 7.1 mm overall thickness. The 7.1 mm value is provisionally interpreted as axial thickness, pending confirmation of its datum faces.
+
+A separate macro, `build_ft17h_aluminium_cover_section.FCMacro`, and component record, `aluminium-cover-section.md`, have been added. The macro creates a provisional Sketcher half-section only. Its straight bevel interpolation, axial orientation and underside closure remain assumptions; no solid or manufacturing contour is asserted.
 
 ## Resume from
 
-Run the macro in FreeCAD 1.1.3 and inspect its front/side view orientation, construction geometry, evidence spreadsheet and saved document persistence. Compare the radial datum stations with the source drawing, but do not tune the interpolation to imply a conical or tractrix stock profile. The next step after this scaffold is to identify which external contour stations can be promoted from provisional raster reads and which component boundaries need a separate view or physical observation.
+Run the aluminium cover section macro in FreeCAD 1.1.3. Compare the sketch directly with the scaled drawing, especially bevel direction, top-land location and the two faces spanning 7.1 mm. Report whether the assumed axial direction and profile orientation match the drawing. Keep the cover separate from the raised horn-mouth rim and front-case/horn passage. Do not create a revolution solid until the section interpretation is validated.
