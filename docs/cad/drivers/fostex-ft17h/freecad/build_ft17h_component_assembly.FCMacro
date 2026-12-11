@@ -2,10 +2,10 @@
 # FT17H component-oriented assembly reconstruction — FreeCAD 1.1.3
 # Z=0 flange front face; +Z rearwards; horn/cover projects into -Z.
 #
-# Solid bodies: mounting flange, aluminium cover, phase-plug bullet, carrier.
+# Solid bodies: mounting flange, aluminium cover, first-pass tractrix horn wall, phase-plug bullet and carrier.
 # Surface references: front-case and rear-housing external envelopes.
-# Placeholders: phase-plug dimensions; screw/rim references; raster stations.
-# Internal horn passage, wall thickness, dome and motor internals are NOT modelled.
+# Placeholders: phase-plug dimensions; screw references; raster stations.
+# Horn profile is a geometric first approximation, not a claim about the manufactured flare.
 
 import math
 import FreeCAD as App
@@ -25,8 +25,12 @@ TOP_LAND_RADIAL_WIDTH = 1.3
 FRONT_CASE_RADIUS, FRONT_CASE_Z0, FRONT_CASE_Z1 = 30.0, 3.0, 23.5
 REAR_RADIUS, REAR_Z0, REAR_Z1, REAR_CAP_RADIUS = 31.25, 23.5, 40.5, 25.5
 REAR_FACE_Z = FLANGE_THICKNESS + 38.5
-HORN_RIM_RADIUS, HORN_RIM_Z = 20.5, -7.7
+HORN_MOUTH_ID, HORN_THROAT_ID, HORN_WALL = 43.0, 19.2, 0.8
+HORN_MOUTH_RADIUS, HORN_THROAT_RADIUS = HORN_MOUTH_ID/2.0, HORN_THROAT_ID/2.0
 OVERALL_DEPTH_DRAWING = 49.5
+# Side-view axial dimensions locate the mouth top from the rear datum.
+HORN_RIM_Z = FLANGE_THICKNESS + 38.5 - OVERALL_DEPTH_DRAWING
+HORN_RIM_RADIUS = HORN_MOUTH_RADIUS
 AXIAL_DEPTH_MODEL = REAR_FACE_Z - HORN_RIM_Z
 AXIAL_CLOSURE_RESIDUAL = AXIAL_DEPTH_MODEL - OVERALL_DEPTH_DRAWING
 SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
@@ -173,7 +177,58 @@ prop(cover,"TopLandStatus","1.3 mm radial width is raster-derived provisional; n
 prop(cover,"ModelBoundary","Separate cover solid; no adhesive, screw seats or hidden underside detail inferred")
 colour(cr,(0.78,0.80,0.82))
 
-# 3. Front case: external cylindrical surface only, no wall thickness/passage.
+# 3. Internal horn: first-pass tractrix passage with normal-offset 0.8 mm wall.
+# Mouth ID and throat ID are raster-derived from the orthogonal plan view.
+# Wall thickness is a user-specified modelling assumption, not a drawing callout.
+def tractrix_axial_from_mouth(mouth_radius, radius):
+    if radius <= 0.0 or radius > mouth_radius:
+        raise ValueError("Tractrix radius must be in (0, mouth radius]")
+    q = math.sqrt(max(0.0, mouth_radius*mouth_radius-radius*radius))
+    return mouth_radius*math.log((mouth_radius+q)/radius)-q
+
+theta_throat = math.asin(HORN_THROAT_RADIUS/HORN_MOUTH_RADIUS)
+horn_inner=[]
+for i in range(41):
+    theta = math.pi/2.0 + (theta_throat-math.pi/2.0)*i/40.0
+    radius = HORN_MOUTH_RADIUS*math.sin(theta)
+    axial = tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,radius)
+    horn_inner.append((radius,HORN_RIM_Z+axial))
+
+# Offset the sampled inner meridian along its local outward normal.
+horn_outer=[]
+for i,(radius,z) in enumerate(horn_inner):
+    p0=horn_inner[max(0,i-1)]
+    p1=horn_inner[min(len(horn_inner)-1,i+1)]
+    dr=p1[0]-p0[0]
+    dz=p1[1]-p0[1]
+    length=math.hypot(dr,dz)
+    if length <= 1e-9:
+        raise RuntimeError("Degenerate tractrix sample tangent")
+    nr,nz=dz/length,-dr/length
+    horn_outer.append((radius+HORN_WALL*nr,z+HORN_WALL*nz))
+
+horn=doc.addObject("PartDesign::Body","TractrixHorn")
+horn.Label="Horn passage — tractrix first approximation, 0.8 mm wall"
+assembly.addObject(horn)
+hs=xz_sketch(horn,"TractrixHornSection","Horn meridian — tractrix ID and normal-offset wall")
+profile(hs,horn_inner+list(reversed(horn_outer)))
+doc.recompute()
+hr=horn.newObject("PartDesign::Revolution","TractrixHornRevolution")
+hr.Profile=hs
+hr.ReferenceAxis=(hs,["V_Axis"])
+hr.Angle=360.0
+doc.recompute()
+hs.Visibility=False
+prop(horn,"MouthIDStatus","Ø43.0 mm: raster-derived from plan-view concentric boundary; provisional")
+prop(horn,"ThroatIDStatus","Ø19.2 mm: raster-derived from plan-view concentric boundary; provisional")
+prop(horn,"WallThicknessStatus","0.8 mm: user-specified first-pass assumption; normal offset from internal tractrix")
+prop(horn,"ExpansionStatus","Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry")
+prop(horn,"AxialDatumStatus","Mouth top Z=%.2f mm derived from 49.5 mm overall and 38.5 mm rear-depth dimensions plus provisional 3.0 mm flange thickness"%HORN_RIM_Z)
+prop(horn,"CalculatedHornDepth","%.2f mm from mouth plane to throat plane"%tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS))
+prop(horn,"ModelBoundary","Separate revolved horn-wall solid; no phase-plug clearance, throat termination detail or front-case joint inferred")
+colour(hr,(0.34,0.37,0.42))
+
+# 4. Front case: external cylindrical surface only.
 front_primitive=Part.makeCylinder(FRONT_CASE_RADIUS,FRONT_CASE_Z1-FRONT_CASE_Z0,
                                   App.Vector(0,0,FRONT_CASE_Z0),App.Vector(0,0,1))
 front_surface=lateral_face(front_primitive,"cylinder")
@@ -185,7 +240,7 @@ prop(front,"EvidenceStatus","External radius and axial stations are raster-deriv
 prop(front,"ModelBoundary","Zero-thickness external surface only; internal passage, wall thickness and flare are not asserted")
 colour(front,(0.48,0.52,0.56),72)
 
-# 4. Rear housing: Ø62.5 / 38.5 mm drawing references; intermediate profile raster-derived.
+# 5. Rear housing: Ø62.5 / 38.5 mm drawing references; intermediate profile raster-derived.
 rear_cyl=Part.makeCylinder(REAR_RADIUS,REAR_Z1-REAR_Z0,
                            App.Vector(0,0,REAR_Z0),App.Vector(0,0,1))
 rear_cyl_face=lateral_face(rear_cyl,"cylinder")
@@ -200,7 +255,7 @@ prop(rear,"EvidenceStatus","Ø62.5 and 38.5 mm rear depth: drawing-stated; rear 
 prop(rear,"ModelBoundary","Zero-thickness external surfaces only; motor, chamber, wall and internal geometry not asserted")
 colour(rear,(0.42,0.45,0.49),72)
 
-# 5. Phase-plug bullet: separate provisional revolved body.
+# 6. Phase-plug bullet: separate provisional revolved body.
 bullet=doc.addObject("PartDesign::Body","PhasePlugBullet")
 bullet.Label="Phase plug — bullet (model scaffold)"
 assembly.addObject(bullet)
@@ -219,7 +274,7 @@ prop(bullet,"EvidenceStatus","Bullet topology photograph-observed; numeric profi
 prop(bullet,"ModelBoundary","Separate bullet placeholder; not a measured or manufacturer-defined profile")
 colour(br,(0.60,0.62,0.65))
 
-# 6. Three radial supports: separate solids grouped as a component set.
+# 7. Three radial supports: separate solids grouped as a component set.
 support_shapes=[]
 for k in range(SUPPORT_COUNT):
     sh=Part.makeBox(SUPPORT_R_OUT-SUPPORT_R_IN,SUPPORT_WIDTH,SUPPORT_THICKNESS,
@@ -234,7 +289,7 @@ prop(supports,"EvidenceStatus","Three supports photograph-observed; dimensions, 
 prop(supports,"ModelBoundary","Three rectangular support solids; no fillets or attachment details inferred")
 colour(supports,(0.58,0.60,0.63))
 
-# 7. Carrier: separate provisional annular pad.
+# 8. Carrier: separate provisional annular pad.
 carrier=doc.addObject("PartDesign::Body","PhasePlugCarrier")
 carrier.Label="Phase plug — carrier ring (model scaffold)"
 assembly.addObject(carrier)
@@ -253,7 +308,7 @@ prop(carrier,"EvidenceStatus","Carrier topology photograph-observed; radii, heig
 prop(carrier,"ModelBoundary","Separate carrier placeholder; no material or fastening detail inferred")
 colour(cap,(0.66,0.68,0.70))
 
-# 8. Separate reference patterns: screw locations and raised horn-mouth rim.
+# 9. Separate reference patterns: screw locations and raised horn-mouth rim.
 refs=doc.addObject("App::DocumentObjectGroup","MechanicalReferences")
 refs.Label="Mechanical references — construction geometry only"
 assembly.addObject(refs)
@@ -279,7 +334,7 @@ rim_ref=add_reference(doc,refs,"HornMouthRimReference",
 prop(rim_ref,"EvidenceStatus","Radius about 20–21 mm and Z=-7.7 mm are raster-derived placeholders")
 prop(rim_ref,"ModelBoundary","Reference circle only; distinct from aluminium cover and internal horn passage")
 
-# 9. Evidence ledger.
+# 10. Evidence ledger.
 sheet=doc.addObject("Spreadsheet::Sheet","AssemblyEvidence")
 sheet.Label="FT17H component dimensions and evidence"
 rows=[
@@ -300,8 +355,10 @@ rows=[
  ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
  ("Central front-view features","3 at 120°, r≈7.1 mm","Drawing-visible; radius raster-derived; shape/diameter unresolved"),
  ("Phase plug components","Bullet / 3 supports / carrier","Topology photo-observed; dimensions generic scaffold"),
- ("Horn-mouth rim",HORN_RIM_RADIUS,"Separate raster-derived reference only"),
- ("Internal passage / wall thickness","NOT MODELLED","No supporting internal section"),
+ ("Horn mouth ID / throat ID","Ø%.1f / Ø%.1f mm"%(HORN_MOUTH_ID,HORN_THROAT_ID),"Raster-derived from plan view; provisional"),
+ ("Horn wall thickness",HORN_WALL,"User-specified first-pass normal offset; assumed constant"),
+ ("Tractrix horn depth","%.2f mm"%tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS),"Calculated from circular tractrix using provisional IDs"),
+ ("Horn mouth top Z",HORN_RIM_Z,"Derived from 49.5 overall, 38.5 rear depth and 3.0 mm provisional flange thickness"),
  ("Dome / motor internals","NOT MODELLED","Identified components; insufficient dimensions for solids"),
 ]
 for r,row in enumerate(rows,1):
@@ -310,9 +367,9 @@ for col,width in [("A",280),("B",180),("C",540)]:
     try: sheet.setColumnWidth(col,width)
     except Exception: pass
 
-# 10. CAD checks. Surface objects intentionally contain no solids.
+# 11. CAD checks. Surface objects intentionally contain no solids.
 doc.recompute()
-for label,feat in [("Flange",fp),("Cover",cr),("Bullet",br),("Carrier",cap)]:
+for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Bullet",br),("Carrier",cap)]:
     sh=feat.Shape
     if sh.isNull() or not sh.isValid() or len(sh.Solids)!=1:
         raise RuntimeError("%s failed non-null/valid/one-solid checks"%label)
@@ -332,10 +389,11 @@ print("Front-case and rear-housing are zero-thickness external surface reference
 print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
 print("Cover upper bevel height = 0.8 mm (user-confirmed); radial run and top land remain image-derived.")
 print("Overall axial depth: drawing %.1f mm; current provisional stations %.1f mm; residual %.1f mm retained."%(OVERALL_DEPTH_DRAWING,AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL))
-print("Internal horn passage, wall thickness, dome and motor internals remain unmodelled.")
+print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
+print("Dome and motor internals remain unmodelled.")
 print("CAD validity does not establish drawing or physical conformance.")
 
-# 11. Display and Save As.
+# 12. Display and Save As.
 sheet.Visibility=True
 if App.GuiUp:
     import FreeCADGui as Gui
