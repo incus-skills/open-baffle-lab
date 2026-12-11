@@ -1,7 +1,7 @@
 # FT17H CAD reconstruction — investigation state
 
 _Status: source-derived inputs assembled; constrained flange macro executed by user in FreeCAD 1.1.3 with limited CAD validity checks; image-led component reconstruction and measurement-driven placeholder modelling in progress_  
-_Last reconciled with repository: 2026-12-10_
+_Last reconciled with repository: 2026-12-11_
 
 ## Objective
 
@@ -149,3 +149,19 @@ The user confirms that the registration macro runs in FreeCAD and displays two c
 Review of `fostex_FT17H.png` changes the status of the concentricity relationship. The drawing strongly indicates one nominal centreline shared by the four-hole flange mounting pattern, the three inner drive-unit fixing positions, and the acoustic geometry (throat, mouth and central phase-plug axis). Adopt the flange/drawing centre as the primary XY datum. Model these features nominally concentric; retain photograph-derived centre offsets and per-landmark residuals as inspection quantities, not as independent nominal offsets. The drawing indicates intended nominal geometry but does not specify manufacturing tolerances.
 
 The nominal 16 mm voice-coil dimension is not yet a valid image calibration because the exact physical diameter convention and corresponding visible image boundaries are unresolved. Measure the inner and outer magnetic-gap boundaries separately from the common datum. Keep the former-to-pole-piece clearance range of 0.15–0.25 mm as external typical engineering context only, not an FT17H-specific value. Former wall thickness, winding radial build and opposite-side clearance remain unknown. Front-view registration still does not establish axial placement.
+
+
+## Three-screw image registration and diameter perturbation — 2026-12-11
+
+The user requested a direct comparison of the central annular gap region against the three fixing screws, rather than relying on generic voice-coil clearance assumptions. The ferrofluid topic is explicitly out of scope for physical-unit CAD modelling.
+
+A first-order pixel registration was performed using:
+- the three rear-drive fixing screw centres in the without-phase-plug photograph;
+- their user-identified corresponding three front-case fixing locations;
+- the four outer flange mounting holes in the front-case photograph, calibrated from the drawing's Ø76 mm PCD.
+
+Manual first-pass coordinates and calculations are preserved in [the screw-pattern registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md). The resulting rear-drive scale estimate is approximately 6.72 px/mm. The central inner opening is approximately 12.2–13.1 mm; the outer boundary of the visible annular feature is approximately 16.7–17.3 mm.
+
+This first-order comparison does not support 25 mm as the diameter of either selected central boundary. The approximately 17 mm outer boundary is closer to 16 mm, but the image does not yet prove that this edge is the voice-coil former or winding boundary. The owner-manual phrase “16 mm horn tweeter” is not an explicit voice-coil specification. Solen's product listing explicitly says 25 mm voice-coil diameter, so a source conflict remains. Keep 25 mm as a conflicting secondary-source claim and 16 mm as a candidate feature correspondence, not as validated physical voice-coil geometry.
+
+The three-point circle fits and manual landmark selections are first-order only; a higher-confidence transform, explicit per-landmark residuals and fitted circle/ellipse edge measurements remain necessary. No solid dimensions were changed. No ferrofluid properties or volume are included.
