@@ -1,12 +1,12 @@
 # FT17H front-case axial profile scaffold
 
-_Status: macro executed successfully in FreeCAD 1.1.3; user saved the document, closed/reloaded it, and confirmed the blue dotted construction geometry persists. Drawing-overlay interpretation remains pending._
+_Status: macro executed successfully in FreeCAD 1.1.3; user saved the document, closed/reloaded it, and confirmed the blue dotted construction geometry persists. The external diagonal is provisionally assigned to the aluminium cover bevel; a separate measured cover-section macro now carries that component._
 
 ## Purpose and scope
 
 This is the next component-oriented modelling step after the constrained flange baseline. It establishes a shared axial reference for the horn-incorporating front case without inventing an internal passage or closing unknown geometry.
 
-The artefact is deliberately a **construction sketch**, not a solid or surface reconstruction. It places the current drawing-defined radial references and provisional horn-top station in one inspectable coordinate frame. A straight segment between two stations is included only to make the visible diagonal relationship inspectable. The user observes that the resulting blue dotted lines describe a half-side view resembling the bevelled aluminium screw-cover section. Comparison with the stored technical drawing supports assigning this diagonal to the external bevel of the aluminium cover section. It is not the internal horn flare or acoustic passage. The raised horn-mouth rim remains a distinct, proud feature above the cover.
+The artefact is deliberately a **construction sketch**, not a solid or surface reconstruction. It places the current drawing-defined radial references and provisional horn-top station in one inspectable coordinate frame. A straight segment between two stations is included only to make the visible diagonal relationship inspectable. The user observes that the resulting blue dotted lines describe a half-side view resembling the bevelled aluminium screw-cover section. Comparison with the stored technical drawing supports assigning this diagonal to the external bevel of the aluminium cover section. It is not the internal horn flare or acoustic passage. The raised horn-mouth rim remains a distinct, proud feature above the cover. This scaffold remains a datum/reference sketch; the separate [aluminium cover section](aluminium-cover-section.md) records the newer drawing-scaled dimensions and provisional section interpretation.
 
 ## Coordinate frame
 
@@ -58,6 +58,6 @@ After execution, check:
 
 ## Next modelling step
 
-Use this sketch as a datum and measurement-planning scaffold. Add external contour stations only when their source correspondence is sufficiently clear. Candidate future operations include a surface of revolution for the observed external skin or a constrained profile for a supported solid boundary. Neither is selected by this scaffold.
+Use this sketch as a datum and measurement-planning scaffold. The separate aluminium cover section now has user-scaled drawing measurements (Ø65 OD, Ø41.5 ID, 0.8 mm radial top land and 7.1 mm overall thickness) and a provisional half-section macro. Validate that section against the scaled drawing in FreeCAD before selecting any revolution or solid operation.
 
 Keep the flange, horn-incorporating case, rear housing, cover ring, driver-to-horn joint and driver mechanism separately identifiable. Do not use this reference sketch to infer the cover-ring adhesive interface, fastener head seats, wall thickness or hidden horn passage.
