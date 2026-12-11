@@ -9,7 +9,7 @@ _Task: establish a non-destructive component architecture and a presentation-onl
 
 PR #62 contains the current integrated FT17H assembly macro, `build_ft17h_component_assembly.FCMacro`. Its scope includes the flange, aluminium cover, first-pass horn wall, front and rear case geometry, phase-plug bullet/supports/carrier, carrier surround, initial motor-front/rear-envelope representation, terminal-board placeholder and reference features. The PR description records FreeCAD 1.1.3 execution, recompute, shape validity, fit, save/reopen and drawing/photo comparison as pending.
 
-The integrated macro is therefore a useful source and regression reference, but it is not yet a modular builder architecture. The previous proposed directory tree was illustrative; this continuation records the first repository implementation of the architecture.
+The integrated macro is therefore a useful source and regression reference, but it is not yet a modular builder architecture. Inspection of its opening document setup also confirms that it closes an existing document with the same name before creating a new one; that full-document replacement behaviour must not be carried into component-level builders. The previous proposed directory tree was illustrative; this continuation records the first repository implementation of the architecture.
 
 ## User direction
 
