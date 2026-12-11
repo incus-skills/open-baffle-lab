@@ -79,3 +79,10 @@ Use this image to refine the in-progress motor-front outline with a distinct cen
 Evidence level: **observed topology only**. The photograph does not establish exact diameters, axial section, bore-versus-face continuation, voice-coil gap, winding, magnet stack or magnetic-circuit details. Keep any pixel-derived ratios as image observations until calibrated against a dimensioned feature in the same view. Do not silently assign millimetre dimensions or promote them to measured values.
 
 This gives the work-in-progress motor outline a more informative front-face topology, but does not make the integrated macro's `InitialMotorRepresentation` a suitable motor builder. Keep that macro unchanged as the regression reference; incorporate the pole-piece feature only in the in-progress motor reconstruction and retain the unresolved dimensional parameters explicitly.
+
+
+### Construction-parameter interpretation (clarification)
+
+The absence of calibrated dimensions in the photograph is **not** a reason to defer modelling or to leave the pole-piece outline dimensionless. The visible features are accepted as existing topology. Assign provisional, editable millimetre parameters to construct them now, using the photograph's relative proportions as the initial guide and the known motor-front/case envelope and adjacent interfaces as active geometric constraints. These values are construction parameters, not claims of measurement. Record their status as `preliminary` (or `derived` where a value follows from an explicit envelope/interface constraint), and preserve the evidence link and constraint rationale. Refine them as further views, fit information or measurements become available. The case envelope therefore constrains the parameter choices during construction; it is not merely a later pass/fail check.
+
+The modelling objective is a coherent, editable work-in-progress motor-front geometry. Do not confuse provisional dimensions with false dimensional certainty, and do not use uncertainty as a reason to omit visible features.
