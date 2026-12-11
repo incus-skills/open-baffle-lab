@@ -116,4 +116,4 @@ The initial explosion data model is independent of FreeCAD's native Assembly wor
 
 ## Current state
 
-The architecture and data-model scaffolding are in the follow-on branch. Component geometry has not yet been extracted into independent builders. The next implementation increment is source-macro/parameter reconciliation followed by the first shape-preserving component extraction—not a saved-document inventory and not another flange reconstruction.
+The architecture and data-model scaffolding are in the follow-on branch. The first shape-preserving extraction is now present: `python/ft17h/components/mounting_flange.py` builds the integrated macro's `MountingFlange` feature history, and `build_ft17h_mounting_flange_component.FCMacro` is its standalone inspection entry point. It is not a redraw from the earlier flange-only Pad macro. The builder is callable with a supplied document and updates only its own Body. FreeCAD 1.1.3 execution and repeat-run validation remain pending. The next source reconciliation target is the motor/pole-piece representation before extracting that builder.
