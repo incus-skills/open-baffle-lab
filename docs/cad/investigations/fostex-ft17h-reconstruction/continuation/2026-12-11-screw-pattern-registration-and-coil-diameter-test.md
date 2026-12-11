@@ -100,3 +100,10 @@ The conclusion is unchanged but the numerical estimates are corrected: 25 mm is 
 The registration macro's three fixing landmarks must use an approximately 24.7 mm radius, not 7.1 mm. The image-derived front-case phase is approximately 281° in the adopted +X-right/+Y-up frame; retain it as provisional. The earlier 7.1 mm central feature must remain separately represented/unresolved rather than being conflated with the fixing pattern.
 
 No physical solid dimensions were changed. Ferrofluid remains outside the user's modelling scope.
+
+
+## Annular edge refinement — 2026-12-11
+
+A radial intensity-gradient pass was run on the without-phase-plug photograph, sampling 360 radial directions about the fitted annular centre (approximately x=233.6, y=201.2 px). The strongest inner transition has median radius ~47.6 px (10th–90th percentile ~45.5–50.0 px); the outer transition has median radius ~57.8 px (10th–90th percentile ~56.0–61.3 px). These are edge-transition picks, not machined-edge metrology; the annulus is reflective and non-uniform, so angular variation includes illumination and edge ambiguity.
+
+Using the corrected rear-drive scale ~7.16 px/mm gives median diameters of approximately 13.3 mm for the inner transition and 16.2 mm for the outer transition. Approximate 10th–90th percentile diameter ranges are 12.7–14.0 mm and 15.6–17.1 mm respectively. The outer boundary remains close to 16 mm and far below 25 mm. The inner opening is larger than the earlier 11.2–12.3 mm estimate; that earlier inner-edge estimate is superseded by this radial-profile pass. The coil/former/winding correspondence of either edge remains unresolved.
