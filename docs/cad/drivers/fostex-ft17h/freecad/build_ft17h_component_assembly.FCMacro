@@ -1,4 +1,10 @@
 # -*- coding: utf-8 -*-
+# Entry diagnostic: this message must appear as soon as the macro body starts.
+print("FT17H_COMPONENT_ASSEMBLY_MACRO_ENTERED")
+try:
+    App.Console.PrintMessage("FT17H_COMPONENT_ASSEMBLY_MACRO_ENTERED\\n")
+except Exception:
+    pass
 # FT17H component-oriented assembly reconstruction — FreeCAD 1.1.3
 # Z=0 flange front face; +Z rearwards; horn/cover projects into -Z.
 #
