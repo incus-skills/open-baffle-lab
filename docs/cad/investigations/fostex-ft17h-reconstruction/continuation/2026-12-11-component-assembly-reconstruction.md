@@ -43,7 +43,8 @@ The 1.3 mm radial values remain image-derived and editable; they are not user ca
 - **Front case:** external cylindrical reference surface using raster-derived radius/stations; no wall thickness or passage.
 - **Rear housing:** separate external cylindrical and tapered reference surfaces; Ø62.5 and 38.5 mm rear depth are drawing-stated; intermediate stations are raster-derived.
 - **Phase plug:** separate bullet Revolution, three support solids and carrier Pad. Topology is photo-observed; dimensions remain generic placeholders.
-- **Driver-to-horn joint:** separate construction-only three-screw reference pattern using the provisional image-registration radius; not confused with the four flange holes.
+- **Central front-view features:** separate construction-only three-feature reference at 120°; radius about 7.1 mm is raster-derived and exact hole/slot geometry remains unresolved.
+- **Driver-to-horn joint:** separate construction-only three-screw reference pattern using the provisional image-registration radius about 24.7 mm; not confused with either the central three-feature pattern or the four flange holes.
 - **Raised horn-mouth rim:** separate raster-derived reference circle; not merged into the cover.
 
 The evidence spreadsheet and object metadata retain source/status distinctions. Internal horn passage, wall thickness, dome diaphragm and magnet/motor internals remain unmodelled because the supplied views do not establish them.
