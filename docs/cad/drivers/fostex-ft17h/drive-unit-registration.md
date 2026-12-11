@@ -12,7 +12,7 @@ The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-w
 
 | Source | What it contributes | Limitation |
 |---|---|---|
-| `fostex_FT17H.png` | Front-case inner three-feature pattern; initial radius about 7.1 mm and 120° spacing | Radius is raster-derived, not dimensioned |
+| `fostex_FT17H.png` | Drawing front view's small central three-part feature | Initial ~7.1 mm raster radius; not the photographed three-screw fixing pattern; physical role unresolved |
 | `fostex_ft17h-bare-drive-with-phase-plug.jpg` | Three drive-unit fixing landmarks, phase-plug centre and their relationship | Photograph perspective; landmarks require centre/scale registration |
 | `fostex_ft17h-bare-drive-without-phase-plug.jpg` | Exposed central carrier indentation and voice-coil gap | Exact pixel edges for the inner opening and outer annular boundary must be selected and fitted independently; neither is yet identified as the voice-coil boundary |
 | `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` | Exposed front-case fixing locations and their relation to the case | Different view/plane; parallax and perspective remain |
@@ -32,7 +32,7 @@ Use the front-view frame already adopted in [the axial profile and mounting-patt
 - +Z: rearwards;
 - angular phase measured counter-clockwise from +X.
 
-The three drive-unit fixing landmarks and the three front-case fixing features are a user-identified correspondence, and the drawing supplies the nominal common-centre relationship. The CAD nominal configuration should therefore use the shared flange/assembly origin: the three inner fixing positions, throat, mouth and phase-plug axis are nominally concentric with the four-hole mounting datum. This is the intended design geometry inferred from the drawing, not a claim about measured manufacturing tolerances.
+The three drive-unit fixing landmarks and the three exposed front-case fixing locations are a user-identified correspondence. Their photographed pattern radius is approximately 24.7 mm from first-pass registration to the Ø76 mm flange PCD. The drawing's small central three-part feature is distinct and must not be conflated with these screws. The CAD nominal configuration should therefore use the shared flange/assembly origin: the three inner fixing positions, throat, mouth and phase-plug axis are nominally concentric with the four-hole mounting datum. This is the intended design geometry inferred from the drawing, not a claim about measured manufacturing tolerances.
 
 Retain independent measured centre offsets and per-landmark residuals as *inspection/evidence quantities*, not as the default nominal design geometry. This allows photographs or physical inspection to reveal deviations without weakening the drawing-derived nominal datum. Preserve:
 - the common nominal XY origin;
@@ -40,13 +40,13 @@ Retain independent measured centre offsets and per-landmark residuals as *inspec
 - independently adjustable pattern radius and angular phase where not dimensioned;
 - image identity, selected pixel centres, calibration boundary and uncertainty.
 
-The existing approximately 7.1 mm inner-pattern radius is an image-derived estimate from the drawing. It is not a dimensioned value. Cross-photo registration should test it. Do not silently replace it with a different radius or constrain the two patterns to coincide if the photographs show a residual.
+The earlier approximately 7.1 mm raster radius belongs to a small central three-part drawing feature, not the photographed three-screw fixing pattern. Its physical role remains unresolved. The photographed fixing pattern has a first-pass radius of approximately 24.7 mm, with phase approximately 281° in the adopted front-view frame; both remain image-derived and should be refined from the photographs.
 
 ## Conflicting 16 mm and 25 mm diameter claims
 
-The owner's manual describes the FT17H as a “16 mm horn tweeter”; this is a product/type description, not an explicit voice-coil diameter specification. Solen's retailer page explicitly lists a 25 mm voice-coil diameter. A first-order registration using the three corresponding fixing locations and the drawing's Ø76 mm outer mounting PCD gives an estimated rear-drive scale of about 6.72 px/mm. On that scale, the visible inner opening is approximately 12.2–13.1 mm and the outer annular boundary approximately 16.7–17.3 mm.
+The owner's manual describes the FT17H as a “16 mm horn tweeter”; this is a product/type description, not an explicit voice-coil diameter specification. Solen's retailer page explicitly lists a 25 mm voice-coil diameter. Corrected first-order registration distinguishes the photographed screw pattern from the separate ~7.1 mm central drawing feature. The front-case three-screw radius is ~126.8 px; the rear-drive radius is ~177.0 px; the front-case Ø76 mm PCD radius is ~195.1 px. This gives a rear-drive scale of approximately 7.16 px/mm. The visible inner opening is approximately 11.2–12.3 mm and the outer annular boundary approximately 15.6–16.2 mm.
 
-The measured outer annular boundary is therefore much closer to 16 mm than 25 mm, and 25 mm does not fit either of the two currently selected central boundaries. This does not prove that the outer annular edge is the former or winding boundary. Keep 16 mm as a candidate correspondence and 25 mm as a conflicting secondary-source claim; neither is yet a validated physical voice-coil diameter. Do not use either claim as image calibration until the physical edge convention is established.
+The corrected outer annular boundary remains much closer to 16 mm than 25 mm, and 25 mm does not fit either of the two currently selected central boundaries. This does not prove that the outer annular edge is the former or winding boundary. Keep 16 mm as a candidate correspondence and 25 mm as a conflicting secondary-source claim; neither is yet a validated physical voice-coil diameter. Do not use either claim as image calibration until the physical edge convention is established.
 
 The user's current modelling scope excludes ferrofluid. Do not model fluid type, volume or damping. Measure the inner and outer visible annular boundaries independently from the shared centre, record eccentricity and edge-selection uncertainty, and determine which transition corresponds to the former/winding only after the annular topology is resolved.
 
@@ -102,7 +102,8 @@ The three landmark marker diameter, indentation diameter and drive-unit envelope
 |---|---|---|
 | Three drive-unit fixing landmarks | User-identified correspondence | Pixel centres in source photograph |
 | Front-case three-feature pattern count and 120° arrangement | Drawing-visible | Confirm individual centre coordinates |
-| Front-case pattern radius ~7.1 mm | Image-estimated | Cross-photo residual check |
+| Photographed three-screw fixing-pattern radius ~24.7 mm | Image-estimated from Ø76 PCD registration | Refine centre picks, phase and cross-image residuals |
+| Small central three-part drawing feature radius ~7.1 mm | Raster-estimated; physical role unresolved | Identify feature; do not conflate with fixing screws |
 | Voice-coil nominal diameter | Conflicting: Solen lists 25 mm; manual says “16 mm horn tweeter” but does not specify coil diameter | Identify the physical former/winding boundary; neither claim is yet validated |
 | Inner magnetic-gap boundary | Photograph-observed; diameter unresolved | Measure radius from common datum and retain eccentricity |
 | Outer magnetic-gap boundary | Photograph-observed; diameter unresolved | Measure radius from common datum and retain eccentricity |
