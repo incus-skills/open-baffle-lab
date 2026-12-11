@@ -1,0 +1,157 @@
+"""FT17H voice-coil former and dome builder.
+
+Former, winding envelope and dome remain distinct geometric outputs.
+Dimensions are editable preliminary construction parameters. The shared
+magnetic-gap fit is evaluated through ft17h.interfaces.voice_coil_gap.
+"""
+COMPONENT_ID = "voice_coil"
+DEFAULT_PARAMETERS = {
+    "former_id": {"value": 15.4, "unit": "mm", "status": "preliminary",
+                  "provenance": "Initial fit seed; coordinated with provisional pole-piece OD"},
+    "former_od": {"value": 15.8, "unit": "mm", "status": "preliminary",
+                  "provenance": "Initial former wall construction seed; not measured"},
+    "former_length": {"value": 8.0, "unit": "mm", "status": "preliminary",
+                      "provenance": "Initial axial construction seed; subject to assembly envelope"},
+    "winding_od": {"value": 16.6, "unit": "mm", "status": "preliminary",
+                   "provenance": "Initial winding outer envelope; distinct from former OD"},
+    "winding_axial_start": {"value": 0.0, "unit": "mm", "status": "preliminary",
+                            "provenance": "Local coil-gap registration datum"},
+    "winding_axial_end": {"value": 2.5, "unit": "mm", "status": "preliminary",
+                          "provenance": "Initial winding axial build; editable"},
+    "dome_outer_radius": {"value": 10.0, "unit": "mm", "status": "preliminary",
+                          "provenance": "Initial dome envelope seed; not dimensioned"},
+    "dome_inner_radius": {"value": 9.5, "unit": "mm", "status": "preliminary",
+                          "provenance": "Initial dome wall construction seed"},
+    "dome_cap_height": {"value": 4.5, "unit": "mm", "status": "preliminary",
+                        "provenance": "Initial dome cap envelope seed"},
+}
+
+
+def _record(parameters, key):
+    record = dict(DEFAULT_PARAMETERS[key])
+    supplied = parameters.get(key)
+    if isinstance(supplied, dict):
+        record.update(supplied)
+    elif supplied is not None:
+        record["value"] = supplied
+    return record
+
+
+def _value(parameters, key):
+    return float(_record(parameters, key)["value"])
+
+
+def _set_string_property(obj, name, value, group="Evidence"):
+    if name not in obj.PropertiesList:
+        obj.addProperty("App::PropertyString", name, group)
+    setattr(obj, name, str(value))
+
+
+def build(doc, parameters=None, context=None):
+    """Create/update former and dome in doc; assembly owns their placement."""
+    import FreeCAD as App
+    import Part
+
+    from ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, VoiceCoilGapFit
+
+    parameters = parameters or {}
+    context = context or {}
+    values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
+    if not (0 < values["former_id"] < values["former_od"] < values["winding_od"]):
+        raise ValueError("Former and winding diameters must be strictly nested")
+    if values["dome_inner_radius"] >= values["dome_outer_radius"]:
+        raise ValueError("Dome inner radius must be smaller than outer radius")
+    if values["dome_cap_height"] <= 0 or values["dome_cap_height"] > values["dome_outer_radius"]:
+        raise ValueError("Dome cap height is outside the spherical-cap envelope")
+
+    # A cylindrical former is represented as its own hollow solid.
+    outer = Part.makeCylinder(values["former_od"] / 2.0, values["former_length"])
+    inner = Part.makeCylinder(values["former_id"] / 2.0, values["former_length"] + 0.2,
+                              App.Vector(0, 0, -0.1))
+    former_shape = outer.cut(inner)
+
+    former = doc.getObject("VoiceCoilFormer")
+    if former is None:
+        former = doc.addObject("Part::Feature", "VoiceCoilFormer")
+    elif former.TypeId != "Part::Feature":
+        raise TypeError("VoiceCoilFormer exists but is not a Part::Feature")
+    former.Shape = former_shape
+    former.Label = "Voice-coil former — hollow preliminary envelope"
+
+    # The dome is a separate thin spherical-cap shell, clipped at its skirt
+    # plane. Its skirt meets the former at the shared local Z=0 datum.
+    ro = values["dome_outer_radius"]
+    ri = values["dome_inner_radius"]
+    h = values["dome_cap_height"]
+    outer_sphere = Part.makeSphere(ro, App.Vector(0, 0, ro - h))
+    inner_sphere = Part.makeSphere(ri, App.Vector(0, 0, ro - h))
+    cap_clip = Part.makeBox(2 * ro + 2, 2 * ro + 2, h,
+                            App.Vector(-ro - 1, -ro - 1, ro - h))
+    dome_shape = outer_sphere.cut(inner_sphere).common(cap_clip)
+
+    dome = doc.getObject("VoiceCoilDome")
+    if dome is None:
+        dome = doc.addObject("Part::Feature", "VoiceCoilDome")
+    elif dome.TypeId != "Part::Feature":
+        raise TypeError("VoiceCoilDome exists but is not a Part::Feature")
+    dome.Shape = dome_shape
+    dome.Label = "Dome — preliminary spherical-cap shell"
+
+    # Keep the winding envelope as a reference object, not merged into the
+    # former or dome. This is the envelope used by the gap fit contract.
+    winding = doc.getObject("VoiceCoilWindingEnvelope")
+    if winding is None:
+        winding = doc.addObject("Part::Feature", "VoiceCoilWindingEnvelope")
+    elif winding.TypeId != "Part::Feature":
+        raise TypeError("VoiceCoilWindingEnvelope exists but is not a Part::Feature")
+    winding.Shape = Part.makeCylinder(
+        values["winding_od"] / 2.0,
+        values["winding_axial_end"] - values["winding_axial_start"],
+        App.Vector(0, 0, values["winding_axial_start"])
+    )
+    winding.Label = "Winding envelope — clearance reference, not winding detail"
+
+    fit_defaults = DEFAULT_FIT
+    fit = VoiceCoilGapFit(
+        pole_piece_od=float(context.get("pole_piece_od", fit_defaults.pole_piece_od)),
+        former_id=values["former_id"],
+        former_od=values["former_od"],
+        winding_od=values["winding_od"],
+        gap_outer_id=float(context.get("gap_outer_id", fit_defaults.gap_outer_id)),
+        winding_axial_start=values["winding_axial_start"],
+        winding_axial_end=values["winding_axial_end"],
+        gap_axial_start=float(context.get("gap_axial_start", fit_defaults.gap_axial_start)),
+        gap_axial_end=float(context.get("gap_axial_end", fit_defaults.gap_axial_end)),
+    )
+    fit.validate()
+
+    objects = {"former": former, "dome": dome, "winding_envelope": winding}
+    for obj in objects.values():
+        _set_string_property(obj, "ComponentID", COMPONENT_ID, "Component")
+        _set_string_property(obj, "BuilderSource", "ft17h.components.voice_coil")
+        _set_string_property(obj, "EvidenceStatus",
+                             "All dimensions preliminary construction parameters; fit evaluated against motor interface")
+        for key in DEFAULT_PARAMETERS:
+            record = _record(parameters, key)
+            prefix = "Parameter_" + key
+            _set_string_property(obj, prefix + "_Value", record.get("value"))
+            _set_string_property(obj, prefix + "_Unit", record.get("unit", ""))
+            _set_string_property(obj, prefix + "_Status", record.get("status", ""))
+            _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
+
+    _set_string_property(former, "ModelBoundary", "Hollow former only; winding is a separate envelope")
+    _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation")
+    _set_string_property(winding, "ModelBoundary", "Clearance envelope only; no wire, adhesive or winding detail")
+
+    doc.recompute()
+    return {
+        "component_id": COMPONENT_ID,
+        "objects": objects,
+        "interfaces": ("voice_coil_magnetic_gap_fit", "dome_former_joint"),
+        "fit": {
+            "inner_radial_clearance": fit.inner_clearance,
+            "outer_radial_clearance": fit.outer_clearance,
+            "winding_axial_overlap": fit.winding_axial_overlap,
+        },
+        "parameters": values,
+    }
