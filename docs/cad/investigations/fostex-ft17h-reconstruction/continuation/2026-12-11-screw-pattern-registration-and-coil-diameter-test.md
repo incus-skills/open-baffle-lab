@@ -107,3 +107,24 @@ No physical solid dimensions were changed. Ferrofluid remains outside the user's
 A radial intensity-gradient pass was run on the without-phase-plug photograph, sampling 360 radial directions about the fitted annular centre (approximately x=233.6, y=201.2 px). The strongest inner transition has median radius ~47.6 px (10th–90th percentile ~45.5–50.0 px); the outer transition has median radius ~57.8 px (10th–90th percentile ~56.0–61.3 px). These are edge-transition picks, not machined-edge metrology; the annulus is reflective and non-uniform, so angular variation includes illumination and edge ambiguity.
 
 Using the corrected rear-drive scale ~7.16 px/mm gives median diameters of approximately 13.3 mm for the inner transition and 16.2 mm for the outer transition. Approximate 10th–90th percentile diameter ranges are 12.7–14.0 mm and 15.6–17.1 mm respectively. The outer boundary remains close to 16 mm and far below 25 mm. The inner opening is larger than the earlier 11.2–12.3 mm estimate; that earlier inner-edge estimate is superseded by this radial-profile pass. The coil/former/winding correspondence of either edge remains unresolved.
+
+
+
+## Phase-plug view registration — 2026-12-11
+
+The companion `fostex_ft17h-bare-drive-with-phase-plug.jpg` (356 × 348 px) was inspected separately. The three drive-unit fixing screw centres are the upper screw and the two lateral/lower screws on the exposed circular plate. They are approximately (185, 29), (73, 232), and (312, 226) px. The small central fastener on the terminal strip is **not** one of these three fixing screws; an earlier tentative pick of the terminal hardware would produce a misleading circle centre.
+
+A circle through the three selected screw centres gives:
+- centre: approximately (190.9, 164.6) px;
+- radius: approximately 135.8 px.
+
+Using the already established physical screw-pattern radius of ~24.7 mm gives a local scale of ~5.50 px/mm for this smaller source image. This is internally consistent with its reduced raster size relative to the 444 × 439 px without-phase-plug image.
+
+The central circular carrier/ring appears centred close to (193–195, 163–165) px. The visible phase-plug/bullet axis is approximately (194–196, 158–161) px. These are manual visual centre estimates, not sub-pixel fits: the surface is reflective, partly occluded by the phase plug/support arms, and the photograph is oblique. Relative to the three-screw circumcentre, the carrier centre is within roughly 0.4–0.8 mm; the apparent phase-plug centre is displaced upward by roughly 0.6–1.1 mm in the image plane. That apparent offset is not yet evidence of a physical eccentricity: perspective, non-coplanar features, occlusion, and manual centre selection are comparable explanations.
+
+The result supports a useful distinction:
+1. the nominal CAD datum remains the common acoustic/flange centreline inferred from the dimension drawing;
+2. the screw-circle centre is a photograph-derived registration estimate;
+3. the visible phase-plug centre is a separate observation whose small apparent offset must be retained as a residual, not silently forced to zero or promoted to a manufacturing deviation.
+
+The phase-plug image therefore does not overturn the nominal concentricity datum. It gives a first-order check that the phase-plug/carrier assembly is located near the drive-unit fixing pattern centre. Refine with a projective registration and better edge/axis picks before assigning an offset parameter. No solid dimensions were changed.
