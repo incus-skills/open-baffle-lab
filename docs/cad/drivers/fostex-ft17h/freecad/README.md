@@ -69,3 +69,19 @@ The front-case and rear-housing objects are surfaces, not filled solids. The dra
 The new assembly macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so FreeCAD recompute, shape validity, save/reopen and drawing-overlay comparison remain pending. Run the macro in FreeCAD 1.1.3 and record CAD validity, drawing correspondence and physical conformance separately.
 
 See the [2026-12-11 component-assembly continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-11-component-assembly-reconstruction.md).
+
+
+## Modular assembly and exploded-view work in progress
+
+The current integrated macro is being retained as the reference implementation while component construction is separated into independently owned builders. The initial architecture and extraction map are recorded in:
+
+- [Assembly architecture and non-destructive update contract](assembly/README.md)
+- [Component extraction inventory](assembly/component-inventory.md)
+- [Pure-Python FT17H package](python/ft17h/)
+- [2026-12-11 modular assembly and exploded-view continuation](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-11-modular-assembly-and-exploded-view.md)
+
+The initial package defines stable component identities, named mechanical/acoustic interfaces, translation helpers and a presentation-only exploded-view data model. It does not yet contain extracted FreeCAD geometry builders or native Assembly workbench adapters.
+
+Two exploded views are reserved: a complete-driver view and a motor/phase-plug detail view. Their movement steps remain unassigned until the component registry and assembled placements are checked in FreeCAD. Do not treat explosion offsets as physical dimensions or modify the assembled component placements to create an exploded presentation.
+
+The integrated macro remains unchanged during this first architecture increment. FreeCAD 1.1.3 execution, native exploded-view API inspection, component-builder extraction and regression comparison remain pending.
