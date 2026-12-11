@@ -127,7 +127,7 @@ fs.Visibility = False
 # Preserve the four drawing-stated flange mounting holes as through-holes.
 fh = flange.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
 fh.Label = "4 × Ø4.5 mounting holes on Ø76 PCD"
-fh.Placement.Base = App.Vector(0,0,0)
+fh.Placement.Base = App.Vector(0,0,-FLANGE_COVER_BEVEL_HEIGHT)
 rp, rh = OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
 for k in range(OUTER_HOLE_COUNT):
     a = math.radians(OUTER_HOLE_PHASE + k*360.0/OUTER_HOLE_COUNT)
@@ -136,7 +136,7 @@ for k in range(OUTER_HOLE_COUNT):
 doc.recompute()
 flange_holes = flange.newObject("PartDesign::Pocket", "FlangeMountingHolePocket")
 flange_holes.Profile = fh
-flange_holes.Length = FLANGE_THICKNESS
+flange_holes.Length = FLANGE_THICKNESS + FLANGE_COVER_BEVEL_HEIGHT
 flange_holes.Reversed = True
 doc.recompute()
 fh.Visibility = False
