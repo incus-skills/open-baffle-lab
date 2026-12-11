@@ -179,3 +179,8 @@ The registration macro's three fixing landmarks are now specified at an image-de
 
 
 The radial edge pass centres the annular feature near (233.6, 201.2) px and finds median radii ~47.6 px and ~57.8 px for the inner and outer transitions. These are image-edge estimates affected by reflection/illumination, not metrology. The previous 11.2–12.3 mm inner-opening estimate is superseded. The outer edge remains close to 16 mm and far below 25 mm; physical coil-edge correspondence is still unresolved.
+
+
+## Phase-plug image registration — 2026-12-11
+
+The with-phase-plug photograph has been registered at first order using the corrected ~24.7 mm drive-unit fixing-pattern radius. Three fixing screw centres are approximately (185, 29), (73, 232), and (312, 226) px; the terminal-strip fastener is excluded. Their circumcentre is ~ (190.9, 164.6) px and radius ~135.8 px, giving ~5.50 px/mm for this 356 × 348 px image. The central carrier/ring appears centred near (193–195, 163–165) px and the phase-plug/bullet axis near (194–196, 158–161) px. These are manual visual estimates; the apparent ~0.4–0.8 mm carrier and ~0.6–1.1 mm phase-plug offsets from the screw-circle centre are not evidence of physical eccentricity because perspective, occlusion, reflection and non-coplanar features remain unresolved. Retain the common drawing-derived centreline as nominal CAD datum and record image centres as independent residual observations. No solid dimensions changed. See the phase-plug section in the [screw-pattern registration trace](continuation/2026-12-11-screw-pattern-registration-and-coil-diameter-test.md).
