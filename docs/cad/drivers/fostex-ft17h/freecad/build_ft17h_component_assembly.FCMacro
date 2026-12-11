@@ -155,7 +155,7 @@ flange_holes.ThreadSize = "M4"
 flange_holes.Diameter = OUTER_HOLE_DIA
 flange_holes.HoleCutType = "Counterbore"
 flange_holes.DepthType = "Through all"
-flange_holes.Reversed = False
+flange_holes.Reversed = True
 doc.recompute()
 fh.Visibility = False
 flange_rev.Visibility = False
@@ -164,7 +164,7 @@ prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 through-holes on Ø76 PCD: drawi
 prop(flange,"FastenerDefinitionStatus","Provisional M4 socket-head cap screw; ISO 4762 counterbore definition selected in PartDesign Hole; not confirmed as original FT17H hardware")
 prop(flange,"HoleDefinitionPolicy","PartDesign Hole feature uses ISO metric M4 screw cut definition for the counterbore; drawing-defined Ø4.5 through-hole diameter is retained")
 prop(flange,"CounterboreEntrySide","Bevel/front side; hole axes remain parallel to global Z; sketch plane is placed on the bevel at the Ø76 PCD radius")
-prop(flange,"CounterboreSeatStatus","Check computed ISO 4762 counterbore depth against provisional 3.0 mm flange thickness; counterbore may break through and fail to leave a seating floor")
+prop(flange,"CounterboreSeatStatus","ISO 4762 M4 counterbore depth is approximately 4.0 mm versus provisional 3.0 mm flange thickness; expected to break through the rear face and leave no seating floor. Geometry conflict remains unresolved; do not silently shorten the standard counterbore or increase flange thickness.")
 prop(flange,"ThicknessStatus","3.0 mm raster-derived placeholder; base plate retains full Ø87 OD")
 prop(flange,"CentralApertureStatus","Ø41.5 derived from cover ID as provisional mating interface; not separately dimensioned")
 prop(flange,"CoverMatingBevelStatus","0.8 mm axial height: user-confirmed; annular shoulder runs from flange OD Ø87 to cover OD Ø65 on front face")
