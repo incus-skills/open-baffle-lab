@@ -112,7 +112,7 @@ Updated `build_ft17h_component_assembly.FCMacro` to establish one calculated thr
 - Throat ID remains **Ø16.9 mm**; it is the first concentric boundary outside the phase plug in the front view.
 - With the provisional Ø43.0 mm mouth ID and mouth datum Z=-8.0 mm, the circular-tractrix depth is approximately 14.33 mm and the throat plane is approximately Z=+6.33 mm.
 - The bullet base is now placed 0.8 mm behind the throat plane (approximately Z=+7.13 mm) and its provisional profile extends further rearwards (+Z).
-- The three supports and carrier are also placed behind the throat plane, using separate provisional offsets of 1.2 mm and 0.4 mm. These are generic scaffold placeholders, not measured seating dimensions.
+- The three supports and carrier are also placed behind the throat plane, using separate provisional offsets of 0.8 mm and 0.4 mm. These are generic scaffold placeholders, not measured seating dimensions.
 - The macro evidence properties and spreadsheet now expose the throat station and phase-plug axial relationship.
 
 The component reconstruction record now states the Ø16.9 mm throat and explicitly records the phase-plug ordering. The flange shoulder and aluminium-cover mating geometry were left unchanged.
