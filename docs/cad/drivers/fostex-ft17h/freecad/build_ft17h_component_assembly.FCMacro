@@ -30,6 +30,7 @@ OVERALL_DEPTH_DRAWING = 49.5
 AXIAL_DEPTH_MODEL = REAR_FACE_Z - HORN_RIM_Z
 AXIAL_CLOSURE_RESIDUAL = AXIAL_DEPTH_MODEL - OVERALL_DEPTH_DRAWING
 SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
+INNER_FEATURE_COUNT, INNER_FEATURE_RADIUS, INNER_FEATURE_PHASE = 3, 7.1, 90.0
 
 # Photo-observed phase-plug topology; numeric geometry remains generic scaffold.
 BULLET_LENGTH, BULLET_MAX_RADIUS = 12.0, 4.2
@@ -264,6 +265,14 @@ screw_ref=add_reference(doc,refs,"DriverToHornScrewCentres",
                         "Three driver-to-horn screw centres — photo registration",-0.15,screw_centres)
 prop(screw_ref,"EvidenceStatus","Three fixing locations cross-identified in photographs; pattern radius 24.7 mm is image-registration provisional")
 prop(screw_ref,"ModelBoundary","Construction markers only; not the four Ø4.5 flange holes and not screw geometry")
+inner_feature_centres=[]
+for k in range(INNER_FEATURE_COUNT):
+    a=math.radians(INNER_FEATURE_PHASE+k*360.0/INNER_FEATURE_COUNT)
+    inner_feature_centres.append((INNER_FEATURE_RADIUS*math.cos(a),INNER_FEATURE_RADIUS*math.sin(a),0.45))
+inner_ref=add_reference(doc,refs,"CentralThreeFeatureReferences",
+                        "Three central front-view features — drawing references only",0.0,inner_feature_centres)
+prop(inner_ref,"EvidenceStatus","Three central features and 120-degree spacing are drawing-visible; radius about 7.1 mm is raster-derived")
+prop(inner_ref,"ModelBoundary","Construction markers only; exact slot/hole geometry and diameter unresolved; distinct from the 24.7 mm driver-to-horn screw pattern")
 rim_ref=add_reference(doc,refs,"HornMouthRimReference",
                       "Raised horn-mouth rim — separate raster-derived reference",HORN_RIM_Z,
                       [(0.0,0.0,HORN_RIM_RADIUS)])
@@ -289,6 +298,7 @@ rows=[
  ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
  ("Overall depth from horn-top datum",OVERALL_DEPTH_DRAWING,"Drawing-stated; current provisional stations imply %.1f mm, residual %.1f mm"%(AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL)),
  ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
+ ("Central front-view features","3 at 120°, r≈7.1 mm","Drawing-visible; radius raster-derived; shape/diameter unresolved"),
  ("Phase plug components","Bullet / 3 supports / carrier","Topology photo-observed; dimensions generic scaffold"),
  ("Horn-mouth rim",HORN_RIM_RADIUS,"Separate raster-derived reference only"),
  ("Internal passage / wall thickness","NOT MODELLED","No supporting internal section"),
@@ -319,6 +329,7 @@ print("FT17H component assembly created.")
 for label,feat in [("Flange",fp),("Cover",cr),("Bullet",br),("Carrier",cap)]:
     print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
 print("Front-case and rear-housing are zero-thickness external surface references.")
+print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
 print("Cover upper bevel height = 0.8 mm (user-confirmed); radial run and top land remain image-derived.")
 print("Overall axial depth: drawing %.1f mm; current provisional stations %.1f mm; residual %.1f mm retained."%(OVERALL_DEPTH_DRAWING,AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL))
 print("Internal horn passage, wall thickness, dome and motor internals remain unmodelled.")
