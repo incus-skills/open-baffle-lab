@@ -60,3 +60,11 @@ The axial mouth datum is derived from the side-view dimensions: `Z_mouth = flang
 Updated `build_ft17h_component_assembly.FCMacro` to add a separate revolved tractrix horn-wall body and include it in the one-solid validity checks. Updated `component-assembly-reconstruction.md` with the geometric assumptions and calculation. The horn-to-case interface, throat termination, phase-plug clearance, and correspondence of the actual manufactured horn to a tractrix remain unresolved.
 
 FreeCAD execution and visual overlay validation are still pending. Do not claim the macro recomputed successfully until the user runs it in FreeCAD 1.1.3. The next check is to inspect the new horn in side and plan views against the source drawing, especially the mouth lip, throat transition and relationship to the aluminium cover/front case.
+
+## Throat boundary correction — 2026-12-11
+
+The user clarified that the first concentric circle outside the phase plug in the plan view is the throat, approximately Ø16.9 mm. The previous Ø19.2 mm interpretation is superseded and must not be carried forward as a throat dimension. The phase-plug support ring is a separate structure below/behind the throat; it is not the throat boundary.
+
+The assembly macro is updated to use throat ID 16.9 mm. With the retained provisional mouth ID Ø43.0 mm (R=21.5 mm), the circular tractrix equation gives a revised axial mouth-to-throat depth of approximately 14.33 mm. With the current derived mouth datum Z=-8.0 mm, the provisional throat plane is Z=+6.33 mm.
+
+The mouth ID remains provisional. The support ring's exact axial position, dimensions and interface with the phase plug/horn remain unresolved. FreeCAD execution and visual overlay validation are pending.
