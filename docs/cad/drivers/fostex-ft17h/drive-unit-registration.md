@@ -14,7 +14,7 @@ The user identifies the three fixing holes visible in `fostex_ft17h-bare-drive-w
 |---|---|---|
 | `fostex_FT17H.png` | Front-case inner three-feature pattern; initial radius about 7.1 mm and 120° spacing | Radius is raster-derived, not dimensioned |
 | `fostex_ft17h-bare-drive-with-phase-plug.jpg` | Three drive-unit fixing landmarks, phase-plug centre and their relationship | Photograph perspective; landmarks require centre/scale registration |
-| `fostex_ft17h-bare-drive-without-phase-plug.jpg` | Exposed central carrier indentation and voice-coil gap | Exact pixel edges corresponding to the nominal 16 mm dimension must be explicitly selected |
+| `fostex_ft17h-bare-drive-without-phase-plug.jpg` | Exposed central carrier indentation and voice-coil gap | Exact pixel edges for the inner opening and outer annular boundary must be selected and fitted independently; neither is yet identified as the voice-coil boundary |
 | `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` | Exposed front-case fixing locations and their relation to the case | Different view/plane; parallax and perspective remain |
 | `fostex_ft17h-ldsound.ru-1.jpg` | Assembled outer flange/case registration context | Oblique assembled view; not a single-plane calibration for recessed internals |
 
@@ -42,13 +42,13 @@ Retain independent measured centre offsets and per-landmark residuals as *inspec
 
 The existing approximately 7.1 mm inner-pattern radius is an image-derived estimate from the drawing. It is not a dimensioned value. Cross-photo registration should test it. Do not silently replace it with a different radius or constrain the two patterns to coincide if the photographs show a residual.
 
-## 16 mm voice-coil reference and internal envelope
+## Conflicting 16 mm and 25 mm diameter claims
 
-The user identifies a nominal 16 mm voice-coil dimension in the photograph without the phase plug, but the corresponding physical boundary convention is not yet clear. The voice-coil diameter and radial clearances are not sufficiently identified in the drawing/photo pair to use the 16 mm value as a direct pixel calibration. Do not assign 16 mm to either annular gap boundary or to the radial width of the gap.
+The owner's manual describes the FT17H as a “16 mm horn tweeter”; this is a product/type description, not an explicit voice-coil diameter specification. Solen's retailer page explicitly lists a 25 mm voice-coil diameter. A first-order registration using the three corresponding fixing locations and the drawing's Ø76 mm outer mounting PCD gives an estimated rear-drive scale of about 6.72 px/mm. On that scale, the visible inner opening is approximately 12.2–13.1 mm and the outer annular boundary approximately 16.7–17.3 mm.
 
-The typical former-to-pole-piece radial clearance of 0.15–0.25 mm supplied in the discussion is an external engineering plausibility range, not an FT17H-specific specification. It does not resolve the opposite-side clearance, former wall thickness, winding build or the exact 16 mm diameter convention. Treat it as a qualified plausibility constraint only, not as a calibration datum.
+The measured outer annular boundary is therefore much closer to 16 mm than 25 mm, and 25 mm does not fit either of the two currently selected central boundaries. This does not prove that the outer annular edge is the former or winding boundary. Keep 16 mm as a candidate correspondence and 25 mm as a conflicting secondary-source claim; neither is yet a validated physical voice-coil diameter. Do not use either claim as image calibration until the physical edge convention is established.
 
-Use the nominal common centre to measure the inner and outer magnetic-gap boundaries as separate radii. Record their eccentricity relative to the drawing datum. Only use 16 mm for scale if a physical diameter with an unambiguous correspondence is identified in the same image plane.
+The user's current modelling scope excludes ferrofluid. Do not model fluid type, volume or damping. Measure the inner and outer visible annular boundaries independently from the shared centre, record eccentricity and edge-selection uncertainty, and determine which transition corresponds to the former/winding only after the annular topology is resolved.
 
 For selected pixel diameter (d_{VC,px}):
 
@@ -74,7 +74,7 @@ Macro: [`build_ft17h_drive_unit_registration.FCMacro`](freecad/build_ft17h_drive
 
 The macro creates a reference-only Sketcher construction drawing and an evidence spreadsheet. It contains:
 - three fixing-landmark markers at the provisional drawing-derived radius and phase;
-- an independent nominal Ø16 mm calibration reference;
+- an independent Ø16 mm candidate reference circle (annotation only; not a validated voice-coil boundary or image-scale datum);
 - separate generic scaffold circles for the dome/carrier indentation and drive-unit envelope;
 - independent X/Y pattern-centre offsets;
 - unresolved pixel-diameter and registration-residual fields.
@@ -88,10 +88,10 @@ The three landmark marker diameter, indentation diameter and drive-unit envelope
 3. Mark the three front-case features in the dimension drawing.
 4. Use the drawing-derived common centre as the nominal datum and identify the three screw-hole centres in both drive-unit and front-case images; fit image transforms and retain individual residuals.
 5. In the without-phase-plug image, mark the inner and outer magnetic-gap boundaries independently as concentric/radial features about the common datum; record measured pixel radii, edge-selection rationale and any eccentricity.
-6. Keep the nominal 16 mm voice-coil dimension separate from those gap boundaries until its diameter convention and physical edge correspondence are resolved. Record former thickness, winding build and both radial clearances as separate unknowns.
+6. Compare the approximately 12–13 mm inner opening and 17 mm outer annular boundary with the conflicting 16 mm manual type label and 25 mm retailer voice-coil claim; do not assign either visible edge to the coil until its physical role is established.
 7. Mark the dome/carrier registration indentation's inner and outer boundaries independently.
 8. Mark the drive-unit external envelope boundary, taking care not to include connector tabs or shadows.
-9. Establish image scale from a drawing dimension or another unambiguous same-plane reference; do not derive it from an ambiguous 16 mm interpretation.
+9. Use the preliminary three-screw registration scale only as a first-order estimate; refine the transform and annular edge fits before promoting derived dimensions.
 10. Compare the measured drive-unit fixing-pattern radius/phase with the drawing-derived front-case pattern. Report each landmark residual and the fitted transform; do not suppress non-rigid residuals.
 11. Locate the phase-plug centre relative to the drive-unit pattern, then test it against the drawing's common acoustic axis.
 12. Keep axial placement as a separate unknown. Front-view registration does not establish Z position.
@@ -103,11 +103,11 @@ The three landmark marker diameter, indentation diameter and drive-unit envelope
 | Three drive-unit fixing landmarks | User-identified correspondence | Pixel centres in source photograph |
 | Front-case three-feature pattern count and 120° arrangement | Drawing-visible | Confirm individual centre coordinates |
 | Front-case pattern radius ~7.1 mm | Image-estimated | Cross-photo residual check |
-| Voice-coil nominal diameter/dimension | User-identified nominal 16 mm; convention unresolved | Establish whether it denotes former OD, winding OD or another nominal reference |
+| Voice-coil nominal diameter | Conflicting: Solen lists 25 mm; manual says “16 mm horn tweeter” but does not specify coil diameter | Identify the physical former/winding boundary; neither claim is yet validated |
 | Inner magnetic-gap boundary | Photograph-observed; diameter unresolved | Measure radius from common datum and retain eccentricity |
 | Outer magnetic-gap boundary | Photograph-observed; diameter unresolved | Measure radius from common datum and retain eccentricity |
-| Radial clearances | Typical former-to-pole-piece range 0.15–0.25 mm supplied as external context; FT17H-specific values unresolved | Establish both sides separately, including former/winding build |
-| Voice-coil calibration pixel diameter | Unresolved; 16 mm not currently a valid direct calibration | Identify an unambiguous physical diameter and image-plane correspondence |
+| Radial clearances | Not required for the current image-registration decision; FT17H-specific values unresolved | Defer unless physical coil/gap reconstruction requires them |
+| Voice-coil calibration pixel diameter | Unresolved; neither 16 mm nor 25 mm is accepted as calibration | Identify the physical former/winding boundary and its diameter convention |
 | Dome/carrier indentation diameter | Observed; dimension unresolved | Pixel boundaries and local scale |
 | Drive-unit outer diameter | Observed; dimension unresolved | Envelope pixel boundary and local scale |
 | Phase-plug centre relative to drive-unit fixing pattern | Observable relationship | Registered pixel centres |
@@ -120,12 +120,12 @@ This registration layer should precede detailed bullet and horn-passage refineme
 
 Do not infer a fastener standard, hole diameter, screw axis, thread, engagement length, or hidden shoulder from the landmark correspondence. Do not assume the phase-plug centre is exactly concentric with the fixing pattern; make the offset measurable.
 
-A successful sketch or macro execution proves only that the reference artefact is constructible. It does not validate the selected image edges, the 16 mm interpretation, the derived drive-unit diameter or physical conformance.
+A successful sketch or macro execution proves only that the reference artefact is constructible. It does not validate the selected image edges, either conflicting diameter claim, the derived drive-unit diameter or physical conformance.
 
 
 ## Macro execution report — 2026-12-10
 
-The user ran `build_ft17h_drive_unit_registration.FCMacro` in FreeCAD and confirmed that it executes and displays two concentric dotted circles plus three equally spaced fixing-landmark markers. The authored macro defines three concentric construction circles (nominal Ø16 mm voice-coil reference, Ø22 mm dome/carrier indentation scaffold and Ø50 mm drive-envelope scaffold). The user's report of two visible circles is retained as observed UI output; do not assume which circle is absent or hidden. Resolve this display discrepancy before interpreting the sketch as showing all three references. Macro execution is confirmed; image calibration and dimensional validation remain pending.
+The user ran `build_ft17h_drive_unit_registration.FCMacro` in FreeCAD and confirmed that it executes and displays two concentric dotted circles plus three equally spaced fixing-landmark markers. The authored macro defines three concentric construction circles (Ø16 mm candidate reference annotation, Ø22 mm dome/carrier indentation scaffold and Ø50 mm drive-envelope scaffold). The user's report of two visible circles is retained as observed UI output; do not assume which circle is absent or hidden. Resolve this display discrepancy before interpreting the sketch as showing all three references. Macro execution is confirmed; image calibration and dimensional validation remain pending.
 
 
 ## Datum interpretation update — 2026-12-11
@@ -134,4 +134,4 @@ Review of the original Library drawing `fostex_FT17H.png` establishes the shared
 
 This drawing interpretation does not provide a manufacturing concentricity tolerance. It establishes intended nominal geometry, while actual deviations remain measurable.
 
-The nominal 16 mm voice-coil dimension is not yet an image-scale reference. The two visible magnetic-gap boundaries must be measured independently from the common centre. The 0.15–0.25 mm radial clearance range is external typical engineering context only; it is not an FT17H specification and cannot resolve both gap boundaries without the former and winding geometry.
+The 16 mm manual type label is not a voice-coil specification. The Solen 25 mm voice-coil listing conflicts with the first-pass approximately 17 mm outer annular boundary. Neither is promoted to physical coil geometry. The two visible annular boundaries must be measured independently from the common centre; ferrofluid and generic clearance assumptions are outside the current modelling scope.
