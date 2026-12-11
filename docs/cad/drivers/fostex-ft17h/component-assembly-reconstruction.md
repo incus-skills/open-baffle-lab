@@ -12,7 +12,7 @@ The two orthogonal views are interpreted together. The front view constrains con
 
 | Component | FreeCAD representation | Evidence / boundary |
 |---|---|---|
-| Mounting flange | PartDesign Body, revolved XZ section and mounting-hole Pocket | Ø87 OD and 4 × Ø4.5 through-holes on Ø76 PCD are drawing-stated. 3.0 mm thickness is raster-derived. The Ø41.5 central aperture is a provisional interface derived from the cover ID. The 0.8 mm axial bevel runs from the flange OD Ø87 to the aluminium-cover OD Ø65; its 11.0 mm radial run is derived directly from those diameters. |
+| Mounting flange | PartDesign Body, revolved XZ section and mounting-hole Pocket | Ø87 OD and 4 × Ø4.5 through-holes on Ø76 PCD are drawing-stated. The 3.0 mm plate thickness is raster-derived. The plate retains Ø87 OD throughout. An integral annular shoulder on its front face slopes from Ø87 at the flange perimeter to Ø65 at the cover OD over 0.8 mm axial height; radial run 11.0 mm is derived from the two diameters. |
 | Aluminium cover | Separate PartDesign Body and 360° Revolution | Ø65 OD, Ø41.5 ID and 7.1 mm axial section height are user-scaled measurements. Its own main external bevel is retained; the additional 0.8 mm bevel is not part of this component. |
 | Tractrix horn passage | Separate PartDesign Body and 360° Revolution | Mouth ID Ø43.0 mm remains a provisional raster-derived reading. Throat ID is approximately Ø16.9 mm, identified by the user as the first concentric circle outside the phase plug in the front view. Circular tractrix expansion gives 11.84 mm axial depth. A 0.8 mm normal-offset wall is a user-specified first-pass assumption. Not asserted as the manufacturer's actual flare. |
 | Front case / horn-incorporating case | External cylindrical reference surface | Radius 30.0 mm and Z stations 3.0–23.5 mm are raster-derived. Zero-thickness external surface only; horn passage is now represented separately as a provisional solid. |
@@ -28,11 +28,11 @@ The two orthogonal views are interpreted together. The front view constrains con
 
 The user clarified the location and endpoints of the additional 0.8 mm bevel: it starts at the **Ø87 mm outside diameter of the mounting flange** and connects to the **Ø65 mm outside diameter of the aluminium cover**. It belongs on the top of the flange at the cover-mating transition, not on the aluminium cover.
 
-The macro now models this as a revolved flange-section transition with 0.8 mm axial height. The radial run is no longer an image-derived 1.3 mm estimate; it is fixed by the two stated diameters:
+The first implementation was wrong: it used the sloping segment as the flange's outer boundary, reducing the flange OD across the axial section, and its slope was inverted. That implementation is superseded.
 
-`(87 - 65) / 2 = 11.0 mm`.
+The corrected macro retains a full Ø87 mm flange plate throughout its 3.0 mm provisional thickness. It adds the bevel as an integral annular shoulder on the front face: the shoulder runs from the flange perimeter at radius 43.5 mm to the cover perimeter at radius 32.5 mm, with the inner end 0.8 mm forward of the flange face. The 11.0 mm radial run is derived from the two diameters. The cover is positioned so its Ø65 mm outer edge meets the inner end of this shoulder. The aluminium cover no longer carries the extra short bevel; its own main external contour remains distinct.
 
-The aluminium cover no longer carries the extra short 0.8 mm bevel. Its separate main external bevel and provisional top-land geometry remain distinct. The flange thickness (3.0 mm) and exact axial orientation of the section still retain their existing provisional status; FreeCAD execution and comparison against the source drawing are required to validate the resulting solid.
+The side elevation supports this orientation: the flange remains full-width, while the sloping transition is confined to the annular front-face region between the Ø87 flange perimeter and Ø65 cover edge. The flange thickness (3.0 mm) and some cover section stations remain provisional. FreeCAD execution and visual overlay comparison are still required; the corrected profile has not yet been recomputed in FreeCAD.
 
 ## First-pass tractrix horn geometry
 
