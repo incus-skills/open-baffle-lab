@@ -633,3 +633,13 @@ Added the [FT17H drive-unit registration specification](docs/cad/drivers/fostex-
 
 
 The drive-unit registration macro has now been executed successfully by the user in FreeCAD. Reported display: two concentric dotted circles and three equally spaced fixing-landmark markers. The source defines three concentric construction circles (Ø16 mm nominal reference, Ø22 mm indentation scaffold, Ø50 mm drive-envelope scaffold); why only two were reported visible is unresolved. This is a macro-execution result only. Calibration-edge selection, image digitisation, derived diameters and registration residuals remain pending.
+
+
+## FT17H component-oriented CAD assembly — 2026-12-11
+
+- Active work is in draft PR [#62](https://github.com/incus-skills/open-baffle-lab/pull/62), titled **Build FT17H component-oriented FreeCAD assembly**.
+- The new `docs/cad/drivers/fostex-ft17h/freecad/build_ft17h_component_assembly.FCMacro` builds separate flange and aluminium-cover solids, external reference surfaces for the front case and rear housing, separate phase-plug bullet/support/carrier objects, and distinct construction references for the drawing-visible central three-feature pattern (~7.1 mm radius), the photo-registered driver-to-horn screw pattern (~24.7 mm radius) and the raised horn-mouth rim.
+- The cover uses user-scaled Ø65 mm OD, Ø41.5 mm ID and 7.1 mm axial section height. The upper bevel height is 0.8 mm (user clarification); 1.3 mm radial run and top-land width remain raster-derived provisional inputs. The rejected constant-thickness trapezoid macro has been removed from the active branch.
+- The Ø41.5 mm flange aperture is a provisional interface assumption derived from the cover ID. Flange thickness, case stations, screw-pattern radius and horn-rim station remain provisional. Front-case/rear-housing are zero-thickness external surfaces; internal horn passage, wall thickness, dome and motor internals are not modelled.
+- The drawing's 49.5 mm overall-depth and 38.5 mm rear-depth relations are retained. Current provisional stations imply 49.2 mm, leaving a 0.3 mm closure discrepancy; it is recorded rather than forcing a drawing-stated dimension to fit.
+- The assembly macro has passed Python syntax checking outside FreeCAD. FreeCAD 1.1.3 execution, shape validity, save/reopen and drawing-overlay comparison remain pending. See [component assembly reconstruction](docs/cad/drivers/fostex-ft17h/component-assembly-reconstruction.md) and the [2026-12-11 continuation trace](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-11-component-assembly-reconstruction.md).
