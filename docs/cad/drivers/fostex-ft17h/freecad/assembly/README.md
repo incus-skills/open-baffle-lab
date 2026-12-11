@@ -28,6 +28,9 @@ The existing `build_ft17h_component_assembly.FCMacro` remains the current integr
 
 ## Non-destructive update contract
 
+The current integrated macro begins by closing an existing document named `FT17H_Component_Assembly` and creating a new document. That is acceptable only as the behaviour of this legacy full-build reference. It is explicitly unsuitable as the update contract for extracted component builders: the modular assembly path must attach to/update a controlled document and must not destroy unrelated work or sibling components.
+
+
 A component update must not close/recreate the document, clear the assembly, or delete objects owned by another builder. Builders should locate their own stable group/body by identity, update owned features in place where practical, and fail explicitly if an unsafe migration would be required.
 
 The document should distinguish:
