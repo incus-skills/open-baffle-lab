@@ -39,7 +39,8 @@ The assembly macro is a partial component projection, not yet a complete represe
 | Initial motor representation | Separate Part feature combining a provisional motor-front plate and rear cylindrical envelope | Present as a fit-constrained visual placeholder; outer radius and axial extent are not measured or manufacturer-defined |
 | Three drive-unit fixing holes / registration landmarks | Three blind bore placeholders in the motor-front solid at provisional radius 24.7 mm and phase ≈281° | Physical hole locations represented; bore diameter/depth are visual placeholders; thread, tap-drill and engagement remain unresolved |
 | Voice-coil gap | No dedicated Ø16 reference or physical feature | Missing; earlier registration scaffold included a nominal Ø16 reference, with its physical interpretation still provisional |
-| Cardboard carrier surround | Separate annular placeholder seated in the motor-front locating recess | Present as a topology/interface placeholder; radii and thickness are not measured |\n| Dome / diaphragm | Not modelled | Still missing as a component; remains an identified physical part with insufficient section dimensions for a solid |
+| Cardboard carrier surround | Separate annular placeholder seated in the motor-front locating recess | Present as a topology/interface placeholder; radii and thickness are not measured |
+| Dome / diaphragm | Not modelled | Still missing as a component; remains an identified physical part with insufficient section dimensions for a solid |
 | Dome/carrier registration indentation | No dedicated Ø22 reference or geometry | Missing; earlier registration scaffold included a Ø22 placeholder |
 | Phase-plug bullet | Separate revolved placeholder | Present; profile remains generic |
 | Phase-plug three arms/supports | Three rectangular solids | Present; geometry remains generic |
