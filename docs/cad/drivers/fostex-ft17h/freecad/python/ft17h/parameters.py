@@ -10,6 +10,7 @@ PARAMETER_STATUSES = (
     "drawing_specified",
     "measured",
     "user_confirmed",
+    "observed",
     "derived",
     "preliminary",
     "unknown",
