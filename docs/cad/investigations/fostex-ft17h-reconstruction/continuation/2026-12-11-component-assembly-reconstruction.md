@@ -12,7 +12,9 @@ The criticism is accepted. The practical test is now whether the agent can turn 
 
 ## Source inspection
 
-The original Library drawing `/fostex_FT17H/fostex_FT17H.png` was retrieved and inspected directly. It contains a front plan and a side elevation. Existing phase-plug screenshots and photographs were also inspected. The views were treated as complementary constraints:
+The original Library drawing `/fostex_FT17H/fostex_FT17H.png` was retrieved and inspected directly. It contains a front plan and a side elevation. Existing phase-plug screenshots and photographs were also inspected. The drawing-stated 49.5 mm overall depth and 38.5 mm rear depth were retained. With the current raster-derived 3.0 mm flange thickness and -7.7 mm horn-rim station, the provisional axial stations imply 49.2 mm, leaving a 0.3 mm closure discrepancy. The macro records this residual rather than changing a drawing-stated dimension to force closure.
+
+The views were treated as complementary constraints:
 
 - front view: concentric diameters, four-hole flange pattern and three central support features;
 - side elevation: axial stations, flange/rear-housing depth relations and the two bevel transitions;
@@ -48,7 +50,7 @@ The evidence spreadsheet and object metadata retain source/status distinctions. 
 
 ## Validation and limitations
 
-Both macros were Python syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module. No FreeCAD recompute, shape validity, save/reopen, drawing-overlay or physical-conformance result is claimed.
+The assembly macro was Python syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module. No FreeCAD recompute, shape validity, save/reopen, drawing-overlay or physical-conformance result is claimed.
 
 Run `freecad/build_ft17h_component_assembly.FCMacro` in FreeCAD 1.1.3. The macro checks that the flange, cover, phase-plug bullet and carrier each produce one valid solid, checks flange/cover bounding dimensions, and asserts that the front-case/rear-housing objects remain surfaces. These checks must be observed in FreeCAD; static syntax checks are not a substitute.
 
