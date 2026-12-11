@@ -15,8 +15,8 @@ The two orthogonal views are interpreted together. The front view constrains con
 | Mounting flange | PartDesign Body, revolved XZ section and PartDesign Hole feature | Ø87 OD and 4 × Ø4.5 through-holes on Ø76 PCD are drawing-stated. The holes use a bevel-side ISO 4762 M4 socket-head-cap-screw counterbore definition in PartDesign Hole; M4 remains a provisional candidate, not an identified original fastener. The 3.0 mm plate thickness is raster-derived and may be insufficient to retain the standard counterbore floor. The plate retains Ø87 OD throughout. An integral annular shoulder on its front face slopes from Ø87 at the flange perimeter to Ø65 at the cover OD over 0.8 mm axial height; radial run 11.0 mm is derived from the two diameters. |
 | Aluminium cover | Separate PartDesign Body and 360° Revolution | Ø65 OD, Ø41.5 ID and 7.1 mm axial section height are user-scaled measurements. Its own main external bevel is retained; the additional 0.8 mm bevel is not part of this component. |
 | Tractrix horn passage | Separate PartDesign Body and 360° Revolution | Mouth ID Ø43.0 mm remains a provisional raster-derived reading. Throat ID is approximately Ø16.9 mm, identified by the user as the first concentric circle outside the phase plug in the front view. Circular tractrix expansion gives approximately 14.33 mm axial depth. A 0.8 mm normal-offset wall is a user-specified first-pass assumption. Not asserted as the manufacturer's actual flare. |
-| Front case / horn-incorporating case | External cylindrical reference surface | Radius 30.0 mm and Z stations 3.0–23.5 mm are raster-derived. Zero-thickness external surface only; horn passage is now represented separately as a provisional solid. |
-| Rear housing | Separate external cylindrical and tapered reference surfaces | Ø62.5 and 38.5 mm rear depth are drawing-stated. Intermediate station and rear-cap radius are raster-derived. No internal motor or chamber is represented. |
+| Front case / horn-incorporating case | Separate hollow Part feature shell with terminal-board opening | Outer radius 30.0 mm and Z stations 3.0–23.5 mm are raster-derived. 1.0 mm wall is an established parameter placeholder, not a measured thickness. The 29.6 × 5.3 mm terminal opening is centred and located 22 mm from the rear datum; lower-side orientation is a photo-based visual placeholder. |
+| Rear housing | Separate hollow cylindrical/tapered Part feature shell | Ø62.5 and 38.5 mm rear depth are drawing-stated. Intermediate station and rear-cap radius are raster-derived. 1.0 mm wall is the same parameterised placeholder; internal motor/chamber details remain approximate. |
 | Phase-plug bullet | Separate PartDesign Revolution | Bullet topology is photograph-observed; profile values remain generic model-scaffold placeholders. Its base is placed 0.8 mm behind the throat plane and its profile extends rearwards (+Z); this axial offset is a scaffold placeholder. |
 | Phase-plug supports | Three separate rectangular solids in a grouped Part feature | Three supports are photograph-observed; dimensions and phase remain scaffold placeholders. They are positioned behind the throat plane. |
 | Phase-plug carrier | Separate PartDesign annular Pad | Ring topology is photograph-observed; dimensions and axial offset behind the throat remain scaffold placeholders. |
@@ -91,13 +91,13 @@ With the provisional Ø16.9 mm throat and Ø43.0 mm mouth, the circular mouth/th
 - Terminal-tab geometry and unshown rear details.
 - Adhesive layer, material properties, manufacturing tolerances or edge radii.
 
-The front-case and rear-housing objects are analytic external surfaces, not filled solids. This preserves the external silhouette without implying unknown wall or interior geometry.
+The front-case and rear-housing objects are now hollow solids, using the established 1.0 mm wall-thickness placeholder. This is a visual/parametric construction assumption, not a measured manufactured thickness. The internal volume is deliberately simplified; detailed motor/chamber geometry remains a separate reconstruction task.
 
 ## FreeCAD artefact
 
 Macro: [build_ft17h_component_assembly.FCMacro](freecad/build_ft17h_component_assembly.FCMacro)
 
-The macro creates a single assembly document with separate component objects and an evidence spreadsheet. It checks that the flange, cover, phase-plug bullet and carrier each produce one valid solid, and checks the flange/cover bounding dimensions. It also asserts that the front-case and rear-housing references remain zero-thickness surfaces.
+The macro creates a single assembly document containing the flange, aluminium cover, horn, front and rear case shells, phase-plug bullet/supports/carrier, terminal-board placeholder, construction references and an evidence spreadsheet. It checks that the flange, cover, horn, front case, rear housing, terminal board, phase-plug bullet and carrier each produce one valid solid, and checks the flange/cover bounding dimensions. The case wall parameter and terminal opening are explicit macro inputs.
 
 The assembly macro has been updated to generate the first-pass tractrix horn wall and to include it in the one-solid validity checks. The current execution environment does not contain the FreeCAD Python module, so no FreeCAD recompute, shape-validity result, save/reopen result or visual conformance is claimed. Run it in FreeCAD 1.1.3 and save as `FT17H_Component_Assembly.FCStd`.
 
@@ -108,7 +108,7 @@ The assembly macro has been updated to generate the first-pass tractrix horn wal
 3. Confirm the cover is one valid revolved solid with Ø65 × 7.1 mm bounding dimensions and a visible upper bevel.
 4. Confirm the tractrix horn is one valid revolved solid, inspect the Ø43.0 mm mouth and Ø16.9 mm throat openings, and compare the inner and outer profiles against both drawing views.
 4. Inspect the cover in side view against the original drawing, especially the main bevel, upper bevel and top-land transition.
-5. Confirm the front-case and rear-housing objects are surfaces with no solids.
+5. Confirm the front-case and rear-housing are hollow one-solid shells with nominal 1.0 mm walls; inspect the terminal-board opening and separate board placeholder in the lower-side view.
 6. Inspect the phase-plug bullet beginning at the throat plane and the supports/carrier behind it; verify this axial ordering in side view. Inspect the two reference sketches and do not promote scaffold dimensions to physical measurements.
 7. Save, close and reopen the FCStd; record persistence separately from dimensional correspondence.
 8. Compare front and side projections with the original drawing. CAD validity and reconstruction validity remain separate outcomes.
@@ -152,3 +152,18 @@ The macro records the Ø16 mm nominal as construction geometry only and records 
 - Do not promote the ~16.2 mm image-derived outer annular transition to a pole-piece dimension merely because it is close to the accepted Ø16 mm coil nominal.
 
 The current macro therefore advances the parameter/evidence model and construction references, but does not claim a complete motor solid or a validated terminal opening. Those require the remaining interface dimensions and a confirmed case-face orientation.
+
+
+## Integrated visual assembly and 1 mm case-wall placeholder — 2026-12-11
+
+The user clarified the immediate modelling objective: keep all previously modelled components together in one macro and prioritise a close visual representation of the photographed/drawn features. Do not let unresolved dimensions prevent visible placeholder geometry from being built. Placeholder dimensions must be centralised as parameters and their provisional status retained.
+
+The current macro has therefore been advanced from zero-thickness case envelopes to visible hollow case components:
+
+- Front case: hollow cylindrical shell using the existing raster-derived Ø60 mm external envelope and axial stations. Wall thickness is controlled by `CASE_WALL_THICKNESS = 1.0` mm.
+- Rear housing: hollow cylindrical/tapered shell using the drawing-stated Ø62.5 mm rear external diameter and 38.5 mm depth relation, with raster-derived intermediate/taper stations. It uses the same 1.0 mm wall parameter.
+- Terminal opening: 29.6 × 5.3 mm, horizontally centred, with centreline 22 mm from the rear datum. A lower-side (-Y) orientation is used as a photo-based visual placeholder; this orientation still needs comparison against the photographs.
+- Terminal board: separate visible 29.6 × 5.3 mm placeholder, with 1.0 mm thickness as a visual parameter seed only.
+- Existing flange, aluminium cover, horn, phase-plug bullet, three supports, carrier, screw/feature references and evidence spreadsheet remain in the same assembly macro.
+
+The 1.0 mm wall is an established modelling placeholder for parameterisation, not a measured case specification. The board thickness is likewise a visual placeholder. The macro has not yet been run in FreeCAD 1.1.3; shell validity, cutout placement, fit, and overall visual correspondence must be checked in the live document. Do not describe this as validated geometry until that inspection is complete.
