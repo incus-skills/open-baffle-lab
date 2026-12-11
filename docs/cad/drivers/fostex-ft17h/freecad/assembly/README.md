@@ -117,3 +117,19 @@ The initial explosion data model is independent of FreeCAD's native Assembly wor
 ## Current state
 
 The architecture and data-model scaffolding are in the follow-on branch. The first five component builders are now present: `python/ft17h/components/mounting_flange.py`, `python/ft17h/components/aluminium_cover.py`, `python/ft17h/components/phase_plug.py`, `python/ft17h/components/rear_housing.py` and `python/ft17h/components/front_case.py`. Their standalone inspection entry points are `build_ft17h_mounting_flange_component.FCMacro`, `build_ft17h_aluminium_cover_component.FCMacro`, `build_ft17h_phase_plug_component.FCMacro`, `build_ft17h_rear_housing_component.FCMacro` and `build_ft17h_front_case_component.FCMacro`. The cover builder preserves the integrated macro's annular revolution and main external bevel/top-land profile; the 0.8 mm flange transition bevel remains owned by the flange. The rear-housing builder preserves the integrated hollow cylinder/taper shell and inner cut, expressed in local coordinates with a reference assembly placement at Z=23.5 mm. The front-case builder returns the hollow front shell and tractrix horn passage as separate outputs, preserving the terminal opening and sampled normal-offset horn wall; each receives its own assembly placement from the flange and overall-depth datums. The flange builder is not a redraw from the earlier flange-only Pad macro. The phase-plug builder uses component-local geometry; the assembly orchestrator will own throat-relative physical placements. Both builders are callable with a supplied document and update only their own objects. FreeCAD 1.1.3 execution and repeat-run validation remain pending. The motor/pole-piece source remains unavailable in this branch and must not be substituted with the integrated macro's simpler envelope.
+
+
+## Voice-coil / magnetic-gap construction update
+
+The former and magnetic gap are now represented as a coupled mechanical fit rather than unrelated component dimensions.
+
+A new FreeCAD-independent interface contract is provided at `python/ft17h/interfaces/voice_coil_gap.py`. It evaluates:
+- inner radial clearance between the pole-piece OD and former ID;
+- outer radial clearance between winding OD and the outer gap boundary;
+- axial overlap between the winding envelope and the gap.
+
+The initial editable construction seed is explicitly preliminary: pole-piece OD 15.0 mm, former ID/OD 15.4/15.8 mm, winding OD 16.6 mm and outer gap ID 17.2 mm. This yields 0.2 mm inner and 0.3 mm outer radial clearances. The axial seed provides 2.5 mm winding/gap overlap. These numbers are not measurements or manufacturing tolerances; they are a coherent starting geometry for iteration. The nominal Ø16 mm reference is not treated as the former or winding diameter.
+
+A new `voice_coil` builder creates three distinct outputs: hollow former, dome cap and winding-clearance envelope. The winding envelope is a reference solid, not a representation of individual wire turns. Its standalone entry point is `build_ft17h_voice_coil_component.FCMacro`. The builder exports the fit report and rejects inverted radial nesting, non-positive clearances and absent axial overlap.
+
+The motor builder/source still needs reconciliation before these interface dimensions can be connected to verified physical pole-piece and top-plate solids. Until then the motor-side diameters and axial gap stations are explicit provisional interface inputs, not geometry silently inferred from the simplified integrated motor envelope. This preserves progress on the former while keeping the motor-source discrepancy visible.
