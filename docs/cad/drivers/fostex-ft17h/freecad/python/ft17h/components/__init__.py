@@ -3,9 +3,11 @@
 from .aluminium_cover import build as build_aluminium_cover
 from .mounting_flange import build as build_mounting_flange
 from .phase_plug import build as build_phase_plug
+from .rear_housing import build as build_rear_housing
 
 __all__ = (
     "build_aluminium_cover",
     "build_mounting_flange",
     "build_phase_plug",
+    "build_rear_housing",
 )
