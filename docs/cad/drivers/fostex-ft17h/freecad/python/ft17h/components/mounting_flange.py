@@ -26,7 +26,7 @@ DEFAULT_PARAMETERS = {
                  "provenance": "Integrated macro; user-scaled drawing measurement"},
     "cover_id": {"value": 41.5, "unit": "mm", "status": "preliminary",
                  "provenance": "Integrated macro; provisional mating interface derived from cover ID"},
-    "bevel_height": {"value": 0.8, "unit": "mm", "status": "measured",
+    "bevel_height": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
                      "provenance": "User-confirmed axial height of flange-to-cover bevel"},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
                          "provenance": "Raster-derived placeholder; not dimensioned"},
@@ -36,11 +36,19 @@ DEFAULT_PARAMETERS = {
 }
 
 
+def _record(parameters, key):
+    default = dict(DEFAULT_PARAMETERS[key])
+    supplied = parameters.get(key)
+    if isinstance(supplied, dict):
+        default.update(supplied)
+        return default
+    if supplied is not None:
+        default["value"] = supplied
+    return default
+
+
 def _value(parameters, key):
-    item = parameters.get(key, DEFAULT_PARAMETERS[key])
-    if isinstance(item, dict) and "value" in item:
-        return item["value"]
-    return item
+    return _record(parameters, key)["value"]
 
 
 def _set_string_property(obj, name, value, group="Evidence"):
@@ -174,15 +182,17 @@ def build(doc, parameters=None, context=None):
         )
     doc.recompute()
 
+    counterbore_standard = str(_value(parameters, "counterbore_standard"))
+    counterbore_size = counterbore_standard.split()[-1]
     holes = body.newObject("PartDesign::Hole", "FlangeMountingHole")
     holes.Label = (
-        "%d × Ø%.3g through — provisional ISO 4762 M4 counterbore from bevel side"
-        % (hole_count, hole_diameter)
+        "%d × Ø%.3g through — provisional %s counterbore from bevel side"
+        % (hole_count, hole_diameter, counterbore_standard)
     )
     holes.Profile = holes_sketch
     holes.Threaded = False
     holes.ThreadType = "ISOMetricProfile"
-    holes.ThreadSize = "M4"
+    holes.ThreadSize = counterbore_size
     holes.Diameter = hole_diameter
     holes.HoleCutType = "Counterbore"
     holes.DepthType = "ThroughAll"
@@ -194,7 +204,7 @@ def build(doc, parameters=None, context=None):
     metadata = {
         "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
             % (flange_od, hole_count, hole_diameter, outer_pcd),
-        "FastenerDefinitionStatus": "Provisional ISO 4762 M4 socket-head cap screw; not confirmed original FT17H hardware",
+        "FastenerDefinitionStatus": "Provisional %s socket-head cap screw; not confirmed original FT17H hardware" % counterbore_standard,
         "HoleDefinitionPolicy": "PartDesign Hole feature retains drawing-defined through-hole diameter and provisional M4 counterbore definition",
         "CounterboreEntrySide": "Bevel/front side; hole axes parallel to global Z; sketch plane lies on bevel at PCD radius",
         "CounterboreSeatStatus": "M4 counterbore depth is approximately 4.0 mm versus provisional %.3f mm flange thickness; expected to break through rear face. Conflict unresolved; do not silently alter either value."
@@ -209,6 +219,16 @@ def build(doc, parameters=None, context=None):
     }
     for key, value in metadata.items():
         _set_string_property(body, key, value)
+
+    # Persist each input's value, unit, evidence status and provenance on the
+    # component Body. Spreadsheet annotations are not a second parameter source.
+    for key in DEFAULT_PARAMETERS:
+        record = _record(parameters, key)
+        prefix = "Parameter_" + key
+        _set_string_property(body, prefix + "_Value", record.get("value"))
+        _set_string_property(body, prefix + "_Unit", record.get("unit", ""))
+        _set_string_property(body, prefix + "_Status", record.get("status", ""))
+        _set_string_property(body, prefix + "_Provenance", record.get("provenance", ""))
 
     _set_string_property(body, "ComponentID", COMPONENT_ID, "Component")
     _set_string_property(body, "ParameterStatus",
