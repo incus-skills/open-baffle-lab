@@ -237,7 +237,7 @@ front.Label="Horn-incorporating front case — external reference surface"
 front.Shape=Part.Compound([front_surface])
 assembly.addObject(front)
 prop(front,"EvidenceStatus","External radius and axial stations are raster-derived from side elevation")
-prop(front,"ModelBoundary","Zero-thickness external surface only; internal passage, wall thickness and flare are not asserted")
+prop(front,"ModelBoundary","Zero-thickness external case envelope only; separate tractrix horn wall is a provisional component")
 colour(front,(0.48,0.52,0.56),72)
 
 # 5. Rear housing: Ø62.5 / 38.5 mm drawing references; intermediate profile raster-derived.
@@ -331,7 +331,7 @@ prop(inner_ref,"ModelBoundary","Construction markers only; exact slot/hole geome
 rim_ref=add_reference(doc,refs,"HornMouthRimReference",
                       "Raised horn-mouth rim — separate raster-derived reference",HORN_RIM_Z,
                       [(0.0,0.0,HORN_RIM_RADIUS)])
-prop(rim_ref,"EvidenceStatus","Radius about 20–21 mm and Z=-7.7 mm are raster-derived placeholders")
+prop(rim_ref,"EvidenceStatus","Mouth radius follows provisional Ø43.0 mm plan-view estimate; Z follows overall/rear depth relation and provisional flange thickness")
 prop(rim_ref,"ModelBoundary","Reference circle only; distinct from aluminium cover and internal horn passage")
 
 # 10. Evidence ledger.
