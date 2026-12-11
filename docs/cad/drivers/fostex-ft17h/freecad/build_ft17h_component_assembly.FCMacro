@@ -137,7 +137,7 @@ fs.Visibility = False
 # ISO metric / M4 / Counterbore (ISO 4762) screw-cut definition. The M4 screw
 # remains a provisional candidate, not an identified original FT17H fastener.
 fh = flange.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
-fh.Label = "4 × Ø4.5 mounting-hole centres on Ø76 PCD — bevel-side entry"
+fh.Label = "4 × Ø4.5 mounting-hole centres on Ø76 PCD — bevel-side entry; cut direction into flange (+Z)"
 rp, rh = OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
 bevel_surface_z = -FLANGE_COVER_BEVEL_HEIGHT * (rp-r_cover) / (ro-r_cover)
 fh.Placement.Base = App.Vector(0,0,bevel_surface_z)
@@ -155,7 +155,7 @@ flange_holes.ThreadSize = "M4"
 flange_holes.Diameter = OUTER_HOLE_DIA
 flange_holes.HoleCutType = "Counterbore"
 flange_holes.DepthType = "Through all"
-flange_holes.Reversed = True
+flange_holes.Reversed = False
 doc.recompute()
 fh.Visibility = False
 flange_rev.Visibility = False
