@@ -118,3 +118,19 @@ Updated `build_ft17h_component_assembly.FCMacro` to establish one calculated thr
 The component reconstruction record now states the Ø16.9 mm throat and explicitly records the phase-plug ordering. The flange shoulder and aluminium-cover mating geometry were left unchanged.
 
 FreeCAD execution and visual validation are still pending. In FreeCAD 1.1.3, inspect the assembly in side elevation first: verify that the bullet begins 0.8 mm behind the throat plane and extends rearwards, with the supports and carrier also behind that plane. Then inspect the plan view to confirm the throat remains the first concentric boundary outside the phase plug. No shape-validity or physical-conformance result is claimed by this edit.
+
+
+## Bevel-side flange mounting counterbores — 2026-12-11
+
+The user specified that all four flange mounting holes must pass through both the flange plate and its front-face bevel, with a counterbore entered from the bevel side. The counterbore must be driven by the screw-type definition, following the previously agreed fastener-first hole-definition policy.
+
+Updated `build_ft17h_component_assembly.FCMacro`:
+- Retained four drawing-defined Ø4.5 mm through-holes on the Ø76 mm PCD.
+- Replaced the generic Pocket with a PartDesign Hole feature.
+- Selected ISO metric M4 with a Counterbore head cut, allowing FreeCAD's ISO 4762 socket-head-cap-screw definition to supply the counterbore diameter and depth.
+- Kept M4 as a provisional candidate only; it is not asserted to be the original FT17H fastener.
+- Located the hole sketch on the bevel surface at the PCD radius (Z=-0.4 mm in the current shoulder profile), with the hole axes parallel to global Z. This makes the counterbores enter from the bevel/front side while the through-holes continue through the flange.
+
+A dimensional conflict is explicitly exposed rather than hidden: the current 3.0 mm flange thickness is raster-derived and may be less than the ISO 4762 M4 counterbore depth. If so, the recess will break through the rear face and will not leave a counterbore seating floor. Inspect the computed HoleCutDepth and resulting shape in FreeCAD; do not truncate the standard depth or treat the provisional flange thickness as confirmed.
+
+Documentation was updated to record the fastener definition, bevel-side entry, and thickness/seat validation requirement. The macro has not been run in FreeCAD; recompute and visual validation remain pending.
