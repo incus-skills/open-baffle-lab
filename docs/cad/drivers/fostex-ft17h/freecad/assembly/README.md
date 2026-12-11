@@ -56,3 +56,12 @@ The first implementation will keep the explosion data model independent of FreeC
 ## Current state
 
 The initial pure-Python architecture is being introduced on a follow-on branch from the component-assembly branch. No component geometry has yet been extracted from the integrated macro in this increment, and no FreeCAD Assembly workbench object/API is claimed as implemented.
+
+
+## Corrected modelling premise
+
+The restructure starts from an existing, substantially constructed FreeCAD model. The flange (including bevel), aluminium cover, free-standing phase-plug approximation, motor/pole-piece representation with registration relief, three hidden-screw locations and outer case with provisional wall thickness already exist. These are preservation/extraction targets, not new component-building tasks.
+
+The currently identified missing geometry is the dome/voice-coil former, the hidden screw solids and their coordinated hole/counterbore definition, and the terminal carrier PCB that receives the coil wiring and extends through the case slot.
+
+Accordingly, the first migration activity is an object/feature ownership audit against the existing document and integrated macro. The first builder is selected from actual dependency structure and repeatable update safety, not from an assumption that the flange or phase plug must be drawn first. Existing geometry and assembled placements must be preserved through extraction.
