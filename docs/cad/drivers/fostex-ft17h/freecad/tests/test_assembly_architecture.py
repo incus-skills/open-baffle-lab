@@ -13,6 +13,7 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 from ft17h.component_registry import COMPONENTS, validate_registry
 from ft17h.interfaces import INTERFACES, validate_interfaces
 from ft17h.parameters import ParameterSpec, validate_parameter, validate_parameters
+from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, DEFAULT_PARAMETERS as FLANGE_DEFAULTS, _value as flange_parameter_value
 from ft17h.exploded_views import (
     ExplodedStep, ExplodedView, component_explosion_offsets,
     validate_exploded_view,
@@ -30,6 +31,12 @@ class AssemblyArchitectureTests(unittest.TestCase):
             next(c for c in COMPONENTS if c.component_id == "front_case").geometry_state,
             "constructed",
         )
+
+    def test_mounting_flange_builder_is_importable_without_freecad(self):
+        self.assertEqual(FLANGE_BUILDER_ID, "mounting_flange")
+        self.assertEqual(flange_parameter_value({}, "flange_od"), 87.0)
+        self.assertEqual(FLANGE_DEFAULTS["flange_thickness"]["status"], "preliminary")
+        self.assertEqual(FLANGE_DEFAULTS["bevel_height"]["value"], 0.8)
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
