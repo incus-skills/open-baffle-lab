@@ -1,11 +1,10 @@
 """Named mechanical/acoustic relationships between FT17H components.
 
-The records intentionally describe interface meaning without inventing
-coordinates, tolerances, fastener standards or fit dimensions.
+The records describe interface meaning without inventing coordinates,
+tolerances, fastener standards or fit dimensions.
 """
-
 from dataclasses import dataclass
-from typing import Optional, Tuple
+from typing import Tuple
 
 
 @dataclass(frozen=True)
@@ -36,23 +35,30 @@ INTERFACES = (
         "phase_plug_support_stack",
         ("horn_passage", "phase_plug_bullet", "phase_plug_supports",
          "phase_plug_carrier", "carrier_surround", "motor_front"),
-        "Phase-plug support bears on the carrier surround, which is clamped at the motor-front locating recess.",
+        "Phase-plug support bears on the carrier surround, clamped at the motor-front locating recess.",
         "user_observed_relationship",
         ("axial stack dimensions", "contact geometry", "support/carrier seating"),
     ),
     InterfaceSpec(
-        "motor_fixing_joint",
-        ("front_case", "motor_front"),
-        "Three fixing locations connect the drive/motor-front assembly to the front case.",
-        "image_registered_provisional",
-        ("fastener identity", "bore/thread specification", "engagement"),
+        "motor_hidden_fastener_joint",
+        ("front_case", "motor_front", "hidden_screws"),
+        "Three identified hidden screw locations join the motor/front interface to the case.",
+        "locations_identified_geometry_incomplete",
+        ("fastener dimensions", "hole and counterbore geometry", "thread/engagement"),
+    ),
+    InterfaceSpec(
+        "flange_mounting_fasteners",
+        ("mounting_flange",),
+        "Four flange mounting holes are a separate fastening pattern from the three hidden motor screws.",
+        "geometry_present_fastener_definition_to_verify",
+        ("counterbore and fastener definition"),
     ),
     InterfaceSpec(
         "coil_lead_terminal_route",
-        ("motor_front", "terminal_board", "front_case"),
-        "Non-annular local reliefs provide a route from coil leads to the separate terminal board.",
+        ("motor_front", "terminal_carrier_pcb", "front_case"),
+        "Non-annular reliefs route coil leads to the PCB, which seats at and extends through the case slot.",
         "user_observed_relationship",
-        ("relief count and dimensions", "board thickness", "cutout face/orientation"),
+        ("PCB outline/thickness", "terminal details", "lead route", "slot seating"),
     ),
     InterfaceSpec(
         "front_rear_case_joint",
