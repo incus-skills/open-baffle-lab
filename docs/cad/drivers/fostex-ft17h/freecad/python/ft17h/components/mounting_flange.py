@@ -1,0 +1,237 @@
+"""Shape-preserving FT17H mounting-flange component builder.
+
+The geometry and feature sequence are extracted from the integrated reference
+macro's MountingFlange body (not the older flange-only Pad experiment).
+No FreeCAD imports occur until build() is called.
+"""
+import math
+
+
+COMPONENT_ID = "mounting_flange"
+BODY_NAME = "MountingFlange"
+BODY_LABEL = "Mounting flange — Ø87 full OD with Ø65 cover-mating shoulder"
+
+DEFAULT_PARAMETERS = {
+    "flange_od": {"value": 87.0, "unit": "mm", "status": "drawing_specified",
+                  "provenance": "Integrated macro; FT17H drawing callout"},
+    "outer_pcd": {"value": 76.0, "unit": "mm", "status": "drawing_specified",
+                  "provenance": "Integrated macro; FT17H drawing callout"},
+    "outer_hole_diameter": {"value": 4.5, "unit": "mm", "status": "drawing_specified",
+                            "provenance": "Integrated macro; FT17H drawing callout"},
+    "outer_hole_count": {"value": 4, "unit": "count", "status": "drawing_specified",
+                         "provenance": "Integrated macro; four-hole drawing pattern"},
+    "outer_hole_phase": {"value": 45.0, "unit": "deg", "status": "derived",
+                         "provenance": "Diagonal arrangement; four equally spaced holes"},
+    "cover_od": {"value": 65.0, "unit": "mm", "status": "drawing_specified",
+                 "provenance": "Integrated macro; user-scaled drawing measurement"},
+    "cover_id": {"value": 41.5, "unit": "mm", "status": "preliminary",
+                 "provenance": "Integrated macro; provisional mating interface derived from cover ID"},
+    "bevel_height": {"value": 0.8, "unit": "mm", "status": "measured",
+                     "provenance": "User-confirmed axial height of flange-to-cover bevel"},
+    "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
+                         "provenance": "Raster-derived placeholder; not dimensioned"},
+    "counterbore_standard": {"value": "ISO 4762 M4", "unit": "standard",
+                             "status": "preliminary",
+                             "provenance": "Provisional PartDesign Hole screw-cut selection; not confirmed original hardware"},
+}
+
+
+def _value(parameters, key):
+    item = parameters.get(key, DEFAULT_PARAMETERS[key])
+    if isinstance(item, dict) and "value" in item:
+        return item["value"]
+    return item
+
+
+def _set_string_property(obj, name, value, group="Evidence"):
+    if name not in obj.PropertiesList:
+        obj.addProperty("App::PropertyString", name, group)
+    setattr(obj, name, str(value))
+
+
+def _clear_owned_features(doc, body):
+    """Remove only the existing child features of this builder's Body."""
+    children = list(body.Group)
+    for child in reversed(children):
+        doc.removeObject(child.Name)
+
+
+def _xz_sketch(body, name, label, App):
+    sketch = body.newObject("Sketcher::SketchObject", name)
+    sketch.Label = label
+    sketch.Placement = App.Placement(
+        App.Vector(0, 0, 0),
+        App.Rotation(App.Vector(1, 0, 0), 90)
+    )
+    return sketch
+
+
+def _profile(sketch, points, App, Part):
+    for index, point in enumerate(points):
+        following = points[(index + 1) % len(points)]
+        sketch.addGeometry(
+            Part.LineSegment(
+                App.Vector(point[0], point[1], 0),
+                App.Vector(following[0], following[1], 0)
+            ),
+            False
+        )
+
+
+def build(doc, parameters=None, context=None):
+    """Create/update the flange in doc and return its component handle.
+
+    context may contain an optional "parent" App::Part to own the Body.
+    This function never creates/closes a document and never removes objects
+    outside MountingFlange.
+    """
+    import FreeCAD as App
+    import Part
+    import Sketcher  # noqa: F401 - required by FreeCAD's native sketch objects
+
+    parameters = parameters or {}
+    context = context or {}
+
+    flange_od = float(_value(parameters, "flange_od"))
+    outer_pcd = float(_value(parameters, "outer_pcd"))
+    hole_diameter = float(_value(parameters, "outer_hole_diameter"))
+    hole_count = int(_value(parameters, "outer_hole_count"))
+    hole_phase = float(_value(parameters, "outer_hole_phase"))
+    cover_od = float(_value(parameters, "cover_od"))
+    cover_id = float(_value(parameters, "cover_id"))
+    bevel_height = float(_value(parameters, "bevel_height"))
+    thickness = float(_value(parameters, "flange_thickness"))
+
+    if min(flange_od, outer_pcd, hole_diameter, cover_od, cover_id,
+           bevel_height, thickness) <= 0:
+        raise ValueError("Flange dimensions must be positive")
+    if hole_count < 1 or outer_pcd >= flange_od:
+        raise ValueError("Invalid flange mounting-hole pattern")
+    if cover_id >= cover_od or cover_od >= flange_od:
+        raise ValueError("Expected cover ID < cover OD < flange OD")
+
+    body = doc.getObject(BODY_NAME)
+    if body is None:
+        body = doc.addObject("PartDesign::Body", BODY_NAME)
+    elif body.TypeId != "PartDesign::Body":
+        raise TypeError("%s exists but is not a PartDesign::Body" % BODY_NAME)
+
+    parent = context.get("parent")
+    if parent is not None and body not in parent.Group:
+        parent.addObject(body)
+
+    _clear_owned_features(doc, body)
+    body.Label = BODY_LABEL
+
+    inner_radius = cover_id / 2.0
+    outer_radius = flange_od / 2.0
+    cover_radius = cover_od / 2.0
+    pcd_radius = outer_pcd / 2.0
+    hole_radius = hole_diameter / 2.0
+
+    # Preserve the integrated macro's section, revolution and Hole feature.
+    section = _xz_sketch(
+        body, "FlangeSection",
+        "Flange section — full OD plate and front-face bevel", App
+    )
+    section_points = [
+        (inner_radius, 0.0),
+        (cover_radius, 0.0),
+        (cover_radius, -bevel_height),
+        (outer_radius, 0.0),
+        (outer_radius, thickness),
+        (inner_radius, thickness),
+    ]
+    _profile(section, section_points, App, Part)
+    doc.recompute()
+
+    revolution = body.newObject("PartDesign::Revolution", "FlangeRevolution")
+    revolution.Profile = section
+    revolution.ReferenceAxis = (section, ["V_Axis"])
+    revolution.Angle = 360.0
+    doc.recompute()
+    section.Visibility = False
+
+    holes_sketch = body.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
+    holes_sketch.Label = (
+        "%d × Ø%.3g mounting-hole centres on Ø%.3g PCD — bevel-side entry"
+        % (hole_count, hole_diameter, outer_pcd)
+    )
+    bevel_surface_z = -bevel_height * (pcd_radius - cover_radius) / (
+        outer_radius - cover_radius
+    )
+    holes_sketch.Placement.Base = App.Vector(0, 0, bevel_surface_z)
+    centres = []
+    for index in range(hole_count):
+        angle_deg = hole_phase + index * 360.0 / hole_count
+        angle = math.radians(angle_deg)
+        x = pcd_radius * math.cos(angle)
+        y = pcd_radius * math.sin(angle)
+        centres.append((angle_deg, x, y))
+        holes_sketch.addGeometry(
+            Part.Circle(App.Vector(x, y, 0), App.Vector(0, 0, 1), hole_radius),
+            False
+        )
+    doc.recompute()
+
+    holes = body.newObject("PartDesign::Hole", "FlangeMountingHole")
+    holes.Label = (
+        "%d × Ø%.3g through — provisional ISO 4762 M4 counterbore from bevel side"
+        % (hole_count, hole_diameter)
+    )
+    holes.Profile = holes_sketch
+    holes.Threaded = False
+    holes.ThreadType = "ISOMetricProfile"
+    holes.ThreadSize = "M4"
+    holes.Diameter = hole_diameter
+    holes.HoleCutType = "Counterbore"
+    holes.DepthType = "ThroughAll"
+    holes.Reversed = True
+    doc.recompute()
+    holes_sketch.Visibility = False
+    revolution.Visibility = False
+
+    metadata = {
+        "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
+            % (flange_od, hole_count, hole_diameter, outer_pcd),
+        "FastenerDefinitionStatus": "Provisional ISO 4762 M4 socket-head cap screw; not confirmed original FT17H hardware",
+        "HoleDefinitionPolicy": "PartDesign Hole feature retains drawing-defined through-hole diameter and provisional M4 counterbore definition",
+        "CounterboreEntrySide": "Bevel/front side; hole axes parallel to global Z; sketch plane lies on bevel at PCD radius",
+        "CounterboreSeatStatus": "M4 counterbore depth is approximately 4.0 mm versus provisional %.3f mm flange thickness; expected to break through rear face. Conflict unresolved; do not silently alter either value."
+            % thickness,
+        "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
+        "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
+        "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
+        "CoverMatingBevelRadialRun": "%.3f mm derived from (OD - cover OD) / 2" % ((flange_od-cover_od)/2.0),
+        "ModelBoundary": "Full-OD flange plate plus integral front-face shoulder; Ø%.3f outside edge is not tapered or reduced" % flange_od,
+        "BuilderSource": "Extracted from build_ft17h_component_assembly.FCMacro / MountingFlange",
+        "BuilderContract": "Owns this Body and its child features only; repeat execution replaces owned child feature history",
+    }
+    for key, value in metadata.items():
+        _set_string_property(body, key, value)
+
+    _set_string_property(body, "ComponentID", COMPONENT_ID, "Component")
+    _set_string_property(body, "ParameterStatus",
+                         "Parameters retain evidence metadata in DEFAULT_PARAMETERS; values passed at build override defaults",
+                         "Component")
+
+    try:
+        holes.ViewObject.ShapeColor = (0.28, 0.30, 0.33)
+        holes.ViewObject.LineColor = (0.12, 0.12, 0.12)
+    except Exception:
+        pass
+
+    doc.recompute()
+    return {
+        "component_id": COMPONENT_ID,
+        "body": body,
+        "shape": holes,
+        "interfaces": ("flange_cover_mating", "flange_mounting_fasteners"),
+        "references": {
+            "section_sketch": section,
+            "mounting_hole_sketch": holes_sketch,
+            "mounting_hole_centres": tuple(centres),
+        },
+        "parameters": dict((key, _value(parameters, key))
+                           for key in DEFAULT_PARAMETERS),
+    }
