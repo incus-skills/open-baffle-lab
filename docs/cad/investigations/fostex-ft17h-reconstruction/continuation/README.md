@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-11 — Front-case axial profile scaffold](2026-12-11-front-case-profile-scaffold.md): adds a reference-only XZ construction sketch for the horn-incorporating front case, retaining drawing-stated radial references and provisional raster-derived horn-top/rim stations without creating unsupported solid or internal geometry.
+
 - [2026-12-11 — Screw-pattern registration and voice-coil diameter test](2026-12-11-screw-pattern-registration-and-coil-diameter-test.md): records first-order registration of the three rear-drive screws to the exposed front-case fixing pattern; a correction distinguishes the photographed ~24.7 mm screw-pattern radius from the separate ~7.1 mm central drawing feature and revises the annular outer boundary to ~15.6–16.2 mm; coil-edge correspondence remains unresolved.
 - [2026-12-11 — Shared nominal datum and magnetic-gap interpretation](2026-12-11-shared-datum-and-magnetic-gap-registration.md): promotes the drawing-indicated common centreline to the nominal CAD datum and separates nominal concentricity from measured image residuals.
 
