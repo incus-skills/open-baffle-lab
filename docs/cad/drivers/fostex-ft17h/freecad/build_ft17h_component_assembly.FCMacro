@@ -117,6 +117,9 @@ doc = App.newDocument(doc_name)
 assembly = doc.addObject("App::Part", "FT17HAssembly")
 assembly.Label = "Fostex FT17H — component-oriented reconstruction"
 prop(assembly,"AxialClosureStatus","49.5 mm overall depth is used to locate horn-mouth top; 38.5 mm rear depth and provisional 3.0 mm flange thickness give Z=%.2f mm" % HORN_RIM_Z)
+prop(assembly,"MotorCarrierClampStackStatus","User-confirmed load path: circular phase-plug support bears on cardboard dome/voice-coil carrier surround; three screws clamp the surround into the motor-front locating recess. Motor recess dimensions and clamp-stack axial thickness remain unresolved.")
+prop(assembly,"VoiceCoilLeadBreakoutStatus","Motor-front recess includes non-annular local reliefs for coil leads to reach the separate PCB/terminal board; relief count, angular positions and section dimensions remain unresolved.")
+prop(assembly,"TerminalBoardCutoutStatus","User-specified 29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; cutout face/orientation and board thickness unresolved.")
 
 # 1. Mounting flange: full-OD plate with an annular sloping shoulder on its front face.
 flange = doc.addObject("PartDesign::Body", "MountingFlange")
@@ -465,6 +468,8 @@ rows=[
  ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
  ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
  ("Voice-coil nominal diameter",VOICE_COIL_NOMINAL_DIA,"User-confirmed accepted nominal; 25 mm retailer claim rejected; radial clearance remains unresolved"),
+ ("Motor/carrier clamp stack","Support ring → cardboard carrier surround → motor-front locating recess","User-confirmed load path; axial stack dimensions unresolved"),
+ ("Voice-coil lead breakout","Non-annular motor-front reliefs to separate PCB/terminal board","User-confirmed topology; relief geometry and routing positions unresolved"),
  ("Voice-coil radial clearance","UNRESOLVED","Keep separate from Ø16 mm nominal; do not infer from annular image edges"),
  ("Terminal cutout", "%.1f × %.1f mm"%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT),"User-specified; horizontally centred; centreline %.1f mm from rear datum"%TERMINAL_CUTOUT_CENTRE_FROM_REAR),
  ("Terminal cutout centre Z","%.1f mm"%TERMINAL_CUTOUT_CENTRE_Z,"Derived from rear-face datum Z=%.1f mm; cutout face/orientation not yet established"%REAR_FACE_Z),
