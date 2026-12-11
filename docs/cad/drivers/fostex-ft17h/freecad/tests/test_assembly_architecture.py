@@ -14,6 +14,7 @@ from ft17h.component_registry import COMPONENTS, validate_registry
 from ft17h.interfaces import INTERFACES, validate_interfaces
 from ft17h.parameters import ParameterSpec, validate_parameter, validate_parameters
 from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, DEFAULT_PARAMETERS as FLANGE_DEFAULTS, _record as flange_parameter_record, _value as flange_parameter_value
+from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS
 from ft17h.exploded_views import (
     ExplodedStep, ExplodedView, component_explosion_offsets,
     validate_exploded_view,
@@ -42,6 +43,10 @@ class AssemblyArchitectureTests(unittest.TestCase):
             flange_parameter_record({}, "flange_thickness")["provenance"],
             "Raster-derived placeholder; not dimensioned",
         )
+        self.assertEqual(PHASE_PLUG_BUILDER_ID, "phase_plug")
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["value"], 3)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["status"], "observed")
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "preliminary")
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
@@ -59,6 +64,11 @@ class AssemblyArchitectureTests(unittest.TestCase):
             "user_confirmed", "User explicitly confirmed axial bevel height",
         )
         validate_parameter(confirmed)
+        observed = ParameterSpec(
+            "phase_plug.support_count", "phase_plug", 3, "count",
+            "observed", "Three supports visible in source photograph",
+        )
+        validate_parameter(observed)
 
     def test_unknown_parameter_is_not_zero(self):
         parameter = ParameterSpec(
