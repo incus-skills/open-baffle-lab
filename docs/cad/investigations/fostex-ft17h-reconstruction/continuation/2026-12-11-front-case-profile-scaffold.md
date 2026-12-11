@@ -197,3 +197,10 @@ Proceed with a distinct motor-front interface model containing:
 - motor external envelope and axial depth constrained by the case, without conflating the Ø62.5 mm rear external feature with pole-piece diameter.
 
 Before converting the terminal cutout reference into a case solid cut, confirm its plane/orientation and the exact rear datum correspondence. Before finalising motor geometry, resolve the motor external diameter, pole-piece diameter, recess seat dimensions and axial depth from the existing drawing/photos or direct measurement.
+
+
+### Macro interface-ledger completion — 2026-12-11
+
+The assembly macro's top-level assembly object and evidence spreadsheet now carry explicit properties for the user-confirmed carrier clamp stack and voice-coil lead breakout, in addition to the Ø16 mm nominal coil reference and terminal cutout parameters. These are interface/status records, not fabricated solids. The motor-front recess, local lead reliefs, PCB and terminal board remain distinct but not dimensionally modelled until their geometry is known.
+
+Latest macro update: `dc8a1a7d341948edf58d65c2e8f4b809c73cc3ac`. Earlier macro/reference and documentation updates are on the same PR branch. This work has not been executed in FreeCAD; the only verified result here is that the repository files were updated and the expected parameter/status records are present.
