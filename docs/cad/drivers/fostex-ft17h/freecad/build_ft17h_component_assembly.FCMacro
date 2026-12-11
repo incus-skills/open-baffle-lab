@@ -41,6 +41,15 @@ AXIAL_CLOSURE_RESIDUAL = AXIAL_DEPTH_MODEL - OVERALL_DEPTH_DRAWING
 SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 90.0
 INNER_FEATURE_COUNT, INNER_FEATURE_RADIUS, INNER_FEATURE_PHASE = 3, 7.1, 90.0
 
+# Accepted voice-coil nominal and user-specified terminal-board interface.
+# The coil diameter is accepted; radial clearance remains an explicit unknown.
+VOICE_COIL_NOMINAL_DIA = 16.0
+VOICE_COIL_RADIAL_CLEARANCE = None
+TERMINAL_CUTOUT_WIDTH, TERMINAL_CUTOUT_HEIGHT = 29.6, 5.3
+TERMINAL_CUTOUT_CENTRE_FROM_REAR = 22.0
+TERMINAL_CUTOUT_CENTRE_Z = REAR_FACE_Z - TERMINAL_CUTOUT_CENTRE_FROM_REAR
+# Cutout orientation/face and terminal-board thickness are not yet dimensioned.
+
 # Photo-observed phase-plug topology; numeric geometry remains generic scaffold.
 BULLET_LENGTH, BULLET_MAX_RADIUS, BULLET_BEHIND_THROAT = 12.0, 4.2, 0.8
 BULLET_STATIONS = [(0.35,0.35),(1.2,1.0),(2.4,2.2),(3.5,4.0),
@@ -344,6 +353,8 @@ rear.Shape=Part.Compound([rear_cyl_face,rear_cone_face])
 assembly.addObject(rear)
 prop(rear,"EvidenceStatus","Ø62.5 and 38.5 mm rear depth: drawing-stated; rear cap station/radius raster-derived")
 prop(rear,"ModelBoundary","Zero-thickness external surfaces only; motor, chamber, wall and internal geometry not asserted")
+prop(rear,"VoiceCoilNominalStatus","Ø16.0 mm nominal voice coil accepted by user; radial clearance is a separate unresolved parameter; 25 mm retailer claim rejected for this reconstruction")
+prop(rear,"TerminalBoardInterfaceStatus","Cutout 29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; cutout face/orientation and board thickness remain unresolved")
 colour(rear,(0.42,0.45,0.49),72)
 
 # 6. Phase-plug bullet: separate provisional revolved body.
@@ -414,6 +425,13 @@ screw_ref=add_reference(doc,refs,"DriverToHornScrewCentres",
                         "Three driver-to-horn screw centres — photo registration",-0.15,screw_centres)
 prop(screw_ref,"EvidenceStatus","Three fixing locations cross-identified in photographs; pattern radius 24.7 mm is image-registration provisional")
 prop(screw_ref,"ModelBoundary","Construction markers only; not the four Ø4.5 flange holes and not screw geometry")
+coil_ref=add_reference(doc,refs,"VoiceCoilNominalReference",
+                       "Accepted Ø16 mm voice-coil nominal — construction reference only",0.0,
+                       [(0.0,0.0,VOICE_COIL_NOMINAL_DIA/2.0)])
+prop(coil_ref,"EvidenceStatus","User-confirmed accepted nominal Ø16 mm voice coil with clearance; 25 mm claim rejected for this reconstruction")
+prop(coil_ref,"ClearanceStatus","Radial clearance is required but its numeric value is not yet established; do not enlarge or treat this nominal circle as the gap boundary")
+prop(coil_ref,"ModelBoundary","Construction reference only; not a pole-piece diameter, winding envelope, or motor solid")
+
 inner_feature_centres=[]
 for k in range(INNER_FEATURE_COUNT):
     a=math.radians(INNER_FEATURE_PHASE+k*360.0/INNER_FEATURE_COUNT)
@@ -446,6 +464,11 @@ rows=[
  ("Cover top-land radial width",TOP_LAND_RADIAL_WIDTH,"Raster-derived provisional value"),
  ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
  ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
+ ("Voice-coil nominal diameter",VOICE_COIL_NOMINAL_DIA,"User-confirmed accepted nominal; 25 mm retailer claim rejected; radial clearance remains unresolved"),
+ ("Voice-coil radial clearance","UNRESOLVED","Keep separate from Ø16 mm nominal; do not infer from annular image edges"),
+ ("Terminal cutout", "%.1f × %.1f mm"%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT),"User-specified; horizontally centred; centreline %.1f mm from rear datum"%TERMINAL_CUTOUT_CENTRE_FROM_REAR),
+ ("Terminal cutout centre Z","%.1f mm"%TERMINAL_CUTOUT_CENTRE_Z,"Derived from rear-face datum Z=%.1f mm; cutout face/orientation not yet established"%REAR_FACE_Z),
+ ("Terminal board thickness","UNRESOLVED","Separate board component; do not infer thickness from photograph"),
  ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
  ("Overall depth from horn-top datum",OVERALL_DEPTH_DRAWING,"Drawing-stated; current provisional stations imply %.1f mm, residual %.1f mm"%(AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL)),
  ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
@@ -500,7 +523,9 @@ print("Horn meridian convexity check: %s."%HORN_CONVEXITY_CHECK)
 print("Horn constant-tangent-length check: %s."%HORN_TANGENT_CHECK)
 print("Circular mouth/throat area ratio: %.3f:1 (provisional IDs)."%HORN_AREA_EXPANSION_RATIO)
 print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
-print("Dome and motor internals remain unmodelled.")
+print("Accepted voice-coil nominal: Ø%.1f mm; radial clearance remains unresolved; 25 mm claim rejected."%VOICE_COIL_NOMINAL_DIA)
+print("Terminal cutout: %.1f × %.1f mm, centred, centreline %.1f mm from rear datum (reference only; face/orientation unresolved)."%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT,TERMINAL_CUTOUT_CENTRE_FROM_REAR))
+print("Dome and motor internal solids remain unmodelled; coil and terminal interfaces are explicit references, not inferred solids.")
 print("CAD validity does not establish drawing or physical conformance.")
 
 # 12. Display and Save As.
