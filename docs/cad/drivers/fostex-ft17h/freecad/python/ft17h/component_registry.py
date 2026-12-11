@@ -26,7 +26,7 @@ COMPONENTS: Tuple[ComponentSpec, ...] = (
                   "build_ft17h_mounting_flange_component.FCMacro",
                   geometry_state="constructed"),
     ComponentSpec("aluminium_cover", "Aluminium cover",
-                  "build_aluminium_cover.FCMacro",
+                  "build_ft17h_aluminium_cover_component.FCMacro",
                   geometry_state="constructed"),
     ComponentSpec("front_case", "Front case and horn",
                   "build_front_case.FCMacro",
