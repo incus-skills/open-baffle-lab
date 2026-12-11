@@ -3,7 +3,6 @@
 Run with the Python interpreter bundled with FreeCAD 1.1.3:
     python test_assembly_architecture.py
 """
-
 import sys
 import unittest
 from pathlib import Path
@@ -13,10 +12,9 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 
 from ft17h.component_registry import COMPONENTS, validate_registry
 from ft17h.interfaces import INTERFACES, validate_interfaces
+from ft17h.parameters import ParameterSpec, validate_parameter, validate_parameters
 from ft17h.exploded_views import (
-    ExplodedStep,
-    ExplodedView,
-    component_explosion_offsets,
+    ExplodedStep, ExplodedView, component_explosion_offsets,
     validate_exploded_view,
 )
 
@@ -27,22 +25,53 @@ class AssemblyArchitectureTests(unittest.TestCase):
         component_ids = {item.component_id for item in COMPONENTS}
         self.assertIn("motor_front", component_ids)
         self.assertIn("phase_plug_bullet", component_ids)
-        self.assertIn("terminal_board", component_ids)
+        self.assertIn("terminal_carrier_pcb", component_ids)
+        self.assertEqual(
+            next(c for c in COMPONENTS if c.component_id == "front_case").geometry_state,
+            "constructed",
+        )
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
 
+    def test_preliminary_parameter_is_valid_model_input(self):
+        parameter = ParameterSpec(
+            "front_case.wall_thickness", "front_case", 2.0, "mm",
+            "preliminary", "initial CAD construction estimate",
+        )
+        validate_parameter(parameter)
+        validate_parameters((parameter,), {item.component_id for item in COMPONENTS})
+
+    def test_unknown_parameter_is_not_zero(self):
+        parameter = ParameterSpec(
+            "dome.height", "dome_voice_coil_former", None, "mm",
+            "unknown", "not yet established",
+        )
+        validate_parameter(parameter)
+        with self.assertRaises(ValueError):
+            validate_parameter(ParameterSpec(
+                "bad.unknown", "front_case", 0.0, "mm",
+                "unknown", "invalid zero placeholder",
+            ))
+
+    def test_parameter_dependency_must_resolve(self):
+        parameter = ParameterSpec(
+            "case.inner_diameter", "front_case", 50.0, "mm",
+            "derived", "derived from outer diameter and wall thickness",
+            depends_on=("front_case.outer_diameter",),
+        )
+        with self.assertRaises(ValueError):
+            validate_parameters((parameter,), {item.component_id for item in COMPONENTS})
+
     def test_exploded_view_accumulates_presentation_steps(self):
         view = ExplodedView(
-            "test",
-            "Test exploded view",
+            "test", "Test exploded view",
             (
                 ExplodedStep("group", ("phase_plug_bullet", "phase_plug_supports"),
                              (0.0, 0.0, 5.0)),
                 ExplodedStep("bullet_detail", ("phase_plug_bullet",),
                              (1.0, 0.0, 0.0)),
-            ),
-            "test",
+            ), "test",
         )
         validate_exploded_view(view)
         offsets = component_explosion_offsets(view)
@@ -51,8 +80,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
 
     def test_exploded_view_rejects_unknown_component(self):
         view = ExplodedView(
-            "invalid",
-            "Invalid test",
+            "invalid", "Invalid test",
             (ExplodedStep("bad", ("not_a_component",), (0.0, 0.0, 1.0)),),
             "test",
         )
