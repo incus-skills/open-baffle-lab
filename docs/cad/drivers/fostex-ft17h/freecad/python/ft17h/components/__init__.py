@@ -9,6 +9,7 @@ from .phase_plug import build as build_phase_plug
 from .terminal_pcb import build as build_terminal_pcb
 from .rear_housing import build as build_rear_housing
 from .voice_coil import build as build_voice_coil
+from .fasteners import build as build_fasteners
 
 __all__ = (
     "build_aluminium_cover",
@@ -20,4 +21,5 @@ __all__ = (
     "build_voice_coil",
     "build_terminal_pcb",
     "build_motor",
+    "build_fasteners",
 )
