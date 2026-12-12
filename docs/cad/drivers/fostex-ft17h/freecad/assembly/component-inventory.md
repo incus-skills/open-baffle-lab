@@ -165,3 +165,11 @@ The new `components/terminal_pcb.py` builder derives the PCB carrier outline fro
 The composition helper is `assembly/front_case_terminal.py`; its standalone entry point is `build_ft17h_front_case_terminal_interface.FCMacro`. The helper calls the case builder first, then supplies the same case parameter set and case placement to the PCB builder. The PCB builder does not modify the case opening.
 
 The Library photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` establishes the separate purple carrier-board topology and its relation to the terminal carrier. It does not calibrate the PCB outline, laminate thickness, terminal positions, pads, solder joints or coil-lead routing. Accordingly, this increment models the carrier plate only; terminal/contact geometry and the electrical lead path remain unresolved.
+
+
+
+## Motor-front A–D correction — 2026-12-12
+
+The previous three-relief description above is superseded. The user's by-eye topology defines A as the central magnetic gap, B as the next concentric carrier-locating recess (1.0 mm provisional depth), and C/D as two separate wire reliefs at B's floor (0.5 mm additional provisional depth each). The motor builder now represents A as an annular clearance void cut from the front plate and returns it as a separate reference object. The voice-coil builder receives the motor-owned A-gap dimensions through the front acoustic assembly; current preliminary values calculate 0.2 mm inner and outer radial clearances.
+
+C and D are independently parameterized, not a three-slot 120-degree pattern. Their current angular values are construction-only placeholders, not image-registered. The carrier-surround builder now consumes the same two motor-owned C/D relief parameters. The cardboard carrier surround is not assumed to be the same physical component as the dome/voice-coil carrier. See the dated continuation trace for provenance and validation boundaries. FreeCAD execution and shape validation remain outstanding.
