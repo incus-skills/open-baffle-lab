@@ -66,6 +66,8 @@ for x, y in datum_points:
     if abs(measured - radius) > 1e-7:
         raise AssertionError("C/D tangent datum is not on A circumference")
 
+output_dir = os.environ.get('FREECAD_BUILD_DIR', os.path.join(os.getcwd(), 'build'))
+os.makedirs(output_dir, exist_ok=True)
 document_path = os.path.join(output_dir, 'FT17H_motor_surround_smoke.FCStd')
 doc.recompute()
 doc.saveAs(document_path)
