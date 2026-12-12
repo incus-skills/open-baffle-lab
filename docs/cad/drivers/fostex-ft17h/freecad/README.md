@@ -104,3 +104,12 @@ The modular package now includes `python/ft17h/components/fasteners.py` and `bui
 The evidence package now includes `python/ft17h/evidence/pattern_registration.py`. It fits unordered centre-relative 2D point patterns using rotation and uniform image-space scale, enumerating possible correspondences without allowing reflection. The result is a topology/correspondence aid only: input coordinates must be manually annotated and centred independently, and the returned scale is not a physical millimetre calibration.
 
 The first manual comparison of the bare-drive motor-front screw heads with the exposed front-case apertures is recorded in the [hidden-fastener continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-12-hidden-fastener-reference-component.md). The larger aperture set is the better of the two tested visual candidates, but its normalized RMS fit residual is approximately 0.108 of pattern RMS radius and the angular gaps differ. This is insufficient to confirm a one-to-one joint. No component dimensions, motor pattern parameters, holes or fastener geometry have been changed. Refine the image annotations or obtain a known-orientation/physical view before promoting the relationship.
+
+
+## Motor-front A–D topology and shared voice-coil fit
+
+The motor builder represents A as a distinct annular magnetic-gap clearance cut from the front plate, bounded by the current preliminary pole-piece OD and outer-gap ID. The voice-coil builder receives those motor-owned radial and axial values from the front acoustic stack and evaluates former/winding clearances against them. The current construction seeds yield 0.2 mm radial clearance on each side; these are not measured or manufacturing tolerances.
+
+B is the concentric carrier locating relief (user provisional depth 1.0 mm). C and D are two separate wire-relief cuts from B's floor (user provisional additional depth 0.5 mm each). Their width, radial extension and independent angular positions remain construction placeholders. The previous three-slot/120-degree pattern is superseded. The cardboard carrier-surround builder consumes the same C/D pattern parameters as the motor builder. Do not assume the cardboard surround and dome/voice-coil carrier are the same physical part until evidence confirms that relationship.
+
+The front acoustic stack now composes the voice-coil builder with the motor and passes the motor-owned A-gap parameters through the assembly context. FreeCAD 1.1.3 execution and geometry validation remain outstanding.
