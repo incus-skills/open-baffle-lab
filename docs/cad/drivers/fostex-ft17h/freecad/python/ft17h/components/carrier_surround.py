@@ -26,7 +26,8 @@ def _record(parameters, key):
 
 
 def resolve_parameters(parameters=None, motor_parameters=None):
-    thickness = float(_record(parameters, "axial_thickness")["value"])
+    thickness_record = _record(parameters, "axial_thickness")
+    thickness = float(thickness_record["value"])
     interface = motor_builder.resolve_parameters(motor_parameters)
     if thickness <= 0 or thickness > interface["carrier_recess_depth"]:
         raise ValueError("Carrier-surround thickness must be positive and fit within the motor recess depth")
