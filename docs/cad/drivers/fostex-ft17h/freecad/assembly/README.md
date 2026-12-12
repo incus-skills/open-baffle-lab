@@ -132,7 +132,7 @@ The current editable construction seed is explicitly preliminary: pole-piece OD 
 
 A new `voice_coil` builder creates three distinct outputs: hollow former, dome cap and winding-clearance envelope. The winding envelope is a reference solid, not a representation of individual wire turns. Its standalone entry point is `build_ft17h_voice_coil_component.FCMacro`. The builder exports the fit report and rejects inverted radial nesting, non-positive clearances and absent axial overlap.
 
-The motor builder/source still needs reconciliation before these interface dimensions can be connected to verified physical pole-piece and top-plate solids. Until then the motor-side diameters and axial gap stations are explicit provisional interface inputs, not geometry silently inferred from the simplified integrated motor envelope. This preserves progress on the former while keeping the motor-source discrepancy visible.
+The motor builder now supplies its provisional pole-piece and gap-boundary parameters to the shared fit contract. Those values remain image-derived construction inputs, not verified physical pole-piece or top-plate dimensions. The axial section and rear motor stack remain unresolved.
 
 
 ## Motor-front / voice-coil interface implementation
