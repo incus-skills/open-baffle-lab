@@ -51,3 +51,31 @@ No host holes or counterbores have been added. No fastener dimensions have been 
 ## Next reconstruction operation
 
 Establish the front-case centre and motor centre independently from their existing component datums, then compare the three-feature patterns in a common local frame using rotation-invariant angular spacing first. Only after the corresponding feature identities are established should the pattern be transformed into a shared angular datum. A dimensioned drawing or physical inspection is still required before assigning aperture diameter, depth, counterbore, thread or fastener geometry. Keep the case apertures and motor-side features owned by their respective component builders; the fastener interface coordinates them but does not author either host's geometry.
+
+
+## Centre-relative image registration — first quantitative pass
+
+The two original Library JPEGs were materialized at their native resolutions (bare drive 444 × 439 px; exposed front case 460 × 458 px) and inspected directly. No image was rescaled or treated as a calibrated drawing. Approximate pattern centres and feature centres were manually picked in source-image pixel coordinates:
+
+| Image | Pattern centre (px) | Three candidate feature centres (px) |
+|---|---:|---|
+| Bare drive | (222, 219) | (220, 31), (94, 357), (400, 277) — three visible motor-front screw heads |
+| Exposed front case | (230, 229) | (245, 87), (331, 310), (107, 270) — three larger bright-rimmed apertures |
+| Exposed front case | (230, 229) | (180, 95), (355, 167), (207, 354) — three smaller dark fasteners, comparison set |
+
+These are manual pixel picks, not metrology. The centres are estimated from the visible circular envelopes; uncertainty from glare, perspective, edge selection and imperfect centring has not been quantified.
+
+The angular intervals (sorted around each centre) are approximately:
+- Motor-front heads: 136.5°, 114.8°, 108.7°.
+- Larger case apertures: 114.5°, 122.8°, 122.7°.
+- Smaller dark case fasteners: 84.1°, 149.1°, 126.8°.
+
+The larger-aperture set produces the better of the two tested shape matches to the motor-front heads under an unordered, rotation-plus-uniform-scale fit: normalized RMS residual approximately 0.108 of the pattern RMS radius, versus approximately 0.185 for the smaller-dark-fastener set. The best larger-aperture candidate permutation maps motor points (top, lower-left, right) to case points (lower-left, lower-right, top), with a fitted image-plane rotation of approximately -101.3° from case-image coordinates to motor-image coordinates. These residuals are not physical tolerances. They indicate a better candidate than the smaller dark set, but the angular-gap mismatch is material and may indicate incorrect point picks, perspective/centre error, or genuinely different patterns. No one-to-one mechanical correspondence is accepted.
+
+Added `python/ft17h/evidence/pattern_registration.py`, a pure-Python helper that enumerates point correspondences and fits rotation plus uniform image-space scale without reflection. It requires independently established pattern centres and manually selected feature coordinates. It explicitly reports that no physical scale is available. Added tests for rotation recovery, pattern mismatch, invalid point counts and non-finite inputs. The rotation convention is observed-image points rotated into the reference-image frame.
+
+## Current conclusion and next evidence requirement
+
+The two patterns are both three-feature arrangements, but their measured angular spacing is not the same. The larger case apertures remain the stronger candidate correspondence only because their fitted normalized residual is lower than the smaller dark fastener set; this is not sufficient to identify the joint. Do not change the motor fixing-pattern phase/radius, add case apertures, or create physical fasteners from this comparison.
+
+The next useful evidence is a second independently selected centre/point annotation (preferably using circular edge fitting rather than visual point estimates), plus an image showing the motor and case in a known relative orientation or direct physical inspection. Re-run the helper with the refined image coordinates and record sensitivity to centre/point selection. A dimensioned drawing or physical measurements are still required for all hole, seat, thread and fastener dimensions.
