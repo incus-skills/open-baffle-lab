@@ -113,3 +113,8 @@ The motor builder represents A as a distinct annular magnetic-gap clearance cut 
 B is the concentric carrier locating relief (user provisional depth 1.0 mm). C and D are two separate wire-relief cuts from B's floor (user provisional additional depth 0.5 mm each). Their width, radial extension and independent angular positions remain construction placeholders. The previous three-slot/120-degree pattern is superseded. The cardboard carrier-surround builder consumes the same C/D pattern parameters as the motor builder. Do not assume the cardboard surround and dome/voice-coil carrier are the same physical part until evidence confirms that relationship.
 
 The front acoustic stack now composes the voice-coil builder with the motor and passes the motor-owned A-gap parameters through the assembly context. FreeCAD 1.1.3 execution and geometry validation remain outstanding.
+
+
+## C/D semicircular relief definition
+
+C and D are outward-facing semicircular wire-relief features, not rectangular slots. Each is oriented by the ray from the centre of magnetic gap A through the semicircle's farthest radial tangent point. That point is projected onto A's outer circumference as an explicit reference coordinate. The present angular values remain independent construction placeholders; no diametric relationship is assumed. The semicircle radius is 0.5 mm, derived from the 1.0 mm placeholder width, and is not a physical measurement. The motor plate and cardboard carrier-surround builders use the same semicircular profile and angular parameters. FreeCAD 1.1.3 execution and Boolean/shape validation remain outstanding.
