@@ -46,7 +46,11 @@ The carrier PCB remains a preliminary plate. The fastener builder remains refere
 
 ## Validation boundary
 
-Source-level composition tests have been added, and the pinned FreeCAD CI workflow has been updated to execute `test_driver_assembly.py` as part of its pure-Python test stage. At the time this trace was revised, GitHub Actions runs for the current head were still in progress. No FreeCAD 1.1.3 execution, complete assembly shape validation, collision analysis, save/reopen check or repeat-run validation is claimed for this top-level composition increment. Record actual run IDs, conclusions and any artifact inspection here after CI completes.
+The first CI execution of the new mocked composition tests exposed an unnecessary local `import FreeCAD` in the orchestrator. The orchestrator does not directly use the FreeCAD API; removing that import restored isolation of the composition contract. The other 16 pure-Python tests passed in that run.
+
+Added `tests/headless_driver_assembly_smoke.py` and extended the pinned FreeCAD 1.1.3 workflow to execute the real top-level assembly, inventory builder-owned objects, check valid BReps and top-level grouping, verify PCB/front-case placement inheritance, and save/reopen the FCStd document. This is a software composition/persistence test only, not physical-fit or collision validation.
+
+The current workflow run for head `b00c4fa9a43674908be59f890f95fb61ade0619a` is pending at the time of this update. No successful top-level FreeCAD build is claimed until its run and report are inspected.
 
 ## Next bounded action
 
