@@ -34,8 +34,16 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         doc, parameters=phase_plug_parameters or {}, context=phase_context
     )
 
-    # Return the case builder's reference placements as recommendations.
-    # They are not applied to phase-plug parts: their offsets remain unresolved.
+    # Apply the case builder's own drawing-datum placements unless the caller
+    # supplied explicit alternatives. These affect only case/horn instances.
+    case_placements = context.get("front_case_placements",
+                                  case_handle["reference_placements"])
+    for component_id, placement in case_placements.items():
+        obj = case_handle["objects"].get(component_id)
+        if obj is not None:
+            obj.Placement = placement
+
+    # Do not infer phase-plug offsets from scaffold profile dimensions.
     doc.recompute()
     return {
         "component_id": "front_acoustic_stack",
@@ -46,7 +54,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             "phase_plug_support_carrier_stack",
             "phase_plug_carrier_motor_surround_joint",
         ),
-        "reference_placements": dict(case_handle["reference_placements"]),
+        "reference_placements": dict(case_placements),
         "phase_plug_placements_applied": phase_placements is not None,
         "placement_status": (
             "explicit_assembly_placements_applied" if phase_placements is not None
