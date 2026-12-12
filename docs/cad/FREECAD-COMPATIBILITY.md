@@ -58,3 +58,14 @@ The project must not infer API compatibility from version-number similarity. Rec
 ## Current limitations
 
 The initial CI increment validates the motor builder as a real FreeCAD document smoke test. It does not yet claim full assembly validation. The motor's A/B/C/D geometry, Boolean intersections, carrier-surround correspondence, save/reopen persistence and complete assembly composition require subsequent dedicated checks and interactive review.
+
+
+## First successful headless baseline — 2026-12-12
+
+GitHub Actions run [49003265861](https://github.com/incus-skills/open-baffle-lab/actions/runs/49003265861) completed successfully. The job installed and asserted `freecad 1.1.3+dfsg-3`, ran the motor builder through `freecadcmd`, recomputed the document, checked returned shapes for null/valid status, checked both C/D tangent coordinates against A's radius, and uploaded a JSON report.
+
+Observed environment: FreeCAD 1.1.3 revision 20260725; Python 3.14.10; OpenCASCADE shared libraries report major version 7.9 (package logs identify OCCT 7.9.2+dfsg-5). The local Devuan package identity matches, but this runtime stack is a container build and should not be assumed bit-for-bit identical to the user's host.
+
+The tested Devuan Freia image digest is now pinned in the workflow: `sha256:a791e5afea5a3c33e0d2905790fc555b8d64e6d5a1bcac5bb0dfaa932cc71ba1`.
+
+The JSON report records the motor front-plate result as two solids, while other returned solids include one solid each and the datum-reference compound has zero solids as expected for vertex references. This is not automatically a failure, but the two-solid front-plate result must be examined before deciding whether it represents intended disconnected material or an unintended Boolean/topology outcome. Shape validity alone does not settle that question.
