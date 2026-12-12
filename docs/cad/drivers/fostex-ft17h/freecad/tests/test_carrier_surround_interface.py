@@ -37,8 +37,13 @@ class CarrierSurroundInterfaceTests(unittest.TestCase):
         values = motor.resolve_parameters()
         self.assertEqual(values["lead_relief_count"], 2)
         self.assertEqual(values["lead_relief_depth"], 0.5)
-        self.assertEqual(values["lead_relief_radial_extension"], 1.0)
+        self.assertEqual(values["lead_relief_semicircle_radius"], 0.5)
         self.assertEqual(values["lead_relief_width"], 1.0)
+        points = motor.lead_relief_tangent_points(values)
+        self.assertEqual(len(points), 2)
+        radius = values["gap_outer_id"] / 2.0
+        for x, y in points:
+            self.assertAlmostEqual((x * x + y * y) ** 0.5, radius)
 
     def test_motor_fixing_pattern_is_reference_only(self):
         values = motor.resolve_parameters()
