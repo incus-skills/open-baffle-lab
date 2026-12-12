@@ -72,9 +72,14 @@ def resolve_parameters(parameters=None):
     """Resolve motor and carrier-surround interface parameters together."""
     parameters = parameters or {}
     if "gap_axial_end" in parameters:
-        raise ValueError(
-            "gap_axial_end is derived from front_plate_depth and cannot be overridden"
-        )
+        supplied_end = parameters["gap_axial_end"]
+        if isinstance(supplied_end, dict):
+            supplied_end = supplied_end.get("value")
+        authoritative_end = _value(parameters, "front_plate_depth")
+        if supplied_end is None or abs(float(supplied_end) - authoritative_end) > 1e-9:
+            raise ValueError(
+                "gap_axial_end is derived from front_plate_depth and cannot be independently overridden"
+            )
     values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
     values["registration_feature_count"] = int(values["registration_feature_count"])
     values["lead_relief_count"] = int(values["lead_relief_count"])
