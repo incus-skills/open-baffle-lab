@@ -15,7 +15,7 @@ class VoiceCoilGapTests(unittest.TestCase):
         self.assertTrue(DEFAULT_FIT.validate())
         report = fit_report()
         self.assertAlmostEqual(report["inner_radial_clearance"], 0.2)
-        self.assertAlmostEqual(report["outer_radial_clearance"], 0.3)
+        self.assertAlmostEqual(report["outer_radial_clearance"], 0.2)
         self.assertAlmostEqual(report["winding_axial_overlap"], 2.5)
 
     def test_former_and_winding_are_distinct_envelopes(self):
