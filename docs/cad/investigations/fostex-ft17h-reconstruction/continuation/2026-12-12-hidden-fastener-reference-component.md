@@ -135,3 +135,8 @@ The semicircle diameter is tied to the existing 1.0 mm provisional relief width,
 The motor front-plate cuts and the cardboard carrier-surround through-cuts now use the same semicircular profile helper and shared motor parameters. The carrier-surround builder returns the same projected tangent references on A. The former rectangular-slot radial-extension parameter has been removed from the builder.
 
 Source tests now verify that the semicircle radius is half the provisional width and that both projected tangent points lie on A's outer circumference. These tests have not been executed in this session. The FreeCAD Part arc/wire/face construction, Boolean validity, orientation and actual C/D-to-B intersection still require execution and visual inspection in FreeCAD 1.1.3. The exact semicircle radius, angles and width remain provisional until physical measurement or better registered imagery.
+
+
+### Visible angular datum objects
+
+The two projected C/D tangent references are now also created as a dedicated FreeCAD feature, `MotorCDTangentDatumPoints`, containing two Part vertex references on A's outer circumference in the motor-local front datum plane. This makes the angular construction inspectable in the document rather than exposing the coordinates only through the Python builder return value. The reference object is grouped with the motor component and records its meaning in metadata. The point placement and visibility still require inspection in FreeCAD 1.1.3.
