@@ -6,6 +6,8 @@ legacy integrated macro and remain explicitly preliminary scaffold values.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
+from ft17h.components import motor as motor_builder
+from ft17h.components import carrier_surround as surround_builder
 
 
 DEFAULT_STACK_PARAMETERS = {
@@ -97,19 +99,48 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         parameters=phase_plug_parameters or {},
         context={"parent": parent, "placements": phase_placements},
     )
+
+    # The legacy clamp stack locates the motor front face at the top of the
+    # phase-plug carrier. Keep that relationship explicit and assembly-owned.
+    phase_values = phase_handle["parameters"]
+    carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
+    motor_front_z = carrier_z + float(phase_values["carrier_height"])
+    motor_placement = context.get("motor_placement")
+    if motor_placement is None:
+        motor_placement = App.Placement(
+            App.Vector(0, 0, motor_front_z), App.Rotation()
+        )
+
+    motor_parameters = context.get("motor_parameters") or {}
+    surround_parameters = context.get("surround_parameters") or {}
+    motor_handle = motor_builder.build(
+        doc, parameters=motor_parameters,
+        context={"parent": parent, "placement": motor_placement},
+    )
+    surround_handle = surround_builder.build(
+        doc, parameters=surround_parameters,
+        motor_parameters=motor_parameters,
+        context={"parent": parent, "placement": motor_placement},
+    )
     doc.recompute()
 
     return {
         "component_id": "front_acoustic_stack",
         "parent": parent,
-        "components": {"front_case": case_handle, "phase_plug": phase_handle},
+        "components": {
+            "front_case": case_handle, "phase_plug": phase_handle,
+            "motor": motor_handle, "carrier_surround": surround_handle,
+        },
         "interfaces": (
             "horn_throat_phase_plug_relationship",
             "phase_plug_support_carrier_stack",
             "phase_plug_carrier_motor_surround_joint",
+            "motor_carrier_surround_locating_recess",
         ),
         "reference_placements": dict(case_placements),
         "throat_global_z": throat_z,
+        "motor_front_global_z": motor_front_z,
+        "motor_placement": motor_placement,
         "phase_plug_placements": dict(phase_placements),
         "stack_parameters": stack,
         "placement_status": (
@@ -118,6 +149,8 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         ),
         "evidence_boundary": (
             "Phase-plug offsets are preliminary legacy scaffold values, not "
-            "measured seating dimensions or confirmed clearances."
+            "measured seating dimensions or confirmed clearances. Motor-front "
+            "placement is scaffolded from the phase-plug carrier top; its "
+            "recess and surround share one parameter set."
         ),
     }
