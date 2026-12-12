@@ -21,7 +21,7 @@ jobs:
     name: Devuan Freia / FreeCAD 1.1.3+dfsg-3
     runs-on: ubuntu-latest
     container:
-      image: ghcr.io/ivanc/ci-devuan:freia
+      image: devuan/devuan:freia
     steps:
       - uses: actions/checkout@v4
 
@@ -45,7 +45,7 @@ jobs:
           dpkg-query -W freecad
           freecadcmd --version || FreeCADCmd --version || true
           python3 --version
-          (dpkg-query -W libopencascade-foundation-7.8.0 || true) > build/opencascade-package.txt
+          ldconfig -p | grep -E "TK(BRep|Geom|TopAlgo)" > build/opencascade-libraries.txt || true
 
       - name: Run FT17H motor geometry smoke test
         shell: bash
