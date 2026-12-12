@@ -148,6 +148,15 @@ def build(doc, parameters=None, context=None):
     _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation")
     _set_string_property(winding, "ModelBoundary", "Clearance envelope only; no wire, adhesive or winding detail")
 
+    parent = context.get("parent")
+    if parent is not None:
+        for obj in objects.values():
+            if obj not in parent.Group:
+                parent.addObject(obj)
+    if "placement" in context:
+        for obj in objects.values():
+            obj.Placement = context["placement"]
+
     doc.recompute()
     return {
         "component_id": COMPONENT_ID,
