@@ -132,6 +132,14 @@ def build(doc, parameters=None, context=None):
     # Plate is a local envelope; central land and pole piece are separate
     # features so their topology and parameters remain independently editable.
     plate_shape = Part.makeCylinder(v["front_plate_radius"], v["front_plate_depth"])
+    # A: central annular magnetic-gap clearance. The pole and outer boundary
+    # remain separate component/reference envelopes; the plate owns this void.
+    gap_outer_cutter = Part.makeCylinder(v["gap_outer_id"] / 2.0,
+        v["front_plate_depth"] + 0.2, App.Vector(0, 0, -0.1))
+    gap_inner_plug = Part.makeCylinder(v["pole_piece_od"] / 2.0,
+        v["front_plate_depth"] + 0.4, App.Vector(0, 0, -0.2))
+    gap_void_shape = gap_outer_cutter.cut(gap_inner_plug)
+    plate_shape = plate_shape.cut(gap_void_shape)
     recess_outer = Part.makeCylinder(v["carrier_recess_outer_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
@@ -181,6 +189,16 @@ def build(doc, parameters=None, context=None):
     pole.Shape = pole_shape
     pole.Label = "Central pole-piece envelope — preliminary"
 
+    # A explicit magnetic-gap void reference, separate from both material
+    # envelopes so it can be inspected as the clearance space.
+    gap_void = doc.getObject("MotorMagneticGapVoid")
+    if gap_void is None:
+        gap_void = doc.addObject("Part::Feature", "MotorMagneticGapVoid")
+    elif gap_void.TypeId != "Part::Feature":
+        raise TypeError("MotorMagneticGapVoid exists but is not a Part::Feature")
+    gap_void.Shape = gap_void_shape
+    gap_void.Label = "A — magnetic gap clearance reference"
+
     # Outer gap boundary represented as a cylindrical reference surface
     # solid. It is not fused with the pole piece or plate.
     gap_outer = doc.getObject("MotorGapOuterBoundary")
@@ -211,7 +229,8 @@ def build(doc, parameters=None, context=None):
 
     objects = {
         "front_plate": plate, "central_land": land, "pole_piece": pole,
-        "gap_outer_boundary": gap_outer, "registration_features": markers,
+        "gap_void": gap_void, "gap_outer_boundary": gap_outer,
+        "registration_features": markers,
     }
     parent = context.get("parent")
     for obj in objects.values():
@@ -238,6 +257,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
     _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
+    _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume cut from the front plate; dimensions remain preliminary")
     _set_string_property(gap_outer, "ModelBoundary", "Outer gap boundary reference; not fused to plate or pole")
     _set_string_property(markers, "ModelBoundary", "Three drawing-visible features; no functional identity or bore specification inferred")
     if "placement" in context:
