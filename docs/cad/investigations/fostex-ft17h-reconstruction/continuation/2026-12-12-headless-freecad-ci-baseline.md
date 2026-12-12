@@ -138,3 +138,33 @@ Review of the test source found that the calculated expected volume, common volu
 2. Inspect the new JSON values for analytic-vs-kernel surround volume, motor-plate common volume, and pole-piece intersection with each front-plate solid.
 3. Reconcile the central island and pole-piece ownership against the available drawing/photo and intended motor construction. Preserve separate CAD identity while ensuring assembly-level physical material is not double-counted.
 4. Keep the pole piece grouped under the motor magnetic assembly in the eventual assembly tree; do not present it as a replaceable driver-level part.
+
+
+## Motor magnetic-gap boundary correction — 2026-12-12
+
+Following review of the observed front-view topology and the clarified physical construction, the motor builder's former annular subtraction was identified as the source of the two-solid front-plate result. It cut only the annular region from a solid plate and therefore left a central island. That island was not evidence of a separate front-plate feature; it was an artefact of the Boolean construction relative to the intended pole-piece ownership.
+
+The builder has now been corrected:
+
+- The front plate receives a **full cylindrical through-bore** at the outer magnetic-gap diameter. The central island is no longer retained as front-plate material.
+- The pole piece remains a separate CAD solid and an integral member of the magnetic motor assembly.
+- A single authoritative parameter, `magnetic_gap_radial_clearance`, now drives the bore ID: `gap_outer_id = pole_piece_od + 2 * magnetic_gap_radial_clearance`. The present 1.45 mm value is a derived preliminary seed from Ø13.3/Ø16.2 image-profile estimates, not a measured clearance.
+- The pole-piece top is terminated at the front plate inner-face datum, represented in the current local frame by `Z = front_plate_depth` (currently 3.0 mm). Its lower axial extent remains a provisional station; the back plate and bonded/pressed interface are not yet modelled.
+- The central concentric land has been changed to an annular solid so it does not cap the through-bore.
+- The annular gap remains available as a separate clearance-volume reference; it is not fused to either material component.
+
+The headless test now asserts: a single front-plate solid, no front-plate/pole-piece volumetric intersection, pole-piece top coplanar with the inner-face datum, and derived bore ID consistent with the single radial-clearance parameter. It reports the relevant dimensions and intersection metrics.
+
+The motor/voice-coil composition helper now obtains gap and axial stations from `motor.resolve_parameters()`, rather than reading the raw default parameter dictionary. This is necessary because the bore diameter is now derived. The standalone FreeCAD-independent fit contract's axial end default has been aligned to the 3.0 mm plate-depth datum.
+
+### Deliberate limits
+
+This increment does not add the magnet or back plate, does not assert the actual pole-piece lower termination or its joining method, and does not treat the 1.45 mm radial gap or 3 mm plate depth as measured physical dimensions. The current voice-coil fit remains an envelope-level check; it does not yet establish dynamic coil travel, winding overhang, axial end clearances or thermal/mechanical tolerances.
+
+### Resume point
+
+1. Run the updated motor/carrier-surround smoke test in the pinned FreeCAD 1.1.3 CI image.
+2. Inspect the generated FCStd and JSON report for front-plate solid count, through-bore, pole-piece top datum and zero material intersection.
+3. Run the motor/voice-coil composition and pure-Python fit tests after the derived-parameter propagation change.
+4. Review the resulting geometry interactively when a local FreeCAD instance is available; specifically inspect the annular central land, B/C/D recesses, and the through-bore/outer gap wall.
+5. Keep the pole-piece lower station, back-plate joint, magnet geometry and actual axial magnetic circuit explicitly unresolved pending evidence.
