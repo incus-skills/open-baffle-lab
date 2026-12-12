@@ -4,6 +4,7 @@ Run with the FreeCAD-bundled Python interpreter, e.g. freecadcmd.
 This validates kernel execution and shape construction, not physical correctness.
 """
 import json
+import math
 import os
 import sys
 
@@ -52,6 +53,34 @@ motor_angles = handle['references']['lead_relief_angles']
 surround_angles = surround_handle['references']['lead_relief_angles']
 if motor_angles != surround_angles:
     raise AssertionError('Motor and surround C/D angles diverge')
+# Verify that both semicircular cuts materially affect the carrier ring,
+# rather than only checking that the two builders return matching metadata.
+interface = surround_handle['motor_interface']
+expected_surround_volume = (
+    math.pi * (interface['carrier_recess_outer_radius'] ** 2
+               - interface['carrier_recess_inner_radius'] ** 2)
+    * surround_handle['parameters']['axial_thickness']
+    - interface['lead_relief_count'] * 0.5 * math.pi
+      * interface['lead_relief_semicircle_radius'] ** 2
+      * surround_handle['parameters']['axial_thickness']
+)
+if abs(float(surround.Shape.Volume) - expected_surround_volume) > 1e-5:
+    raise AssertionError('Carrier surround volume does not match annulus minus two C/D semicircular cuts')
+
+# At the common local origin the surround should occupy the motor's annular
+# locating recess without volumetric interference. This is a component-interface
+# check; assembly-level placement still requires separate validation.
+seating_overlap = surround.Shape.common(handle['objects']['front_plate'].Shape)
+if seating_overlap.Volume > 1e-5:
+    raise AssertionError('Carrier surround intersects motor front plate in the shared recess datum')
+
+# Diagnose the two-solid front plate against the separately modelled pole piece.
+# Record common volumes per plate solid; do not fuse/cut until material ownership
+# is resolved from evidence.
+pole_overlap_by_plate_solid = [
+    float(solid.common(handle['objects']['pole_piece'].Shape).Volume)
+    for solid in handle['objects']['front_plate'].Shape.Solids
+]
 motor_datums = handle['references']['lead_relief_tangent_points_on_A']
 surround_datums = surround_handle['references']['lead_relief_tangent_points_on_A']
 if motor_datums != surround_datums:
