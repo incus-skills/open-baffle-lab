@@ -4,7 +4,7 @@ The annular seating envelope and lead-wire interruptions consume the motor
 builder's shared recess/relief parameters. This prevents independent guesses
 for two mating components. Material and thickness remain preliminary.
 """
-from ft17h.components import motor as motor_builder
+from . import motor as motor_builder
 
 COMPONENT_ID = "carrier_surround"
 DEFAULT_PARAMETERS = {
