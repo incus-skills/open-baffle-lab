@@ -290,7 +290,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
     _set_string_property(plate, "LocatingRecessStatus",
-        "B is the concentric carrier locating relief (1 mm provisional depth); C and D are two distinct wire reliefs cut from its floor (0.5 mm provisional depth each) and intersecting its lower circumference. Plan dimensions and angular positions remain provisional.")
+        "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
         "Two outward-facing semicircular wire-relief cuts C/D begin at the floor of B. Each angle is defined by the farthest radial tangent point from A centre, projected onto A outer circumference. Count and depth are user-supplied provisional placeholders; semicircle radius is half the provisional width. Angles remain independent construction placeholders, not image-registered; no diametric relationship is asserted.")
     _set_string_property(plate, "FixingPatternStatus",
