@@ -50,6 +50,28 @@ def _record(parameters, key):
 def _value(parameters, key):
     return _record(parameters, key)["value"]
 
+def terminal_cutout_interface(parameters=None):
+    """Return the case-owned terminal opening in front-case local coordinates."""
+    parameters = parameters or {}
+    radius = float(_value(parameters, "front_case_radius"))
+    width = float(_value(parameters, "terminal_cutout_width"))
+    height = float(_value(parameters, "terminal_cutout_height"))
+    rear_depth = float(_value(parameters, "rear_depth_from_flange_rear"))
+    from_rear = float(_value(parameters, "terminal_cutout_centre_from_rear"))
+    if min(radius, width, height) <= 0:
+        raise ValueError("Terminal cutout dimensions and case radius must be positive")
+    if width >= 2.0 * radius or height >= float(_value(parameters, "front_case_length")):
+        raise ValueError("Terminal cutout exceeds the front-case envelope")
+    return {
+        "case_radius": radius,
+        "opening_width": width,
+        "opening_height": height,
+        "centre_x": 0.0,
+        "centre_y": -radius,
+        "centre_z": rear_depth - from_rear,
+        "centre_from_rear": from_rear,
+    }
+
 
 def _set_string_property(obj, name, value, group="Evidence"):
     if name not in obj.PropertiesList:
