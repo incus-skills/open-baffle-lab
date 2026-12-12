@@ -213,7 +213,7 @@ def build(doc, parameters=None, context=None):
     elif pole.TypeId != "Part::Feature":
         raise TypeError("MotorPolePieceEnvelope exists but is not a Part::Feature")
     pole.Shape = pole_shape
-    pole.Label = "Central pole-piece envelope — preliminary"
+    pole.Label = "Central pole piece — separate CAD representation, integral motor member"
 
     # A explicit magnetic-gap void reference, separate from both material
     # envelopes so it can be inspected as the clearance space.
@@ -298,6 +298,12 @@ def build(doc, parameters=None, context=None):
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
     _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
+    _set_string_property(pole, "PhysicalAssemblyRole",
+        "Integral member of the magnetic motor assembly; represented as a separate CAD component for geometry, parameters and interface control")
+    _set_string_property(pole, "Replaceability",
+        "Not modelled as an independently replaceable/service part")
+    _set_string_property(plate, "PolePieceRelationship",
+        "The pole piece is a separate CAD component but an integral physical member of the motor magnetic assembly. The annular gap subtraction currently leaves a central island in the front-plate shape; treat that island/pole overlap as a representation-ownership question, not proof of two physically superposed parts. Do not fuse or suppress either representation until the drawing/model boundary is reconciled.")
     _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume cut from the front plate; dimensions remain preliminary")
     _set_string_property(gap_outer, "ModelBoundary", "Outer gap boundary reference; not fused to plate or pole")
     _set_string_property(markers, "ModelBoundary", "Three drawing-visible features; no functional identity or bore specification inferred")
