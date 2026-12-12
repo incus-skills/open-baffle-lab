@@ -126,3 +126,12 @@ The smoke test now checks the centreline at two interior axial stations, near th
 The latest report explicitly records `through_bore_open_at_both_axial_faces: true`, one front-plate solid, zero pole/front common volume before and after reopen, bore ID 16.2 mm from 13.3 mm pole OD plus twice the 1.45 mm radial clearance, pole-piece top Z=3.0 mm at the front-plate inner-face datum, one carrier-surround solid, analytic/BRep volume agreement, zero carrier-surround/front-plate common volume at the shared recess datum, and save/reopen success. The FCStd contains eight BRep entries and all expected motor/surround object identities.
 
 The latest validated source head is therefore `c28319f806a264b558fabd5aa00c709c70415f7c`. All dimensional values remain preliminary construction inputs or calculated relationships; the additional probe establishes topology only, not physical conformance.
+
+
+## Follow-up — preferred FreeCAD operation skill and front-view evidence pointer
+
+The repository now explicitly directs agents to retrieve the community-authored `freecad-scripts` skill through Skillselion MCP before FreeCAD Python/API work, rather than relying primarily on general training-corpus recollection. The canonical ID is `skill:github/awesome-copilot#freecad-scripts`; see [Preferred FreeCAD scripting skill](../../../cad/FREECAD-SKILL-REFERENCE.md). This session loaded the skill through Skillselion MCP to verify the identity and current catalog content. No bundled topic reference was needed because this increment changed repository instructions/documentation, not FreeCAD code.
+
+The user has identified the front-view registration evidence for the next C/D angular investigation: `Library → fostex_FT17H → fostex_ft17h-bare-drive-without-phase-plug.jpg`. This image remains in the user's Library and is not copied into Git. Use it for topology/feature correspondence and front-view registration; do not infer millimetre dimensions from raster proportions without a defensible scale/registration.
+
+The next bounded action remains registration of C/D against a common centre using this identified image, with the motor and surround geometry held unchanged until the angular evidence is evaluated.
