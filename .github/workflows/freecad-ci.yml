@@ -54,7 +54,8 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/python${PYTHONPATH:+:$PYTHONPATH}"
           python3 -m pytest -q \
             "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_motor_voice_coil_assembly.py" \
-            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_voice_coil_gap.py"
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_voice_coil_gap.py" \
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_assembly_architecture.py"
 
       - name: Run FT17H motor geometry smoke test
         shell: bash
