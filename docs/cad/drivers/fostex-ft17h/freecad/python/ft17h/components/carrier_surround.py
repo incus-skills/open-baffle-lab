@@ -51,13 +51,9 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
                               App.Vector(0, 0, 0))
     shape = outer.cut(inner)
     for angle in motor_builder.lead_relief_angles(v):
-        relief = Part.makeBox(
-            v["lead_relief_radial_extension"],
-            v["lead_relief_width"], thickness,
-            App.Vector(v["carrier_recess_outer_radius"] - v["lead_relief_radial_extension"],
-                       -v["lead_relief_width"] / 2.0, 0)
-        )
-        relief.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle)
+        relief = motor_builder._semicircular_relief(
+            v["lead_relief_semicircle_radius"],
+            v["carrier_recess_outer_radius"], angle, 0, thickness)
         shape = shape.cut(relief)
 
     obj = doc.getObject("CardboardCarrierSurround")
@@ -79,7 +75,7 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
         "EvidenceStatus": "Cardboard carrier surround and clamping role are user-identified; annular dimensions and material thickness remain preliminary.",
         "MechanicalRelationship": "Seated in the motor-front annular locating recess; retained by the three-screw clamp stack, with the phase-plug circular support bearing on the surround.",
         "ModelBoundary": "Separate annular component with two C/D lead-wire interruptions matched to the motor builder shared parameters; no material properties, tabs or exact edge profile inferred.",
-        "ContinuityStatus": "Two separately positioned C/D through-thickness reliefs interrupt the annular carrier; angular positions and exact continuity remain construction placeholders; no unobserved bridges are modelled.",
+        "ContinuityStatus": "Two outward-facing semicircular C/D reliefs interrupt the annular carrier through its thickness. Their angular positions are defined by the farthest radial tangent points from A centre; angles and semicircle radius remain construction placeholders.",
         "Parameter_axial_thickness_Value": thickness,
         "Parameter_axial_thickness_Unit": "mm",
         "Parameter_axial_thickness_Status": _record(parameters, "axial_thickness")["status"],
@@ -100,6 +96,7 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
             "outer_radius": v["carrier_recess_outer_radius"],
             "thickness": thickness,
             "lead_relief_angles": motor_builder.lead_relief_angles(v),
+            "lead_relief_tangent_points_on_A": motor_builder.lead_relief_tangent_points(v),
         },
         "parameters": {"axial_thickness": thickness},
         "motor_interface": v,
