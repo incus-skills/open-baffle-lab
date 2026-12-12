@@ -200,23 +200,53 @@ def build(doc, parameters=None, context=None):
     # counterbore definition, and its available entries vary by installation.
     holes.Threaded = False
     holes.Diameter = hole_diameter
-    holes.HoleCutType = "Counterbore"
-    if "CounterboreDiameter" not in holes.PropertiesList or "CounterboreDepth" not in holes.PropertiesList:
-        raise RuntimeError("FreeCAD PartDesign::Hole lacks explicit counterbore dimension properties")
-    holes.CounterboreDiameter = counterbore_diameter
-    holes.CounterboreDepth = counterbore_depth
+    # Keep the drawing-defined through-hole independent of the counterbore.
+    # FreeCAD 1.1.3 does not expose CounterboreDiameter/CounterboreDepth on
+    # PartDesign::Hole, so construct the recess as a separate native Pocket.
     holes.DepthType = "ThroughAll"
     holes.Reversed = True
     doc.recompute()
+
+    counterbore_sketch = body.newObject(
+        "Sketcher::SketchObject", "FlangeCounterbores"
+    )
+    counterbore_sketch.Label = (
+        "%d × Ø%.3g provisional counterbore profiles — bevel/front side"
+        % (hole_count, counterbore_diameter)
+    )
+    counterbore_sketch.Placement.Base = App.Vector(0, 0, bevel_surface_z)
+    for angle_deg, x, y in centres:
+        counterbore_sketch.addGeometry(
+            Part.Circle(
+                App.Vector(x, y, 0), App.Vector(0, 0, 1),
+                counterbore_diameter / 2.0
+            ),
+            False
+        )
+    doc.recompute()
+
+    counterbores = body.newObject(
+        "PartDesign::Pocket", "FlangeCounterborePocket"
+    )
+    counterbores.Label = (
+        "%d × Ø%.3g × %.3g deep — provisional counterbores"
+        % (hole_count, counterbore_diameter, counterbore_depth)
+    )
+    counterbores.Profile = counterbore_sketch
+    counterbores.Length = counterbore_depth
+    counterbores.Reversed = True
+    doc.recompute()
     holes_sketch.Visibility = False
+    counterbore_sketch.Visibility = False
     revolution.Visibility = False
+    holes.Visibility = False
 
     metadata = {
         "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
             % (flange_od, hole_count, hole_diameter, outer_pcd),
         "FastenerDefinitionStatus": "Provisional %s socket-head cap-screw envelope; not confirmed original FT17H hardware" % counterbore_standard,
-        "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter; counterbore dimensions are explicit provisional placeholders rather than thread-catalogue selections",
-        "CounterboreEntrySide": "Bevel/front side; hole axes parallel to global Z; sketch plane lies on bevel at PCD radius",
+        "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter; a separate PartDesign Pocket creates the counterbore using explicit provisional placeholders",
+        "CounterboreEntrySide": "Separate PartDesign Pocket from bevel/front-side plane; hole axes parallel to global Z; sketch plane lies on bevel at PCD radius",
         "CounterboreSeatStatus": "Provisional %.3f mm recess depth versus provisional %.3f mm flange thickness; expected to break through rear face. Nominal head envelope and radial clearance unresolved; do not silently alter either value."
             % (counterbore_depth, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
@@ -255,11 +285,12 @@ def build(doc, parameters=None, context=None):
     return {
         "component_id": COMPONENT_ID,
         "body": body,
-        "shape": holes,
+        "shape": counterbores,
         "interfaces": ("flange_cover_mating", "flange_mounting_fasteners"),
         "references": {
             "section_sketch": section,
             "mounting_hole_sketch": holes_sketch,
+            "counterbore_sketch": counterbore_sketch,
             "mounting_hole_centres": tuple(centres),
         },
         "parameters": dict((key, _value(parameters, key))
