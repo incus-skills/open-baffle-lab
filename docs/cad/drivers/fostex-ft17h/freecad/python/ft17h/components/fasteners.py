@@ -74,7 +74,9 @@ def build(doc, parameters=None, context=None):
     set_string(
         "LocationProvenance",
         "Motor-owned three-point pattern; approximate image-registration radius "
-        "and phase inherited without independent redefinition",
+        "and phase inherited. Bare-drive fastener heads and three larger front-case "
+        "apertures show a candidate visual correspondence across separate images; "
+        "no common-datum registration or physical confirmation has been made.",
     )
     set_string(
         "FastenerIdentityStatus",
