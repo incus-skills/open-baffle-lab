@@ -12,9 +12,9 @@ A placeholder is an intentional modelling instrument. It can enable topology con
 
 ## Repository changes
 
-- Added [Provisional Parameter Policy](../../../../skills/provisional-parameter-policy/SKILL.md), defining status vocabulary, selection rationale, purpose, provenance, editability, dependency-specific status propagation, revision/promotion/retirement and communication.
+- Added [Provisional Parameter Policy](../../../../../skills/provisional-parameter-policy/SKILL.md), defining status vocabulary, selection rationale, purpose, provenance, editability, dependency-specific status propagation, revision/promotion/retirement and communication.
 - Updated `AGENTS.md` to adopt the policy for repository contributors and agents across CAD, calculations, simulations and parameterised work.
-- Updated [Agent Handoff and Continuation](../../../../skills/agent-handoff-continuation/SKILL.md) to require the policy during parameter selection and handoff.
+- Updated [Agent Handoff and Continuation](../../../../../skills/agent-handoff-continuation/SKILL.md) to require the policy during parameter selection and handoff.
 - Updated [FT17H Modelling Strategy](../../MODELLING-STRATEGY.md) to state explicitly that provisional values may keep construction moving and are not claims of precision.
 - No component parameter values, CAD builders, geometry or tests were changed in this policy increment.
 
