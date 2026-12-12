@@ -16,6 +16,7 @@ def triangle(radius=1.0, phase=0.0):
 def test_recovers_rotation_and_scale_without_physical_units():
     result = fit_circular_pattern(triangle(), triangle(37.0, 43.0))
     assert result["best_fit"]["normalized_rms_residual"] < 1e-9
+    assert abs(result["best_fit"]["rotation_degrees"] + 43.0) < 1e-7
     assert result["physical_scale_available"] is False
     assert result["reflection_considered"] is False
 
