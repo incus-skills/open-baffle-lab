@@ -124,10 +124,25 @@ doc.saveAs(document_path)
 App.closeDocument(doc.Name)
 reopened = App.openDocument(document_path)
 reopened.recompute()
+persisted_objects = {}
 for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticGapVoid', 'CardboardCarrierSurround'):
     obj = reopened.getObject(object_name)
     if obj is None or obj.Shape.isNull() or not obj.Shape.isValid():
         raise AssertionError('Saved document did not preserve valid {}'.format(object_name))
+    persisted_objects[object_name] = obj
+
+# Re-check critical motor interfaces against the reopened document. Source
+# document wrappers are invalid after closeDocument() and must not be reused.
+persisted_front_plate = persisted_objects['MotorFrontPlate'].Shape
+persisted_pole_piece = persisted_objects['MotorPolePieceEnvelope'].Shape
+persisted_common = persisted_front_plate.common(persisted_pole_piece)
+if len(persisted_front_plate.Solids) != 1:
+    raise AssertionError('Reopened front plate did not preserve its single-solid through-bore topology')
+if persisted_common.Volume > 1e-5:
+    raise AssertionError('Reopened pole piece intersects front plate material')
+persisted_pole_top_z = float(persisted_pole_piece.BoundBox.ZMax)
+if abs(persisted_pole_top_z - handle['parameters']['front_plate_depth']) > 1e-7:
+    raise AssertionError('Reopened pole-piece top does not preserve the front-plate inner-face datum')
 
 report = {
     "freecad_version": getattr(App, "Version", lambda: ["unknown"])(),
@@ -139,8 +154,9 @@ report = {
     "carrier_surround_motor_front_plate_common_volume_mm3": float(seating_overlap.Volume),
     "front_plate_solid_pole_piece_overlap_mm3": pole_overlap_by_plate_solid,
     "front_plate_pole_piece_common_volume_mm3": float(front_plate_pole_overlap.Volume),
-    "front_plate_solids_after_through_bore": len(front_plate.Shape.Solids),
-    "pole_piece_top_z_mm": float(pole_piece.Shape.BoundBox.ZMax),
+    "front_plate_solids_after_through_bore": len(persisted_front_plate.Solids),
+    "pole_piece_top_z_mm": persisted_pole_top_z,
+    "reopened_front_plate_pole_piece_common_volume_mm3": float(persisted_common.Volume),
     "front_plate_inner_face_z_mm": float(handle['parameters']['front_plate_depth']),
     "magnetic_gap_radial_clearance_mm": float(handle['parameters']['magnetic_gap_radial_clearance']),
     "derived_front_plate_bore_id_mm": float(handle['parameters']['gap_outer_id']),
