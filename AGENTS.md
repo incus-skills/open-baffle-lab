@@ -89,3 +89,5 @@ These practices reduce avoidable overlap; they do not guarantee that Git will ne
 ## Communication
 
 Be explicit about what was inspected and what was not. If a local file, measurement, repository state or external source is inaccessible, say so rather than implying it was reviewed.
+
+- [Agent Handoff and Continuation](skills/agent-handoff-continuation/SKILL.md) is mandatory for clean-session ingress and context handoff. It supplements this file; it does not override source records, Git history or evidence.
