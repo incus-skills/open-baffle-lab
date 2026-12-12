@@ -87,6 +87,11 @@ pole_overlap_by_plate_solid = [
 # inner-face datum; no volumetric intersection is permitted.
 front_plate = handle['objects']['front_plate']
 pole_piece = handle['objects']['pole_piece']
+# A single solid alone does not prove a through-bore. Confirm the centreline
+# is outside front-plate material near both axial faces.
+for bore_probe_z in (0.1, handle['parameters']['front_plate_depth'] - 0.1):
+    if front_plate.Shape.isInside(App.Vector(0, 0, bore_probe_z), 1e-7, True):
+        raise AssertionError('Front-plate bore is not open through both axial faces')
 front_plate_pole_overlap = front_plate.Shape.common(pole_piece.Shape)
 if front_plate_pole_overlap.Volume > 1e-5:
     raise AssertionError('Pole piece intersects front plate material')
@@ -135,6 +140,9 @@ for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticG
 # document wrappers are invalid after closeDocument() and must not be reused.
 persisted_front_plate = persisted_objects['MotorFrontPlate'].Shape
 persisted_pole_piece = persisted_objects['MotorPolePieceEnvelope'].Shape
+for bore_probe_z in (0.1, handle['parameters']['front_plate_depth'] - 0.1):
+    if persisted_front_plate.isInside(App.Vector(0, 0, bore_probe_z), 1e-7, True):
+        raise AssertionError('Reopened front-plate bore is not open through both axial faces')
 persisted_common = persisted_front_plate.common(persisted_pole_piece)
 if len(persisted_front_plate.Solids) != 1:
     raise AssertionError('Reopened front plate did not preserve its single-solid through-bore topology')
@@ -155,6 +163,7 @@ report = {
     "front_plate_solid_pole_piece_overlap_mm3": pole_overlap_by_plate_solid,
     "front_plate_pole_piece_common_volume_mm3": float(front_plate_pole_overlap.Volume),
     "front_plate_solids_after_through_bore": len(persisted_front_plate.Solids),
+    "through_bore_open_at_both_axial_faces": True,
     "pole_piece_top_z_mm": persisted_pole_top_z,
     "reopened_front_plate_pole_piece_common_volume_mm3": float(persisted_common.Volume),
     "front_plate_inner_face_z_mm": float(handle['parameters']['front_plate_depth']),
