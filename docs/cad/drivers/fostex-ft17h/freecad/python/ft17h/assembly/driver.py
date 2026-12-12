@@ -66,6 +66,9 @@ def build(doc, parameters=None, context=None):
     # carrier surround and voice-coil envelopes in one shared assembly.
     acoustic_context = dict(context.get("front_acoustic_context") or {})
     acoustic_context["parent"] = parent
+    acoustic_context.setdefault("motor_parameters", component_parameters("motor"))
+    acoustic_context.setdefault("surround_parameters", component_parameters("carrier_surround"))
+    acoustic_context.setdefault("voice_coil_parameters", component_parameters("voice_coil"))
     acoustic_handle = acoustic_builder.build(
         doc,
         front_case_parameters=component_parameters("front_case"),
