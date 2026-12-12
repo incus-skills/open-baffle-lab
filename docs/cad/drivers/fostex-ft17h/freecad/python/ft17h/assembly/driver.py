@@ -27,8 +27,6 @@ def build(doc, parameters=None, context=None):
     by the front acoustic stack. Unspecified dimensions remain the builders'
     labelled defaults; this function does not infer missing dimensions.
     """
-    import FreeCAD as App
-
     parameters = parameters or {}
     context = context or {}
     parent = context.get("parent")
