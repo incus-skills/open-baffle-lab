@@ -61,7 +61,7 @@ DEFAULT_FIT = VoiceCoilGapFit(
     winding_axial_start=0.0,
     winding_axial_end=2.5,
     gap_axial_start=-1.0,
-    gap_axial_end=3.5,
+    gap_axial_end=3.0,
 )
 
 
