@@ -1,5 +1,10 @@
 """FreeCAD-independent tests for front-case / phase-plug composition planning."""
+import sys
 import unittest
+from pathlib import Path
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "python"
+sys.path.insert(0, str(PACKAGE_ROOT))
 
 from ft17h.assembly.front_case_phase_plug import placement_plan
 
