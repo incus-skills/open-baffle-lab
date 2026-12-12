@@ -43,7 +43,7 @@ DEFAULT_PARAMETERS = {
         "provenance": "Unmeasured construction placeholder only; user has not supplied width"},
     "lead_relief_semicircle_radius": {"value": 0.5, "unit": "mm", "status": "preliminary",
         "provenance": "Derived construction placeholder: half of the 1.0 mm provisional relief width; no physical radius measurement"},
-        "lead_relief_angle_c": {"value": 281.0, "unit": "deg", "status": "preliminary",
+    "lead_relief_angle_c": {"value": 281.0, "unit": "deg", "status": "preliminary",
         "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief C, measured from A centre; not image-registered"},
     "lead_relief_angle_d": {"value": 101.0, "unit": "deg", "status": "preliminary",
         "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief D, measured from A centre; independent and not image-registered"},
@@ -237,6 +237,20 @@ def build(doc, parameters=None, context=None):
         App.Vector(0, 0, v["gap_axial_start"]))
     gap_outer.Label = "Magnetic-gap outer boundary reference"
 
+    # C/D angular datums are visible point references on A's outer circumference.
+    tangent_points = lead_relief_tangent_points(v)
+    tangent_refs = doc.getObject("MotorCDTangentDatumPoints")
+    if tangent_refs is None:
+        tangent_refs = doc.addObject("Part::Feature", "MotorCDTangentDatumPoints")
+    elif tangent_refs.TypeId != "Part::Feature":
+        raise TypeError("MotorCDTangentDatumPoints exists but is not a Part::Feature")
+    tangent_refs.Shape = Part.makeCompound([
+        Part.Vertex(App.Vector(x, y, 0)) for x, y in tangent_points
+    ])
+    tangent_refs.Label = "C/D farthest-tangent angular datums on A circumference"
+    _set_string_property(tangent_refs, "ModelBoundary",
+        "Two point references on A outer circumference; each lies on the A-centred ray through the farthest tangent point of semicircular C or D")
+
     # Three drawing-visible central features are separate reference markers.
     markers = doc.getObject("MotorCentralRegistrationFeatures")
     if markers is None:
@@ -256,6 +270,7 @@ def build(doc, parameters=None, context=None):
     objects = {
         "front_plate": plate, "central_land": land, "pole_piece": pole,
         "gap_void": gap_void, "gap_outer_boundary": gap_outer,
+        "lead_relief_tangent_datums": tangent_refs,
         "registration_features": markers,
     }
     parent = context.get("parent")
@@ -299,7 +314,7 @@ def build(doc, parameters=None, context=None):
             "carrier_recess_outer_radius": v["carrier_recess_outer_radius"],
             "carrier_recess_depth": v["carrier_recess_depth"],
             "lead_relief_angles": lead_relief_angles(v),
-            "lead_relief_tangent_points_on_A": lead_relief_tangent_points(v),
+            "lead_relief_tangent_points_on_A": tangent_points,
             "motor_fixing_centres": fixing_pattern_centres(v),
         },
         "parameters": v,
