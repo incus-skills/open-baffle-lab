@@ -33,6 +33,12 @@ Local policy skills guide agent decisions and evidence handling; they are distin
 - A policy skill does not itself provide a CAD capability or replace the relevant functional skill.
 - If a policy skill and an operation skill appear to conflict, follow the policy for decision/evidence handling and do not perform an operation that would violate it. Record and resolve genuine policy ambiguity rather than silently improvising.
 
+## Preferred FreeCAD functional skill
+
+For any task that writes, edits, reviews or debugs FreeCAD Python, macros, component builders, Part/Sketcher geometry, FeaturePython objects or FreeCAD automation, agents **must load and consult the repository's preferred [FreeCAD Scripts skill reference](docs/cad/FREECAD-SKILL-REFERENCE.md) through Skillselion MCP before relying on remembered API knowledge**. Use the exact catalog skill ID recorded there. Do not treat general model training or recollection as the primary FreeCAD API reference.
+
+This is a functional operation skill, not a project policy. It does not override this file, the agent-handoff skill, evidence/provenance requirements, component ownership, or the pinned FreeCAD compatibility target. Check version-sensitive guidance against the project's declared FreeCAD version and executable CI/runtime. If Skillselion MCP or the skill is unavailable, disclose that and do not claim it was consulted; use version-matched official FreeCAD documentation and executable tests as the fallback.
+
 ## Diagram policy
 
 This repository adopts the [Diagram Policy, revision 2.2](https://github.com/incus-skills/skills-development/blob/29d23a136cc238362bd0951d33917c4b3f7a11fd/diagram-policy/POLICY.md) as the normative authoring and validation policy for diagrams created or maintained in this repository.
