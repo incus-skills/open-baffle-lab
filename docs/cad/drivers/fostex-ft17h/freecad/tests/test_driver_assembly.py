@@ -1,0 +1,171 @@
+"""Tests for the top-level FT17H driver composition contract."""
+import sys
+import unittest
+from contextlib import ExitStack
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+
+PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "python"
+sys.path.insert(0, str(PACKAGE_ROOT))
+
+from ft17h.assembly import driver
+
+
+class FakeParent:
+    def __init__(self):
+        self.Group = []
+        self.Label = ""
+
+    def addObject(self, obj):
+        if obj not in self.Group:
+            self.Group.append(obj)
+
+
+class FakeDocument:
+    def __init__(self):
+        self.parent = None
+        self.recompute_count = 0
+
+    def getObject(self, name):
+        return self.parent if name == "FT17H_DriverAssembly" else None
+
+    def addObject(self, type_id, name):
+        self.parent = FakeParent()
+        return self.parent
+
+    def recompute(self):
+        self.recompute_count += 1
+
+
+class DriverAssemblyTests(unittest.TestCase):
+    def _install_builders(self, stack, calls, case_object, pcb_object,
+                          cover_object, rear_object, motor_placement,
+                          cover_reference, rear_reference):
+        def flange_build(doc, parameters=None, context=None):
+            calls["flange"] = (parameters, context)
+            return {"component_id": "mounting_flange"}
+
+        def cover_build(doc, parameters=None, context=None):
+            calls["cover"] = (parameters, context)
+            return {"body": cover_object,
+                    "reference_placement": cover_reference}
+
+        def acoustic_build(doc, front_case_parameters=None,
+                           phase_plug_parameters=None, stack_parameters=None,
+                           context=None):
+            calls["acoustic"] = {
+                "front_case_parameters": front_case_parameters,
+                "phase_plug_parameters": phase_plug_parameters,
+                "stack_parameters": stack_parameters,
+                "context": context,
+            }
+            return {
+                "components": {
+                    "front_case": {"objects": {"front_case": case_object}},
+                    "motor": {"component_id": "motor"},
+                },
+                "motor_placement": motor_placement,
+            }
+
+        def rear_build(doc, parameters=None, context=None):
+            calls["rear"] = (parameters, context)
+            return {"object": rear_object,
+                    "reference_placement": rear_reference}
+
+        def pcb_build(doc, parameters=None, case_parameters=None, context=None):
+            calls["pcb"] = (parameters, case_parameters, context)
+            pcb_object.Placement = context["placement"]
+            return {"objects": {"terminal_pcb": pcb_object}}
+
+        def fastener_build(doc, parameters=None, context=None):
+            calls["fasteners"] = (parameters, context)
+            return {"component_id": "fasteners"}
+
+        for module, function in (
+            (driver.flange_builder, flange_build),
+            (driver.cover_builder, cover_build),
+            (driver.acoustic_builder, acoustic_build),
+            (driver.rear_builder, rear_build),
+            (driver.pcb_builder, pcb_build),
+            (driver.fastener_builder, fastener_build),
+        ):
+            stack.enter_context(patch.object(module, "build", side_effect=function))
+
+    def test_composes_builders_and_reuses_the_single_front_case(self):
+        doc = FakeDocument()
+        case_placement = object()
+        motor_placement = object()
+        cover_reference = object()
+        rear_reference = object()
+        case_object = SimpleNamespace(Placement=case_placement)
+        pcb_object = SimpleNamespace(Placement=None)
+        cover_object = SimpleNamespace(Placement=None)
+        rear_object = SimpleNamespace(Placement=None)
+        calls = {}
+        parameters = {
+            "mounting_flange": {"flange_od": 87.0},
+            "aluminium_cover": {"outer_diameter": 65.0},
+            "front_case": {"terminal_cutout_width": 29.6},
+            "phase_plug": {"carrier_height": 2.0},
+            "front_acoustic_stack": {"bullet_behind_throat": 0.8},
+            "motor": {"pole_piece_od": 13.3},
+            "carrier_surround": {"surround_thickness": 0.8},
+            "voice_coil": {"former_id": 13.7},
+            "rear_housing": {"wall_thickness": 1.0},
+            "terminal_pcb": {"board_thickness": 1.0},
+        }
+
+        with ExitStack() as stack:
+            self._install_builders(
+                stack, calls, case_object, pcb_object, cover_object,
+                rear_object, motor_placement, cover_reference, rear_reference,
+            )
+            result = driver.build(doc, parameters=parameters)
+
+        self.assertIs(result["parent"], doc.parent)
+        self.assertIs(cover_object.Placement, cover_reference)
+        self.assertIs(rear_object.Placement, rear_reference)
+        self.assertIs(pcb_object.Placement, case_placement)
+        self.assertIs(calls["pcb"][1], parameters["front_case"])
+        self.assertIs(calls["pcb"][2]["placement"], case_placement)
+        self.assertIs(calls["acoustic"]["context"]["motor_parameters"],
+                      parameters["motor"])
+        self.assertIs(calls["acoustic"]["context"]["surround_parameters"],
+                      parameters["carrier_surround"])
+        self.assertIs(calls["acoustic"]["context"]["voice_coil_parameters"],
+                      parameters["voice_coil"])
+        self.assertIs(calls["fasteners"][1]["placement"], motor_placement)
+        self.assertEqual(result["component_id"], "ft17h_driver_assembly")
+        self.assertIn("rear_motor_magnet_backplate_and_magnetic_circuit",
+                      result["unresolved_interfaces"])
+        self.assertEqual(doc.recompute_count, 1)
+
+    def test_explicit_cover_and_rear_placements_override_builder_references(self):
+        doc = FakeDocument()
+        explicit_cover = object()
+        explicit_rear = object()
+        case_object = SimpleNamespace(Placement=object())
+        pcb_object = SimpleNamespace(Placement=None)
+        cover_object = SimpleNamespace(Placement=None)
+        rear_object = SimpleNamespace(Placement=None)
+        calls = {}
+
+        with ExitStack() as stack:
+            self._install_builders(
+                stack, calls, case_object, pcb_object, cover_object,
+                rear_object, object(), object(), object(),
+            )
+            result = driver.build(doc, context={"placements": {
+                "aluminium_cover": explicit_cover,
+                "rear_housing": explicit_rear,
+            }})
+
+        self.assertIs(cover_object.Placement, explicit_cover)
+        self.assertIs(rear_object.Placement, explicit_rear)
+        self.assertIs(result["placements"]["aluminium_cover"], explicit_cover)
+        self.assertIs(result["placements"]["rear_housing"], explicit_rear)
+
+
+if __name__ == "__main__":
+    unittest.main()
