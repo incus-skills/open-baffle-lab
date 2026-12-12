@@ -58,7 +58,14 @@ INTERFACES = (
         ("motor_front", "terminal_carrier_pcb", "front_case"),
         "Non-annular reliefs route coil leads to the PCB, which seats at and extends through the case slot.",
         "user_observed_relationship",
-        ("PCB outline/thickness", "terminal details", "lead route", "slot seating"),
+        ("terminal details", "lead route", "slot seating and orientation"),
+    ),
+    InterfaceSpec(
+        "front_case_terminal_cutout",
+        ("front_case", "terminal_carrier_pcb"),
+        "The front case owns the 29.6 x 5.3 mm opening; the PCB carrier outline is derived from that opening using an explicit edge-clearance parameter and shares the case placement.",
+        "user_confirmed_opening_preliminary_board_fit",
+        ("PCB edge clearance", "PCB laminate thickness", "board seating depth", "terminal geometry"),
     ),
     InterfaceSpec(
         "voice_coil_magnetic_gap_fit",
