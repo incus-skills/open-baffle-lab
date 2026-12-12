@@ -21,7 +21,7 @@ jobs:
     name: Devuan Freia / FreeCAD 1.1.3+dfsg-3
     runs-on: ubuntu-latest
     container:
-      image: devuan/devuan:freia
+      image: devuan/devuan:freia@sha256:a791e5afea5a3c33e0d2905790fc555b8d64e6d5a1bcac5bb0dfaa932cc71ba1
     steps:
       - uses: actions/checkout@v4
 
