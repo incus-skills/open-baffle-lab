@@ -85,3 +85,10 @@ The initial package defines stable component identities, named mechanical/acoust
 Two exploded views are reserved: a complete-driver view and a motor/phase-plug detail view. Their movement steps remain unassigned until the component registry and assembled placements are checked in FreeCAD. Do not treat explosion offsets as physical dimensions or modify the assembled component placements to create an exploded presentation.
 
 The integrated macro remains unchanged during this first architecture increment. FreeCAD 1.1.3 execution and repeat-run testing of the first builder, native exploded-view API inspection, further component-builder extraction and regression comparison remain pending. A recursive source-tree audit found no separate motor/pole-piece construction macro in this branch; the integrated macro contains only the simpler initial motor envelope. Do not build the definitive motor component from that envelope until the more-developed motor/pole-piece source is located or committed.
+
+
+## Terminal PCB component and paired interface
+
+The modular implementation now includes `python/ft17h/components/terminal_pcb.py` and `python/ft17h/assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The case owns the user-confirmed 29.6 × 5.3 mm opening; the PCB outline derives from it with an explicit preliminary 0.2 mm per-edge clearance. The current board is 29.2 × 4.9 × 1.0 mm, with outline clearance and thickness both provisional.
+
+See [component inventory](assembly/component-inventory.md) and [terminal PCB continuation record](../component-assembly-reconstruction.md#terminal-carrier-pcb--case-slot-pairing--2026-12-12). The source photograph establishes carrier topology only. Terminals, pads, solder joints, lead routing and actual board seating remain unresolved. FreeCAD 1.1.3 execution and shape validation are pending.
