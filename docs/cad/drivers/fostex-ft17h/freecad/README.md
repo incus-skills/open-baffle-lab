@@ -97,3 +97,10 @@ See [component inventory](assembly/component-inventory.md) and [terminal PCB con
 ## Hidden motor-fixing reference component
 
 The modular package now includes `python/ft17h/components/fasteners.py` and `build_fasteners.FCMacro`. This is intentionally a reference-only component: it creates three datum vertices from the motor builder's fixing-pattern parameters and does not create screw solids, bores, counterbores, threads or seats. The fixing-pattern radius and phase remain preliminary image-registration values. Fastener identity and the host-side joint geometry remain unresolved; the repository's fastener-interface policy governs their later reconstruction. See the [2026-12-12 hidden fastener reference continuation](../investigations/fostex-ft17h-reconstruction/continuation/2026-12-12-hidden-fastener-reference-component.md).
+
+
+## Image-space fixing-pattern registration
+
+The evidence package now includes `python/ft17h/evidence/pattern_registration.py`. It fits unordered centre-relative 2D point patterns using rotation and uniform image-space scale, enumerating possible correspondences without allowing reflection. The result is a topology/correspondence aid only: input coordinates must be manually annotated and centred independently, and the returned scale is not a physical millimetre calibration.
+
+The first manual comparison of the bare-drive motor-front screw heads with the exposed front-case apertures is recorded in the [hidden-fastener continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-12-hidden-fastener-reference-component.md). The larger aperture set is the better of the two tested visual candidates, but its normalized RMS fit residual is approximately 0.108 of pattern RMS radius and the angular gaps differ. This is insufficient to confirm a one-to-one joint. No component dimensions, motor pattern parameters, holes or fastener geometry have been changed. Refine the image annotations or obtain a known-orientation/physical view before promoting the relationship.
