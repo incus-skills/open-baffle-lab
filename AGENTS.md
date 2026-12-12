@@ -27,6 +27,8 @@ The progress trace is an entry point, not an authority that overrides source doc
 
 ## Local policy skills
 
+- [Provisional Parameter Policy](skills/provisional-parameter-policy/SKILL.md) governs the intentional use of provisional values to keep models constructible, including status, provenance, editability, dependency propagation, promotion and revision. Apply it across CAD, calculations, simulations and other parameterised work.
+
 Local policy skills guide agent decisions and evidence handling; they are distinct from functional ability skills that teach how to perform an operation. Apply relevant policy skills before using functional skills or tools.
 
 - [Fastener Interface Policy](skills/fastener-interface-policy/SKILL.md) governs fastener-first interface decisions, reconstruction evidence precedence, hole/head-seat distinctions and provisional fastener placeholders.
