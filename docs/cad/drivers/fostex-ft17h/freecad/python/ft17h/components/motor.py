@@ -45,6 +45,12 @@ DEFAULT_PARAMETERS = {
         "provenance": "Legacy integrated macro LEAD_RELIEF_WIDTH; visual placeholder"},
     "lead_relief_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
         "provenance": "Legacy integrated macro screw/relief frame; approximate registered front-view phase"},
+    "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
+        "provenance": "Three driver-to-horn fixing locations identified in source photographs"},
+    "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro SCREW_PATTERN_RADIUS; image-registration placeholder"},
+    "fixing_pattern_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Legacy integrated macro SCREW_PHASE; approximate registered front-view phase"},
 }
 
 
@@ -68,6 +74,7 @@ def resolve_parameters(parameters=None):
     values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
     values["registration_feature_count"] = int(values["registration_feature_count"])
     values["lead_relief_count"] = int(values["lead_relief_count"])
+    values["fixing_pattern_count"] = int(values["fixing_pattern_count"])
     validate_parameters(values)
     return values
 
@@ -85,6 +92,8 @@ def validate_parameters(v):
         raise ValueError("Carrier-surround recess depth must fit within the motor front plate")
     if v["lead_relief_count"] < 1 or v["lead_relief_width"] <= 0:
         raise ValueError("Lead relief count and width must be positive")
+    if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
+        raise ValueError("Motor fixing reference pattern requires a positive count and radius")
     if not (0 <= v["lead_relief_start_radius"] < v["lead_relief_end_radius"] <= v["front_plate_radius"]):
         raise ValueError("Lead relief radial interval is outside the motor front plate")
 
@@ -93,6 +102,16 @@ def lead_relief_angles(v):
     """Shared angular pattern for the motor cuts and carrier-surround cutouts."""
     return tuple(v["lead_relief_phase"] + 360.0 * i / v["lead_relief_count"]
                  for i in range(v["lead_relief_count"]))
+
+
+def fixing_pattern_centres(v):
+    """Return fixing-location reference coordinates; no holes or screws are created."""
+    import math
+    return tuple((v["fixing_pattern_radius"] * math.cos(math.radians(
+                     v["fixing_pattern_phase"] + 360.0 * i / v["fixing_pattern_count"])),
+                  v["fixing_pattern_radius"] * math.sin(math.radians(
+                     v["fixing_pattern_phase"] + 360.0 * i / v["fixing_pattern_count"])))
+                 for i in range(v["fixing_pattern_count"]))
 
 
 def _set_string_property(obj, name, value, group="Evidence"):
@@ -210,6 +229,8 @@ def build(doc, parameters=None, context=None):
         "Annular carrier-surround locating recess and three matching lead-wire reliefs are modelled; all dimensions remain preliminary.")
     _set_string_property(plate, "LeadReliefStatus",
         "Three matching lead-wire reliefs; count, phase, width, depth and routing are provisional.")
+    _set_string_property(plate, "FixingPatternStatus",
+        "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
     _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
@@ -228,6 +249,7 @@ def build(doc, parameters=None, context=None):
             "carrier_recess_outer_radius": v["carrier_recess_outer_radius"],
             "carrier_recess_depth": v["carrier_recess_depth"],
             "lead_relief_angles": lead_relief_angles(v),
+            "motor_fixing_centres": fixing_pattern_centres(v),
         },
         "parameters": v,
     }
