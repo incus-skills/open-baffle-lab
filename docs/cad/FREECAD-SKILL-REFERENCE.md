@@ -1,0 +1,54 @@
+# Preferred FreeCAD scripting skill
+
+## Purpose
+
+This repository uses the community-authored **FreeCAD Scripts** skill as its preferred operational reference for FreeCAD Python API work. Agents must consult the skill before writing, editing, reviewing or debugging FreeCAD macros, component builders, Part/Sketcher geometry, FeaturePython objects, GUI integrations or automation.
+
+The intention is to ground API operations in an explicitly retrieved, task-relevant reference rather than relying primarily on an agent's general training corpus or remembered API behaviour.
+
+## Canonical Skillselion reference
+
+- **Catalog name:** `freecad-scripts`
+- **Skillselion skill ID:** `skill:github/awesome-copilot#freecad-scripts`
+- **Skillselion listing:** https://skillselion.com/skills/github/awesome-copilot/freecad-scripts
+- **Upstream repository:** https://github.com/github/awesome-copilot
+- **Upstream skill directory:** `skills/freecad-scripts`
+- **Catalog description:** FreeCAD Python scripts, macros and automation, including Part, Mesh, Sketcher, FeaturePython, GUI/PySide and Coin3D topics.
+- **Install command, if an agent environment needs the skill installed:** `npx skills add https://github.com/github/awesome-copilot --skill freecad-scripts`
+
+The skill is community-authored and distributed through Skillselion. It is not vendored or copied into this repository. Its catalog content may change upstream; agents should load the current skill by the exact ID above and record the retrieval date when its guidance materially informs a non-trivial implementation.
+
+## Required agent procedure
+
+1. Before making a FreeCAD API or macro change, use Skillselion MCP to load the exact skill ID `skill:github/awesome-copilot#freecad-scripts`.
+2. Read the returned `SKILL.md` and retrieve any relevant bundled reference file through Skillselion MCP (for example, geometry/shapes, scripting fundamentals, parametric objects, or GUI/interface guidance). Do not assume the summary alone covers the operation.
+3. Use the retrieved skill as the preferred operational starting point instead of relying on general model memory. Identify the specific guidance relevant to the operation.
+4. Verify version-sensitive API calls against the project's declared FreeCAD compatibility target and the actual runtime. The skill's broad prerequisites and examples do not establish compatibility with every FreeCAD release or workbench.
+5. Exercise the actual repository builder in the pinned FreeCAD CI environment where applicable. Preserve existing component ownership, parameter definitions, tests and evidence status.
+6. In the continuation record, state whether the skill was loaded, which bundled reference(s) were consulted, and any version-specific discrepancy or fallback used.
+
+If Skillselion MCP or the exact skill is unavailable, agents must say so explicitly. Do not claim to have loaded it and do not silently fall back to training-corpus recollection as if it were verified guidance. Use version-matched official FreeCAD documentation and executable tests as the fallback, and record the limitation.
+
+## Authority and limits
+
+This is a **functional API/operation reference**, not a project decision or evidence policy.
+
+Precedence for this repository remains:
+
+1. Project-local instructions and policy skills, including `AGENTS.md` and `skills/agent-handoff-continuation/SKILL.md`.
+2. Existing component builders, parameter/evidence definitions, tests and accepted project decisions as the authoritative sources for this reconstruction.
+3. The retrieved FreeCAD Scripts skill as the preferred operational guide for API usage.
+4. Version-matched official FreeCAD documentation and the actual pinned runtime as compatibility checks and fallback references.
+5. General training-corpus knowledge only as background, never as the primary authority for a disputed or version-sensitive FreeCAD API operation.
+
+The skill cannot authorise geometry changes, promote placeholders into measurements, override component ownership, or weaken validation. If its examples conflict with the repository's FreeCAD 1.1.3 target or executable behaviour, follow the tested target and document the discrepancy.
+
+## Initial retrieval record
+
+- **Retrieved:** 2026-12-12 through Skillselion MCP.
+- **Resolved skill:** `freecad-scripts`, ID `skill:github/awesome-copilot#freecad-scripts`.
+- **Returned description:** Expert skill for FreeCAD Python scripts, macros, parametric objects and automation.
+- **Bundled references advertised:** `references/scripting-fundamentals.md`, `references/geometry-and-shapes.md`, `references/parametric-objects.md`, `references/gui-and-interface.md`, `references/workbenches-and-advanced.md`.
+- **Bundled reference files read for this repository change:** none; this change establishes the retrieval and precedence rule and does not implement a FreeCAD operation.
+
+The current project validation target remains Devuan Freia FreeCAD `1.1.3+dfsg-3`, as defined in [FreeCAD compatibility](FREECAD-COMPATIBILITY.md). The skill is not a substitute for that runtime-specific contract.
