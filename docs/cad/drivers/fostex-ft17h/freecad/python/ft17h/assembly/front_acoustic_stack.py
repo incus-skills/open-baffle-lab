@@ -9,6 +9,7 @@ from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
 from ft17h.components import motor as motor_builder
 from ft17h.components import carrier_surround as surround_builder
+from ft17h.components import voice_coil as voice_coil_builder
 
 
 DEFAULT_STACK_PARAMETERS = {
@@ -124,6 +125,21 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         motor_parameters=motor_parameters,
         context={"parent": parent, "placement": motor_placement},
     )
+    # The voice-coil builder consumes the same motor-owned A-gap envelope.
+    # Former, winding and dome share the motor placement datum; the paired
+    # radial/axial fit is checked against the resolved motor parameters.
+    voice_coil_handle = voice_coil_builder.build(
+        doc,
+        parameters=context.get("voice_coil_parameters") or {},
+        context={
+            "parent": parent,
+            "placement": motor_placement,
+            "pole_piece_od": motor_handle["parameters"]["pole_piece_od"],
+            "gap_outer_id": motor_handle["parameters"]["gap_outer_id"],
+            "gap_axial_start": motor_handle["parameters"]["gap_axial_start"],
+            "gap_axial_end": motor_handle["parameters"]["gap_axial_end"],
+        },
+    )
     doc.recompute()
 
     return {
@@ -131,13 +147,14 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "parent": parent,
         "components": {
             "front_case": case_handle, "phase_plug": phase_handle,
-            "motor": motor_handle, "carrier_surround": surround_handle,
+            "motor": motor_handle, "carrier_surround": surround_handle, "voice_coil": voice_coil_handle,
         },
         "interfaces": (
             "horn_throat_phase_plug_relationship",
             "phase_plug_support_carrier_stack",
             "phase_plug_carrier_motor_surround_joint",
             "motor_carrier_surround_locating_recess",
+            "voice_coil_former_magnetic_gap_fit",
         ),
         "reference_placements": dict(case_placements),
         "throat_global_z": throat_z,
@@ -151,7 +168,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             else "legacy_scaffold_offsets_applied"
         ),
         "evidence_boundary": (
-            "Phase-plug offsets are preliminary legacy scaffold values, not "
+            "Voice-coil former and winding envelopes are fitted against the motor-owned A-gap parameters; dome/carrier axial seating remains preliminary. Phase-plug offsets are preliminary legacy scaffold values, not "
             "measured seating dimensions or confirmed clearances. Motor-front "
             "placement is scaffolded from the phase-plug carrier top; its "
             "recess and surround share one parameter set."
