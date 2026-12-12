@@ -32,7 +32,11 @@ DEFAULT_PARAMETERS = {
                          "provenance": "Raster-derived placeholder; not dimensioned"},
     "counterbore_standard": {"value": "ISO 4762 M4", "unit": "standard",
                              "status": "preliminary",
-                             "provenance": "Provisional PartDesign Hole screw-cut selection; not confirmed original hardware"},
+                             "provenance": "Provisional socket-head cap-screw envelope; not confirmed original hardware"},
+    "counterbore_diameter": {"value": 7.0, "unit": "mm", "status": "provisional_placeholder",
+                             "provenance": "ISO 4762 M4 nominal head diameter; no radial clearance allowance established"},
+    "counterbore_depth": {"value": 4.0, "unit": "mm", "status": "provisional_placeholder",
+                          "provenance": "ISO 4762 M4 nominal head height used as initial recess depth; seating clearance unresolved"},
 }
 
 
@@ -183,18 +187,24 @@ def build(doc, parameters=None, context=None):
     doc.recompute()
 
     counterbore_standard = str(_value(parameters, "counterbore_standard"))
-    counterbore_size = counterbore_standard.split()[-1]
+    counterbore_diameter = float(_value(parameters, "counterbore_diameter"))
+    counterbore_depth = float(_value(parameters, "counterbore_depth"))
     holes = body.newObject("PartDesign::Hole", "FlangeMountingHole")
     holes.Label = (
         "%d × Ø%.3g through — provisional %s counterbore from bevel side"
         % (hole_count, hole_diameter, counterbore_standard)
     )
     holes.Profile = holes_sketch
+    # These are unthreaded clearance holes. Do not assign ThreadSize: FreeCAD's
+    # ThreadSize enumeration is a thread catalogue, not the socket-head
+    # counterbore definition, and its available entries vary by installation.
     holes.Threaded = False
-    holes.ThreadType = "ISOMetricProfile"
-    holes.ThreadSize = counterbore_size
     holes.Diameter = hole_diameter
     holes.HoleCutType = "Counterbore"
+    if "CounterboreDiameter" not in holes.PropertiesList or "CounterboreDepth" not in holes.PropertiesList:
+        raise RuntimeError("FreeCAD PartDesign::Hole lacks explicit counterbore dimension properties")
+    holes.CounterboreDiameter = counterbore_diameter
+    holes.CounterboreDepth = counterbore_depth
     holes.DepthType = "ThroughAll"
     holes.Reversed = True
     doc.recompute()
@@ -204,11 +214,11 @@ def build(doc, parameters=None, context=None):
     metadata = {
         "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
             % (flange_od, hole_count, hole_diameter, outer_pcd),
-        "FastenerDefinitionStatus": "Provisional %s socket-head cap screw; not confirmed original FT17H hardware" % counterbore_standard,
-        "HoleDefinitionPolicy": "PartDesign Hole feature retains drawing-defined through-hole diameter and provisional M4 counterbore definition",
+        "FastenerDefinitionStatus": "Provisional %s socket-head cap-screw envelope; not confirmed original FT17H hardware" % counterbore_standard,
+        "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter; counterbore dimensions are explicit provisional placeholders rather than thread-catalogue selections",
         "CounterboreEntrySide": "Bevel/front side; hole axes parallel to global Z; sketch plane lies on bevel at PCD radius",
-        "CounterboreSeatStatus": "M4 counterbore depth is approximately 4.0 mm versus provisional %.3f mm flange thickness; expected to break through rear face. Conflict unresolved; do not silently alter either value."
-            % thickness,
+        "CounterboreSeatStatus": "Provisional %.3f mm recess depth versus provisional %.3f mm flange thickness; expected to break through rear face. Nominal head envelope and radial clearance unresolved; do not silently alter either value."
+            % (counterbore_depth, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
