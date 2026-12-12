@@ -70,7 +70,7 @@ INTERFACES = (
     InterfaceSpec(
         "voice_coil_magnetic_gap_fit",
         ("voice_coil", "motor_front"),
-        "Former and winding envelopes run concentrically within the motor pole-piece/top-plate magnetic gap; radial clearance and axial overlap are evaluated as a coupled fit.",
+        "A is the central voice-coil magnetic gap. B is the next concentric feature: the dome/voice-coil-carrier locating relief, provisionally 1 mm deep. C and D are two separate wire-relief features at the floor of B, each provisionally 0.5 mm deep and intersecting the lower circumference of B. The former and winding envelopes fit concentrically within A; B/C/D form the carrier and lead-routing interface.",
         "preliminary_parameterized_fit",
         ("former ID/OD", "winding radial build", "pole-piece OD", "gap outer ID",
          "inner/outer radial clearance", "concentricity allowance", "axial registration"),
