@@ -77,9 +77,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     throat_depth = float(case_handle["references"]["horn_throat_depth"])
     throat_z = float(horn_placement.Base.z) + throat_depth
 
-    phase_placements = context.get("phase_plug_placements")
-    if phase_placements is None:
-        phase_placements = {
+    phase_placements = {
             "phase_plug_bullet": App.Placement(
                 App.Vector(0, 0, throat_z + stack["bullet_behind_throat"]["value"]),
                 App.Rotation(),
@@ -92,7 +90,9 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
                 App.Vector(0, 0, throat_z + stack["carrier_behind_throat"]["value"]),
                 App.Rotation(),
             ),
-        }
+    }
+    explicit_phase_placements = context.get("phase_plug_placements") or {}
+    phase_placements.update(explicit_phase_placements)
 
     phase_handle = phase_plug_builder.build(
         doc,
@@ -144,7 +144,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "phase_plug_placements": dict(phase_placements),
         "stack_parameters": stack,
         "placement_status": (
-            "explicit_caller_placements" if "phase_plug_placements" in context
+            "explicit_caller_placements" if explicit_phase_placements
             else "legacy_scaffold_offsets_applied"
         ),
         "evidence_boundary": (
