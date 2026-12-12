@@ -170,3 +170,16 @@ The current macro has therefore been advanced from zero-thickness case envelopes
 - Existing flange, aluminium cover, horn, phase-plug bullet, three supports, carrier, screw/feature references and evidence spreadsheet remain in the same assembly macro.
 
 The 1.0 mm wall is an established modelling placeholder for parameterisation, not a measured case specification. The board thickness is likewise a visual placeholder. The macro has not yet been run in FreeCAD 1.1.3; shell validity, cutout placement, fit, and overall visual correspondence must be checked in the live document. Do not describe this as validated geometry until that inspection is complete.
+
+
+## Terminal carrier PCB / case-slot pairing — 2026-12-12
+
+The next extraction increment follows the same interface-ownership rule as the motor/voice-coil fit: the front case owns its slot, while the terminal PCB builder derives its outline from the case-owned opening. The two parts are not dimensioned independently and reconciled later.
+
+The existing front-case parameters preserve the user-confirmed opening: 29.6 × 5.3 mm, horizontally centred, with centreline 22.0 mm from the rear datum. The earlier 19.3 mm value remains superseded. The lower (-Y) face orientation remains photo-based, not user-confirmed.
+
+A new `terminal_pcb.py` builder constructs a separate carrier plate in the front-case local coordinate frame. The outline is derived by subtracting twice a 0.2 mm preliminary edge-clearance allowance from the case opening, giving a current 29.2 × 4.9 mm plate. The 1.0 mm board thickness is a preliminary construction placeholder. The board receives the same assembly placement as the case through `assembly/front_case_terminal.py`; the PCB builder does not alter the case geometry.
+
+The photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` shows the purple carrier-board topology and its relation to the terminal carrier. It does not establish the PCB's calibrated dimensions, laminate thickness, terminal positions, pad geometry, solder joints or coil-lead routing. This increment therefore constructs the carrier plate only. Electrical terminal/contact details and the route from the motor-front lead reliefs remain unresolved.
+
+A standalone inspection entry point is `build_ft17h_front_case_terminal_interface.FCMacro`. Source-level tests now cover parameter propagation from the case opening to the PCB outline, positive fit allowance and shared assembly placement. FreeCAD 1.1.3 execution, recompute, shape validity, actual seating, save/reopen and repeat-run behaviour remain unverified.
