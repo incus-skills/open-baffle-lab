@@ -46,7 +46,7 @@ The carrier PCB remains a preliminary plate. The fastener builder remains refere
 
 ## Validation boundary
 
-Source-level composition tests have been added. At the time this trace was written, GitHub Actions runs triggered by the new module, export, test and macro were still in progress. No FreeCAD 1.1.3 execution, complete assembly shape validation, collision analysis, save/reopen check or repeat-run validation is claimed for this top-level composition increment. Record actual run IDs, conclusions and any artifact inspection here after CI completes.
+Source-level composition tests have been added, and the pinned FreeCAD CI workflow has been updated to execute `test_driver_assembly.py` as part of its pure-Python test stage. At the time this trace was revised, GitHub Actions runs for the current head were still in progress. No FreeCAD 1.1.3 execution, complete assembly shape validation, collision analysis, save/reopen check or repeat-run validation is claimed for this top-level composition increment. Record actual run IDs, conclusions and any artifact inspection here after CI completes.
 
 ## Next bounded action
 
