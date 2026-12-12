@@ -93,7 +93,12 @@ def validate_parameters(v):
     if not (0 < v["carrier_recess_depth"] <= v["front_plate_depth"]):
         raise ValueError("Carrier-surround recess depth must fit within the motor front plate")
     if v["lead_relief_count"] != 2 or v["lead_relief_width"] <= 0 or v["lead_relief_depth"] <= 0 or v["lead_relief_radial_extension"] <= 0:
-        raise ValueError("Lead relief count and width must be positive")
+        raise ValueError("Two positive-depth, positive-width lead reliefs C/D are required")
+    recess_width = v["carrier_recess_outer_radius"] - v["carrier_recess_inner_radius"]
+    if v["lead_relief_radial_extension"] > recess_width:
+        raise ValueError("C/D radial extension must intersect B without exceeding its annular width")
+    if v["carrier_recess_depth"] + v["lead_relief_depth"] > v["front_plate_depth"]:
+        raise ValueError("C/D relief depth extends beyond the motor front plate")
     if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
         raise ValueError("Motor fixing reference pattern requires a positive count and radius")
 
