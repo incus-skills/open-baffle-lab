@@ -6,6 +6,9 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-12 — Clean-session handoff and agent continuation policy](2026-12-12-clean-session-handoff.md): records the live PR #64 entry point, latest motor-gap boundary decision, source changes requiring verification, bounded next steps, and the repository-local agent handoff skill. Re-check the live branch/head and CI before relying on recorded state.
+
+
 - [2026-12-12 — Terminal PCB and front-case cutout pairing](2026-12-12-terminal-pcb-case-slot-pairing.md): extracts a separate carrier-plate builder whose outline is derived from the user-confirmed case opening; records the preliminary fit allowance/thickness, image evidence boundary and unverified FreeCAD validation.
 
 - [2026-12-12 — Hidden motor-fixing reference component](2026-12-12-hidden-fastener-reference-component.md): adds three zero-dimensional datum references inherited from the motor-owned fixing pattern; keeps fastener identity, screw solids, host holes and seats unresolved under the repository fastener policy.
