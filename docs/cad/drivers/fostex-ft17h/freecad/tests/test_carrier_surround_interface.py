@@ -14,19 +14,31 @@ class CarrierSurroundInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["axial_thickness"], 0.8)
         self.assertLess(resolved["axial_thickness"], interface["carrier_recess_depth"])
 
-    def test_motor_and_surround_share_three_relief_angles(self):
+    def test_motor_and_surround_share_two_independent_relief_angles(self):
         interface = motor.resolve_parameters()
-        self.assertEqual(motor.lead_relief_angles(interface), (281.0, 401.0, 521.0))
+        self.assertEqual(motor.lead_relief_angles(interface), (281.0, 101.0))
         surround = carrier_surround.resolve_parameters(motor_parameters={
-            "lead_relief_phase": {"value": 90.0, "status": "user_confirmed",
-                                  "provenance": "test override"}
+            "lead_relief_angle_c": {"value": 275.0, "status": "preliminary",
+                                    "provenance": "test override"},
+            "lead_relief_angle_d": {"value": 42.0, "status": "preliminary",
+                                    "provenance": "test override"},
         })
         self.assertEqual(
-            surround["motor_interface"]["lead_relief_angles"]
-            if "lead_relief_angles" in surround["motor_interface"] else
             motor.lead_relief_angles(surround["motor_interface"]),
-            (90.0, 210.0, 330.0),
+            (275.0, 42.0),
         )
+        self.assertNotEqual(
+            (motor.lead_relief_angles(surround["motor_interface"])[1]
+             - motor.lead_relief_angles(surround["motor_interface"])[0]) % 360,
+            180.0,
+        )
+
+    def test_relief_geometry_parameters_are_shared(self):
+        values = motor.resolve_parameters()
+        self.assertEqual(values["lead_relief_count"], 2)
+        self.assertEqual(values["lead_relief_depth"], 0.5)
+        self.assertEqual(values["lead_relief_radial_extension"], 1.0)
+        self.assertEqual(values["lead_relief_width"], 1.0)
 
     def test_motor_fixing_pattern_is_reference_only(self):
         values = motor.resolve_parameters()
