@@ -27,3 +27,12 @@ The Devuan Freia container tag is a moving release tag. The apt package version 
 ## Validation status
 
 The GitHub files have been committed to the PR branch. The workflow has not yet been observed running successfully. The initial headless motor smoke test and its FreeCAD Boolean/shape assertions therefore remain unverified until GitHub Actions executes them. Interactive FreeCAD inspection remains necessary.
+
+
+## First CI execution result
+
+Run [49003265861](https://github.com/incus-skills/open-baffle-lab/actions/runs/49003265861) passed. The runtime reported FreeCAD 1.1.3 revision 20260725, package `1.1.3+dfsg-3`, Python 3.14.10 and OCCT 7.9.2+dfsg-5. The actual motor builder ran under `freecadcmd`, recomputed and passed null/valid-shape assertions; the C/D projected datum coordinates lie on A's outer circumference. JSON report artifact ID: `16629520942`.
+
+The report shows `MotorFrontPlate` as a valid shape containing two solids. This is now a specific topology review item: determine whether the disconnected solids are intended or indicate a Boolean/profile issue. The C/D datum compound contains two vertices and zero solids, as expected. No physical accuracy or complete assembly fit is implied by this smoke test.
+
+The CI workflow now pins the exact tested Devuan Freia container digest. The observed FreeCAD package version matches the local package identity, but the container's Python/OCCT versions must also be considered when comparing with the local host.
