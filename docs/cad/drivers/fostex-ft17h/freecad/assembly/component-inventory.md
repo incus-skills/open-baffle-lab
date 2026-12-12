@@ -123,3 +123,23 @@ The initial editable construction seed is explicitly preliminary: pole-piece OD 
 A new `voice_coil` builder creates three distinct outputs: hollow former, dome cap and winding-clearance envelope. The winding envelope is a reference solid, not a representation of individual wire turns. Its standalone entry point is `build_ft17h_voice_coil_component.FCMacro`. The builder exports the fit report and rejects inverted radial nesting, non-positive clearances and absent axial overlap.
 
 The motor builder/source still needs reconciliation before these interface dimensions can be connected to verified physical pole-piece and top-plate solids. Until then the motor-side diameters and axial gap stations are explicit provisional interface inputs, not geometry silently inferred from the simplified integrated motor envelope. This preserves progress on the former while keeping the motor-source discrepancy visible.
+
+
+## Motor-front / voice-coil interface implementation
+
+The earlier source audit's statement that the developed motor geometry was absent is refined by the merged PR #61 registration records. Those records contain a useful image-derived annular radial profile, although the drive-unit registration macro itself is reference-sketch-only and does not contain a motor solid or axial section.
+
+The radial-profile record gives median diameters of approximately 13.3 mm (inner transition) and 16.2 mm (outer transition), derived from a preliminary ~7.16 px/mm screw-pattern registration. Their angular edge-pick spread is recorded in the source investigation. These boundaries are now used as provisional construction parameters, not promoted to measured or machined dimensions. The broad concentric land/step is represented separately; its axial section remains a placeholder.
+
+A new `motor` builder creates distinct objects for:
+- front-plate envelope, constrained by the front-case envelope;
+- broader central annular land/step;
+- central pole-piece envelope;
+- outer magnetic-gap boundary reference;
+- three drawing-visible central registration features, whose physical role remains unresolved.
+
+The three central drawing features are not the three motor fixing screws. No thread or fastening function is inferred for them. The builder does not claim to reconstruct the rear magnet stack or a complete magnetic circuit.
+
+The voice-coil fit seed has been revised to align with the registered annular boundaries: pole-piece OD 13.3 mm; former ID/OD 13.7/14.1 mm; winding OD 15.8 mm; outer gap ID 16.2 mm. The resulting preliminary radial clearances are 0.2 mm on both sides. The fit contract also checks axial overlap. These values are a coherent construction hypothesis derived from the registered visible transitions, not a confirmed identification of the former/winding edges or a manufacturing tolerance.
+
+The motor builder and voice-coil builder remain independently callable. Their shared interface is the source of fit assessment; neither builder silently resizes the other. Physical assembly placement and final interface reconciliation remain the assembly orchestrator's responsibility.
