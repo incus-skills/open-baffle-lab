@@ -6,13 +6,13 @@ magnetic-gap fit is evaluated through ft17h.interfaces.voice_coil_gap.
 """
 COMPONENT_ID = "voice_coil"
 DEFAULT_PARAMETERS = {
-    "former_id": {"value": 15.4, "unit": "mm", "status": "preliminary",
+    "former_id": {"value": 13.7, "unit": "mm", "status": "preliminary",
                   "provenance": "Initial fit seed; coordinated with provisional pole-piece OD"},
-    "former_od": {"value": 15.8, "unit": "mm", "status": "preliminary",
+    "former_od": {"value": 14.1, "unit": "mm", "status": "preliminary",
                   "provenance": "Initial former wall construction seed; not measured"},
     "former_length": {"value": 8.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Initial axial construction seed; subject to assembly envelope"},
-    "winding_od": {"value": 16.6, "unit": "mm", "status": "preliminary",
+    "winding_od": {"value": 15.8, "unit": "mm", "status": "preliminary",
                    "provenance": "Initial winding outer envelope; distinct from former OD"},
     "winding_axial_start": {"value": 0.0, "unit": "mm", "status": "preliminary",
                             "provenance": "Local coil-gap registration datum"},
