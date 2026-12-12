@@ -118,3 +118,20 @@ The motor parameter validator now checks that C/D radial extension does not exce
 ### Follow-up correction: shared fit defaults
 
 The FreeCAD-independent `VoiceCoilGapFit.DEFAULT_FIT` defaults previously retained the superseded 15.0/15.4/15.8/16.6/17.2 mm set even though the motor builder and assembly context used the 13.3/13.7/14.1/15.8/16.2 mm set. This fallback inconsistency is now corrected. The default fit contract and its test now both expect 0.2 mm inner and 0.2 mm outer radial clearance, with 2.5 mm axial overlap. This ensures standalone voice-coil construction and direct interface tests use the same preliminary pair as the motor builder; it does not promote those values to measured dimensions.
+
+
+## C/D semicircular relief geometry and A-centred angular datum — 2026-12-12
+
+The user clarified the plan geometry and angular definition of C and D:
+
+- C and D are semicircular features, not rectangular/radial slots.
+- For each semicircle, the farthest tangent point from the centre of magnetic gap A defines its angular position.
+- That radial direction is referenced on the circumference of A.
+
+The motor builder now creates each relief as an outward-facing half-disc. Its farthest radial point is placed at the outer circumference of locating recess B. The angular parameter is the direction from A's centre through that farthest point. The builder projects that direction onto A's outer circumference and returns the resulting XY tangent/reference points as `lead_relief_tangent_points_on_A`. Thus the angular datum is no longer an arbitrary rectangle orientation: it is explicitly the A-centred ray through the farthest tangent point of the semicircular feature.
+
+The semicircle diameter is tied to the existing 1.0 mm provisional relief width, giving a 0.5 mm radius construction seed. This radius is derived from the placeholder width, not measured. The two angles remain independently parameterized (currently 281° and 101°) and remain unregistered construction placeholders. No symmetry or diametric opposition is asserted. The 0.5 mm additional depth from B's floor remains the user's provisional value.
+
+The motor front-plate cuts and the cardboard carrier-surround through-cuts now use the same semicircular profile helper and shared motor parameters. The carrier-surround builder returns the same projected tangent references on A. The former rectangular-slot radial-extension parameter has been removed from the builder.
+
+Source tests now verify that the semicircle radius is half the provisional width and that both projected tangent points lie on A's outer circumference. These tests have not been executed in this session. The FreeCAD Part arc/wire/face construction, Boolean validity, orientation and actual C/D-to-B intersection still require execution and visual inspection in FreeCAD 1.1.3. The exact semicircle radius, angles and width remain provisional until physical measurement or better registered imagery.
