@@ -19,13 +19,15 @@ def _values(defaults, supplied):
 
 
 def interface_context(motor_parameters=None):
-    """Derive voice-coil fit inputs from the same motor parameter set."""
-    values = _values(motor_builder.DEFAULT_PARAMETERS, motor_parameters)
+    """Derive voice-coil fit inputs from the resolved authoritative motor parameters."""
+    values = motor_builder.resolve_parameters(motor_parameters or {})
     return {
         "pole_piece_od": float(values["pole_piece_od"]),
         "gap_outer_id": float(values["gap_outer_id"]),
         "gap_axial_start": float(values["gap_axial_start"]),
         "gap_axial_end": float(values["gap_axial_end"]),
+        "magnetic_gap_radial_clearance": float(values["magnetic_gap_radial_clearance"]),
+        "pole_piece_top_z": float(values["front_plate_depth"]),
     }
 
 
