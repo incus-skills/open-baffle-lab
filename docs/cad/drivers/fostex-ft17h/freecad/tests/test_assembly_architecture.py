@@ -74,6 +74,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(VOICE_COIL_DEFAULTS["former_od"]["status"], "preliminary")
         self.assertLess(VOICE_COIL_DEFAULTS["former_od"]["value"], VOICE_COIL_DEFAULTS["winding_od"]["value"])
         self.assertIn("voice_coil_magnetic_gap_fit", {i.interface_id for i in INTERFACES})
+        self.assertIn("front_case_terminal_cutout", {i.interface_id for i in INTERFACES})
         self.assertTrue(DEFAULT_FIT.validate())
         self.assertAlmostEqual(fit_report()["inner_radial_clearance"], 0.2)
         self.assertAlmostEqual(fit_report()["outer_radial_clearance"], 0.2)
