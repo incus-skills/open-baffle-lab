@@ -28,6 +28,15 @@ class CarrierSurroundInterfaceTests(unittest.TestCase):
             (90.0, 210.0, 330.0),
         )
 
+    def test_motor_fixing_pattern_is_reference_only(self):
+        values = motor.resolve_parameters()
+        centres = motor.fixing_pattern_centres(values)
+        self.assertEqual(len(centres), 3)
+        for x, y in centres:
+            self.assertAlmostEqual((x * x + y * y) ** 0.5, 24.7)
+        # The builder exposes coordinates, not inferred screw solids or bores.
+        self.assertIn("fixing_pattern_radius", motor.DEFAULT_PARAMETERS)
+
     def test_surround_cannot_exceed_recess_depth(self):
         with self.assertRaises(ValueError):
             carrier_surround.resolve_parameters({"axial_thickness": 1.1})
