@@ -50,7 +50,9 @@ The first CI execution of the new mocked composition tests exposed an unnecessar
 
 Added `tests/headless_driver_assembly_smoke.py` and extended the pinned FreeCAD 1.1.3 workflow to execute the real top-level assembly, inventory builder-owned objects, check valid BReps and top-level grouping, verify PCB/front-case placement inheritance, and save/reopen the FCStd document. This is a software composition/persistence test only, not physical-fit or collision validation.
 
-The current workflow run for head `b00c4fa9a43674908be59f890f95fb61ade0619a` is pending at the time of this update. No successful top-level FreeCAD build is claimed until its run and report are inspected.
+The first headless top-level assembly execution reached the flange builder and exposed a FreeCAD 1.1.3 API mismatch: assigning `ThreadSize = "M4"` to an unthreaded PartDesign Hole failed because M4 was not present in that installation's thread-size enumeration. The flange's mounting holes are unthreaded; the thread catalogue was the wrong mechanism for defining their counterbore. The builder now leaves thread properties untouched and assigns explicit `CounterboreDiameter` and `CounterboreDepth` construction parameters, labelled provisional placeholders. The 7.0 mm diameter is the nominal M4 head diameter without a clearance allowance; the 4.0 mm depth is the nominal head height, not a verified seating depth. The 3.0 mm provisional flange thickness still conflicts with that recess depth and remains explicitly unresolved.
+
+The run that exposed this issue passed all 18 pure-Python tests and the existing motor/surround FreeCAD smoke test; only the new top-level assembly smoke step failed at the flange Hole feature. A new run is expected for the explicit-counterbore correction. No successful top-level FreeCAD build is claimed until that run and its saved/reopened report are inspected.
 
 ## Next bounded action
 
