@@ -19,7 +19,7 @@ from ft17h.components.aluminium_cover import COMPONENT_ID as COVER_BUILDER_ID, D
 from ft17h.components.rear_housing import COMPONENT_ID as REAR_BUILDER_ID, DEFAULT_PARAMETERS as REAR_DEFAULTS
 from ft17h.components.front_case import COMPONENT_ID as FRONT_BUILDER_ID, DEFAULT_PARAMETERS as FRONT_DEFAULTS
 from ft17h.components.voice_coil import COMPONENT_ID as VOICE_COIL_BUILDER_ID, DEFAULT_PARAMETERS as VOICE_COIL_DEFAULTS
-from ft17h.components.motor import COMPONENT_ID as MOTOR_BUILDER_ID, DEFAULT_PARAMETERS as MOTOR_DEFAULTS
+from ft17h.components.motor import COMPONENT_ID as MOTOR_BUILDER_ID, DEFAULT_PARAMETERS as MOTOR_DEFAULTS, resolve_parameters as resolve_motor_parameters
 from ft17h.components.terminal_pcb import COMPONENT_ID as TERMINAL_PCB_BUILDER_ID, DEFAULT_PARAMETERS as TERMINAL_PCB_DEFAULTS
 from ft17h.components.fasteners import COMPONENT_ID as FASTENERS_BUILDER_ID
 from ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, fit_report
@@ -69,7 +69,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")
         self.assertEqual(MOTOR_BUILDER_ID, "motor")
         self.assertEqual(MOTOR_DEFAULTS["pole_piece_od"]["value"], 13.3)
-        self.assertEqual(MOTOR_DEFAULTS["gap_outer_id"]["value"], 16.2)
+        self.assertAlmostEqual(resolve_motor_parameters()["gap_outer_id"], 16.2)
         self.assertEqual(TERMINAL_PCB_BUILDER_ID, "terminal_pcb")
         self.assertEqual(FASTENERS_BUILDER_ID, "fasteners")
         self.assertEqual(next(c for c in COMPONENTS if c.component_id == "fasteners").geometry_state, "reference_locations_only")
