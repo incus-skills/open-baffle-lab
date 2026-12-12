@@ -43,7 +43,7 @@ No motor dimensions or component shapes were changed in this validation incremen
 
 ## Validation result
 
-<badge>See GitHub Actions run 49026273091</badge>
+**Validation status:** passed.
 
 The latest PR-triggered workflow passed on the validated head:
 
