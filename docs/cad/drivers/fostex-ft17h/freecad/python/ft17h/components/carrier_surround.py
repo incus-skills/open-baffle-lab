@@ -1,0 +1,103 @@
+"""Cardboard carrier-surround component builder.
+
+The annular seating envelope and lead-wire interruptions consume the motor
+builder's shared recess/relief parameters. This prevents independent guesses
+for two mating components. Material and thickness remain preliminary.
+"""
+from ft17h.components import motor as motor_builder
+
+COMPONENT_ID = "carrier_surround"
+DEFAULT_PARAMETERS = {
+    "axial_thickness": {
+        "value": 0.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro SURROUND_AXIAL_THICKNESS; visual placeholder",
+    },
+}
+
+
+def _record(parameters, key):
+    record = dict(DEFAULT_PARAMETERS[key])
+    supplied = (parameters or {}).get(key)
+    if isinstance(supplied, dict):
+        record.update(supplied)
+    elif supplied is not None:
+        record["value"] = supplied
+    return record
+
+
+def resolve_parameters(parameters=None, motor_parameters=None):
+    thickness = float(_record(parameters, "axial_thickness")["value"])
+    interface = motor_builder.resolve_parameters(motor_parameters)
+    if thickness <= 0 or thickness > interface["carrier_recess_depth"]:
+        raise ValueError("Carrier-surround thickness must be positive and fit within the motor recess depth")
+    return {"axial_thickness": thickness, "motor_interface": interface}
+
+
+def build(doc, parameters=None, motor_parameters=None, context=None):
+    """Build the annular surround in local coordinates; assembly owns placement."""
+    import FreeCAD as App
+    import Part
+
+    context = context or {}
+    resolved = resolve_parameters(parameters, motor_parameters)
+    v = resolved["motor_interface"]
+    thickness = resolved["axial_thickness"]
+
+    outer = Part.makeCylinder(v["carrier_recess_outer_radius"], thickness,
+                              App.Vector(0, 0, 0))
+    inner = Part.makeCylinder(v["carrier_recess_inner_radius"], thickness,
+                              App.Vector(0, 0, 0))
+    shape = outer.cut(inner)
+    for angle in motor_builder.lead_relief_angles(v):
+        relief = Part.makeBox(
+            v["lead_relief_end_radius"] - v["lead_relief_start_radius"],
+            v["lead_relief_width"], thickness,
+            App.Vector(v["lead_relief_start_radius"],
+                       -v["lead_relief_width"] / 2.0, 0)
+        )
+        relief.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle)
+        shape = shape.cut(relief)
+
+    obj = doc.getObject("CardboardCarrierSurround")
+    if obj is None:
+        obj = doc.addObject("Part::Feature", "CardboardCarrierSurround")
+    elif obj.TypeId != "Part::Feature":
+        raise TypeError("CardboardCarrierSurround exists but is not a Part::Feature")
+    obj.Label = "Cardboard carrier surround — annular placeholder"
+    obj.Shape = shape
+    parent = context.get("parent")
+    if parent is not None and obj not in parent.Group:
+        parent.addObject(obj)
+    if "placement" in context:
+        obj.Placement = context["placement"]
+
+    properties = {
+        "ComponentID": COMPONENT_ID,
+        "BuilderSource": "ft17h.components.carrier_surround",
+        "EvidenceStatus": "Cardboard carrier surround and clamping role are user-identified; annular dimensions and material thickness remain preliminary.",
+        "MechanicalRelationship": "Seated in the motor-front annular locating recess; retained by the three-screw clamp stack, with the phase-plug circular support bearing on the surround.",
+        "ModelBoundary": "Separate annular component with three matching lead-wire interruptions; no material properties, tabs or exact edge profile inferred.",
+        "Parameter_axial_thickness_Value": thickness,
+        "Parameter_axial_thickness_Unit": "mm",
+        "Parameter_axial_thickness_Status": _record(parameters, "axial_thickness")["status"],
+        "Parameter_axial_thickness_Provenance": _record(parameters, "axial_thickness")["provenance"],
+        "SharedMotorInterface": "carrier recess radii, depth and lead-relief geometry are inherited from ft17h.components.motor",
+    }
+    for name, value in properties.items():
+        if name not in obj.PropertiesList:
+            obj.addProperty("App::PropertyString", name, "Evidence")
+        setattr(obj, name, str(value))
+    doc.recompute()
+    return {
+        "component_id": COMPONENT_ID, "objects": {"carrier_surround": obj},
+        "interfaces": ("motor_carrier_surround_locating_recess",
+                       "phase_plug_carrier_surround_clamp"),
+        "references": {
+            "inner_radius": v["carrier_recess_inner_radius"],
+            "outer_radius": v["carrier_recess_outer_radius"],
+            "thickness": thickness,
+            "lead_relief_angles": motor_builder.lead_relief_angles(v),
+        },
+        "parameters": {"axial_thickness": thickness},
+        "motor_interface": v,
+    }
