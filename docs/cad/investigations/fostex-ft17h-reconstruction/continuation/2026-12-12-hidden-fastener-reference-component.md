@@ -79,3 +79,18 @@ Added `python/ft17h/evidence/pattern_registration.py`, a pure-Python helper that
 The two patterns are both three-feature arrangements, but their measured angular spacing is not the same. The larger case apertures remain the stronger candidate correspondence only because their fitted normalized residual is lower than the smaller dark fastener set; this is not sufficient to identify the joint. Do not change the motor fixing-pattern phase/radius, add case apertures, or create physical fasteners from this comparison.
 
 The next useful evidence is a second independently selected centre/point annotation (preferably using circular edge fitting rather than visual point estimates), plus an image showing the motor and case in a known relative orientation or direct physical inspection. Re-run the helper with the refined image coordinates and record sensitivity to centre/point selection. A dimensioned drawing or physical measurements are still required for all hole, seat, thread and fastener dimensions.
+
+
+## User-defined motor-front topology A–D — 2026-12-12
+
+The user supplied a new by-eye, explicitly provisional interpretation of the bare-drive photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg`. This supersedes the previous generic treatment of the central carrier recess and lead-relief topology:
+
+- **A — voice-coil magnetic gap:** the central feature. It is the functional gap associated with the voice-coil former/winding fit. No new dimensions were supplied for A.
+- **B — carrier locating relief:** the next concentric feature, locating the dome/voice-coil carrier. Its depth is provisionally **1.0 mm**.
+- **C and D — wire reliefs:** two separate features at the floor of B. Each is provisionally **0.5 mm deep** and intersects the lower circumference of B.
+
+These are user-observed topology and user-supplied construction placeholders, not measured section dimensions. The count of two for C/D and their relationship to the floor/lower circumference of B are carried as observed topology. Their angular positions, width, radial extension, exact plan shape, and relation to A's pole/gap boundaries remain unresolved. A's radial and axial dimensions remain governed by the existing voice-coil/motor fit contract and require later measurement.
+
+Updated `components/motor.py` to replace the former three radial lead slots with two separate relief cuts beginning at the floor of B. The provisional depth is 0.5 mm; width and radial extension are explicitly retained as unmeasured construction placeholders. The carrier recess depth is tagged as a user-supplied provisional 1.0 mm. Superseded legacy radial-slot start/end parameters were removed. Updated the `voice_coil_magnetic_gap_fit` interface description to name A, B, C and D and preserve the distinction between the magnetic gap and carrier/lead-routing features.
+
+No dimensions for A, no angular positions for C/D, and no physical screw or counterbore geometry were inferred. The new relief geometry has not been executed in FreeCAD; its cut intersection, validity and orientation still require visual inspection. In particular, the placeholder plan dimensions must be revisited against the photograph and physical unit before being treated as representative.
