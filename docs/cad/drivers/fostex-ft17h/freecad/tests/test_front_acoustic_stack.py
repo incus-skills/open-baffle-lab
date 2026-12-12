@@ -79,7 +79,10 @@ class FrontAcousticStackTests(unittest.TestCase):
                     captured.update({"motor": context}) or {"objects": {}}), patch.object(
                 front_acoustic_stack.surround_builder, "build",
                 side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
-                    captured.update({"surround": context}) or {"objects": {}}):
+                    captured.update({"surround": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.voice_coil_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"voice_coil": context}) or {"objects": {}, "fit": {}}):
             result = front_acoustic_stack.build(doc)
 
         # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
@@ -90,6 +93,11 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(result["motor_front_global_z"], 6.4)
         self.assertEqual(captured["motor"]["placement"].Base.z, 6.4)
         self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
+        self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
+        self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
+        self.assertEqual(captured["voice_coil"]["gap_axial_start"], -1.0)
+        self.assertEqual(captured["voice_coil"]["gap_axial_end"], 3.5)
+        self.assertIs(captured["voice_coil"]["placement"], captured["motor"]["placement"])
         self.assertEqual(result["placement_status"], "legacy_scaffold_offsets_applied")
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"],
                          "preliminary")
@@ -119,7 +127,10 @@ class FrontAcousticStackTests(unittest.TestCase):
                     captured.update({"motor": context}) or {"objects": {}}), patch.object(
                 front_acoustic_stack.surround_builder, "build",
                 side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
-                    captured.update({"surround": context}) or {"objects": {}}):
+                    captured.update({"surround": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.voice_coil_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"voice_coil": context}) or {"objects": {}, "fit": {}}):
             result = front_acoustic_stack.build(
                 doc, context={"phase_plug_placements": explicit}
             )
