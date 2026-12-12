@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-12 — C/D angular evidence registration: bare-drive front view](2026-12-12-cd-angular-evidence-registration.md): records the Library front-view image, manual image-space candidate points, provisional angles, centre/parallax concern, and why the CAD angle placeholders remain unchanged.
+
 - [2026-12-12 — Motor through-bore and voice-coil interface validation](2026-12-12-motor-interface-validation.md): records the corrected FreeCAD headless test, explicit two-face through-bore probe, 16 pure-Python passes, inspected JSON/FCStd metrics, derived axial datum and remaining C/D angular evidence boundary.
 
 - [2026-12-12 — Clean-session handoff and agent continuation policy](2026-12-12-clean-session-handoff.md): records the live PR #64 entry point, latest motor-gap boundary decision, source changes requiring verification, bounded next steps, and the repository-local agent handoff skill. Re-check the live branch/head and CI before relying on recorded state.
