@@ -69,6 +69,17 @@ jobs:
           test -s build/motor-validation-report.json
           python3 -c "import json; p=json.load(open('build/motor-validation-report.json')); assert p.get('validation') == 'passed'; assert p.get('save_reopen') == 'passed'"
 
+      - name: Run FT17H top-level driver assembly smoke test
+        shell: bash
+        env:
+          FREECAD_BUILD_DIR: ${{ github.workspace }}/build
+        run: |
+          set -euo pipefail
+          executable="$(command -v freecadcmd || command -v FreeCADCmd)"
+          "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_driver_assembly_smoke.py"
+          test -s build/driver-assembly-validation-report.json
+          python3 -c "import json; p=json.load(open('build/driver-assembly-validation-report.json')); assert p.get('validation') == 'passed'; assert p.get('save_reopen') == 'passed'; assert p.get('object_count', 0) > 0"
+
       - name: Upload validation report
         if: always()
         uses: actions/upload-artifact@v4
