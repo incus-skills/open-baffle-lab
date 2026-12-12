@@ -135,3 +135,12 @@ The repository now explicitly directs agents to retrieve the community-authored 
 The user has identified the front-view registration evidence for the next C/D angular investigation: `Library → fostex_FT17H → fostex_ft17h-bare-drive-without-phase-plug.jpg`. This image remains in the user's Library and is not copied into Git. Use it for topology/feature correspondence and front-view registration; do not infer millimetre dimensions from raster proportions without a defensible scale/registration.
 
 The next bounded action remains registration of C/D against a common centre using this identified image, with the motor and surround geometry held unchanged until the angular evidence is evaluated.
+
+
+## C/D front-view registration — 2026-12-12
+
+Retrieved and inspected the user-identified Library image `fostex_ft17h-bare-drive-without-phase-plug.jpg` at its native 444 × 439 px resolution. The two lower semicircular features adjacent to the terminal carrier are candidate C/D landmarks. A manual centre-relative pick gives image-local rays of approximately 246.7° and 309.5° from the estimated centre of A, with several-pixel point-selection uncertainty. The centre of the central concentric features appears offset from the outer motor-plate centre, consistent with unresolved perspective/parallax or centre-pick error.
+
+These are not CAD angles: image-right/image-up has not been registered to the motor builder's local XY frame, and the exact tangent-point boundary is not established. The existing 281°/101° values therefore remain unchanged construction placeholders. No FreeCAD source or geometry was changed and no CI run was triggered. The detailed manual picks, calculation convention, uncertainty and required evidence to promote the angles are recorded in [the C/D angular evidence registration](2026-12-12-cd-angular-evidence-registration.md).
+
+Resume by confirming C/D feature identity and establishing an image-to-component orientation datum (preferably with a second view or physical inspection) before changing either angular parameter.
