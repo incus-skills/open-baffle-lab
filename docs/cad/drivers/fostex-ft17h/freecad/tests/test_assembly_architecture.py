@@ -17,7 +17,10 @@ from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, 
 from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS
 from ft17h.components.aluminium_cover import COMPONENT_ID as COVER_BUILDER_ID, DEFAULT_PARAMETERS as COVER_DEFAULTS
 from ft17h.components.rear_housing import COMPONENT_ID as REAR_BUILDER_ID, DEFAULT_PARAMETERS as REAR_DEFAULTS
-from ft17h.components.front_case import COMPONENT_ID as FRONT_BUILDER_ID, DEFAULT_PARAMETERS as FRONT_DEFAULTS\nfrom ft17h.components.voice_coil import COMPONENT_ID as VOICE_COIL_BUILDER_ID, DEFAULT_PARAMETERS as VOICE_COIL_DEFAULTS\nfrom ft17h.components.motor import COMPONENT_ID as MOTOR_BUILDER_ID, DEFAULT_PARAMETERS as MOTOR_DEFAULTS\nfrom ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, fit_report
+from ft17h.components.front_case import COMPONENT_ID as FRONT_BUILDER_ID, DEFAULT_PARAMETERS as FRONT_DEFAULTS
+from ft17h.components.voice_coil import COMPONENT_ID as VOICE_COIL_BUILDER_ID, DEFAULT_PARAMETERS as VOICE_COIL_DEFAULTS
+from ft17h.components.motor import COMPONENT_ID as MOTOR_BUILDER_ID, DEFAULT_PARAMETERS as MOTOR_DEFAULTS
+from ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, fit_report
 from ft17h.exploded_views import (
     ExplodedStep, ExplodedView, component_explosion_offsets,
     validate_exploded_view,
@@ -60,7 +63,17 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(REAR_DEFAULTS["wall_thickness"]["status"], "preliminary")
         self.assertEqual(FRONT_BUILDER_ID, "front_case")
         self.assertEqual(FRONT_DEFAULTS["terminal_cutout_centre_from_rear"]["value"], 22.0)
-        self.assertEqual(FRONT_DEFAULTS["overall_depth_drawing"]["value"], 49.5)\n        self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")\n        self.assertEqual(MOTOR_BUILDER_ID, "motor")\n        self.assertEqual(MOTOR_DEFAULTS["pole_piece_od"]["value"], 13.3)\n        self.assertEqual(MOTOR_DEFAULTS["gap_outer_id"]["value"], 16.2)\n        self.assertEqual(VOICE_COIL_DEFAULTS["former_od"]["status"], "preliminary")\n        self.assertLess(VOICE_COIL_DEFAULTS["former_od"]["value"], VOICE_COIL_DEFAULTS["winding_od"]["value"])\n        self.assertIn("voice_coil_magnetic_gap_fit", {i.interface_id for i in INTERFACES})\n        self.assertTrue(DEFAULT_FIT.validate())\n        self.assertAlmostEqual(fit_report()["inner_radial_clearance"], 0.2)\n        self.assertAlmostEqual(fit_report()["outer_radial_clearance"], 0.2)
+        self.assertEqual(FRONT_DEFAULTS["overall_depth_drawing"]["value"], 49.5)
+        self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")
+        self.assertEqual(MOTOR_BUILDER_ID, "motor")
+        self.assertEqual(MOTOR_DEFAULTS["pole_piece_od"]["value"], 13.3)
+        self.assertEqual(MOTOR_DEFAULTS["gap_outer_id"]["value"], 16.2)
+        self.assertEqual(VOICE_COIL_DEFAULTS["former_od"]["status"], "preliminary")
+        self.assertLess(VOICE_COIL_DEFAULTS["former_od"]["value"], VOICE_COIL_DEFAULTS["winding_od"]["value"])
+        self.assertIn("voice_coil_magnetic_gap_fit", {i.interface_id for i in INTERFACES})
+        self.assertTrue(DEFAULT_FIT.validate())
+        self.assertAlmostEqual(fit_report()["inner_radial_clearance"], 0.2)
+        self.assertAlmostEqual(fit_report()["outer_radial_clearance"], 0.2)
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
