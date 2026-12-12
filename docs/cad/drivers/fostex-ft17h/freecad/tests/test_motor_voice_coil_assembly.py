@@ -37,6 +37,10 @@ class MotorVoiceCoilAssemblyTests(unittest.TestCase):
         })
         self.assertAlmostEqual(context["gap_outer_id"], 16.0)
 
+    def test_gap_axial_end_cannot_override_front_plate_datum(self):
+        with self.assertRaisesRegex(ValueError, "derived from front_plate_depth"):
+            interface_context({"gap_axial_end": {"value": 4.0}})
+
 
 if __name__ == "__main__":
     unittest.main()
