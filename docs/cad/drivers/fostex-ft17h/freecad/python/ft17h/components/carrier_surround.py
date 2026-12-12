@@ -52,9 +52,9 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
     shape = outer.cut(inner)
     for angle in motor_builder.lead_relief_angles(v):
         relief = Part.makeBox(
-            v["lead_relief_end_radius"] - v["lead_relief_start_radius"],
+            v["lead_relief_radial_extension"],
             v["lead_relief_width"], thickness,
-            App.Vector(v["lead_relief_start_radius"],
+            App.Vector(v["carrier_recess_outer_radius"] - v["lead_relief_radial_extension"],
                        -v["lead_relief_width"] / 2.0, 0)
         )
         relief.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle)
@@ -78,8 +78,8 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
         "BuilderSource": "ft17h.components.carrier_surround",
         "EvidenceStatus": "Cardboard carrier surround and clamping role are user-identified; annular dimensions and material thickness remain preliminary.",
         "MechanicalRelationship": "Seated in the motor-front annular locating recess; retained by the three-screw clamp stack, with the phase-plug circular support bearing on the surround.",
-        "ModelBoundary": "Separate annular component with three matching lead-wire interruptions; no material properties, tabs or exact edge profile inferred.",
-        "ContinuityStatus": "Three through-thickness radial reliefs interrupt the full annular width and may yield three disconnected solids; no unobserved bridges are modelled.",
+        "ModelBoundary": "Separate annular component with two C/D lead-wire interruptions matched to the motor builder shared parameters; no material properties, tabs or exact edge profile inferred.",
+        "ContinuityStatus": "Two separately positioned C/D through-thickness reliefs interrupt the annular carrier; angular positions and exact continuity remain construction placeholders; no unobserved bridges are modelled.",
         "Parameter_axial_thickness_Value": thickness,
         "Parameter_axial_thickness_Unit": "mm",
         "Parameter_axial_thickness_Status": _record(parameters, "axial_thickness")["status"],
