@@ -41,12 +41,12 @@ DEFAULT_PARAMETERS = {
         "provenance": "User by-eye placeholder 2026-12-12: each wire relief C/D is 0.5 mm deep from the floor of B"},
     "lead_relief_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Unmeasured construction placeholder only; user has not supplied width"},
-    "lead_relief_radial_extension": {"value": 1.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Unmeasured construction placeholder for C/D intersection with lower circumference of B"},
+    "lead_relief_semicircle_radius": {"value": 0.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Derived construction placeholder: half of the 1.0 mm provisional relief width; no physical radius measurement"},
         "lead_relief_angle_c": {"value": 281.0, "unit": "deg", "status": "preliminary",
-        "provenance": "Construction-only angular placeholder for wire relief C; not established from image registration"},
+        "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief C, measured from A centre; not image-registered"},
     "lead_relief_angle_d": {"value": 101.0, "unit": "deg", "status": "preliminary",
-        "provenance": "Construction-only angular placeholder for wire relief D; independent position unresolved; not evidence of diametric opposition"},
+        "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief D, measured from A centre; independent and not image-registered"},
     "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
         "provenance": "Three driver-to-horn fixing locations identified in source photographs"},
     "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "preliminary",
@@ -92,11 +92,13 @@ def validate_parameters(v):
         raise ValueError("Carrier-surround recess radii are not nested inside the motor plate")
     if not (0 < v["carrier_recess_depth"] <= v["front_plate_depth"]):
         raise ValueError("Carrier-surround recess depth must fit within the motor front plate")
-    if v["lead_relief_count"] != 2 or v["lead_relief_width"] <= 0 or v["lead_relief_depth"] <= 0 or v["lead_relief_radial_extension"] <= 0:
-        raise ValueError("Two positive-depth, positive-width lead reliefs C/D are required")
+    if v["lead_relief_count"] != 2 or v["lead_relief_width"] <= 0 or v["lead_relief_depth"] <= 0 or v["lead_relief_semicircle_radius"] <= 0:
+        raise ValueError("Two positive-depth semicircular wire reliefs C/D are required")
+    if abs(2.0 * v["lead_relief_semicircle_radius"] - v["lead_relief_width"]) > 1e-6:
+        raise ValueError("C/D semicircle diameter must equal the provisional relief width")
     recess_width = v["carrier_recess_outer_radius"] - v["carrier_recess_inner_radius"]
-    if v["lead_relief_radial_extension"] > recess_width:
-        raise ValueError("C/D radial extension must intersect B without exceeding its annular width")
+    if v["lead_relief_semicircle_radius"] > recess_width:
+        raise ValueError("C/D semicircle must fit within B annular width")
     if v["carrier_recess_depth"] + v["lead_relief_depth"] > v["front_plate_depth"]:
         raise ValueError("C/D relief depth extends beyond the motor front plate")
     if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
@@ -104,8 +106,32 @@ def validate_parameters(v):
 
 
 def lead_relief_angles(v):
-    """Return separately parameterized C/D angles; neither is image-registered."""
+    """Angles of C/D farthest radial tangent points, viewed from A's centre."""
     return (v["lead_relief_angle_c"], v["lead_relief_angle_d"])
+
+
+def lead_relief_tangent_points(v):
+    """Project each farthest tangent direction onto A's outer circumference."""
+    import math
+    radius = v["gap_outer_id"] / 2.0
+    return tuple((radius * math.cos(math.radians(a)),
+                  radius * math.sin(math.radians(a)))
+                 for a in lead_relief_angles(v))
+
+
+def _semicircular_relief(radius, outer_radius, angle, z, depth):
+    """Outward-facing half-disc; its farthest point is at outer_radius on angle."""
+    import FreeCAD as App
+    import Part
+    centre = App.Vector(outer_radius - radius, 0, z)
+    arc = Part.makeCircle(radius, centre, App.Vector(0, 0, 1), -90, 90)
+    upper = App.Vector(outer_radius - radius, radius, z)
+    lower = App.Vector(outer_radius - radius, -radius, z)
+    diameter = Part.makeLine(upper, lower)
+    face = Part.Face(Part.Wire([arc, diameter]))
+    solid = face.extrude(App.Vector(0, 0, depth))
+    solid.rotate(App.Vector(0, 0, z), App.Vector(0, 0, 1), angle)
+    return solid
 
 
 def fixing_pattern_centres(v):
@@ -150,20 +176,15 @@ def build(doc, parameters=None, context=None):
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
-    # C and D are two distinct wire-relief cuts beginning at the floor of B.
-    # Their angular positions and plan dimensions remain placeholders; each
-    # intersects the outer circumference of the annular carrier locating recess.
+    # C and D are outward-facing semicircular wire reliefs cut from B's floor.
+    # Each angle is the ray from A's centre through the relief's farthest
+    # radial tangent point, which lies on A's outer circumference.
     for angle in lead_relief_angles(v):
-        slot = Part.makeBox(
-            v["lead_relief_radial_extension"], v["lead_relief_width"],
-            v["lead_relief_depth"],
-            App.Vector(v["carrier_recess_outer_radius"] -
-                       v["lead_relief_radial_extension"],
-                       -v["lead_relief_width"] / 2.0,
-                       v["carrier_recess_depth"])
-        )
-        slot.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle)
-        plate_shape = plate_shape.cut(slot)
+        relief = _semicircular_relief(
+            v["lead_relief_semicircle_radius"],
+            v["carrier_recess_outer_radius"], angle,
+            v["carrier_recess_depth"], v["lead_relief_depth"])
+        plate_shape = plate_shape.cut(relief)
     plate = doc.getObject("MotorFrontPlate")
     if plate is None:
         plate = doc.addObject("Part::Feature", "MotorFrontPlate")
@@ -256,7 +277,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are two distinct wire reliefs cut from its floor (0.5 mm provisional depth each) and intersecting its lower circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
-        "Two separate wire-relief cuts C/D begin at the floor of carrier recess B and intersect its lower circumference. Count and depth are user-supplied provisional placeholders; angular positions, width, radial extension and routing remain construction placeholders, not image-registered. C and D are independently parameterized; no diametric relationship is asserted.")
+        "Two outward-facing semicircular wire-relief cuts C/D begin at the floor of B. Each angle is defined by the farthest radial tangent point from A centre, projected onto A outer circumference. Count and depth are user-supplied provisional placeholders; semicircle radius is half the provisional width. Angles remain independent construction placeholders, not image-registered; no diametric relationship is asserted.")
     _set_string_property(plate, "FixingPatternStatus",
         "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
@@ -278,6 +299,7 @@ def build(doc, parameters=None, context=None):
             "carrier_recess_outer_radius": v["carrier_recess_outer_radius"],
             "carrier_recess_depth": v["carrier_recess_depth"],
             "lead_relief_angles": lead_relief_angles(v),
+            "lead_relief_tangent_points_on_A": lead_relief_tangent_points(v),
             "motor_fixing_centres": fixing_pattern_centres(v),
         },
         "parameters": v,
