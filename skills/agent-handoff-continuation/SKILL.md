@@ -17,7 +17,7 @@ Before substantive work:
 3. Read the relevant issue/PR, current diff, branch history and working-tree state.
 4. Read the latest relevant continuation trace and this skill.
 5. Identify the current source-of-truth files, evidence records, tests and generated artefacts.
-6. Check current tool/runtime availability, FreeCAD version and relevant Skillselion skill guidance.
+6. Check current tool/runtime availability and FreeCAD version. For any FreeCAD API/macro/build task, load and consult the exact preferred Skillselion skill specified in [the repository FreeCAD skill reference](../../docs/cad/FREECAD-SKILL-REFERENCE.md) before coding; do not substitute general training-corpus recall. Check version-sensitive operations against the pinned project runtime. If Skillselion is unavailable, record that and use version-matched official documentation/tests as fallback.
 7. Report what was actually inspected and what remains inaccessible.
 
 A previous assistant's summary, prompt or continuation trace is an ingress map, not proof that the repository still has the same state. Re-check moving refs, commits, CI and artifacts.
