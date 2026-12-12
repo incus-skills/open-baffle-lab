@@ -174,6 +174,5 @@ os.makedirs(output_dir, exist_ok=True)
 with open(os.path.join(output_dir, "motor-validation-report.json"), "w") as stream:
     json.dump(report, stream, indent=2, sort_keys=True)
 
-doc.recompute()
 App.closeDocument(reopened.Name)
 print('FT17H headless motor + carrier-surround smoke test: PASS')
