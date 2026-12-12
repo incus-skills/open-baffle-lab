@@ -13,10 +13,12 @@ if FREECAD_PYTHON not in sys.path:
 
 import FreeCAD as App
 import Part
-from ft17h.components import motor
+from ft17h.components import motor, carrier_surround
 
 doc = App.newDocument("FT17H_Headless_Motor_CI")
 handle = motor.build(doc, context={})
+doc.recompute()
+surround_handle = carrier_surround.build(doc, motor_parameters=handle['parameters'], context={})
 doc.recompute()
 
 records = []
@@ -41,7 +43,21 @@ for name, obj in handle["objects"].items():
         },
     })
 
-datum_points = handle["references"]["lead_relief_tangent_points_on_A"]
+surround = surround_handle['objects']['carrier_surround']
+if surround.Shape.isNull() or not surround.Shape.isValid():
+    raise AssertionError('Carrier surround produced invalid shape')
+if len(surround.Shape.Solids) != 1 or surround.Shape.Volume <= 0:
+    raise AssertionError('Carrier surround must be one positive-volume solid')
+motor_angles = handle['references']['lead_relief_angles']
+surround_angles = surround_handle['references']['lead_relief_angles']
+if motor_angles != surround_angles:
+    raise AssertionError('Motor and surround C/D angles diverge')
+motor_datums = handle['references']['lead_relief_tangent_points_on_A']
+surround_datums = surround_handle['references']['lead_relief_tangent_points_on_A']
+if motor_datums != surround_datums:
+    raise AssertionError('Motor and surround tangent datums diverge')
+
+datum_points = handle['references']['lead_relief_tangent_points_on_A']
 if len(datum_points) != 2:
     raise AssertionError("Expected two C/D tangent datum points")
 radius = handle["parameters"]["gap_outer_id"] / 2.0
@@ -50,10 +66,27 @@ for x, y in datum_points:
     if abs(measured - radius) > 1e-7:
         raise AssertionError("C/D tangent datum is not on A circumference")
 
+document_path = os.path.join(output_dir, 'FT17H_motor_surround_smoke.FCStd')
+doc.recompute()
+doc.saveAs(document_path)
+App.closeDocument(doc.Name)
+reopened = App.openDocument(document_path)
+reopened.recompute()
+for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticGapVoid', 'CardboardCarrierSurround'):
+    obj = reopened.getObject(object_name)
+    if obj is None or obj.Shape.isNull() or not obj.Shape.isValid():
+        raise AssertionError('Saved document did not preserve valid {}'.format(object_name))
+
 report = {
     "freecad_version": getattr(App, "Version", lambda: ["unknown"])(),
     "component": handle["component_id"],
     "objects": records,
+    "carrier_surround_solids": len(surround.Shape.Solids),
+    "carrier_surround_volume_mm3": float(surround.Shape.Volume),
+    "motor_surround_angles_match": motor_angles == surround_angles,
+    "motor_surround_tangent_datums_match": motor_datums == surround_datums,
+    "motor_front_plate_topology_review": "two solids; intended relationship unresolved",
+    "save_reopen": "passed",
     "cd_tangent_points_on_A_mm": datum_points,
     "validation": "passed",
     "scope": "motor builder smoke test; not physical or full-assembly validation",
@@ -64,5 +97,5 @@ with open(os.path.join(output_dir, "motor-validation-report.json"), "w") as stre
     json.dump(report, stream, indent=2, sort_keys=True)
 
 doc.recompute()
-App.closeDocument(doc.Name)
-print("FT17H headless motor smoke test: PASS")
+App.closeDocument(reopened.Name)
+print('FT17H headless motor + carrier-surround smoke test: PASS')
