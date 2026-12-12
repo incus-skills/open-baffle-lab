@@ -69,7 +69,7 @@ def build(doc, parameters=None, context=None):
     set_string("BuilderSource", "ft17h.components.fasteners")
     set_string(
         "GeometryStatus",
-        "Three reference vertices only; no screw solids, bores or seats created",
+        "Three reference vertices only; photographic head/aperture correspondence is a candidate; no screw solids, bores or seats created",
     )
     set_string(
         "LocationProvenance",
