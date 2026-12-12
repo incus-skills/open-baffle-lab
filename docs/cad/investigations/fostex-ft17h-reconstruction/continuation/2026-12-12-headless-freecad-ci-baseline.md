@@ -15,7 +15,7 @@ The initial primary CI target matches the user's current local Devuan Freia pack
 
 This is the first execution smoke test, not full CAD validation. It does not yet test the complete assembly, carrier-surround Boolean continuity, physical seating, save/reopen persistence, repeat-run behaviour or integrated-vs-modular regression. A valid shape does not establish physical correctness.
 
-The Devuan Freia container tag is a moving release tag. The apt package version is asserted exactly, but the container image digest is not yet pinned. Before treating this as a fully reproducible long-term required check, record and pin the tested container digest. If the exact package disappears from Freia repositories, CI must fail rather than silently install another FreeCAD version.
+The first successful run exposed the tested Devuan Freia image digest, which is now pinned in the workflow. The FreeCAD apt package version is independently asserted; if the exact package disappears from Freia repositories, CI must fail rather than silently install another version.
 
 ## Migration sequence
 
@@ -26,7 +26,7 @@ The Devuan Freia container tag is a moving release tag. The apt package version 
 
 ## Validation status
 
-The GitHub files have been committed to the PR branch. The workflow has not yet been observed running successfully. The initial headless motor smoke test and its FreeCAD Boolean/shape assertions therefore remain unverified until GitHub Actions executes them. Interactive FreeCAD inspection remains necessary.
+The initial workflow run completed successfully (see the execution record below). Follow-up modifications to the smoke test are awaiting their own CI execution. Interactive FreeCAD inspection remains necessary.
 
 
 ## First CI execution result
@@ -36,3 +36,38 @@ Run [49003265861](https://github.com/incus-skills/open-baffle-lab/actions/runs/4
 The report shows `MotorFrontPlate` as a valid shape containing two solids. This is now a specific topology review item: determine whether the disconnected solids are intended or indicate a Boolean/profile issue. The C/D datum compound contains two vertices and zero solids, as expected. No physical accuracy or complete assembly fit is implied by this smoke test.
 
 The CI workflow now pins the exact tested Devuan Freia container digest. The observed FreeCAD package version matches the local package identity, but the container's Python/OCCT versions must also be considered when comparing with the local host.
+
+
+## Continuation update — motor/surround validation and multi-driver architecture
+
+### Confirmed baseline
+
+The initial headless FreeCAD 1.1.3+dfsg-3 run passed. The tested Devuan Freia image digest is pinned in `.github/workflows/freecad-ci.yml`. The earlier run establishes a motor-builder execution baseline only; it does not establish full mechanical correctness.
+
+### Current geometry question: two-solid front plate
+
+The current motor builder constructs the front plate by subtracting an annular gap volume from a solid cylinder. Subtracting an annulus can leave an inner central island as a second solid, while a separate pole-piece envelope is also constructed. The report's two-solid result therefore has a plausible topological explanation, but its intended material ownership is unresolved: determine whether the central island belongs to the front plate, is an accidental duplicate of the pole piece, or represents an intentionally separate region. Do not simply change the solid count or fuse/cut geometry until this is reconciled with the source photograph, model boundary and motor construction evidence.
+
+### New headless test increment
+
+The smoke test has been extended to:
+- build the carrier surround using the exact resolved motor parameter set;
+- assert valid, positive-volume, single-solid surround geometry;
+- assert C/D angular and tangent-datum equality across motor and surround builders;
+- save and reopen the generated FCStd document and check key shapes persist.
+
+This extension has been committed but its CI result is not yet confirmed. It remains a construction-level check; it does not establish physical fit, correct cardboard thickness, or actual wire routing. The front-plate two-solid topology is reported as unresolved rather than asserted as correct.
+
+### Multi-driver configuration perturbation
+
+The FT17H is one of three drivers in the initial loudspeaker projection: Alpha-15A bass, Beta-12LTA midrange and FT17H high frequency. More CAD model material is available for the Alpha and Beta than for the FT17H. This raises a project-wide architecture question: avoid allowing the FT17H's component tree to become the universal CAD schema.
+
+A separate investigation note has been added at `docs/cad/architecture/multi-driver-configuration-cad-investigation.md`. It distinguishes driver-specific definitions, genuinely reusable mechanical/interface contracts, and configuration-level assemblies. It proposes that driver instances and their placements be configuration data, while preserving each driver's model fidelity, evidence and provenance. This is an investigation scaffold, not an adopted directory schema or instruction to reorganise the FT17H tree now.
+
+### Resume point
+
+1. Run the expanded motor/carrier-surround/save-reopen smoke test in the pinned 1.1.3 CI environment and fix execution errors without changing geometry assumptions silently.
+2. Inspect the FCStd and STEP geometry interactively when a FreeCAD instance is available; classify the motor front-plate central island against the intended material topology.
+3. Add explicit geometric checks for the recess and two C/D relief cuts, including the relationship between motor and carrier surround; distinguish shape-validity tests from fit/clearance tests.
+4. Inventory the Alpha-15A and Beta-12LTA CAD source files, provenance, formats, units and redistribution constraints before deciding whether to generalise or migrate directory structure.
+5. Keep this branch's detailed continuation separate from shared `PROGRESS.md` until integration, consistent with `AGENTS.md`.
