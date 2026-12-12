@@ -118,11 +118,11 @@ A new FreeCAD-independent interface contract is provided at `python/ft17h/interf
 - outer radial clearance between winding OD and the outer gap boundary;
 - axial overlap between the winding envelope and the gap.
 
-The initial editable construction seed is explicitly preliminary: pole-piece OD 15.0 mm, former ID/OD 15.4/15.8 mm, winding OD 16.6 mm and outer gap ID 17.2 mm. This yields 0.2 mm inner and 0.3 mm outer radial clearances. The axial seed provides 2.5 mm winding/gap overlap. These numbers are not measurements or manufacturing tolerances; they are a coherent starting geometry for iteration. The nominal Ø16 mm reference is not treated as the former or winding diameter.
+The current editable construction seed is explicitly preliminary: pole-piece OD 13.3 mm, former ID/OD 13.7/14.1 mm, winding OD 15.8 mm and outer gap ID 16.2 mm. This yields 0.2 mm inner and 0.2 mm outer radial clearances. The earlier 15.0/15.4/15.8/16.6/17.2 mm seed is superseded. The axial seed provides 2.5 mm winding/gap overlap. These numbers are not measurements or manufacturing tolerances; they are a coherent starting geometry for iteration. The nominal Ø16 mm reference is not treated as the former or winding diameter.
 
 A new `voice_coil` builder creates three distinct outputs: hollow former, dome cap and winding-clearance envelope. The winding envelope is a reference solid, not a representation of individual wire turns. Its standalone entry point is `build_ft17h_voice_coil_component.FCMacro`. The builder exports the fit report and rejects inverted radial nesting, non-positive clearances and absent axial overlap.
 
-The motor builder/source still needs reconciliation before these interface dimensions can be connected to verified physical pole-piece and top-plate solids. Until then the motor-side diameters and axial gap stations are explicit provisional interface inputs, not geometry silently inferred from the simplified integrated motor envelope. This preserves progress on the former while keeping the motor-source discrepancy visible.
+The motor builder supplies the provisional pole-piece and gap boundary parameters to the shared fit contract. They remain image-derived construction inputs, not verified physical pole-piece or top-plate dimensions. This preserves progress on the former while keeping the motor-source discrepancy visible.
 
 
 ## Motor-front / voice-coil interface implementation
@@ -143,3 +143,10 @@ The three central drawing features are not the three motor fixing screws. No thr
 The voice-coil fit seed has been revised to align with the registered annular boundaries: pole-piece OD 13.3 mm; former ID/OD 13.7/14.1 mm; winding OD 15.8 mm; outer gap ID 16.2 mm. The resulting preliminary radial clearances are 0.2 mm on both sides. The fit contract also checks axial overlap. These values are a coherent construction hypothesis derived from the registered visible transitions, not a confirmed identification of the former/winding edges or a manufacturing tolerance.
 
 The motor builder and voice-coil builder remain independently callable. Their shared interface is the source of fit assessment; neither builder silently resizes the other. Physical assembly placement and final interface reconciliation remain the assembly orchestrator's responsibility.
+
+
+## Composition increment: front case and phase-plug stack
+
+The `front_case_phase_plug` composition helper calls the existing front-case and phase-plug builders and owns only their instance placements. The front-case/horn reference placements are inherited from the builder's drawing-datum calculations. Bullet, support and carrier placements remain explicit caller inputs because the current scaffold dimensions do not establish the physical throat-relative or carrier-surround seating positions.
+
+The helper reports the phase-plug pose as incomplete until all three output placements are supplied. It separately records the unresolved support-to-carrier-surround and carrier-to-motor-front relationships. This is an honest partial composition, not a claim that the retaining stack has been fitted. The modular carrier-surround builder is still to be located or extracted.
