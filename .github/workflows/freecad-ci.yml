@@ -47,6 +47,15 @@ jobs:
           python3 --version
           ldconfig -p | grep -E "TK(BRep|Geom|TopAlgo)" > build/opencascade-libraries.txt || true
 
+      - name: Run pure-Python motor / voice-coil interface tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          export PYTHONPATH="$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/python${PYTHONPATH:+:$PYTHONPATH}"
+          python3 -m pytest -q \
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_motor_voice_coil_assembly.py" \
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_voice_coil_gap.py"
+
       - name: Run FT17H motor geometry smoke test
         shell: bash
         env:
@@ -55,6 +64,8 @@ jobs:
           set -euo pipefail
           executable="$(command -v freecadcmd || command -v FreeCADCmd)"
           "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_motor_smoke.py"
+          test -s build/motor-validation-report.json
+          python3 -c "import json; p=json.load(open('build/motor-validation-report.json')); assert p.get('validation') == 'passed'; assert p.get('save_reopen') == 'passed'"
 
       - name: Upload validation report
         if: always()
