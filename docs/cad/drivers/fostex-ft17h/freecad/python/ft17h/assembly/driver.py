@@ -10,7 +10,6 @@ is then built from that same case parameter set and placement; do not call
 front_case_terminal.build here because that helper independently builds a
 second front-case instance.
 """
-"""
 
 from ft17h.components import mounting_flange as flange_builder
 from ft17h.components import aluminium_cover as cover_builder
