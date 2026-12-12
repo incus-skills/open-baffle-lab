@@ -105,12 +105,13 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     # phase-plug carrier. Keep that relationship explicit and assembly-owned.
     phase_values = phase_handle["parameters"]
     carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
-    motor_front_z = carrier_z + float(phase_values["carrier_height"])
+    carrier_top_z = carrier_z + float(phase_values["carrier_height"])
     motor_placement = context.get("motor_placement")
     if motor_placement is None:
         motor_placement = App.Placement(
-            App.Vector(0, 0, motor_front_z), App.Rotation()
+            App.Vector(0, 0, carrier_top_z), App.Rotation()
         )
+    motor_front_z = float(motor_placement.Base.z)
 
     motor_parameters = context.get("motor_parameters") or {}
     surround_parameters = context.get("surround_parameters") or {}
@@ -140,6 +141,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         ),
         "reference_placements": dict(case_placements),
         "throat_global_z": throat_z,
+        "carrier_top_global_z": carrier_top_z,
         "motor_front_global_z": motor_front_z,
         "motor_placement": motor_placement,
         "phase_plug_placements": dict(phase_placements),
