@@ -81,6 +81,24 @@ pole_overlap_by_plate_solid = [
     float(solid.common(handle['objects']['pole_piece'].Shape).Volume)
     for solid in handle['objects']['front_plate'].Shape.Solids
 ]
+
+# The front plate must now be a single through-bored solid. The pole piece is
+# radially separated by the derived clearance and terminates at the plate's
+# inner-face datum; no volumetric intersection is permitted.
+front_plate = handle['objects']['front_plate']
+pole_piece = handle['objects']['pole_piece']
+front_plate_pole_overlap = front_plate.Shape.common(pole_piece.Shape)
+if front_plate_pole_overlap.Volume > 1e-5:
+    raise AssertionError('Pole piece intersects front plate material')
+if len(front_plate.Shape.Solids) != 1:
+    raise AssertionError('Front plate should be one solid with a through-bore, not a central island')
+if abs(pole_piece.Shape.BoundBox.ZMax - handle['parameters']['front_plate_depth']) > 1e-7:
+    raise AssertionError('Pole-piece top does not terminate at the front plate inner-face datum')
+expected_bore_id = (
+    handle['parameters']['pole_piece_od']
+    + 2.0 * handle['parameters']['magnetic_gap_radial_clearance'])
+if abs(handle['parameters']['gap_outer_id'] - expected_bore_id) > 1e-9:
+    raise AssertionError('Front-plate bore ID is not derived from pole OD and single radial clearance')
 motor_datums = handle['references']['lead_relief_tangent_points_on_A']
 surround_datums = surround_handle['references']['lead_relief_tangent_points_on_A']
 if motor_datums != surround_datums:
@@ -120,10 +138,16 @@ report = {
     "carrier_surround_expected_volume_mm3": float(expected_surround_volume),
     "carrier_surround_motor_front_plate_common_volume_mm3": float(seating_overlap.Volume),
     "front_plate_solid_pole_piece_overlap_mm3": pole_overlap_by_plate_solid,
+    "front_plate_pole_piece_common_volume_mm3": float(front_plate_pole_overlap.Volume),
+    "front_plate_solids_after_through_bore": len(front_plate.Shape.Solids),
+    "pole_piece_top_z_mm": float(pole_piece.Shape.BoundBox.ZMax),
+    "front_plate_inner_face_z_mm": float(handle['parameters']['front_plate_depth']),
+    "magnetic_gap_radial_clearance_mm": float(handle['parameters']['magnetic_gap_radial_clearance']),
+    "derived_front_plate_bore_id_mm": float(handle['parameters']['gap_outer_id']),
     "pole_piece_physical_role": "separate CAD component; integral member of magnetic motor assembly",
     "motor_surround_angles_match": motor_angles == surround_angles,
     "motor_surround_tangent_datums_match": motor_datums == surround_datums,
-    "motor_front_plate_topology_review": {"solid_count": front_plate_solid_count, "status": "intended material relationship unresolved"},
+    "motor_front_plate_topology_review": {"solid_count": front_plate_solid_count, "status": "through-bore; pole-piece non-overlap and axial termination asserted"},
     "save_reopen": "passed",
     "cd_tangent_points_on_A_mm": datum_points,
     "validation": "passed",
