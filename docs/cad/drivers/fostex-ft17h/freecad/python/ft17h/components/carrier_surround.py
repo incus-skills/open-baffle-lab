@@ -30,7 +30,7 @@ def resolve_parameters(parameters=None, motor_parameters=None):
     interface = motor_builder.resolve_parameters(motor_parameters)
     if thickness <= 0 or thickness > interface["carrier_recess_depth"]:
         raise ValueError("Carrier-surround thickness must be positive and fit within the motor recess depth")
-    return {"axial_thickness": thickness, "motor_interface": interface}
+    return {"axial_thickness": thickness, "motor_interface": interface,\n            "thickness_record": thickness_record}
 
 
 def build(doc, parameters=None, motor_parameters=None, context=None):
@@ -76,7 +76,7 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
         "BuilderSource": "ft17h.components.carrier_surround",
         "EvidenceStatus": "Cardboard carrier surround and clamping role are user-identified; annular dimensions and material thickness remain preliminary.",
         "MechanicalRelationship": "Seated in the motor-front annular locating recess; retained by the three-screw clamp stack, with the phase-plug circular support bearing on the surround.",
-        "ModelBoundary": "Separate annular component with three matching lead-wire interruptions; no material properties, tabs or exact edge profile inferred.",
+        "ModelBoundary": "Separate annular component with three matching lead-wire interruptions; no material properties, tabs or exact edge profile inferred.",\n        "ContinuityStatus": "Three through-thickness radial reliefs interrupt the full annular width and may yield three disconnected solids; no unobserved bridges are modelled.",
         "Parameter_axial_thickness_Value": thickness,
         "Parameter_axial_thickness_Unit": "mm",
         "Parameter_axial_thickness_Status": _record(parameters, "axial_thickness")["status"],
