@@ -71,3 +71,10 @@ A separate investigation note has been added at `docs/cad/architecture/multi-dri
 3. Add explicit geometric checks for the recess and two C/D relief cuts, including the relationship between motor and carrier surround; distinguish shape-validity tests from fit/clearance tests.
 4. Inventory the Alpha-15A and Beta-12LTA CAD source files, provenance, formats, units and redistribution constraints before deciding whether to generalise or migrate directory structure.
 5. Keep this branch's detailed continuation separate from shared `PROGRESS.md` until integration, consistent with `AGENTS.md`.
+
+
+### Test implementation correction
+
+Before closing the generated FreeCAD document for the save/reopen check, the test now captures the carrier-surround volume/solid count and motor front-plate solid count. The report therefore does not rely on Python wrappers to document objects after their source document has been closed. This is a test-harness correction only; it does not change component geometry or parameters.
+
+The expanded test commit is `1b31c97233525811f54c31b02e0e303af20fd925`. Its push-triggered CI run [49010275856](https://github.com/incus-skills/open-baffle-lab/actions/runs/49010275856) was still in progress at the time of this continuation update. The preceding run [49010230423](https://github.com/incus-skills/open-baffle-lab/actions/runs/49010230423) was also in progress and predates this harness correction.
