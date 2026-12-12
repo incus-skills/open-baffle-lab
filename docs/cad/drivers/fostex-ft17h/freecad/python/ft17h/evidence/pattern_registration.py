@@ -48,7 +48,7 @@ def fit_circular_pattern(reference_points, observed_points):
     for permutation in itertools.permutations(range(len(obs))):
         pairs = tuple(obs[index] for index in permutation)
         dot = sum(rx*ox + ry*oy for (rx, ry), (ox, oy) in zip(ref, pairs))
-        cross = sum(rx*oy - ry*ox for (rx, ry), (ox, oy) in zip(ref, pairs))
+        cross = sum(ox*ry - oy*rx for (rx, ry), (ox, oy) in zip(ref, pairs))
         angle = math.atan2(cross, dot)
         cosine, sine = math.cos(angle), math.sin(angle)
         residuals = []
