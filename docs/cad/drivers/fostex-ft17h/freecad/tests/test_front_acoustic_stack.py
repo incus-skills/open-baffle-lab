@@ -59,7 +59,8 @@ class FrontAcousticStackTests(unittest.TestCase):
             "reference_placements": case_placements,
             "references": {"horn_throat_depth": 12.0},
         }
-        phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",),\n                        "parameters": {"carrier_height": 2.0}}
+        phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",),
+                        "parameters": {"carrier_height": 2.0}}
 
         def fake_phase_build(doc, parameters=None, context=None):
             captured.update(context["placements"])
