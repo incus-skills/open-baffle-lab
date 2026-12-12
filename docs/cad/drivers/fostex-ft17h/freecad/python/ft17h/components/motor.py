@@ -43,10 +43,6 @@ DEFAULT_PARAMETERS = {
         "provenance": "Unmeasured construction placeholder only; user has not supplied width"},
     "lead_relief_radial_extension": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Unmeasured construction placeholder for C/D intersection with lower circumference of B"},
-    "lead_relief_start_radius": {"value": 8.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro VOICE_COIL_NOMINAL_DIA / 2; nominal-derived construction start"},
-    "lead_relief_end_radius": {"value": 15.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro LEAD_RELIEF_END_RADIUS; visual placeholder"},
         "lead_relief_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
         "provenance": "Legacy integrated macro screw/relief frame; approximate registered front-view phase"},
     "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
@@ -98,8 +94,6 @@ def validate_parameters(v):
         raise ValueError("Lead relief count and width must be positive")
     if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
         raise ValueError("Motor fixing reference pattern requires a positive count and radius")
-    if not (0 <= v["lead_relief_start_radius"] < v["lead_relief_end_radius"] <= v["front_plate_radius"]):
-        raise ValueError("Lead relief radial interval is outside the motor front plate")
 
 
 def lead_relief_angles(v):
