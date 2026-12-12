@@ -166,10 +166,13 @@ The registry now points to the actual standalone motor and voice-coil macro entr
 
 ## Second composition layer: front case and phase-plug stack
 
-The composition-only helper at `python/ft17h/assembly/front_case_phase_plug.py` invokes the existing `front_case` and `phase_plug` builders. It does not recreate the case, horn, bullet, supports or carrier geometry.
+The composition-only helper at `python/ft17h/assembly/front_acoustic_stack.py` invokes the existing `front_case` and `phase_plug` builders. It does not recreate the case, horn, bullet, supports or carrier geometry.
 
-The front-case builder's returned drawing-datum reference placements are applied by the composition layer to the case and horn outputs. Phase-plug placements are accepted only as explicit assembly inputs. The current scaffold profile values do not establish the bullet-to-throat, support-to-carrier-surround or carrier-to-motor axial seating, so the helper reports those relationships as unresolved rather than manufacturing a plausible-looking but unsupported stack.
+The front-case builder's returned drawing-datum reference placements are applied by the composition layer to the case and horn outputs unless explicit alternatives are supplied. Phase-plug placements are accepted only as explicit assembly inputs. The current scaffold profile values do not establish the bullet-to-throat, support-to-carrier-surround or carrier-to-motor axial seating, so the helper reports those relationships as unresolved rather than manufacturing a plausible-looking but unsupported stack.
 
-The helper returns a placement plan and explicit interface status. The carrier-surround builder is not yet available in the modular component package, and its retaining/clamping relationship remains an open dependency. The next extension should extract or reconcile that builder before claiming a complete phase-plug/motor retaining stack.
+The helper returns a placement plan and explicit interface status. Its standalone entry point is `build_ft17h_front_acoustic_stack.FCMacro`, and `ft17h.assembly` exports the helper. The carrier-surround builder is not yet available in the modular component package, and its retaining/clamping relationship remains an open dependency. The next extension should extract or reconcile that builder before claiming a complete phase-plug/motor retaining stack.
 
 FreeCAD execution, shape validity, physical seating, saved-document placement persistence and repeat-run behaviour remain unverified. The new composition-planning tests are source-level tests and must be run in the FreeCAD-bundled Python environment before treating the increment as validated.
+
+
+The source-level test `tests/test_front_acoustic_stack.py` checks placement ownership with mocked builders: case/horn datum placements are applied by the composition layer, while phase-plug objects remain unplaced unless explicit offsets are supplied. This is not a substitute for FreeCAD geometry execution.
