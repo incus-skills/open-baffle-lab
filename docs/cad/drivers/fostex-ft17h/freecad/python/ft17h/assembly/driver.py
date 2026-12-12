@@ -10,6 +10,14 @@ is then built from that same case parameter set and placement; do not call
 front_case_terminal.build here because that helper independently builds a
 second front-case instance.
 """
+"""
+
+from ft17h.components import mounting_flange as flange_builder
+from ft17h.components import aluminium_cover as cover_builder
+from ft17h.components import rear_housing as rear_builder
+from ft17h.components import terminal_pcb as pcb_builder
+from ft17h.components import fasteners as fastener_builder
+from ft17h.assembly import front_acoustic_stack as acoustic_builder
 
 
 def build(doc, parameters=None, context=None):
@@ -21,13 +29,6 @@ def build(doc, parameters=None, context=None):
     labelled defaults; this function does not infer missing dimensions.
     """
     import FreeCAD as App
-
-    from ft17h.components import mounting_flange as flange_builder
-    from ft17h.components import aluminium_cover as cover_builder
-    from ft17h.components import rear_housing as rear_builder
-    from ft17h.components import terminal_pcb as pcb_builder
-    from ft17h.components import fasteners as fastener_builder
-    from ft17h.assembly import front_acoustic_stack as acoustic_builder
 
     parameters = parameters or {}
     context = context or {}
