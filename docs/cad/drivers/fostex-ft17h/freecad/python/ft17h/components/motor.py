@@ -33,17 +33,21 @@ DEFAULT_PARAMETERS = {
         "provenance": "Legacy integrated macro CARRIER_R_OUT; shared locating interface with carrier surround"},
     "carrier_recess_outer_radius": {"value": 12.5, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy integrated macro MOTOR_RECESS_OUTER_RADIUS; visual placeholder"},
-    "carrier_recess_depth": {"value": 1.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro MOTOR_RECESS_DEPTH; visual placeholder"},
-    "lead_relief_count": {"value": 3, "unit": "count", "status": "preliminary",
-        "provenance": "Legacy integrated macro LEAD_RELIEF_COUNT; topology/routing placeholder"},
+    "carrier_recess_depth": {"value": 1.0, "unit": "mm", "status": "user_provisional_placeholder",
+        "provenance": "User by-eye placeholder 2026-12-12: concentric dome/voice-coil carrier locating relief B is 1 mm deep"},
+    "lead_relief_count": {"value": 2, "unit": "count", "status": "user_observed_placeholder",
+        "provenance": "User identifies two distinct wire-relief features C and D at the floor of carrier recess B; positions remain to be registered"},
+    "lead_relief_depth": {"value": 0.5, "unit": "mm", "status": "user_provisional_placeholder",
+        "provenance": "User by-eye placeholder 2026-12-12: each wire relief C/D is 0.5 mm deep from the floor of B"},
+    "lead_relief_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Unmeasured construction placeholder only; user has not supplied width"},
+    "lead_relief_radial_extension": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Unmeasured construction placeholder for C/D intersection with lower circumference of B"},
     "lead_relief_start_radius": {"value": 8.0, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy integrated macro VOICE_COIL_NOMINAL_DIA / 2; nominal-derived construction start"},
     "lead_relief_end_radius": {"value": 15.0, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy integrated macro LEAD_RELIEF_END_RADIUS; visual placeholder"},
-    "lead_relief_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro LEAD_RELIEF_WIDTH; visual placeholder"},
-    "lead_relief_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
+        "lead_relief_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
         "provenance": "Legacy integrated macro screw/relief frame; approximate registered front-view phase"},
     "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
         "provenance": "Three driver-to-horn fixing locations identified in source photographs"},
@@ -90,7 +94,7 @@ def validate_parameters(v):
         raise ValueError("Carrier-surround recess radii are not nested inside the motor plate")
     if not (0 < v["carrier_recess_depth"] <= v["front_plate_depth"]):
         raise ValueError("Carrier-surround recess depth must fit within the motor front plate")
-    if v["lead_relief_count"] < 1 or v["lead_relief_width"] <= 0:
+    if v["lead_relief_count"] != 2 or v["lead_relief_width"] <= 0 or v["lead_relief_depth"] <= 0 or v["lead_relief_radial_extension"] <= 0:
         raise ValueError("Lead relief count and width must be positive")
     if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
         raise ValueError("Motor fixing reference pattern requires a positive count and radius")
@@ -138,12 +142,17 @@ def build(doc, parameters=None, context=None):
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
+    # C and D are two distinct wire-relief cuts beginning at the floor of B.
+    # Their angular positions and plan dimensions remain placeholders; each
+    # intersects the outer circumference of the annular carrier locating recess.
     for angle in lead_relief_angles(v):
         slot = Part.makeBox(
-            v["lead_relief_end_radius"] - v["lead_relief_start_radius"],
-            v["lead_relief_width"], v["carrier_recess_depth"],
-            App.Vector(v["lead_relief_start_radius"],
-                       -v["lead_relief_width"] / 2.0, 0)
+            v["lead_relief_radial_extension"], v["lead_relief_width"],
+            v["lead_relief_depth"],
+            App.Vector(v["carrier_recess_outer_radius"] -
+                       v["lead_relief_radial_extension"],
+                       -v["lead_relief_width"] / 2.0,
+                       v["carrier_recess_depth"])
         )
         slot.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle)
         plate_shape = plate_shape.cut(slot)
@@ -226,9 +235,9 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
     _set_string_property(plate, "LocatingRecessStatus",
-        "Annular carrier-surround locating recess and three matching lead-wire reliefs are modelled; all dimensions remain preliminary.")
+        "B is the concentric carrier locating relief (1 mm provisional depth); C and D are two distinct wire reliefs cut from its floor (0.5 mm provisional depth each) and intersecting its lower circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
-        "Three matching lead-wire reliefs; count, phase, width, depth and routing are provisional.")
+        "Two separate wire-relief cuts C/D begin at the floor of carrier recess B and intersect its lower circumference. Count and depth are user-supplied provisional placeholders; positions, width, radial extension and routing remain preliminary placeholders.")
     _set_string_property(plate, "FixingPatternStatus",
         "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
