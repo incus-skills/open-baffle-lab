@@ -68,6 +68,9 @@ for x, y in datum_points:
 
 output_dir = os.environ.get('FREECAD_BUILD_DIR', os.path.join(os.getcwd(), 'build'))
 os.makedirs(output_dir, exist_ok=True)
+surround_solid_count = len(surround.Shape.Solids)
+surround_volume = float(surround.Shape.Volume)
+front_plate_solid_count = len(handle['objects']['front_plate'].Shape.Solids)
 document_path = os.path.join(output_dir, 'FT17H_motor_surround_smoke.FCStd')
 doc.recompute()
 doc.saveAs(document_path)
@@ -83,11 +86,11 @@ report = {
     "freecad_version": getattr(App, "Version", lambda: ["unknown"])(),
     "component": handle["component_id"],
     "objects": records,
-    "carrier_surround_solids": len(surround.Shape.Solids),
-    "carrier_surround_volume_mm3": float(surround.Shape.Volume),
+    "carrier_surround_solids": surround_solid_count,
+    "carrier_surround_volume_mm3": surround_volume,
     "motor_surround_angles_match": motor_angles == surround_angles,
     "motor_surround_tangent_datums_match": motor_datums == surround_datums,
-    "motor_front_plate_topology_review": "two solids; intended relationship unresolved",
+    "motor_front_plate_topology_review": {"solid_count": front_plate_solid_count, "status": "intended material relationship unresolved"},
     "save_reopen": "passed",
     "cd_tangent_points_on_A_mm": datum_points,
     "validation": "passed",
