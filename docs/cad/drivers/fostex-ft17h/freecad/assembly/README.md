@@ -182,3 +182,14 @@ Source-level tests cover shared parameter ownership, relief angular pattern, rec
 
 
 The legacy lead-relief boxes span the full radial width of the surround annulus and its full 0.8 mm thickness. The current Boolean construction therefore may represent the interrupted annulus as multiple disconnected solids rather than one continuous solid. No unobserved bridges or tabs have been added to force single-solid continuity. This is an explicit geometry question for FreeCAD shape inspection and further physical evidence, not something inferred from the word “surround”.
+
+
+## Terminal carrier PCB / front-case cutout pairing
+
+The front case owns the terminal opening; the PCB builder consumes that interface rather than defining a second independent opening-sized part. The opening remains 29.6 × 5.3 mm, horizontally centred, with its centreline 22.0 mm from the rear datum. The lower (-Y) face orientation remains a photo-based placeholder.
+
+The new `components/terminal_pcb.py` builder creates a separate carrier plate in front-case local coordinates. Its outline is derived from the case opening using a preliminary 0.2 mm clearance on each edge, currently producing 29.2 × 4.9 mm. Board thickness is a preliminary 1.0 mm placeholder. The board and case share the same assembly placement. The builder does not edit the case or duplicate its cutout geometry.
+
+The paired composition helper is `assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The source photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` supports the existence and topology of the separate purple carrier board; it does not establish its dimensions or electrical details. This increment deliberately stops at the carrier plate. Terminal blocks, pads, holes, solder joints, conductor routing and actual PCB laminate specification remain unresolved.
+
+FreeCAD execution, recompute, shape validity, seating/contact, save/reopen persistence and repeat-run behaviour remain unverified.
