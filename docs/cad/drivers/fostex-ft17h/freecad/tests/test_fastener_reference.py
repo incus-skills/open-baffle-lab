@@ -35,3 +35,12 @@ def test_fastener_identity_and_host_holes_remain_unresolved():
     result = resolve_parameters()
     assert result["fastener_identity"] is None
     assert result["hole_geometry"] is None
+
+
+def test_motor_case_joint_is_not_promoted_beyond_visual_correspondence():
+    from ft17h.interfaces import INTERFACES
+
+    joint = next(i for i in INTERFACES
+                 if i.interface_id == "motor_hidden_fastener_joint")
+    assert joint.status == "visual_correspondence_candidate_geometry_unverified"
+    assert "common angular datum and centre registration" in joint.unresolved
