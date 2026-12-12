@@ -78,3 +78,38 @@ A separate investigation note has been added at `docs/cad/architecture/multi-dri
 Before closing the generated FreeCAD document for the save/reopen check, the test now captures the carrier-surround volume/solid count and motor front-plate solid count. The report therefore does not rely on Python wrappers to document objects after their source document has been closed. This is a test-harness correction only; it does not change component geometry or parameters.
 
 The expanded test commit is `1b31c97233525811f54c31b02e0e303af20fd925`. Its push-triggered CI run [49010275856](https://github.com/incus-skills/open-baffle-lab/actions/runs/49010275856) was still in progress at the time of this continuation update. The preceding run [49010230423](https://github.com/incus-skills/open-baffle-lab/actions/runs/49010230423) was also in progress and predates this harness correction.
+
+
+## Confirmed expanded headless validation — 2026-12-12
+
+The corrected motor + carrier-surround + save/reopen test passed in GitHub Actions run [49010314726](https://github.com/incus-skills/open-baffle-lab/actions/runs/49010314726), commit `ded71e628f459e7e49095b745a8fcbaf53a34848`. Job `150747618294` completed successfully. Artifact [16632236633](https://github.com/incus-skills/open-baffle-lab/actions/runs/49010314726/artifacts/16632236633) contains the JSON report, OpenCASCADE library listing, saved `.FCStd` and its backup. The report was downloaded and inspected.
+
+Observed:
+- Carrier surround: one valid solid; volume 59.6902604182 mm³.
+- Motor/surround C/D angle parity: true.
+- Motor/surround tangent datum parity: true.
+- C/D farthest tangent points on A: (1.54555286255, -7.95118018593) mm and (-1.54555286255, 7.95118018593) mm.
+- Save/reopen persistence: passed for the named motor and carrier-surround objects.
+- Motor front plate: two valid solids; intended material ownership remains unresolved.
+
+This confirms builder execution, current shape validity, metadata/datum parity and document persistence. It does not yet prove that C/D cuts are dimensionally correct, that the physical cardboard component fits, or that the complete assembly is valid.
+
+## Next geometry test refinement
+
+A further test increment has now been committed to calculate the analytic expected carrier-ring volume (annulus minus two semicircular C/D cuts), assert the resulting FreeCAD volume, and test volumetric seating overlap between the carrier ring and motor front plate at their common local recess datum. It also records the intersection volume between each front-plate solid and the separately modelled pole-piece envelope, to help classify the two-solid front-plate result without prematurely changing geometry. This new increment is awaiting CI.
+
+The pole-piece intersection is diagnostic, not an assertion that overlap is necessarily wrong: the front plate's annular gap subtraction leaves a central island, while the pole piece is represented separately. The model's intended material ownership must be resolved before fusing, cutting or suppressing either representation.
+
+## Multi-driver source inventory and architecture
+
+The current repository tree contains Alpha-15A source/electromechanical records and a headless LEM diagnostic, Beta-12LTA source records, and the FT17H parametric component reconstruction. No native Alpha-15A or Beta-12LTA CAD file (FCStd, STEP/STP, IGES/IGS or STL) was found in the repository tree inspected on this date. This does not establish that no such CAD assets are available elsewhere; external/local/Library assets referred to by the user still require exact filename, format, source/revision, units and redistribution status to be inventoried.
+
+The multi-driver architecture note is now present on this PR branch at `docs/cad/architecture/multi-driver-configuration-cad-investigation.md`. It distinguishes driver definitions, genuinely shared mechanical interfaces and configuration-level assembly. It explicitly avoids adopting the FT17H folder structure as a universal schema or migrating files before a second-driver pilot. The first configuration remains Alpha-15A bass, Beta-12LTA midrange and FT17H high frequency, without hard-coding a permanent three-driver limit.
+
+## Resume point
+
+1. Run the new analytic C/D volume and seating-overlap assertions under the pinned FreeCAD 1.1.3 environment; inspect pole-piece overlap metrics.
+2. Review the generated FCStd interactively when a local FreeCAD instance is available, especially front-plate central island and pole-piece ownership.
+3. Inventory the actual Alpha-15A and Beta-12LTA CAD assets available outside the repository, preserving originals and recording provenance/format/units/licence before import.
+4. Select the better-documented second driver as a pilot for a driver definition + assembly instance workflow; do not generalise or migrate the FT17H structure before this test.
+5. Keep detailed branch findings in these investigation artefacts until integration; do not append shared `PROGRESS.md` prematurely.
