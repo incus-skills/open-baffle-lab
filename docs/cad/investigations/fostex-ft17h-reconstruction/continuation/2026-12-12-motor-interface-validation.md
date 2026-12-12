@@ -5,7 +5,8 @@
 - Repository: `incus-skills/open-baffle-lab`
 - PR: [#64 — Establish modular FT17H assembly and exploded-view architecture](https://github.com/incus-skills/open-baffle-lab/pull/64)
 - Working branch: `investigation/ft17h-modular-assembly`
-- Validated head: `d41551616735ac8239c56bb08c3a6fe6524b12c6`
+- Initial motor/fit validation head: `d41551616735ac8239c56bb08c3a6fe6524b12c6`
+- Latest through-bore probe validation head: `c28319f806a264b558fabd5aa00c709c70415f7c`
 - PR base: `investigation/ft17h-front-case-profile-scaffold`
 - Base SHA: `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`
 - Branch comparison at this check: 294 commits ahead of the PR base, 0 behind.
@@ -110,3 +111,18 @@ The pole-piece lower axial termination and attachment remain unresolved. Magnet,
 ## One bounded next action
 
 Resolve the C/D angular placeholder pair against a common-centre front-view registration (or retain the current pair explicitly as a temporary symmetric scaffold if registration is not yet defensible). Do not change the motor or carrier-surround geometry until that evidence boundary is settled. Afterward, extend the headless paired test to construct the actual voice-coil former, dome and winding envelope alongside the motor and validate their saved/reopened shapes against the same resolved gap parameters.
+
+
+## Follow-up — explicit through-bore face-opening probe
+
+The smoke test now checks the centreline at two interior axial stations, near the front plate's two axial faces, and confirms that both points are outside front-plate material. The same probes are repeated against the reopened FCStd shape. This supplements the single-solid assertion: a single solid alone would not prove that a bore is open through both faces.
+
+- Source commit: `c28319f806a264b558fabd5aa00c709c70415f7c` — explicit through-bore face-opening assertions and JSON result.
+- PR workflow: [run 49026791617](https://github.com/incus-skills/open-baffle-lab/actions/runs/49026791617), job 150801096944 — success.
+- Pure-Python suite: 16 passed.
+- FreeCAD headless test: `FT17H headless motor + carrier-surround smoke test: PASS`.
+- Artifact: [16639102023](https://github.com/incus-skills/open-baffle-lab/actions/runs/49026791617/artifacts/16639102023).
+
+The latest report explicitly records `through_bore_open_at_both_axial_faces: true`, one front-plate solid, zero pole/front common volume before and after reopen, bore ID 16.2 mm from 13.3 mm pole OD plus twice the 1.45 mm radial clearance, pole-piece top Z=3.0 mm at the front-plate inner-face datum, one carrier-surround solid, analytic/BRep volume agreement, zero carrier-surround/front-plate common volume at the shared recess datum, and save/reopen success. The FCStd contains eight BRep entries and all expected motor/surround object identities.
+
+The latest validated source head is therefore `c28319f806a264b558fabd5aa00c709c70415f7c`. All dimensional values remain preliminary construction inputs or calculated relationships; the additional probe establishes topology only, not physical conformance.
