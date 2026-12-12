@@ -55,8 +55,8 @@ COMPONENTS: Tuple[ComponentSpec, ...] = (
                   notes="Carrier plate derives its outline from the front-case-owned opening; terminals and lead routing remain unmodelled."),
     ComponentSpec("fasteners", "Hidden fasteners",
                   "build_fasteners.FCMacro",
-                  geometry_state="locations_identified_solids_absent",
-                  notes="Owns screw solids and shared fastener definitions; host builders own their hole/counterbore features."),
+                  geometry_state="reference_locations_only",
+                  notes="Owns three motor-fixing datum references only; fastener identity and screw solids remain unresolved. Host builders own their own holes and seats."),
 
     # Stable nested identities: separate outputs/references within builders.
     ComponentSpec("horn_passage", "Horn passage", None, "front_case",
