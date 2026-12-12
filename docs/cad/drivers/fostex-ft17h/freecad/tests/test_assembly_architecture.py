@@ -60,7 +60,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(REAR_DEFAULTS["wall_thickness"]["status"], "preliminary")
         self.assertEqual(FRONT_BUILDER_ID, "front_case")
         self.assertEqual(FRONT_DEFAULTS["terminal_cutout_centre_from_rear"]["value"], 22.0)
-        self.assertEqual(FRONT_DEFAULTS["overall_depth_drawing"]["value"], 49.5)\n        self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")\n        self.assertEqual(VOICE_COIL_DEFAULTS["former_od"]["status"], "preliminary")\n        self.assertLess(VOICE_COIL_DEFAULTS["former_od"]["value"], VOICE_COIL_DEFAULTS["winding_od"]["value"])\n        self.assertIn("voice_coil_magnetic_gap_fit", {i.interface_id for i in INTERFACES})\n        self.assertTrue(DEFAULT_FIT.validate())\n        self.assertAlmostEqual(fit_report()["outer_radial_clearance"], 0.3)
+        self.assertEqual(FRONT_DEFAULTS["overall_depth_drawing"]["value"], 49.5)\n        self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")\n        self.assertEqual(VOICE_COIL_DEFAULTS["former_od"]["status"], "preliminary")\n        self.assertLess(VOICE_COIL_DEFAULTS["former_od"]["value"], VOICE_COIL_DEFAULTS["winding_od"]["value"])\n        self.assertIn("voice_coil_magnetic_gap_fit", {i.interface_id for i in INTERFACES})\n        self.assertTrue(DEFAULT_FIT.validate())\n        self.assertAlmostEqual(fit_report()["inner_radial_clearance"], 0.2)\n        self.assertAlmostEqual(fit_report()["outer_radial_clearance"], 0.2)
 
     def test_interfaces_reference_known_components(self):
         validate_interfaces(INTERFACES, {item.component_id for item in COMPONENTS})
