@@ -59,7 +59,7 @@ class FrontAcousticStackTests(unittest.TestCase):
             "reference_placements": case_placements,
             "references": {"horn_throat_depth": 12.0},
         }
-        phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",)}
+        phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",),\n                        "parameters": {"carrier_height": 2.0}}
 
         def fake_phase_build(doc, parameters=None, context=None):
             captured.update(context["placements"])
@@ -72,7 +72,13 @@ class FrontAcousticStackTests(unittest.TestCase):
                 front_acoustic_stack.front_case_builder, "build",
                 return_value=case_handle), patch.object(
                 front_acoustic_stack.phase_plug_builder, "build",
-                side_effect=fake_phase_build):
+                side_effect=fake_phase_build), patch.object(
+                front_acoustic_stack.motor_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"motor": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.surround_builder, "build",
+                side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
+                    captured.update({"surround": context}) or {"objects": {}}):
             result = front_acoustic_stack.build(doc)
 
         # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
@@ -80,6 +86,9 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(captured["phase_plug_supports"].Base.z, 4.8)
         self.assertEqual(captured["phase_plug_carrier"].Base.z, 4.4)
         self.assertEqual(result["throat_global_z"], 4.0)
+        self.assertEqual(result["motor_front_global_z"], 6.4)
+        self.assertEqual(captured["motor"]["placement"].Base.z, 6.4)
+        self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
         self.assertEqual(result["placement_status"], "legacy_scaffold_offsets_applied")
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"],
                          "preliminary")
@@ -102,7 +111,14 @@ class FrontAcousticStackTests(unittest.TestCase):
                           return_value=case_handle), patch.object(
                 front_acoustic_stack.phase_plug_builder, "build",
                 side_effect=lambda doc, parameters=None, context=None:
-                    captured.update(context["placements"]) or {"objects": {}}):
+                    captured.update(context["placements"]) or
+                    {"objects": {}, "parameters": {"carrier_height": 2.0}}), patch.object(
+                front_acoustic_stack.motor_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"motor": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.surround_builder, "build",
+                side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
+                    captured.update({"surround": context}) or {"objects": {}}):
             result = front_acoustic_stack.build(
                 doc, context={"phase_plug_placements": explicit}
             )
