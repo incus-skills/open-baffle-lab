@@ -26,7 +26,7 @@ Each component has one independently callable builder. The intended builder set 
 | `phase_plug` | Bullet, supports and carrier as separately identifiable outputs |
 | `motor` | Motor, pole piece and registration/relief geometry |
 | `carrier_surround` | Surround and locating/clamping interface |
-| `voice_coil` | Dome and former; to construct |
+| `voice_coil` | Dome, former and winding-clearance envelope; constructed preliminary |
 | `terminal_pcb` | PCB, terminals and coil-lead/case-slot interface; to construct |
 | `fasteners` | Screw solids and shared fastener specifications; host-part holes/counterbores remain owned by the corresponding host builder |
 
@@ -66,7 +66,7 @@ A preliminary parameter must not be confused with missing geometry. For example:
 - the front case is constructed although its wall thickness is provisional;
 - the phase plug is constructed as a free-standing approximation;
 - the motor/pole-piece representation and registration relief are constructed even though this is not a fully measured magnetic-circuit model;
-- the dome/former and terminal carrier PCB are genuinely not yet modelled.
+- the dome/former and winding-clearance envelope are constructed with preliminary dimensions; the terminal carrier PCB remains unmodelled.
 
 Geometry state and parameter evidence state are independent. Do not mark a constructed component as absent merely because one or more dimensions are uncertain.
 
@@ -89,7 +89,7 @@ The source-code and parameter audit maps repository macros—not a saved documen
 2. Extract existing geometry into component builders, retaining source dimensions, feature histories and stable names where practical. Do not redraw already constructed components to make them modular.
 3. Introduce the assembly orchestrator and replace duplicated integrated geometry with builder calls only as each extraction is shown equivalent.
 4. Compare modular output against the legacy integrated macro in FreeCAD 1.1.3: object inventory, shape validity, placements, interfaces and parameter/evidence records.
-5. Construct genuinely missing geometry: voice coil/dome, actual terminal PCB and fastener solids.
+5. Construct genuinely missing geometry: actual terminal PCB and fastener solids; refine the already constructed voice-coil and motor geometry as evidence improves.
 6. Add exploded-view definitions over verified assembled placements.
 
 The previous saved document, which contained only the flange and bevel, is not a prerequisite for steps 1–3. A generated document or live FreeCAD session becomes necessary for execution, recompute and geometric regression validation.
@@ -162,3 +162,14 @@ The composition-only helper at `python/ft17h/assembly/motor_voice_coil.py` now i
 An optional assembly-frame placement is applied to all returned motor and voice-coil objects after both builders have created component-local geometry. This is an instance transform owned by the composition layer; it does not alter either builder's local dimensions. The helper is intentionally a focused subassembly, not yet a complete FT17H assembly orchestrator. Case, flange, cover, phase-plug, rear-housing, carrier-surround, PCB and fastener composition remains to be integrated.
 
 The registry now points to the actual standalone motor and voice-coil macro entry points. This corrects stale macro paths and records both motor and voice-coil as constructed preliminary geometry rather than treating the voice coil as wholly absent. FreeCAD execution, shape validity, placement persistence and repeat-run behaviour remain unverified.
+
+
+## Second composition layer: front case and phase-plug stack
+
+The composition-only helper at `python/ft17h/assembly/front_case_phase_plug.py` invokes the existing `front_case` and `phase_plug` builders. It does not recreate the case, horn, bullet, supports or carrier geometry.
+
+The front-case builder's returned drawing-datum reference placements are applied by the composition layer to the case and horn outputs. Phase-plug placements are accepted only as explicit assembly inputs. The current scaffold profile values do not establish the bullet-to-throat, support-to-carrier-surround or carrier-to-motor axial seating, so the helper reports those relationships as unresolved rather than manufacturing a plausible-looking but unsupported stack.
+
+The helper returns a placement plan and explicit interface status. The carrier-surround builder is not yet available in the modular component package, and its retaining/clamping relationship remains an open dependency. The next extension should extract or reconcile that builder before claiming a complete phase-plug/motor retaining stack.
+
+FreeCAD execution, shape validity, physical seating, saved-document placement persistence and repeat-run behaviour remain unverified. The new composition-planning tests are source-level tests and must be run in the FreeCAD-bundled Python environment before treating the increment as validated.
