@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-12 — Provisional parameter policy](2026-12-12-provisional-parameter-policy.md): establishes that provisional values are legitimate construction enablers, not claims of precision; records status, provenance, editability, dependency propagation and revision requirements.
+
 - [2026-12-12 — C/D angular evidence registration: bare-drive front view](2026-12-12-cd-angular-evidence-registration.md): records the Library front-view image, manual image-space candidate points, provisional angles, centre/parallax concern, and why the CAD angle placeholders remain unchanged.
 
 - [2026-12-12 — Motor through-bore and voice-coil interface validation](2026-12-12-motor-interface-validation.md): records the corrected FreeCAD headless test, explicit two-face through-bore probe, 16 pure-Python passes, inspected JSON/FCStd metrics, derived axial datum and remaining C/D angular evidence boundary.
