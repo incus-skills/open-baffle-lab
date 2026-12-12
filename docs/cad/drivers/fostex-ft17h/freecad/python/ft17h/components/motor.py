@@ -13,8 +13,8 @@ DEFAULT_PARAMETERS = {
         "provenance": "Integrated macro visual placeholder"},
     "pole_piece_od": {"value": 13.3, "unit": "mm", "status": "preliminary",
         "provenance": "Image-derived inner annular transition median diameter; edge is not machined-edge metrology"},
-    "gap_outer_id": {"value": 16.2, "unit": "mm", "status": "preliminary",
-        "provenance": "Image-derived outer annular transition median diameter; edge correspondence remains provisional"},
+    "magnetic_gap_radial_clearance": {"value": 1.45, "unit": "mm", "status": "derived_preliminary",
+        "provenance": "Derived from provisional image-profile diameters: (16.2 - 13.3) / 2; this single radial clearance drives pole OD and front-plate bore ID"},
     "gap_axial_start": {"value": -1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Initial local gap station seed"},
     "gap_axial_end": {"value": 3.5, "unit": "mm", "status": "preliminary",
@@ -77,12 +77,17 @@ def resolve_parameters(parameters=None):
     values["registration_feature_count"] = int(values["registration_feature_count"])
     values["lead_relief_count"] = int(values["lead_relief_count"])
     values["fixing_pattern_count"] = int(values["fixing_pattern_count"])
+    # One authoritative radial clearance derives the front-plate bore ID.
+    values["gap_outer_id"] = values["pole_piece_od"] + 2.0 * values["magnetic_gap_radial_clearance"]
+    # The pole-piece top terminates at the front plate inner-face datum.
+    values["gap_axial_end"] = values["front_plate_depth"]
     validate_parameters(values)
     return values
 
 
 def validate_parameters(v):
-    if not (0 < v["pole_piece_od"] < v["gap_outer_id"] < 2 * v["front_plate_radius"]):
+    if not (v["pole_piece_od"] > 0 and v["magnetic_gap_radial_clearance"] > 0
+            and v["gap_outer_id"] < 2 * v["front_plate_radius"]):
         raise ValueError("Motor pole/gap/plate radial envelopes are not nested")
     if v["central_land_outer_diameter"] >= 2 * v["front_plate_radius"]:
         raise ValueError("Central land exceeds motor front-plate envelope")
@@ -170,7 +175,9 @@ def build(doc, parameters=None, context=None):
     gap_inner_plug = Part.makeCylinder(v["pole_piece_od"] / 2.0,
         v["front_plate_depth"] + 0.4, App.Vector(0, 0, -0.2))
     gap_void_shape = gap_outer_cutter.cut(gap_inner_plug)
-    plate_shape = plate_shape.cut(gap_void_shape)
+    # A through-bore belongs to the front plate. Subtracting only the annulus
+    # would leave a central island and duplicate separately modelled pole material.
+    plate_shape = plate_shape.cut(gap_outer_cutter)
     recess_outer = Part.makeCylinder(v["carrier_recess_outer_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
@@ -194,8 +201,12 @@ def build(doc, parameters=None, context=None):
     plate.Label = "Motor front plate — envelope"
 
     land_r = v["central_land_outer_diameter"] / 2.0
-    land_shape = Part.makeCylinder(land_r, v["central_land_height"],
+    land_outer = Part.makeCylinder(land_r, v["central_land_height"],
                                    App.Vector(0, 0, v["front_plate_depth"]))
+    land_inner = Part.makeCylinder(v["gap_outer_id"] / 2.0,
+                                   v["central_land_height"] + 0.2,
+                                   App.Vector(0, 0, v["front_plate_depth"] - 0.1))
+    land_shape = land_outer.cut(land_inner)
     land = doc.getObject("MotorCentralAnnularLand")
     if land is None:
         land = doc.addObject("Part::Feature", "MotorCentralAnnularLand")
@@ -205,7 +216,7 @@ def build(doc, parameters=None, context=None):
     land.Label = "Motor central concentric land — provisional step"
 
     pole_shape = Part.makeCylinder(v["pole_piece_od"] / 2.0,
-                                   v["gap_axial_end"] - v["gap_axial_start"],
+                                   v["front_plate_depth"] - v["gap_axial_start"],
                                    App.Vector(0, 0, v["gap_axial_start"]))
     pole = doc.getObject("MotorPolePieceEnvelope")
     if pole is None:
@@ -297,15 +308,15 @@ def build(doc, parameters=None, context=None):
         "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
-    _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
+    _set_string_property(pole, "ModelBoundary", "Separate pole-piece material envelope from provisional lower axial station to the front plate inner-face datum; not a full magnetic circuit")
     _set_string_property(pole, "PhysicalAssemblyRole",
         "Integral member of the magnetic motor assembly; represented as a separate CAD component for geometry, parameters and interface control")
     _set_string_property(pole, "Replaceability",
         "Not modelled as an independently replaceable/service part")
     _set_string_property(plate, "PolePieceRelationship",
-        "The pole piece is a separate CAD component but an integral physical member of the motor magnetic assembly. The annular gap subtraction currently leaves a central island in the front-plate shape; treat that island/pole overlap as a representation-ownership question, not proof of two physically superposed parts. Do not fuse or suppress either representation until the drawing/model boundary is reconciled.")
-    _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume cut from the front plate; dimensions remain preliminary")
-    _set_string_property(gap_outer, "ModelBoundary", "Outer gap boundary reference; not fused to plate or pole")
+        "The front plate has a through-bore; the pole piece is a separate CAD component and integral physical member of the motor magnetic assembly. Bore ID is derived from pole-piece OD plus twice the single radial magnetic-gap clearance. Pole-piece top terminates at the front plate inner-face datum (local Z=front_plate_depth). No front-plate/pole-piece material overlap is intended.")
+    _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume between front-plate through-bore and pole-piece OD; dimensions remain preliminary")
+    _set_string_property(gap_outer, "ModelBoundary", "Cylindrical outer gap boundary reference; ID derived from pole-piece OD plus twice radial clearance; not fused to plate or pole")
     _set_string_property(markers, "ModelBoundary", "Three drawing-visible features; no functional identity or bore specification inferred")
     if "placement" in context:
         for obj in objects.values():
