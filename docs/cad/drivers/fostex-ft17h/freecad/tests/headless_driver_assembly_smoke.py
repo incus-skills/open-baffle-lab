@@ -64,18 +64,19 @@ if actual_component_ids != expected_component_ids:
         )
     )
 
-# Resolve each builder-owned object exactly once; nested component handles
-# may expose the same object through more than one reference.
+# Resolve builder-owned shape objects, not sketches or other references.
 objects = {}
-def collect(value):
-    if isinstance(value, dict):
-        for nested in value.values():
-            collect(nested)
-    elif isinstance(value, (tuple, list)):
-        for nested in value:
-            collect(nested)
-    elif hasattr(value, "Shape") and hasattr(value, "Name"):
-        objects[value.Name] = value
+def collect(component):
+    if isinstance(component, dict):
+        for key, value in component.items():
+            if key == "components":
+                for nested in value.values():
+                    collect(nested)
+            elif key == "objects":
+                for obj in value.values():
+                    objects[obj.Name] = obj
+            elif key in ("body", "object"):
+                objects[value.Name] = value
 
 collect(handle["components"])
 if not objects:
