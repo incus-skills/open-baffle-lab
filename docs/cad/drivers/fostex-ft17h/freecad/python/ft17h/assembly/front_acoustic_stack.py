@@ -1,8 +1,9 @@
-"""Front acoustic stack composition: front case, horn and phase plug.
+"""Front acoustic stack composition: case, horn, phase plug, motor and surround.
 
 Component builders own geometry. This module owns assembly placement and
-throat-relative relationships. The phase-plug offsets are extracted from the
-legacy integrated macro and remain explicitly preliminary scaffold values.
+throat-relative relationships. Phase-plug offsets and the motor-front datum
+are extracted from the legacy integrated macro and remain preliminary scaffold
+relationships, not verified seating dimensions.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
