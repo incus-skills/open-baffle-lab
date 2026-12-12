@@ -42,9 +42,9 @@ INTERFACES = (
     InterfaceSpec(
         "motor_hidden_fastener_joint",
         ("front_case", "motor_front", "hidden_screws"),
-        "Three identified hidden screw locations join the motor/front interface to the case.",
-        "locations_identified_geometry_incomplete",
-        ("fastener dimensions", "hole and counterbore geometry", "thread/engagement"),
+        "The bare-drive photograph shows three fastener heads on the motor-front plate; the exposed front-case photograph shows three larger apertures on the inner circular region. Their similar three-position circumferential arrangement is a candidate motor-to-case correspondence, not yet confirmed by common-datum image registration or physical inspection. The smaller dark case fasteners are a visually distinct feature set and are not assigned to this joint.",
+        "visual_correspondence_candidate_geometry_unverified",
+        ("common angular datum and centre registration", "which visible heads/apertures form the joint", "fastener direction and retention role", "hole diameter/depth and counterbore/seat geometry", "thread/engagement", "axial seating/contact surfaces"),
     ),
     InterfaceSpec(
         "flange_mounting_fasteners",
