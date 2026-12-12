@@ -1,0 +1,163 @@
+"""FT17H motor-front and magnetic-gap construction builder.
+
+The motor front plate, central pole-piece envelope and outer gap boundary are
+separate features. Annular dimensions are preliminary image-derived seeds
+from the 2026-12-11 radial-profile registration record; geometry remains
+editable and is not claimed as measured physical section geometry.
+"""
+COMPONENT_ID = "motor"
+DEFAULT_PARAMETERS = {
+    "front_plate_radius": {"value": 28.5, "unit": "mm", "status": "derived",
+        "provenance": "Case envelope constraint: 30 mm front-case radius less 1 mm wall and 0.5 mm clearance"},
+    "front_plate_depth": {"value": 3.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Integrated macro visual placeholder"},
+    "pole_piece_od": {"value": 13.3, "unit": "mm", "status": "preliminary",
+        "provenance": "Image-derived inner annular transition median diameter; edge is not machined-edge metrology"},
+    "gap_outer_id": {"value": 16.2, "unit": "mm", "status": "preliminary",
+        "provenance": "Image-derived outer annular transition median diameter; edge correspondence remains provisional"},
+    "gap_axial_start": {"value": -1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Initial local gap station seed"},
+    "gap_axial_end": {"value": 3.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Initial local gap station seed"},
+    "central_land_outer_diameter": {"value": 22.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Visible broader concentric land; editable topology placeholder"},
+    "central_land_height": {"value": 0.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Visible step represented with provisional axial height"},
+    "registration_feature_count": {"value": 3, "unit": "count", "status": "observed",
+        "provenance": "Three small central features visible in drawing; physical role unresolved"},
+    "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "preliminary",
+        "provenance": "Raster-derived radius from drawing; distinct from three motor fixing locations"},
+    "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Display/construction placeholder only; no bore specification inferred"},
+}
+
+
+def _record(parameters, key):
+    record = dict(DEFAULT_PARAMETERS[key])
+    supplied = parameters.get(key)
+    if isinstance(supplied, dict):
+        record.update(supplied)
+    elif supplied is not None:
+        record["value"] = supplied
+    return record
+
+
+def _value(parameters, key):
+    return float(_record(parameters, key)["value"])
+
+
+def _set_string_property(obj, name, value, group="Evidence"):
+    if name not in obj.PropertiesList:
+        obj.addProperty("App::PropertyString", name, group)
+    setattr(obj, name, str(value))
+
+
+def build(doc, parameters=None, context=None):
+    """Create/update motor-front features; assembly owns final placement."""
+    import math
+    import FreeCAD as App
+    import Part
+
+    parameters = parameters or {}
+    context = context or {}
+    v = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
+    if not (0 < v["pole_piece_od"] < v["gap_outer_id"] < v["front_plate_radius"] * 2):
+        raise ValueError("Motor pole/gap/plate radial envelopes are not nested")
+    if v["central_land_outer_diameter"] >= 2 * v["front_plate_radius"]:
+        raise ValueError("Central land exceeds motor front-plate envelope")
+    if v["gap_axial_end"] <= v["gap_axial_start"]:
+        raise ValueError("Magnetic-gap axial interval is inverted")
+
+    # Plate is a local envelope; central land and pole piece are separate
+    # features so their topology and parameters remain independently editable.
+    plate_shape = Part.makeCylinder(v["front_plate_radius"], v["front_plate_depth"])
+    plate = doc.getObject("MotorFrontPlate")
+    if plate is None:
+        plate = doc.addObject("Part::Feature", "MotorFrontPlate")
+    elif plate.TypeId != "Part::Feature":
+        raise TypeError("MotorFrontPlate exists but is not a Part::Feature")
+    plate.Shape = plate_shape
+    plate.Label = "Motor front plate — envelope"
+
+    land_r = v["central_land_outer_diameter"] / 2.0
+    land_shape = Part.makeCylinder(land_r, v["central_land_height"],
+                                   App.Vector(0, 0, v["front_plate_depth"]))
+    land = doc.getObject("MotorCentralAnnularLand")
+    if land is None:
+        land = doc.addObject("Part::Feature", "MotorCentralAnnularLand")
+    elif land.TypeId != "Part::Feature":
+        raise TypeError("MotorCentralAnnularLand exists but is not a Part::Feature")
+    land.Shape = land_shape
+    land.Label = "Motor central concentric land — provisional step"
+
+    pole_shape = Part.makeCylinder(v["pole_piece_od"] / 2.0,
+                                   v["gap_axial_end"] - v["gap_axial_start"],
+                                   App.Vector(0, 0, v["gap_axial_start"]))
+    pole = doc.getObject("MotorPolePieceEnvelope")
+    if pole is None:
+        pole = doc.addObject("Part::Feature", "MotorPolePieceEnvelope")
+    elif pole.TypeId != "Part::Feature":
+        raise TypeError("MotorPolePieceEnvelope exists but is not a Part::Feature")
+    pole.Shape = pole_shape
+    pole.Label = "Central pole-piece envelope — preliminary"
+
+    # Outer gap boundary represented as a cylindrical reference surface
+    # solid. It is not fused with the pole piece or plate.
+    gap_outer = doc.getObject("MotorGapOuterBoundary")
+    if gap_outer is None:
+        gap_outer = doc.addObject("Part::Feature", "MotorGapOuterBoundary")
+    elif gap_outer.TypeId != "Part::Feature":
+        raise TypeError("MotorGapOuterBoundary exists but is not a Part::Feature")
+    gap_outer.Shape = Part.makeCylinder(v["gap_outer_id"] / 2.0,
+        v["gap_axial_end"] - v["gap_axial_start"],
+        App.Vector(0, 0, v["gap_axial_start"]))
+    gap_outer.Label = "Magnetic-gap outer boundary reference"
+
+    # Three drawing-visible central features are separate reference markers.
+    markers = doc.getObject("MotorCentralRegistrationFeatures")
+    if markers is None:
+        markers = doc.addObject("Part::Feature", "MotorCentralRegistrationFeatures")
+    elif markers.TypeId != "Part::Feature":
+        raise TypeError("MotorCentralRegistrationFeatures exists but is not a Part::Feature")
+    marker_shapes = []
+    for i in range(int(v["registration_feature_count"])):
+        a = math.radians(90.0 + 120.0 * i)
+        x = v["registration_feature_radius"] * math.cos(a)
+        y = v["registration_feature_radius"] * math.sin(a)
+        marker_shapes.append(Part.makeCylinder(v["registration_feature_diameter"] / 2.0,
+            0.5, App.Vector(x, y, v["front_plate_depth"])))
+    markers.Shape = Part.makeCompound(marker_shapes)
+    markers.Label = "Three central drawing features — role unresolved"
+
+    objects = {
+        "front_plate": plate, "central_land": land, "pole_piece": pole,
+        "gap_outer_boundary": gap_outer, "registration_features": markers,
+    }
+    for obj in objects.values():
+        _set_string_property(obj, "ComponentID", COMPONENT_ID, "Component")
+        _set_string_property(obj, "BuilderSource", "ft17h.components.motor")
+        _set_string_property(obj, "EvidenceStatus",
+            "Front annular boundaries are image-derived preliminary parameters; axial section is provisional")
+        for key in DEFAULT_PARAMETERS:
+            rec = _record(parameters, key)
+            p = "Parameter_" + key
+            _set_string_property(obj, p + "_Value", rec.get("value"))
+            _set_string_property(obj, p + "_Unit", rec.get("unit", ""))
+            _set_string_property(obj, p + "_Status", rec.get("status", ""))
+            _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
+
+    _set_string_property(plate, "ModelBoundary", "Front plate envelope only; rear magnet stack and detailed motor internals not inferred")
+    _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
+    _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
+    _set_string_property(gap_outer, "ModelBoundary", "Outer gap boundary reference; not fused to plate or pole")
+    _set_string_property(markers, "ModelBoundary", "Three drawing-visible features; no functional identity or bore specification inferred")
+    if "placement" in context:
+        for obj in objects.values():
+            obj.Placement = context["placement"]
+    doc.recompute()
+    return {
+        "component_id": COMPONENT_ID, "objects": objects,
+        "interfaces": ("voice_coil_magnetic_gap_fit",),
+        "references": {"gap_start": v["gap_axial_start"], "gap_end": v["gap_axial_end"]},
+        "parameters": v,
+    }
