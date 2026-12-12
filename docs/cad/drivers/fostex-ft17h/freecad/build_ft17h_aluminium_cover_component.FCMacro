@@ -1,0 +1,31 @@
+# FT17H aluminium-cover component builder — standalone inspection entry point.
+# Reuses the active document when present; never closes or clears a document.
+
+import os
+import sys
+import FreeCAD as App
+
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+
+from ft17h.components.aluminium_cover import build
+
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_AluminiumCover_Component")
+
+_handle = build(_doc)
+_doc.recompute()
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H aluminium_cover builder completed in document: %s" % _doc.Name)
+print("Body: %s; terminal feature: %s" %
+      (_handle["body"].Name, _handle["shape"].Name))

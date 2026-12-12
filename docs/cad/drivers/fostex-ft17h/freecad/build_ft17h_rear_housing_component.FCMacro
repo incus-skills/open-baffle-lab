@@ -1,0 +1,32 @@
+# FT17H rear-housing component builder — standalone inspection entry point.
+# Reuses the active document when present; never closes or clears a document.
+
+import os
+import sys
+import FreeCAD as App
+
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+
+from ft17h.components.rear_housing import build
+
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_RearHousing_Component")
+
+_handle = build(_doc)
+_handle["object"].Placement.Base = App.Vector(0, 0, 23.5)
+_doc.recompute()
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H rear_housing builder completed in document: %s" % _doc.Name)
+print("Object: %s; local front datum shown at assembly reference Z=23.5 mm" %
+      _handle["object"].Name)

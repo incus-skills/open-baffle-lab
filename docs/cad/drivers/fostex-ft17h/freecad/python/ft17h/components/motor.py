@@ -1,0 +1,321 @@
+"""FT17H motor-front and magnetic-gap construction builder.
+
+The motor front plate, central pole-piece envelope and outer gap boundary are
+separate features. Annular dimensions are preliminary image-derived seeds
+from the 2026-12-11 radial-profile registration record; geometry remains
+editable and is not claimed as measured physical section geometry.
+"""
+COMPONENT_ID = "motor"
+DEFAULT_PARAMETERS = {
+    "front_plate_radius": {"value": 28.5, "unit": "mm", "status": "derived",
+        "provenance": "Case envelope constraint: 30 mm front-case radius less 1 mm wall and 0.5 mm clearance"},
+    "front_plate_depth": {"value": 3.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Integrated macro visual placeholder"},
+    "pole_piece_od": {"value": 13.3, "unit": "mm", "status": "preliminary",
+        "provenance": "Image-derived inner annular transition median diameter; edge is not machined-edge metrology"},
+    "gap_outer_id": {"value": 16.2, "unit": "mm", "status": "preliminary",
+        "provenance": "Image-derived outer annular transition median diameter; edge correspondence remains provisional"},
+    "gap_axial_start": {"value": -1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Initial local gap station seed"},
+    "gap_axial_end": {"value": 3.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Initial local gap station seed"},
+    "central_land_outer_diameter": {"value": 22.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Visible broader concentric land; editable topology placeholder"},
+    "central_land_height": {"value": 0.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Visible step represented with provisional axial height"},
+    "registration_feature_count": {"value": 3, "unit": "count", "status": "observed",
+        "provenance": "Three small central features visible in drawing; physical role unresolved"},
+    "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "preliminary",
+        "provenance": "Raster-derived radius from drawing; distinct from three motor fixing locations"},
+    "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Display/construction placeholder only; no bore specification inferred"},
+    "carrier_recess_inner_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro CARRIER_R_OUT; shared locating interface with carrier surround"},
+    "carrier_recess_outer_radius": {"value": 12.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro MOTOR_RECESS_OUTER_RADIUS; visual placeholder"},
+    "carrier_recess_depth": {"value": 1.0, "unit": "mm", "status": "user_provisional_placeholder",
+        "provenance": "User by-eye placeholder 2026-12-12: concentric dome/voice-coil carrier locating relief B is 1 mm deep"},
+    "lead_relief_count": {"value": 2, "unit": "count", "status": "user_observed_placeholder",
+        "provenance": "User identifies two distinct wire-relief features C and D at the floor of carrier recess B; positions remain to be registered"},
+    "lead_relief_depth": {"value": 0.5, "unit": "mm", "status": "user_provisional_placeholder",
+        "provenance": "User by-eye placeholder 2026-12-12: each wire relief C/D is 0.5 mm deep from the floor of B"},
+    "lead_relief_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Unmeasured construction placeholder only; user has not supplied width"},
+    "lead_relief_semicircle_radius": {"value": 0.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Derived construction placeholder: half of the 1.0 mm provisional relief width; no physical radius measurement"},
+    "lead_relief_angle_c": {"value": 281.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief C, measured from A centre; not image-registered"},
+    "lead_relief_angle_d": {"value": 101.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief D, measured from A centre; independent and not image-registered"},
+    "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
+        "provenance": "Three driver-to-horn fixing locations identified in source photographs"},
+    "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro SCREW_PATTERN_RADIUS; image-registration placeholder"},
+    "fixing_pattern_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Legacy integrated macro SCREW_PHASE; approximate registered front-view phase"},
+}
+
+
+def _record(parameters, key):
+    record = dict(DEFAULT_PARAMETERS[key])
+    supplied = parameters.get(key)
+    if isinstance(supplied, dict):
+        record.update(supplied)
+    elif supplied is not None:
+        record["value"] = supplied
+    return record
+
+
+def _value(parameters, key):
+    return float(_record(parameters, key)["value"])
+
+
+def resolve_parameters(parameters=None):
+    """Resolve motor and carrier-surround interface parameters together."""
+    parameters = parameters or {}
+    values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
+    values["registration_feature_count"] = int(values["registration_feature_count"])
+    values["lead_relief_count"] = int(values["lead_relief_count"])
+    values["fixing_pattern_count"] = int(values["fixing_pattern_count"])
+    validate_parameters(values)
+    return values
+
+
+def validate_parameters(v):
+    if not (0 < v["pole_piece_od"] < v["gap_outer_id"] < 2 * v["front_plate_radius"]):
+        raise ValueError("Motor pole/gap/plate radial envelopes are not nested")
+    if v["central_land_outer_diameter"] >= 2 * v["front_plate_radius"]:
+        raise ValueError("Central land exceeds motor front-plate envelope")
+    if v["gap_axial_end"] <= v["gap_axial_start"]:
+        raise ValueError("Magnetic-gap axial interval is inverted")
+    if not (0 < v["carrier_recess_inner_radius"] < v["carrier_recess_outer_radius"] < v["front_plate_radius"]):
+        raise ValueError("Carrier-surround recess radii are not nested inside the motor plate")
+    if not (0 < v["carrier_recess_depth"] <= v["front_plate_depth"]):
+        raise ValueError("Carrier-surround recess depth must fit within the motor front plate")
+    if v["lead_relief_count"] != 2 or v["lead_relief_width"] <= 0 or v["lead_relief_depth"] <= 0 or v["lead_relief_semicircle_radius"] <= 0:
+        raise ValueError("Two positive-depth semicircular wire reliefs C/D are required")
+    if abs(2.0 * v["lead_relief_semicircle_radius"] - v["lead_relief_width"]) > 1e-6:
+        raise ValueError("C/D semicircle diameter must equal the provisional relief width")
+    recess_width = v["carrier_recess_outer_radius"] - v["carrier_recess_inner_radius"]
+    if v["lead_relief_semicircle_radius"] > recess_width:
+        raise ValueError("C/D semicircle must fit within B annular width")
+    if v["carrier_recess_depth"] + v["lead_relief_depth"] > v["front_plate_depth"]:
+        raise ValueError("C/D relief depth extends beyond the motor front plate")
+    if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
+        raise ValueError("Motor fixing reference pattern requires a positive count and radius")
+
+
+def lead_relief_angles(v):
+    """Angles of C/D farthest radial tangent points, viewed from A's centre."""
+    return (v["lead_relief_angle_c"], v["lead_relief_angle_d"])
+
+
+def lead_relief_tangent_points(v):
+    """Project each farthest tangent direction onto A's outer circumference."""
+    import math
+    radius = v["gap_outer_id"] / 2.0
+    return tuple((radius * math.cos(math.radians(a)),
+                  radius * math.sin(math.radians(a)))
+                 for a in lead_relief_angles(v))
+
+
+def _semicircular_relief(radius, outer_radius, angle, z, depth):
+    """Outward-facing half-disc; its farthest point is at outer_radius on angle."""
+    import FreeCAD as App
+    import Part
+    centre = App.Vector(outer_radius - radius, 0, z)
+    arc = Part.makeCircle(radius, centre, App.Vector(0, 0, 1), -90, 90)
+    upper = App.Vector(outer_radius - radius, radius, z)
+    lower = App.Vector(outer_radius - radius, -radius, z)
+    diameter = Part.makeLine(upper, lower)
+    face = Part.Face(Part.Wire([arc, diameter]))
+    solid = face.extrude(App.Vector(0, 0, depth))
+    solid.rotate(App.Vector(0, 0, z), App.Vector(0, 0, 1), angle)
+    return solid
+
+
+def fixing_pattern_centres(v):
+    """Return fixing-location reference coordinates; no holes or screws are created."""
+    import math
+    return tuple((v["fixing_pattern_radius"] * math.cos(math.radians(
+                     v["fixing_pattern_phase"] + 360.0 * i / v["fixing_pattern_count"])),
+                  v["fixing_pattern_radius"] * math.sin(math.radians(
+                     v["fixing_pattern_phase"] + 360.0 * i / v["fixing_pattern_count"])))
+                 for i in range(v["fixing_pattern_count"]))
+
+
+def _set_string_property(obj, name, value, group="Evidence"):
+    if name not in obj.PropertiesList:
+        obj.addProperty("App::PropertyString", name, group)
+    setattr(obj, name, str(value))
+
+
+def build(doc, parameters=None, context=None):
+    """Create/update motor-front features; assembly owns final placement."""
+    import math
+    import FreeCAD as App
+    import Part
+
+    parameters = parameters or {}
+    context = context or {}
+    v = resolve_parameters(parameters)
+
+    # Plate is a local envelope; central land and pole piece are separate
+    # features so their topology and parameters remain independently editable.
+    plate_shape = Part.makeCylinder(v["front_plate_radius"], v["front_plate_depth"])
+    # A: central annular magnetic-gap clearance. The pole and outer boundary
+    # remain separate component/reference envelopes; the plate owns this void.
+    gap_outer_cutter = Part.makeCylinder(v["gap_outer_id"] / 2.0,
+        v["front_plate_depth"] + 0.2, App.Vector(0, 0, -0.1))
+    gap_inner_plug = Part.makeCylinder(v["pole_piece_od"] / 2.0,
+        v["front_plate_depth"] + 0.4, App.Vector(0, 0, -0.2))
+    gap_void_shape = gap_outer_cutter.cut(gap_inner_plug)
+    plate_shape = plate_shape.cut(gap_void_shape)
+    recess_outer = Part.makeCylinder(v["carrier_recess_outer_radius"],
+        v["carrier_recess_depth"], App.Vector(0, 0, 0))
+    recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
+        v["carrier_recess_depth"], App.Vector(0, 0, 0))
+    plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
+    # C and D are outward-facing semicircular wire reliefs cut from B's floor.
+    # Each angle is the ray from A's centre through the relief's farthest
+    # radial tangent point, which lies on A's outer circumference.
+    for angle in lead_relief_angles(v):
+        relief = _semicircular_relief(
+            v["lead_relief_semicircle_radius"],
+            v["carrier_recess_outer_radius"], angle,
+            v["carrier_recess_depth"], v["lead_relief_depth"])
+        plate_shape = plate_shape.cut(relief)
+    plate = doc.getObject("MotorFrontPlate")
+    if plate is None:
+        plate = doc.addObject("Part::Feature", "MotorFrontPlate")
+    elif plate.TypeId != "Part::Feature":
+        raise TypeError("MotorFrontPlate exists but is not a Part::Feature")
+    plate.Shape = plate_shape
+    plate.Label = "Motor front plate — envelope"
+
+    land_r = v["central_land_outer_diameter"] / 2.0
+    land_shape = Part.makeCylinder(land_r, v["central_land_height"],
+                                   App.Vector(0, 0, v["front_plate_depth"]))
+    land = doc.getObject("MotorCentralAnnularLand")
+    if land is None:
+        land = doc.addObject("Part::Feature", "MotorCentralAnnularLand")
+    elif land.TypeId != "Part::Feature":
+        raise TypeError("MotorCentralAnnularLand exists but is not a Part::Feature")
+    land.Shape = land_shape
+    land.Label = "Motor central concentric land — provisional step"
+
+    pole_shape = Part.makeCylinder(v["pole_piece_od"] / 2.0,
+                                   v["gap_axial_end"] - v["gap_axial_start"],
+                                   App.Vector(0, 0, v["gap_axial_start"]))
+    pole = doc.getObject("MotorPolePieceEnvelope")
+    if pole is None:
+        pole = doc.addObject("Part::Feature", "MotorPolePieceEnvelope")
+    elif pole.TypeId != "Part::Feature":
+        raise TypeError("MotorPolePieceEnvelope exists but is not a Part::Feature")
+    pole.Shape = pole_shape
+    pole.Label = "Central pole-piece envelope — preliminary"
+
+    # A explicit magnetic-gap void reference, separate from both material
+    # envelopes so it can be inspected as the clearance space.
+    gap_void = doc.getObject("MotorMagneticGapVoid")
+    if gap_void is None:
+        gap_void = doc.addObject("Part::Feature", "MotorMagneticGapVoid")
+    elif gap_void.TypeId != "Part::Feature":
+        raise TypeError("MotorMagneticGapVoid exists but is not a Part::Feature")
+    gap_void.Shape = gap_void_shape
+    gap_void.Label = "A — magnetic gap clearance reference"
+
+    # Outer gap boundary represented as a cylindrical reference surface
+    # solid. It is not fused with the pole piece or plate.
+    gap_outer = doc.getObject("MotorGapOuterBoundary")
+    if gap_outer is None:
+        gap_outer = doc.addObject("Part::Feature", "MotorGapOuterBoundary")
+    elif gap_outer.TypeId != "Part::Feature":
+        raise TypeError("MotorGapOuterBoundary exists but is not a Part::Feature")
+    gap_outer.Shape = Part.makeCylinder(v["gap_outer_id"] / 2.0,
+        v["gap_axial_end"] - v["gap_axial_start"],
+        App.Vector(0, 0, v["gap_axial_start"]))
+    gap_outer.Label = "Magnetic-gap outer boundary reference"
+
+    # C/D angular datums are visible point references on A's outer circumference.
+    tangent_points = lead_relief_tangent_points(v)
+    tangent_refs = doc.getObject("MotorCDTangentDatumPoints")
+    if tangent_refs is None:
+        tangent_refs = doc.addObject("Part::Feature", "MotorCDTangentDatumPoints")
+    elif tangent_refs.TypeId != "Part::Feature":
+        raise TypeError("MotorCDTangentDatumPoints exists but is not a Part::Feature")
+    tangent_refs.Shape = Part.makeCompound([
+        Part.Vertex(App.Vector(x, y, 0)) for x, y in tangent_points
+    ])
+    tangent_refs.Label = "C/D farthest-tangent angular datums on A circumference"
+    _set_string_property(tangent_refs, "ModelBoundary",
+        "Two point references on A outer circumference; each lies on the A-centred ray through the farthest tangent point of semicircular C or D")
+
+    # Three drawing-visible central features are separate reference markers.
+    markers = doc.getObject("MotorCentralRegistrationFeatures")
+    if markers is None:
+        markers = doc.addObject("Part::Feature", "MotorCentralRegistrationFeatures")
+    elif markers.TypeId != "Part::Feature":
+        raise TypeError("MotorCentralRegistrationFeatures exists but is not a Part::Feature")
+    marker_shapes = []
+    for i in range(int(v["registration_feature_count"])):
+        a = math.radians(90.0 + 120.0 * i)
+        x = v["registration_feature_radius"] * math.cos(a)
+        y = v["registration_feature_radius"] * math.sin(a)
+        marker_shapes.append(Part.makeCylinder(v["registration_feature_diameter"] / 2.0,
+            0.5, App.Vector(x, y, v["front_plate_depth"])))
+    markers.Shape = Part.makeCompound(marker_shapes)
+    markers.Label = "Three central drawing features — role unresolved"
+
+    objects = {
+        "front_plate": plate, "central_land": land, "pole_piece": pole,
+        "gap_void": gap_void, "gap_outer_boundary": gap_outer,
+        "lead_relief_tangent_datums": tangent_refs,
+        "registration_features": markers,
+    }
+    parent = context.get("parent")
+    for obj in objects.values():
+        if parent is not None and obj not in parent.Group:
+            parent.addObject(obj)
+        _set_string_property(obj, "ComponentID", COMPONENT_ID, "Component")
+        _set_string_property(obj, "BuilderSource", "ft17h.components.motor")
+        _set_string_property(obj, "EvidenceStatus",
+            "Front annular boundaries are image-derived preliminary parameters; axial section is provisional")
+        for key in DEFAULT_PARAMETERS:
+            rec = _record(parameters, key)
+            p = "Parameter_" + key
+            _set_string_property(obj, p + "_Value", rec.get("value"))
+            _set_string_property(obj, p + "_Unit", rec.get("unit", ""))
+            _set_string_property(obj, p + "_Status", rec.get("status", ""))
+            _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
+
+    _set_string_property(plate, "LocatingRecessStatus",
+        "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
+    _set_string_property(plate, "LeadReliefStatus",
+        "Two outward-facing semicircular wire-relief cuts C/D begin at the floor of B. Each angle is defined by the farthest radial tangent point from A centre, projected onto A outer circumference. Count and depth are user-supplied provisional placeholders; semicircle radius is half the provisional width. Angles remain independent construction placeholders, not image-registered; no diametric relationship is asserted.")
+    _set_string_property(plate, "FixingPatternStatus",
+        "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
+    _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
+    _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
+    _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
+    _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume cut from the front plate; dimensions remain preliminary")
+    _set_string_property(gap_outer, "ModelBoundary", "Outer gap boundary reference; not fused to plate or pole")
+    _set_string_property(markers, "ModelBoundary", "Three drawing-visible features; no functional identity or bore specification inferred")
+    if "placement" in context:
+        for obj in objects.values():
+            obj.Placement = context["placement"]
+    doc.recompute()
+    return {
+        "component_id": COMPONENT_ID, "objects": objects,
+        "interfaces": ("voice_coil_magnetic_gap_fit",),
+        "references": {
+            "gap_start": v["gap_axial_start"], "gap_end": v["gap_axial_end"],
+            "carrier_recess_inner_radius": v["carrier_recess_inner_radius"],
+            "carrier_recess_outer_radius": v["carrier_recess_outer_radius"],
+            "carrier_recess_depth": v["carrier_recess_depth"],
+            "lead_relief_angles": lead_relief_angles(v),
+            "lead_relief_tangent_points_on_A": tangent_points,
+            "motor_fixing_centres": fixing_pattern_centres(v),
+        },
+        "parameters": v,
+    }

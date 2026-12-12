@@ -170,3 +170,32 @@ The current macro has therefore been advanced from zero-thickness case envelopes
 - Existing flange, aluminium cover, horn, phase-plug bullet, three supports, carrier, screw/feature references and evidence spreadsheet remain in the same assembly macro.
 
 The 1.0 mm wall is an established modelling placeholder for parameterisation, not a measured case specification. The board thickness is likewise a visual placeholder. The macro has not yet been run in FreeCAD 1.1.3; shell validity, cutout placement, fit, and overall visual correspondence must be checked in the live document. Do not describe this as validated geometry until that inspection is complete.
+
+
+## Terminal carrier PCB / case-slot pairing — 2026-12-12
+
+The next extraction increment follows the same interface-ownership rule as the motor/voice-coil fit: the front case owns its slot, while the terminal PCB builder derives its outline from the case-owned opening. The two parts are not dimensioned independently and reconciled later.
+
+The existing front-case parameters preserve the user-confirmed opening: 29.6 × 5.3 mm, horizontally centred, with centreline 22.0 mm from the rear datum. The earlier 19.3 mm value remains superseded. The lower (-Y) face orientation remains photo-based, not user-confirmed.
+
+A new `terminal_pcb.py` builder constructs a separate carrier plate in the front-case local coordinate frame. The outline is derived by subtracting twice a 0.2 mm preliminary edge-clearance allowance from the case opening, giving a current 29.2 × 4.9 mm plate. The 1.0 mm board thickness is a preliminary construction placeholder. The board receives the same assembly placement as the case through `assembly/front_case_terminal.py`; the PCB builder does not alter the case geometry.
+
+The photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` shows the purple carrier-board topology and its relation to the terminal carrier. It does not establish the PCB's calibrated dimensions, laminate thickness, terminal positions, pad geometry, solder joints or coil-lead routing. This increment therefore constructs the carrier plate only. Electrical terminal/contact details and the route from the motor-front lead reliefs remain unresolved.
+
+A standalone inspection entry point is `build_ft17h_front_case_terminal_interface.FCMacro`. Source-level tests now cover parameter propagation from the case opening to the PCB outline, positive fit allowance and shared assembly placement. FreeCAD 1.1.3 execution, recompute, shape validity, actual seating, save/reopen and repeat-run behaviour remain unverified.
+
+
+
+## Motor-front A–D topology and shared A-gap fit — 2026-12-12
+
+The user's by-eye feature definition supersedes any earlier three-relief motor-front description:
+
+- A is the central voice-coil magnetic gap.
+- B is the next concentric feature, locating the dome/voice-coil carrier; depth is a user-supplied 1.0 mm placeholder.
+- C and D are two distinct wire-relief features at the floor of B; each has a user-supplied additional depth of 0.5 mm and intersects the lower circumference of B.
+
+The motor builder now cuts A as an annular clearance from the front plate and returns a separate clearance reference. The voice-coil builder receives the motor's pole-piece OD, outer gap ID and axial stations from the front acoustic assembly. Current preliminary values (pole-piece OD 13.3 mm, former ID/OD 13.7/14.1 mm, winding OD 15.8 mm, outer gap ID 16.2 mm) calculate 0.2 mm radial clearance on each side. These values are not physical measurements or manufacturing tolerances.
+
+C/D have independent angular construction placeholders (currently 281° and 101°), not image-registered and not evidence of diametric opposition. Their width and radial extension are also placeholders. The previous three-slot/120-degree arrangement is superseded. The carrier-surround builder uses the same C/D parameters. The cardboard carrier surround is not assumed to be identical to the dome/voice-coil carrier.
+
+Source tests were updated but not executed in this session. FreeCAD 1.1.3 Boolean validity, visual intersections, shape continuity, assembly seating, recompute and save/reopen remain outstanding. See the 2026-12-12 hidden-fastener/A–D continuation record.

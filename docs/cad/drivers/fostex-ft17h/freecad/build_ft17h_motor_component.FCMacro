@@ -1,0 +1,23 @@
+# FT17H motor-front / pole-piece / magnetic-gap builder.
+# Reuses active document; does not close or clear sibling geometry.
+import os, sys
+import FreeCAD as App
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+from ft17h.components.motor import build
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_Motor_Component")
+_handle = build(_doc)
+_doc.recompute()
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+print("FT17H motor builder completed in document: %s" % _doc.Name)
+print("Outputs: front plate with carrier-surround locating recess and lead reliefs, central land, pole-piece envelope, gap boundary and drawing-feature markers.")
+print("Motor axial section and rear motor stack remain provisional/incomplete.")

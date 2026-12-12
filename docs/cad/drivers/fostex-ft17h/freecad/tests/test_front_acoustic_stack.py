@@ -1,0 +1,142 @@
+"""Source-level tests for front acoustic stack composition and placement."""
+import sys
+import types
+import unittest
+from unittest.mock import patch
+
+from ft17h.assembly import front_acoustic_stack
+
+
+class FakeVector:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+
+
+class FakePlacement:
+    def __init__(self, base, rotation):
+        self.Base, self.Rotation = base, rotation
+
+
+class FakeObject:
+    def __init__(self, name):
+        self.Name = name
+        self.Placement = None
+        self.Group = []
+        self.Label = name
+
+    def addObject(self, obj):
+        self.Group.append(obj)
+
+
+class FakeDocument:
+    def __init__(self):
+        self.objects = {}
+
+    def getObject(self, name):
+        return self.objects.get(name)
+
+    def addObject(self, type_id, name):
+        obj = FakeObject(name)
+        self.objects[name] = obj
+        return obj
+
+    def recompute(self):
+        return None
+
+
+class FrontAcousticStackTests(unittest.TestCase):
+    def test_throat_relative_placements_use_legacy_scaffold_offsets(self):
+        doc = FakeDocument()
+        case_obj = FakeObject("FrontCaseOuterEnvelope")
+        horn_obj = FakeObject("TractrixHorn")
+        captured = {}
+        case_placements = {
+            "front_case": FakePlacement(FakeVector(0, 0, 3), None),
+            "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
+        }
+        case_handle = {
+            "objects": {"front_case": case_obj, "horn_passage": horn_obj},
+            "reference_placements": case_placements,
+            "references": {"horn_throat_depth": 12.0},
+        }
+        phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",),
+                        "parameters": {"carrier_height": 2.0}}
+
+        def fake_phase_build(doc, parameters=None, context=None):
+            captured.update(context["placements"])
+            return phase_handle
+
+        fake_freecad = types.SimpleNamespace(
+            Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
+        )
+        with patch.dict(sys.modules, {"FreeCAD": fake_freecad}), patch.object(
+                front_acoustic_stack.front_case_builder, "build",
+                return_value=case_handle), patch.object(
+                front_acoustic_stack.phase_plug_builder, "build",
+                side_effect=fake_phase_build), patch.object(
+                front_acoustic_stack.motor_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"motor": context}) or {"objects": {}, "parameters": {"pole_piece_od": 13.3, "gap_outer_id": 16.2, "gap_axial_start": -1.0, "gap_axial_end": 3.5}}), patch.object(
+                front_acoustic_stack.surround_builder, "build",
+                side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
+                    captured.update({"surround": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.voice_coil_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"voice_coil": context}) or {"objects": {}, "fit": {}}):
+            result = front_acoustic_stack.build(doc)
+
+        # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
+        self.assertEqual(captured["phase_plug_bullet"].Base.z, 4.8)
+        self.assertEqual(captured["phase_plug_supports"].Base.z, 4.8)
+        self.assertEqual(captured["phase_plug_carrier"].Base.z, 4.4)
+        self.assertEqual(result["throat_global_z"], 4.0)
+        self.assertEqual(result["motor_front_global_z"], 6.4)
+        self.assertEqual(captured["motor"]["placement"].Base.z, 6.4)
+        self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
+        self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
+        self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
+        self.assertEqual(captured["voice_coil"]["gap_axial_start"], -1.0)
+        self.assertEqual(captured["voice_coil"]["gap_axial_end"], 3.5)
+        self.assertIs(captured["voice_coil"]["placement"], captured["motor"]["placement"])
+        self.assertEqual(result["placement_status"], "legacy_scaffold_offsets_applied")
+        self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"],
+                         "preliminary")
+
+    def test_explicit_phase_plug_placements_take_precedence(self):
+        doc = FakeDocument()
+        case_handle = {
+            "objects": {},
+            "reference_placements": {
+                "front_case": FakePlacement(FakeVector(0, 0, 3), None),
+                "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
+            },
+            "references": {"horn_throat_depth": 12.0},
+        }
+        explicit = {"phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None)}
+        captured = {}
+        with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
+                Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
+        )}), patch.object(front_acoustic_stack.front_case_builder, "build",
+                          return_value=case_handle), patch.object(
+                front_acoustic_stack.phase_plug_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update(context["placements"]) or
+                    {"objects": {}, "parameters": {"carrier_height": 2.0}}), patch.object(
+                front_acoustic_stack.motor_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"motor": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.surround_builder, "build",
+                side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
+                    captured.update({"surround": context}) or {"objects": {}}), patch.object(
+                front_acoustic_stack.voice_coil_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update({"voice_coil": context}) or {"objects": {}, "fit": {}}):
+            result = front_acoustic_stack.build(
+                doc, context={"phase_plug_placements": explicit}
+            )
+        self.assertIs(captured["phase_plug_bullet"], explicit["phase_plug_bullet"])
+        self.assertEqual(result["placement_status"], "explicit_caller_placements")
+
+
+if __name__ == "__main__":
+    unittest.main()

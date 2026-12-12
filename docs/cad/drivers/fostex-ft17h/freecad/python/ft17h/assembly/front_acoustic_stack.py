@@ -1,0 +1,176 @@
+"""Front acoustic stack composition: case, horn, phase plug, motor and surround.
+
+Component builders own geometry. This module owns assembly placement and
+throat-relative relationships. Phase-plug offsets and the motor-front datum
+are extracted from the legacy integrated macro and remain preliminary scaffold
+relationships, not verified seating dimensions.
+"""
+from ft17h.components import front_case as front_case_builder
+from ft17h.components import phase_plug as phase_plug_builder
+from ft17h.components import motor as motor_builder
+from ft17h.components import carrier_surround as surround_builder
+from ft17h.components import voice_coil as voice_coil_builder
+
+
+DEFAULT_STACK_PARAMETERS = {
+    "bullet_behind_throat": {
+        "value": 0.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro BULLET_BEHIND_THROAT; scaffold axial offset",
+    },
+    "supports_behind_throat": {
+        "value": 0.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro SUPPORT_BEHIND_THROAT; scaffold axial offset",
+    },
+    "carrier_behind_throat": {
+        "value": 0.4, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro CARRIER_BEHIND_THROAT; scaffold axial offset",
+    },
+}
+
+
+def _stack_values(parameters):
+    parameters = parameters or {}
+    values = {}
+    for key, record in DEFAULT_STACK_PARAMETERS.items():
+        supplied = parameters.get(key, record)
+        if isinstance(supplied, dict):
+            merged = dict(record)
+            merged.update(supplied)
+        else:
+            merged = dict(record)
+            merged["value"] = supplied
+        merged["value"] = float(merged["value"])
+        values[key] = merged
+    return values
+
+
+def build(doc, front_case_parameters=None, phase_plug_parameters=None,
+          stack_parameters=None, context=None):
+    """Build and position the front acoustic stack in the assembly datum."""
+    import FreeCAD as App
+
+    context = context or {}
+    parent = context.get("parent")
+    if parent is None:
+        parent = doc.getObject("FT17H_FrontAcousticStack")
+        if parent is None:
+            parent = doc.addObject("App::Part", "FT17H_FrontAcousticStack")
+        parent.Label = "FT17H front acoustic stack"
+
+    case_context = {"parent": parent}
+    if "front_case_placements" in context:
+        case_context["placements"] = context["front_case_placements"]
+    case_handle = front_case_builder.build(
+        doc, parameters=front_case_parameters or {}, context=case_context
+    )
+
+    # Front-case reference placements are derived from the established axial
+    # drawing datums. Explicit caller placements take precedence.
+    case_placements = context.get(
+        "front_case_placements", case_handle["reference_placements"]
+    )
+    for component_id, placement in case_placements.items():
+        obj = case_handle["objects"].get(component_id)
+        if obj is not None:
+            obj.Placement = placement
+
+    stack = _stack_values(stack_parameters)
+    horn_placement = case_placements["horn_passage"]
+    throat_depth = float(case_handle["references"]["horn_throat_depth"])
+    throat_z = float(horn_placement.Base.z) + throat_depth
+
+    phase_placements = {
+            "phase_plug_bullet": App.Placement(
+                App.Vector(0, 0, throat_z + stack["bullet_behind_throat"]["value"]),
+                App.Rotation(),
+            ),
+            "phase_plug_supports": App.Placement(
+                App.Vector(0, 0, throat_z + stack["supports_behind_throat"]["value"]),
+                App.Rotation(),
+            ),
+            "phase_plug_carrier": App.Placement(
+                App.Vector(0, 0, throat_z + stack["carrier_behind_throat"]["value"]),
+                App.Rotation(),
+            ),
+    }
+    explicit_phase_placements = context.get("phase_plug_placements") or {}
+    phase_placements.update(explicit_phase_placements)
+
+    phase_handle = phase_plug_builder.build(
+        doc,
+        parameters=phase_plug_parameters or {},
+        context={"parent": parent, "placements": phase_placements},
+    )
+
+    # The legacy clamp stack locates the motor front face at the top of the
+    # phase-plug carrier. Keep that relationship explicit and assembly-owned.
+    phase_values = phase_handle["parameters"]
+    carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
+    carrier_top_z = carrier_z + float(phase_values["carrier_height"])
+    motor_placement = context.get("motor_placement")
+    if motor_placement is None:
+        motor_placement = App.Placement(
+            App.Vector(0, 0, carrier_top_z), App.Rotation()
+        )
+    motor_front_z = float(motor_placement.Base.z)
+
+    motor_parameters = context.get("motor_parameters") or {}
+    surround_parameters = context.get("surround_parameters") or {}
+    motor_handle = motor_builder.build(
+        doc, parameters=motor_parameters,
+        context={"parent": parent, "placement": motor_placement},
+    )
+    surround_handle = surround_builder.build(
+        doc, parameters=surround_parameters,
+        motor_parameters=motor_parameters,
+        context={"parent": parent, "placement": motor_placement},
+    )
+    # The voice-coil builder consumes the same motor-owned A-gap envelope.
+    # Former, winding and dome share the motor placement datum; the paired
+    # radial/axial fit is checked against the resolved motor parameters.
+    voice_coil_handle = voice_coil_builder.build(
+        doc,
+        parameters=context.get("voice_coil_parameters") or {},
+        context={
+            "parent": parent,
+            "placement": motor_placement,
+            "pole_piece_od": motor_handle["parameters"]["pole_piece_od"],
+            "gap_outer_id": motor_handle["parameters"]["gap_outer_id"],
+            "gap_axial_start": motor_handle["parameters"]["gap_axial_start"],
+            "gap_axial_end": motor_handle["parameters"]["gap_axial_end"],
+        },
+    )
+    doc.recompute()
+
+    return {
+        "component_id": "front_acoustic_stack",
+        "parent": parent,
+        "components": {
+            "front_case": case_handle, "phase_plug": phase_handle,
+            "motor": motor_handle, "carrier_surround": surround_handle, "voice_coil": voice_coil_handle,
+        },
+        "interfaces": (
+            "horn_throat_phase_plug_relationship",
+            "phase_plug_support_carrier_stack",
+            "phase_plug_carrier_motor_surround_joint",
+            "motor_carrier_surround_locating_recess",
+            "voice_coil_former_magnetic_gap_fit",
+        ),
+        "reference_placements": dict(case_placements),
+        "throat_global_z": throat_z,
+        "carrier_top_global_z": carrier_top_z,
+        "motor_front_global_z": motor_front_z,
+        "motor_placement": motor_placement,
+        "phase_plug_placements": dict(phase_placements),
+        "stack_parameters": stack,
+        "placement_status": (
+            "explicit_caller_placements" if explicit_phase_placements
+            else "legacy_scaffold_offsets_applied"
+        ),
+        "evidence_boundary": (
+            "Voice-coil former and winding envelopes are fitted against the motor-owned A-gap parameters; dome/carrier axial seating remains preliminary. Phase-plug offsets are preliminary legacy scaffold values, not "
+            "measured seating dimensions or confirmed clearances. Motor-front "
+            "placement is scaffolded from the phase-plug carrier top; its "
+            "recess and surround share one parameter set."
+        ),
+    }

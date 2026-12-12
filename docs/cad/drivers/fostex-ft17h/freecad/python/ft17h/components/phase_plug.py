@@ -1,0 +1,241 @@
+"""FT17H phase-plug component builder.
+
+Preserves the integrated reference macro's three outputs: a revolved bullet,
+a three-solid support compound and a separate annular carrier. Geometry is
+built in component-local coordinates; assembly placements are returned as
+recommendations and remain the assembly orchestrator's responsibility.
+"""
+import math
+
+
+COMPONENT_ID = "phase_plug"
+DEFAULT_PARAMETERS = {
+    "bullet_length": {"value": 12.0, "unit": "mm", "status": "preliminary",
+                      "provenance": "Generic scaffold profile in integrated and standalone phase-plug macros"},
+    "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
+                          "provenance": "Generic scaffold profile; not a physical estimate"},
+    "bullet_stations": {"value": ((0.35, 0.35), (1.2, 1.0), (2.4, 2.2),
+                                  (3.5, 4.0), (4.2, 6.0), (4.0, 8.5),
+                                  (3.5, 10.8), (2.4, 11.7), (0.0, 12.0)),
+                        "unit": "mm (radius, axial station)", "status": "preliminary",
+                        "provenance": "Integrated macro BULLET_STATIONS; scaffold only"},
+    "support_count": {"value": 3, "unit": "count", "status": "observed",
+                      "provenance": "Three supports visible in isolated phase-plug photograph"},
+    "support_phase": {"value": 0.0, "unit": "deg", "status": "preliminary",
+                      "provenance": "Integrated macro scaffold orientation; not image-registered"},
+    "support_inner_radius": {"value": 3.2, "unit": "mm", "status": "preliminary",
+                             "provenance": "Generic scaffold only"},
+    "support_outer_radius": {"value": 9.0, "unit": "mm", "status": "preliminary",
+                             "provenance": "Generic scaffold only"},
+    "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
+                      "provenance": "Generic scaffold only"},
+    "support_thickness": {"value": 1.2, "unit": "mm", "status": "preliminary",
+                          "provenance": "Generic scaffold only"},
+    "carrier_inner_radius": {"value": 9.0, "unit": "mm", "status": "preliminary",
+                              "provenance": "Generic scaffold only"},
+    "carrier_outer_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
+                              "provenance": "Generic scaffold only"},
+    "carrier_height": {"value": 2.0, "unit": "mm", "status": "preliminary",
+                       "provenance": "Generic scaffold only"},
+}
+
+
+def _record(parameters, key):
+    record = dict(DEFAULT_PARAMETERS[key])
+    supplied = parameters.get(key)
+    if isinstance(supplied, dict):
+        record.update(supplied)
+    elif supplied is not None:
+        record["value"] = supplied
+    return record
+
+
+def _value(parameters, key):
+    return _record(parameters, key)["value"]
+
+
+def _set_string_property(obj, name, value, group="Evidence"):
+    if name not in obj.PropertiesList:
+        obj.addProperty("App::PropertyString", name, group)
+    setattr(obj, name, str(value))
+
+
+def _clear_body(doc, body):
+    for child in reversed(list(body.Group)):
+        doc.removeObject(child.Name)
+
+
+def _get_body(doc, name, label):
+    body = doc.getObject(name)
+    if body is None:
+        body = doc.addObject("PartDesign::Body", name)
+    elif body.TypeId != "PartDesign::Body":
+        raise TypeError("%s exists but is not a PartDesign::Body" % name)
+    body.Label = label
+    return body
+
+
+def build(doc, parameters=None, context=None):
+    """Build/update the phase-plug outputs in the supplied document.
+
+    context may contain "parent" (an App::Part) and optional "placements"
+    mapping output IDs to App.Placement values. The default builder creates
+    local geometry at the component origin and does not impose assembly
+    placements.
+    """
+    import FreeCAD as App
+    import Part
+    import Sketcher  # noqa: F401 - native FreeCAD sketch support
+
+    parameters = parameters or {}
+    context = context or {}
+    bullet_length = float(_value(parameters, "bullet_length"))
+    bullet_stations = tuple(tuple(float(v) for v in pair)
+                            for pair in _value(parameters, "bullet_stations"))
+    support_count = int(_value(parameters, "support_count"))
+    support_phase = float(_value(parameters, "support_phase"))
+    r_in = float(_value(parameters, "support_inner_radius"))
+    r_out = float(_value(parameters, "support_outer_radius"))
+    support_width = float(_value(parameters, "support_width"))
+    support_thickness = float(_value(parameters, "support_thickness"))
+    carrier_inner = float(_value(parameters, "carrier_inner_radius"))
+    carrier_outer = float(_value(parameters, "carrier_outer_radius"))
+    carrier_height = float(_value(parameters, "carrier_height"))
+
+    if bullet_length <= 0 or not bullet_stations:
+        raise ValueError("Bullet profile requires positive length and stations")
+    if support_count < 1 or r_in <= 0 or r_out <= r_in:
+        raise ValueError("Invalid phase-plug support pattern")
+    if min(support_width, support_thickness, carrier_height) <= 0:
+        raise ValueError("Support and carrier dimensions must be positive")
+    if carrier_inner <= 0 or carrier_outer <= carrier_inner:
+        raise ValueError("Invalid carrier annulus")
+
+    parent = context.get("parent")
+    bullet = _get_body(doc, "PhasePlugBullet", "Phase plug — bullet (provisional)")
+    carrier = _get_body(doc, "PhasePlugCarrier", "Phase plug — carrier ring (provisional)")
+    for body in (bullet, carrier):
+        if parent is not None and body not in parent.Group:
+            parent.addObject(body)
+        _clear_body(doc, body)
+
+    # Bullet: preserve integrated macro's closed meridian and Revolution.
+    bullet_sketch = bullet.newObject("Sketcher::SketchObject", "BulletProfile")
+    bullet_sketch.Label = "Bullet meridian — generic scaffold stations"
+    bullet_sketch.Placement = App.Placement(
+        App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
+    )
+    profile = [(0.0, 0.0)] + list(bullet_stations)
+    if profile[-1][1] > bullet_length:
+        raise ValueError("Bullet station exceeds bullet_length")
+    for index, point in enumerate(profile):
+        following = profile[(index + 1) % len(profile)]
+        bullet_sketch.addGeometry(
+            Part.LineSegment(
+                App.Vector(point[0], point[1], 0),
+                App.Vector(following[0], following[1], 0)
+            ), False
+        )
+    doc.recompute()
+    bullet_revolution = bullet.newObject("PartDesign::Revolution", "BulletRevolution")
+    bullet_revolution.Profile = bullet_sketch
+    bullet_revolution.ReferenceAxis = (bullet_sketch, ["V_Axis"])
+    bullet_revolution.Angle = 360.0
+    doc.recompute()
+    bullet_sketch.Visibility = False
+    bullet_revolution.Visibility = True
+
+    # Supports: preserve the integrated macro's three separate box solids in
+    # a compound. The support set remains a distinct assembly participant.
+    support_shapes = []
+    support_centres = []
+    for index in range(support_count):
+        angle_deg = support_phase + index * 360.0 / support_count
+        shape = Part.makeBox(
+            r_out - r_in, support_width, support_thickness,
+            App.Vector(r_in, -support_width / 2.0, 0)
+        )
+        shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle_deg)
+        support_shapes.append(shape)
+        angle = math.radians(angle_deg)
+        support_centres.append((
+            (r_in + r_out) / 2.0 * math.cos(angle),
+            (r_in + r_out) / 2.0 * math.sin(angle),
+        ))
+    supports = doc.getObject("PhasePlugSupports")
+    if supports is None:
+        supports = doc.addObject("Part::Feature", "PhasePlugSupports")
+    elif supports.TypeId != "Part::Feature":
+        raise TypeError("PhasePlugSupports exists but is not a Part::Feature")
+    if parent is not None and supports not in parent.Group:
+        parent.addObject(supports)
+    supports.Label = "Phase plug — %d radial supports (provisional)" % support_count
+    supports.Shape = Part.Compound(support_shapes)
+
+    # Carrier: separate annular PartDesign Body and Pad.
+    carrier_sketch = carrier.newObject("Sketcher::SketchObject", "CarrierAnnulus")
+    carrier_sketch.Label = "Carrier annulus — scaffold radii"
+    carrier_sketch.addGeometry(
+        Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), carrier_outer),
+        False
+    )
+    carrier_sketch.addGeometry(
+        Part.Circle(App.Vector(0, 0, 0), App.Vector(0, 0, 1), carrier_inner),
+        False
+    )
+    doc.recompute()
+    carrier_pad = carrier.newObject("PartDesign::Pad", "CarrierPad")
+    carrier_pad.Profile = carrier_sketch
+    carrier_pad.Length = carrier_height
+    doc.recompute()
+    carrier_sketch.Visibility = False
+    carrier_pad.Visibility = True
+
+    objects = {
+        "phase_plug_bullet": bullet,
+        "phase_plug_supports": supports,
+        "phase_plug_carrier": carrier,
+    }
+    placements = context.get("placements", {})
+    for component_id, obj in objects.items():
+        if component_id in placements:
+            obj.Placement = placements[component_id]
+
+    for component_id, obj, output in (
+        ("phase_plug_bullet", bullet, bullet_revolution),
+        ("phase_plug_supports", supports, supports),
+        ("phase_plug_carrier", carrier, carrier_pad),
+    ):
+        _set_string_property(obj, "ComponentID", component_id, "Component")
+        _set_string_property(obj, "BuilderSource",
+                             "Integrated and standalone FT17H phase-plug macros")
+        _set_string_property(obj, "EvidenceStatus",
+                             "Topology observed; numeric profile and fit dimensions are preliminary")
+        for key in DEFAULT_PARAMETERS:
+            record = _record(parameters, key)
+            prefix = "Parameter_" + key
+            _set_string_property(obj, prefix + "_Value", record.get("value"))
+            _set_string_property(obj, prefix + "_Unit", record.get("unit", ""))
+            _set_string_property(obj, prefix + "_Status", record.get("status", ""))
+            _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
+
+    _set_string_property(bullet, "ModelBoundary",
+                         "Separate bullet approximation; profile stations are scaffold values")
+    _set_string_property(supports, "ModelBoundary",
+                         "Separate compound of %d radial support solids" % support_count)
+    _set_string_property(carrier, "ModelBoundary",
+                         "Separate annular carrier; no material or fastening detail inferred")
+
+    doc.recompute()
+    return {
+        "component_id": COMPONENT_ID,
+        "objects": objects,
+        "interfaces": ("phase_plug_support_stack",),
+        "references": {
+            "bullet_profile": bullet_sketch,
+            "support_centres": tuple(support_centres),
+            "carrier_annulus": carrier_sketch,
+        },
+        "local_placement_policy": "Builder creates component-local geometry; assembly supplies placements",
+        "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
+    }

@@ -1,0 +1,201 @@
+# FT17H FreeCAD assembly architecture
+
+## Purpose and source-of-truth hierarchy
+
+The repository's component construction macros and their parameter definitions are the authoritative construction sources. A generated `.FCStd` file is a build artefact, not a prerequisite for modularisation and not the authority for component geometry.
+
+The architecture has four distinct responsibilities:
+
+1. **Component macros/builders** own component geometry and component parameters.
+2. **Assembly macro** composes builder outputs, owns assembled placements and validates interfaces. It contains no duplicate component geometry definitions.
+3. **Exploded-view definitions** describe presentation-only displacement from the assembled configuration.
+4. **Evidence records** preserve provenance, uncertainty, source revisions and validation history.
+
+The earlier saved FreeCAD document contained only the flange and bevel. It is not a complete assembly inventory. Source audit and extraction proceed from repository macros; generated documents are used later for execution and regression validation.
+
+## Component macro architecture
+
+Each component has one independently callable builder. The intended builder set is:
+
+| Builder | Ownership |
+|---|---|
+| `mounting_flange` | Flange, bevel and its own mounting-hole features |
+| `aluminium_cover` | Cover profile and bevels |
+| `front_case` | Front case, horn passage and their internal reference geometry |
+| `rear_housing` | Rear shell and its interfaces |
+| `phase_plug` | Bullet, supports and carrier as separately identifiable outputs |
+| `motor` | Motor, pole piece and registration/relief geometry |
+| `carrier_surround` | Surround and locating/clamping interface |
+| `voice_coil` | Dome, former and winding-clearance envelope; constructed preliminary |
+| `terminal_pcb` | PCB, terminals and coil-lead/case-slot interface; to construct |
+| `fasteners` | Screw solids and shared fastener specifications; host-part holes/counterbores remain owned by the corresponding host builder |
+
+A builder can be run independently for component inspection or called by the assembly macro. A thin standalone macro entry point may create a document for inspection, but the builder itself must operate on the supplied document and must not create or close documents as a side effect.
+
+### Common builder contract
+
+```python
+def build(doc, parameters, context):
+    """Create/update this component in doc and return its component handle."""
+```
+
+The returned handle exposes, at minimum:
+- stable component ID;
+- principal Body or object (or a named set of outputs for a multi-part component such as the phase plug);
+- declared interfaces;
+- relevant reference geometry.
+
+Builder requirements:
+- stable internal object names and human-readable labels;
+- named, unit-bearing parameters with provenance, evidence status and dependencies;
+- preliminary values are valid construction inputs when explicitly identified;
+- update only objects owned by that builder;
+- no document close/recreate, whole-document clear or sibling-object deletion;
+- repeated execution updates/recomputes the builder's own geometry;
+- explicit failure if a safe in-place update is not possible, rather than destructive fallback.
+
+For fasteners, the screw solids and common fastener dimensions are owned by the `fasteners` builder. A host component owns its own hole/counterbore features. The builders exchange an explicit interface/cutter specification; one builder must not directly modify another builder's Body.
+
+## Governing modelling rule
+
+**Construct parameterized components; do not wait for every parameter to be final.**
+
+Each component is defined by a builder that consumes named, unit-bearing parameters. Parameter values may be drawing-specified, user-confirmed, measured, observed, derived, preliminary or unknown. User-confirmed is distinct from physically measured; observed records visible topology without promoting unmeasured dimensions. Preliminary values are legitimate inputs when explicitly labelled, sourced or explained, and straightforward to revise later.
+
+A preliminary parameter must not be confused with missing geometry. For example:
+- the front case is constructed although its wall thickness is provisional;
+- the phase plug is constructed as a free-standing approximation;
+- the motor/pole-piece representation and registration relief are constructed even though this is not a fully measured magnetic-circuit model;
+- the dome/former and winding-clearance envelope are constructed with preliminary dimensions; the terminal carrier PCB remains unmodelled.
+
+Geometry state and parameter evidence state are independent. Do not mark a constructed component as absent merely because one or more dimensions are uncertain.
+
+## Parameter revision contract
+
+1. A builder reads named parameters rather than embedding dimensions throughout its feature-creation code.
+2. Every parameter has a value (or explicit unknown), unit, evidence status and provenance/note.
+3. Preliminary parameters are allowed to support construction and assembly. They remain identifiable as preliminary in source records and, where practical, in the FreeCAD document.
+4. Replacing a parameter must update dependent features through recompute without requiring a new builder or destructive document rebuild.
+5. Derived parameters retain dependency links and cannot be represented as more certain than their inputs.
+6. A change to one component must not silently modify unrelated components. Cross-component changes occur through explicit interface/assembly dependencies.
+
+The first parameter model is intentionally small and FreeCAD-independent. It includes `user_confirmed` as a distinct evidence status (for example, the user-confirmed 0.8 mm bevel height, which is not claimed to be a physical measurement) and `observed` for directly visible topology such as the three phase-plug supports. It should be extended only when real component needs demonstrate additional semantics.
+
+## Source audit and migration sequence
+
+The source-code and parameter audit maps repository macros—not a saved document—to component builder ownership. The legacy integrated macro is retained unchanged as a regression reference.
+
+1. Trace each existing component's source macro, source objects/features, named parameters, provenance and dependencies. Identify competing definitions and source divergence, especially the later motor/pole-piece construction versus the simpler integrated motor envelope.
+2. Extract existing geometry into component builders, retaining source dimensions, feature histories and stable names where practical. Do not redraw already constructed components to make them modular.
+3. Introduce the assembly orchestrator and replace duplicated integrated geometry with builder calls only as each extraction is shown equivalent.
+4. Compare modular output against the legacy integrated macro in FreeCAD 1.1.3: object inventory, shape validity, placements, interfaces and parameter/evidence records.
+5. Construct genuinely missing geometry: actual terminal PCB and fastener solids; refine the already constructed voice-coil and motor geometry as evidence improves.
+6. Add exploded-view definitions over verified assembled placements.
+
+The previous saved document, which contained only the flange and bevel, is not a prerequisite for steps 1–3. A generated document or live FreeCAD session becomes necessary for execution, recompute and geometric regression validation.
+
+## Non-destructive update contract
+
+The current integrated macro begins by closing an existing document named `FT17H_Component_Assembly` and creating a new document. That is acceptable only for the legacy full-build reference. It is explicitly unsuitable as the update contract for component builders.
+
+A component update must not close/recreate the document, clear the assembly, or delete objects owned by another builder. Builders locate their own stable group/body by identity, update owned features in place where practical, and fail explicitly if an unsafe migration is required.
+
+The document distinguishes component definition/source geometry, component instance/assembled placement, interfaces and exploded presentation displacement.
+
+## Exploded-view contract
+
+An exploded view is a named presentation projection of assembled component instances. It consists of ordered steps identifying stable component IDs and presentation translations (and, only if needed, presentation rotations).
+
+- A step may move a component or group/subassembly.
+- Multiple steps may accumulate for a component in a detailed view.
+- Assembled placement remains unchanged by the explosion definition.
+- Explosion offsets are not physical dimensions, clearances, tolerances or evidence about real disassembly.
+- A complete-driver view and motor/phase-plug detail view are intended. Offsets and exact ordering follow component and placement verification.
+
+The initial explosion data model is independent of FreeCAD's native Assembly workbench API. Native 1.1.3 objects, persistence and TechDraw behaviour must be inspected in a live instance before an adapter is authored.
+
+## Current state
+
+The architecture and data-model scaffolding are in the follow-on branch. The first five component builders are now present: `python/ft17h/components/mounting_flange.py`, `python/ft17h/components/aluminium_cover.py`, `python/ft17h/components/phase_plug.py`, `python/ft17h/components/rear_housing.py` and `python/ft17h/components/front_case.py`. Their standalone inspection entry points are `build_ft17h_mounting_flange_component.FCMacro`, `build_ft17h_aluminium_cover_component.FCMacro`, `build_ft17h_phase_plug_component.FCMacro`, `build_ft17h_rear_housing_component.FCMacro` and `build_ft17h_front_case_component.FCMacro`. The cover builder preserves the integrated macro's annular revolution and main external bevel/top-land profile; the 0.8 mm flange transition bevel remains owned by the flange. The rear-housing builder preserves the integrated hollow cylinder/taper shell and inner cut, expressed in local coordinates with a reference assembly placement at Z=23.5 mm. The front-case builder returns the hollow front shell and tractrix horn passage as separate outputs, preserving the terminal opening and sampled normal-offset horn wall; each receives its own assembly placement from the flange and overall-depth datums. The flange builder is not a redraw from the earlier flange-only Pad macro. The phase-plug builder uses component-local geometry; the assembly orchestrator will own throat-relative physical placements. Both builders are callable with a supplied document and update only their own objects. FreeCAD 1.1.3 execution and repeat-run validation remain pending. The motor-front builder is now present as a preliminary, independently editable representation. Its image-derived radial boundaries and axial stations are not a verified motor section.
+
+
+## Voice-coil / magnetic-gap construction update
+
+The former and magnetic gap are now represented as a coupled mechanical fit rather than unrelated component dimensions.
+
+A new FreeCAD-independent interface contract is provided at `python/ft17h/interfaces/voice_coil_gap.py`. It evaluates:
+- inner radial clearance between the pole-piece OD and former ID;
+- outer radial clearance between winding OD and the outer gap boundary;
+- axial overlap between the winding envelope and the gap.
+
+The current editable construction seed is explicitly preliminary: pole-piece OD 13.3 mm, former ID/OD 13.7/14.1 mm, winding OD 15.8 mm and outer gap ID 16.2 mm. This yields 0.2 mm inner and 0.2 mm outer radial clearances. The axial seed provides 2.5 mm winding/gap overlap. These are not measurements or manufacturing tolerances. The nominal Ø16 mm reference is not treated as the former or winding diameter.
+
+A new `voice_coil` builder creates three distinct outputs: hollow former, dome cap and winding-clearance envelope. The winding envelope is a reference solid, not a representation of individual wire turns. Its standalone entry point is `build_ft17h_voice_coil_component.FCMacro`. The builder exports the fit report and rejects inverted radial nesting, non-positive clearances and absent axial overlap.
+
+The motor builder now supplies its provisional pole-piece and gap-boundary parameters to the shared fit contract. Those values remain image-derived construction inputs, not verified physical pole-piece or top-plate dimensions. The axial section and rear motor stack remain unresolved.
+
+
+## Motor-front / voice-coil interface implementation
+
+The earlier source audit's statement that the developed motor geometry was absent is refined by the merged PR #61 registration records. Those records contain a useful image-derived annular radial profile, although the drive-unit registration macro itself is reference-sketch-only and does not contain a motor solid or axial section.
+
+The radial-profile record gives median diameters of approximately 13.3 mm (inner transition) and 16.2 mm (outer transition), derived from a preliminary ~7.16 px/mm screw-pattern registration. Their angular edge-pick spread is recorded in the source investigation. These boundaries are now used as provisional construction parameters, not promoted to measured or machined dimensions. The broad concentric land/step is represented separately; its axial section remains a placeholder.
+
+A new `motor` builder creates distinct objects for:
+- front-plate envelope, constrained by the front-case envelope;
+- broader central annular land/step;
+- central pole-piece envelope;
+- outer magnetic-gap boundary reference;
+- three drawing-visible central registration features, whose physical role remains unresolved.
+
+The three central drawing features are not the three motor fixing screws. No thread or fastening function is inferred for them. The builder does not claim to reconstruct the rear magnet stack or a complete magnetic circuit.
+
+The voice-coil fit seed has been revised to align with the registered annular boundaries: pole-piece OD 13.3 mm; former ID/OD 13.7/14.1 mm; winding OD 15.8 mm; outer gap ID 16.2 mm. The resulting preliminary radial clearances are 0.2 mm on both sides. The fit contract also checks axial overlap. These values are a coherent construction hypothesis derived from the registered visible transitions, not a confirmed identification of the former/winding edges or a manufacturing tolerance.
+
+The motor builder and voice-coil builder remain independently callable. Their shared interface is the source of fit assessment; neither builder silently resizes the other. Physical assembly placement and final interface reconciliation remain the assembly orchestrator's responsibility.
+
+
+## First composition layer: motor and voice coil
+
+The composition-only helper at `python/ft17h/assembly/motor_voice_coil.py` now invokes the motor and voice-coil builders and passes the motor's pole-piece diameter, outer gap diameter and axial stations directly into the voice-coil fit contract. The helper does not create component geometry. It returns both builder handles, the shared interface inputs and the fit report.
+
+An optional assembly-frame placement is applied to all returned motor and voice-coil objects after both builders have created component-local geometry. This is an instance transform owned by the composition layer; it does not alter either builder's local dimensions. The helper is intentionally a focused subassembly, not yet a complete FT17H assembly orchestrator. Case, flange, cover, phase-plug, rear-housing, carrier-surround, PCB and fastener composition remains to be integrated.
+
+The registry now points to the actual standalone motor and voice-coil macro entry points. This corrects stale macro paths and records both motor and voice-coil as constructed preliminary geometry rather than treating the voice coil as wholly absent. FreeCAD execution, shape validity, placement persistence and repeat-run behaviour remain unverified.
+
+
+## Second composition layer: front case and phase-plug stack
+
+The composition-only helper at `python/ft17h/assembly/front_acoustic_stack.py` invokes the existing `front_case` and `phase_plug` builders. It does not recreate the case, horn, bullet, supports or carrier geometry.
+
+The front-case builder's returned drawing-datum reference placements are applied by the composition layer to the case and horn outputs unless explicit alternatives are supplied. The legacy integrated macro also contains explicit preliminary throat-relative offsets: bullet base 0.8 mm behind the throat, supports 0.8 mm behind the throat and carrier 0.4 mm behind the throat. These are now assembly-level parameters with their original provenance and preliminary status, and are used to generate initial phase-plug instance placements. They are not promoted to measured seating dimensions or confirmed clearances; callers can override all three placements explicitly.
+
+The helper returns the throat datum, applied instance placements, parameter records and explicit evidence boundary. Its standalone entry point is build_ft17h_front_acoustic_stack.FCMacro, and ft17h.assembly exports the helper.
+
+The carrier-surround component has now been extracted into python/ft17h/components/carrier_surround.py, with standalone entry point build_carrier_surround.FCMacro. Its annular geometry and three lead-wire interruptions preserve the legacy integrated macro's construction topology. The modular motor builder now owns the matching annular locating recess and lead-relief cuts. Both builders consume the same motor-owned interface parameters, so the recess and surround cannot silently drift to independent radii, relief widths, counts or angular phases.
+
+The current shared construction values remain preliminary: recess inner/outer radii 11.5/12.5 mm, recess depth 1.0 mm, three reliefs from radius 8.0 to 15.0 mm at 1.0 mm width and approximately 281-degree phase, and surround thickness 0.8 mm. These dimensions remain visual placeholders. The surround builder rejects thickness greater than recess depth.
+
+The front acoustic stack now composes front case, phase plug, motor and carrier surround. The motor front datum is scaffolded from the top of the phase-plug carrier, preserving the legacy relationship. A caller may override that motor placement; partial phase-plug placement overrides retain defaults for unspecified components. The motor recess and surround are placed together as one matched interface.
+
+Source-level tests cover shared parameter ownership, relief angular pattern, recess nesting, surround thickness limits and assembly placement. They are not a substitute for FreeCAD geometry execution. Three motor-fixing centres are exposed as reference coordinates from the legacy image-registration pattern (radius 24.7 mm, approximate phase 281 degrees, 120-degree spacing). They are not bore geometry or screw solids; thread, nominal fastener, engagement and bore dimensions remain unresolved. FreeCAD execution, shape validity, actual seating/contact, saved-document placement persistence and repeat-run behaviour remain unverified.
+
+
+The legacy lead-relief boxes span the full radial width of the surround annulus and its full 0.8 mm thickness. The current Boolean construction therefore may represent the interrupted annulus as multiple disconnected solids rather than one continuous solid. No unobserved bridges or tabs have been added to force single-solid continuity. This is an explicit geometry question for FreeCAD shape inspection and further physical evidence, not something inferred from the word “surround”.
+
+
+## Terminal carrier PCB / front-case cutout pairing
+
+The front case owns the terminal opening; the PCB builder consumes that interface rather than defining a second independent opening-sized part. The opening remains 29.6 × 5.3 mm, horizontally centred, with its centreline 22.0 mm from the rear datum. The lower (-Y) face orientation remains a photo-based placeholder.
+
+The new `components/terminal_pcb.py` builder creates a separate carrier plate in front-case local coordinates. Its outline is derived from the case opening using a preliminary 0.2 mm clearance on each edge, currently producing 29.2 × 4.9 mm. Board thickness is a preliminary 1.0 mm placeholder. The board and case share the same assembly placement. The builder does not edit the case or duplicate its cutout geometry.
+
+The paired composition helper is `assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The source photograph `fostex_ft17h-bare-drive-without-phase-plug.jpg` supports the existence and topology of the separate purple carrier board; it does not establish its dimensions or electrical details. This increment deliberately stops at the carrier plate. Terminal blocks, pads, holes, solder joints, conductor routing and actual PCB laminate specification remain unresolved.
+
+FreeCAD execution, recompute, shape validity, seating/contact, save/reopen persistence and repeat-run behaviour remain unverified.
+
+
+
+## Motor-front A–D update — 2026-12-12
+
+This section supersedes the earlier three-lead-relief description and values above. The motor builder now represents A as a separate annular magnetic-gap clearance and passes its radial/axial dimensions to the voice-coil builder through the front acoustic stack. B is the concentric carrier-locating recess at a user-provisional 1.0 mm depth. C and D are two distinct wire-relief cuts at B's floor, each with a user-provisional additional depth of 0.5 mm. Width, radial extension and their independent angular positions remain construction placeholders; the earlier three-slot 120-degree assumption is removed. The carrier-surround builder consumes the same two C/D parameters. The dome/voice-coil carrier and cardboard surround are not yet confirmed to be the same physical component. The calculated 0.2 mm A-gap clearances are consequences of preliminary paired parameters, not measured tolerances. FreeCAD execution and shape validation remain outstanding.
