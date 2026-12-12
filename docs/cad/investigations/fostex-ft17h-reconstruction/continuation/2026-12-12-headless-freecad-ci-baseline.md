@@ -113,3 +113,28 @@ The multi-driver architecture note is now present on this PR branch at `docs/cad
 3. Inventory the actual Alpha-15A and Beta-12LTA CAD assets available outside the repository, preserving originals and recording provenance/format/units/licence before import.
 4. Select the better-documented second driver as a pilot for a driver definition + assembly instance workflow; do not generalise or migrate the FT17H structure before this test.
 5. Keep detailed branch findings in these investigation artefacts until integration; do not append shared `PROGRESS.md` prematurely.
+
+
+## Pole-piece representation decision — 2026-12-12
+
+The pole piece is now explicitly treated as a **separate CAD component that is physically integral to the magnetic motor assembly**. These are different classifications: separate geometry/parameter/interface ownership in the CAD model does not imply an independently replaceable service part or an acoustically/mechanically separate driver unit.
+
+The motor builder's pole-piece object now carries:
+- physical assembly role: integral member of the magnetic motor assembly;
+- replaceability: not modelled as an independently replaceable/service part;
+- a label that identifies its separate CAD representation without implying independent physical replaceability.
+
+The front-plate metadata records the unresolved representation boundary. The annular magnetic-gap subtraction leaves a central island within the current front-plate shape, while the pole piece is separately represented. This is not to be "fixed" by blindly fusing or deleting one solid. The model must distinguish the front plate's material boundary from the pole-piece member and avoid double-counting coincident material in assembly mass/volume reporting.
+
+### CI status and reporting correction
+
+The expanded analytic C/D volume and motor-front-plate seating test passed in PR workflow run [49013910988](https://github.com/incus-skills/open-baffle-lab/actions/runs/49013910988), job `150759418402`, using the pinned FreeCAD 1.1.3+dfsg-3 environment.
+
+Review of the test source found that the calculated expected volume, common volume and pole-piece intersections were not included in the emitted JSON report. The test now writes these values, together with the pole-piece physical-role classification, into the report. This is a reporting correction; the existing assertions remain unchanged. The latest metadata/report changes require a fresh CI execution.
+
+### Resume point
+
+1. Run CI for the metadata and report changes.
+2. Inspect the new JSON values for analytic-vs-kernel surround volume, motor-plate common volume, and pole-piece intersection with each front-plate solid.
+3. Reconcile the central island and pole-piece ownership against the available drawing/photo and intended motor construction. Preserve separate CAD identity while ensuring assembly-level physical material is not double-counted.
+4. Keep the pole piece grouped under the motor magnetic assembly in the eventual assembly tree; do not present it as a replaceable driver-level part.
