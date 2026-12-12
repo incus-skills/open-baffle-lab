@@ -92,3 +92,8 @@ The integrated macro remains unchanged during this first architecture increment.
 The modular implementation now includes `python/ft17h/components/terminal_pcb.py` and `python/ft17h/assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The case owns the user-confirmed 29.6 × 5.3 mm opening; the PCB outline derives from it with an explicit preliminary 0.2 mm per-edge clearance. The current board is 29.2 × 4.9 × 1.0 mm, with outline clearance and thickness both provisional.
 
 See [component inventory](assembly/component-inventory.md) and [terminal PCB continuation record](../component-assembly-reconstruction.md#terminal-carrier-pcb--case-slot-pairing--2026-12-12). The source photograph establishes carrier topology only. Terminals, pads, solder joints, lead routing and actual board seating remain unresolved. FreeCAD 1.1.3 execution and shape validation are pending.
+
+
+## Hidden motor-fixing reference component
+
+The modular package now includes `python/ft17h/components/fasteners.py` and `build_fasteners.FCMacro`. This is intentionally a reference-only component: it creates three datum vertices from the motor builder's fixing-pattern parameters and does not create screw solids, bores, counterbores, threads or seats. The fixing-pattern radius and phase remain preliminary image-registration values. Fastener identity and the host-side joint geometry remain unresolved; the repository's fastener-interface policy governs their later reconstruction. See the [2026-12-12 hidden fastener reference continuation](../investigations/fostex-ft17h-reconstruction/continuation/2026-12-12-hidden-fastener-reference-component.md).
