@@ -1,14 +1,31 @@
-"""Source-level tests for front acoustic stack composition ownership."""
+"""Source-level tests for front acoustic stack composition and placement."""
+import sys
+import types
 import unittest
 from unittest.mock import patch
 
 from ft17h.assembly import front_acoustic_stack
 
 
+class FakeVector:
+    def __init__(self, x, y, z):
+        self.x, self.y, self.z = x, y, z
+
+
+class FakePlacement:
+    def __init__(self, base, rotation):
+        self.Base, self.Rotation = base, rotation
+
+
 class FakeObject:
     def __init__(self, name):
         self.Name = name
         self.Placement = None
+        self.Group = []
+        self.Label = name
+
+    def addObject(self, obj):
+        self.Group.append(obj)
 
 
 class FakeDocument:
@@ -20,8 +37,6 @@ class FakeDocument:
 
     def addObject(self, type_id, name):
         obj = FakeObject(name)
-        obj.Group = []
-        obj.Label = name
         self.objects[name] = obj
         return obj
 
@@ -30,41 +45,69 @@ class FakeDocument:
 
 
 class FrontAcousticStackTests(unittest.TestCase):
-    def test_case_reference_placements_applied_but_phase_offsets_not_inferred(self):
+    def test_throat_relative_placements_use_legacy_scaffold_offsets(self):
         doc = FakeDocument()
         case_obj = FakeObject("FrontCaseOuterEnvelope")
         horn_obj = FakeObject("TractrixHorn")
-        bullet = FakeObject("PhasePlugBullet")
-        supports = FakeObject("PhasePlugSupports")
-        carrier = FakeObject("PhasePlugCarrier")
-        case_placements = {"front_case": object(), "horn_passage": object()}
-
+        captured = {}
+        case_placements = {
+            "front_case": FakePlacement(FakeVector(0, 0, 3), None),
+            "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
+        }
         case_handle = {
             "objects": {"front_case": case_obj, "horn_passage": horn_obj},
             "reference_placements": case_placements,
-            "interfaces": (),
+            "references": {"horn_throat_depth": 12.0},
         }
-        phase_handle = {
-            "objects": {
-                "phase_plug_bullet": bullet,
-                "phase_plug_supports": supports,
-                "phase_plug_carrier": carrier,
-            },
-            "interfaces": ("phase_plug_support_stack",),
-        }
-        with patch.object(front_acoustic_stack.front_case_builder, "build",
-                          return_value=case_handle), patch.object(
+        phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",)}
+
+        def fake_phase_build(doc, parameters=None, context=None):
+            captured.update(context["placements"])
+            return phase_handle
+
+        fake_freecad = types.SimpleNamespace(
+            Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
+        )
+        with patch.dict(sys.modules, {"FreeCAD": fake_freecad}), patch.object(
+                front_acoustic_stack.front_case_builder, "build",
+                return_value=case_handle), patch.object(
                 front_acoustic_stack.phase_plug_builder, "build",
-                return_value=phase_handle):
+                side_effect=fake_phase_build):
             result = front_acoustic_stack.build(doc)
 
-        self.assertIs(case_obj.Placement, case_placements["front_case"])
-        self.assertIs(horn_obj.Placement, case_placements["horn_passage"])
-        self.assertIsNone(bullet.Placement)
-        self.assertIsNone(supports.Placement)
-        self.assertIsNone(carrier.Placement)
-        self.assertEqual(result["placement_status"], "phase_plug_offsets_unresolved")
-        self.assertFalse(result["phase_plug_placements_applied"])
+        # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
+        self.assertEqual(captured["phase_plug_bullet"].Base.z, 4.8)
+        self.assertEqual(captured["phase_plug_supports"].Base.z, 4.8)
+        self.assertEqual(captured["phase_plug_carrier"].Base.z, 4.4)
+        self.assertEqual(result["throat_global_z"], 4.0)
+        self.assertEqual(result["placement_status"], "legacy_scaffold_offsets_applied")
+        self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"],
+                         "preliminary")
+
+    def test_explicit_phase_plug_placements_take_precedence(self):
+        doc = FakeDocument()
+        case_handle = {
+            "objects": {},
+            "reference_placements": {
+                "front_case": FakePlacement(FakeVector(0, 0, 3), None),
+                "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
+            },
+            "references": {"horn_throat_depth": 12.0},
+        }
+        explicit = {"phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None)}
+        captured = {}
+        with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
+                Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
+        )}), patch.object(front_acoustic_stack.front_case_builder, "build",
+                          return_value=case_handle), patch.object(
+                front_acoustic_stack.phase_plug_builder, "build",
+                side_effect=lambda doc, parameters=None, context=None:
+                    captured.update(context["placements"]) or {"objects": {}}):
+            result = front_acoustic_stack.build(
+                doc, context={"phase_plug_placements": explicit}
+            )
+        self.assertIs(captured["phase_plug_bullet"], explicit["phase_plug_bullet"])
+        self.assertEqual(result["placement_status"], "explicit_caller_placements")
 
 
 if __name__ == "__main__":
