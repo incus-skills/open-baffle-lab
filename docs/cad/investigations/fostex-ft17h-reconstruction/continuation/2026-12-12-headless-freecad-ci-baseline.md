@@ -168,3 +168,10 @@ This increment does not add the magnet or back plate, does not assert the actual
 3. Run the motor/voice-coil composition and pure-Python fit tests after the derived-parameter propagation change.
 4. Review the resulting geometry interactively when a local FreeCAD instance is available; specifically inspect the annular central land, B/C/D recesses, and the through-bore/outer gap wall.
 5. Keep the pole-piece lower station, back-plate joint, magnet geometry and actual axial magnetic circuit explicitly unresolved pending evidence.
+
+
+### Derived-interface regression coverage
+
+Updated `test_motor_voice_coil_assembly.py` to cover the new parameter contract: defaults resolve through the motor builder, a supplied radial clearance derives the bore ID, front-plate depth determines the axial end/top datum, and a legacy raw `gap_outer_id` override cannot bypass the authoritative derived relationship. The standalone fit default now uses the same 3.0 mm axial end.
+
+These Python tests are committed but their CI execution remains pending alongside the updated FreeCAD headless test.
