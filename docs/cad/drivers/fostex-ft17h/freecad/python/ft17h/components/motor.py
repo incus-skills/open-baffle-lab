@@ -29,6 +29,22 @@ DEFAULT_PARAMETERS = {
         "provenance": "Raster-derived radius from drawing; distinct from three motor fixing locations"},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Display/construction placeholder only; no bore specification inferred"},
+    "carrier_recess_inner_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro CARRIER_R_OUT; shared locating interface with carrier surround"},
+    "carrier_recess_outer_radius": {"value": 12.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro MOTOR_RECESS_OUTER_RADIUS; visual placeholder"},
+    "carrier_recess_depth": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro MOTOR_RECESS_DEPTH; visual placeholder"},
+    "lead_relief_count": {"value": 3, "unit": "count", "status": "preliminary",
+        "provenance": "Legacy integrated macro LEAD_RELIEF_COUNT; topology/routing placeholder"},
+    "lead_relief_start_radius": {"value": 8.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro VOICE_COIL_NOMINAL_DIA / 2; nominal-derived construction start"},
+    "lead_relief_end_radius": {"value": 15.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro LEAD_RELIEF_END_RADIUS; visual placeholder"},
+    "lead_relief_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Legacy integrated macro LEAD_RELIEF_WIDTH; visual placeholder"},
+    "lead_relief_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Legacy integrated macro screw/relief frame; approximate registered front-view phase"},
 }
 
 
@@ -46,6 +62,39 @@ def _value(parameters, key):
     return float(_record(parameters, key)["value"])
 
 
+def resolve_parameters(parameters=None):
+    """Resolve motor and carrier-surround interface parameters together."""
+    parameters = parameters or {}
+    values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
+    values["registration_feature_count"] = int(values["registration_feature_count"])
+    values["lead_relief_count"] = int(values["lead_relief_count"])
+    validate_parameters(values)
+    return values
+
+
+def validate_parameters(v):
+    if not (0 < v["pole_piece_od"] < v["gap_outer_id"] < 2 * v["front_plate_radius"]):
+        raise ValueError("Motor pole/gap/plate radial envelopes are not nested")
+    if v["central_land_outer_diameter"] >= 2 * v["front_plate_radius"]:
+        raise ValueError("Central land exceeds motor front-plate envelope")
+    if v["gap_axial_end"] <= v["gap_axial_start"]:
+        raise ValueError("Magnetic-gap axial interval is inverted")
+    if not (0 < v["carrier_recess_inner_radius"] < v["carrier_recess_outer_radius"] < v["front_plate_radius"]):
+        raise ValueError("Carrier-surround recess radii are not nested inside the motor plate")
+    if not (0 < v["carrier_recess_depth"] <= v["front_plate_depth"]):
+        raise ValueError("Carrier-surround recess depth must fit within the motor front plate")
+    if v["lead_relief_count"] < 1 or v["lead_relief_width"] <= 0:
+        raise ValueError("Lead relief count and width must be positive")
+    if not (0 <= v["lead_relief_start_radius"] < v["lead_relief_end_radius"] <= v["front_plate_radius"]):
+        raise ValueError("Lead relief radial interval is outside the motor front plate")
+
+
+def lead_relief_angles(v):
+    """Shared angular pattern for the motor cuts and carrier-surround cutouts."""
+    return tuple(v["lead_relief_phase"] + 360.0 * i / v["lead_relief_count"]
+                 for i in range(v["lead_relief_count"]))
+
+
 def _set_string_property(obj, name, value, group="Evidence"):
     if name not in obj.PropertiesList:
         obj.addProperty("App::PropertyString", name, group)
@@ -60,17 +109,25 @@ def build(doc, parameters=None, context=None):
 
     parameters = parameters or {}
     context = context or {}
-    v = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
-    if not (0 < v["pole_piece_od"] < v["gap_outer_id"] < v["front_plate_radius"] * 2):
-        raise ValueError("Motor pole/gap/plate radial envelopes are not nested")
-    if v["central_land_outer_diameter"] >= 2 * v["front_plate_radius"]:
-        raise ValueError("Central land exceeds motor front-plate envelope")
-    if v["gap_axial_end"] <= v["gap_axial_start"]:
-        raise ValueError("Magnetic-gap axial interval is inverted")
+    v = resolve_parameters(parameters)
 
     # Plate is a local envelope; central land and pole piece are separate
     # features so their topology and parameters remain independently editable.
     plate_shape = Part.makeCylinder(v["front_plate_radius"], v["front_plate_depth"])
+    recess_outer = Part.makeCylinder(v["carrier_recess_outer_radius"],
+        v["carrier_recess_depth"], App.Vector(0, 0, 0))
+    recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
+        v["carrier_recess_depth"], App.Vector(0, 0, 0))
+    plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
+    for angle in lead_relief_angles(v):
+        slot = Part.makeBox(
+            v["lead_relief_end_radius"] - v["lead_relief_start_radius"],
+            v["lead_relief_width"], v["carrier_recess_depth"],
+            App.Vector(v["lead_relief_start_radius"],
+                       -v["lead_relief_width"] / 2.0, 0)
+        )
+        slot.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle)
+        plate_shape = plate_shape.cut(slot)
     plate = doc.getObject("MotorFrontPlate")
     if plate is None:
         plate = doc.addObject("Part::Feature", "MotorFrontPlate")
@@ -133,7 +190,10 @@ def build(doc, parameters=None, context=None):
         "front_plate": plate, "central_land": land, "pole_piece": pole,
         "gap_outer_boundary": gap_outer, "registration_features": markers,
     }
+    parent = context.get("parent")
     for obj in objects.values():
+        if parent is not None and obj not in parent.Group:
+            parent.addObject(obj)
         _set_string_property(obj, "ComponentID", COMPONENT_ID, "Component")
         _set_string_property(obj, "BuilderSource", "ft17h.components.motor")
         _set_string_property(obj, "EvidenceStatus",
@@ -146,7 +206,11 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Status", rec.get("status", ""))
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
-    _set_string_property(plate, "ModelBoundary", "Front plate envelope only; rear magnet stack and detailed motor internals not inferred")
+    _set_string_property(plate, "LocatingRecessStatus",
+        "Annular carrier-surround locating recess and three matching lead-wire reliefs are modelled; all dimensions remain preliminary.")
+    _set_string_property(plate, "LeadReliefStatus",
+        "Three matching lead-wire reliefs; count, phase, width, depth and routing are provisional.")
+    _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
     _set_string_property(pole, "ModelBoundary", "Pole-piece cylindrical envelope for gap-fit construction; not a full magnetic circuit")
     _set_string_property(gap_outer, "ModelBoundary", "Outer gap boundary reference; not fused to plate or pole")
@@ -158,6 +222,12 @@ def build(doc, parameters=None, context=None):
     return {
         "component_id": COMPONENT_ID, "objects": objects,
         "interfaces": ("voice_coil_magnetic_gap_fit",),
-        "references": {"gap_start": v["gap_axial_start"], "gap_end": v["gap_axial_end"]},
+        "references": {
+            "gap_start": v["gap_axial_start"], "gap_end": v["gap_axial_end"],
+            "carrier_recess_inner_radius": v["carrier_recess_inner_radius"],
+            "carrier_recess_outer_radius": v["carrier_recess_outer_radius"],
+            "carrier_recess_depth": v["carrier_recess_depth"],
+            "lead_relief_angles": lead_relief_angles(v),
+        },
         "parameters": v,
     }
