@@ -1,13 +1,13 @@
 """Reusable FreeCAD component builders for the FT17H reconstruction."""
 
 from .aluminium_cover import build as build_aluminium_cover
+from .motor import build as build_motor
 from .carrier_surround import build as build_carrier_surround
 from .front_case import build as build_front_case
 from .mounting_flange import build as build_mounting_flange
 from .phase_plug import build as build_phase_plug
 from .rear_housing import build as build_rear_housing
 from .voice_coil import build as build_voice_coil
-from .motor import build as build_motor
 
 __all__ = (
     "build_aluminium_cover",
