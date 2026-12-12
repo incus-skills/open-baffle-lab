@@ -34,6 +34,9 @@ A previous assistant's summary, prompt or continuation trace is an ingress map, 
 
 ## Evidence and parameter discipline
 
+Apply the [Provisional Parameter Policy](../provisional-parameter-policy/SKILL.md) whenever a value is selected before it is established. A provisional value is allowed—and often useful—to keep parametric construction and investigation moving; it is not a claim of precision. Record its purpose, selection basis, units, provenance, assumptions, uncertainty where defensible, dependencies and revision conditions. Keep it editable, propagate provisional status only through affected dependencies, and do not block unrelated work. Promote, revise or retire it only with a recorded evidential or design basis.
+
+
 - Images establish observed topology, correspondence and qualitative relationships; do not infer reliable millimetre dimensions or axial sections from image proportions alone.
 - Every parameter must retain units, status, provenance, assumptions, uncertainty and dependencies. Distinguish user-confirmed, drawing-stated, measured, image-observed, image-derived, calculated, provisional placeholder and unresolved.
 - Placeholder values may enable construction but must remain easy to revise and must never be presented as measured dimensions or validated tolerances.
