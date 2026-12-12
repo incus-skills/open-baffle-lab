@@ -33,3 +33,21 @@ This change does not establish physical fastener geometry or CAD validity. The m
 2. Inspect the physical drive-unit and case interfaces, or obtain dimensioned source evidence, before selecting a fastener placeholder or adding host holes/seats.
 3. Keep fastener identity unresolved until evidence supports it. If a candidate placeholder is later useful, record its candidate identity, dimensions, source standard and dependent provisional geometry separately.
 4. Continue the terminal electrical interface only when the carrier/terminal image or physical board supplies evidence for terminal geometry and lead routing.
+
+
+## Subsequent image comparison — motor-front heads and case apertures
+
+A direct visual inspection was made of two Library images:
+
+- `fostex_ft17h-bare-drive-without-phase-plug.jpg`: three visible fastener heads on the outer region of the motor-front plate, alongside the separate purple terminal carrier.
+- `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg`: three larger apertures with bright annular rims on the inner circular region of the exposed front case, plus a visually distinct set of smaller dark fasteners.
+
+The two three-feature sets have a broadly similar circumferential arrangement and are a plausible motor-to-case joint correspondence. This remains a topology-level hypothesis only. The photographs have different rotations and have not been registered to a common centre/angular datum. The three motor-front heads cannot yet be assigned one-to-one to the three case apertures. Nor can the smaller dark case fasteners be assigned to this joint.
+
+The interface record now states this as `visual_correspondence_candidate_geometry_unverified`, with common-datum registration, feature identity, fastener direction, retention role, hole/seat geometry and axial contact surfaces explicitly unresolved. The fastener builder metadata carries the same evidence boundary, and a source-level test prevents this interface from being promoted to a verified geometry state.
+
+No host holes or counterbores have been added. No fastener dimensions have been selected. The preliminary 24.7 mm pattern radius and 281-degree phase remain the motor builder's image-registration parameters; this image comparison does not independently validate or refine them. The angular orientation difference between the two photographs prevents an absolute phase comparison, and the images are not used to derive millimetre dimensions.
+
+## Next reconstruction operation
+
+Establish the front-case centre and motor centre independently from their existing component datums, then compare the three-feature patterns in a common local frame using rotation-invariant angular spacing first. Only after the corresponding feature identities are established should the pattern be transformed into a shared angular datum. A dimensioned drawing or physical inspection is still required before assigning aperture diameter, depth, counterbore, thread or fastener geometry. Keep the case apertures and motor-side features owned by their respective component builders; the fastener interface coordinates them but does not author either host's geometry.
