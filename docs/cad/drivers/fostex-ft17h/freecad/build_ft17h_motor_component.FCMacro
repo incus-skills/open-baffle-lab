@@ -19,5 +19,5 @@ try:
 except Exception:
     pass
 print("FT17H motor builder completed in document: %s" % _doc.Name)
-print("Outputs: front plate, central land, pole-piece envelope, gap boundary and drawing-feature markers.")
+print("Outputs: front plate with carrier-surround locating recess and lead reliefs, central land, pole-piece envelope, gap boundary and drawing-feature markers.")
 print("Motor axial section and rear motor stack remain provisional/incomplete.")
