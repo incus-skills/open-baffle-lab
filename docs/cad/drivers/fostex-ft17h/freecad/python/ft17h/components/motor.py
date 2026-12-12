@@ -17,8 +17,6 @@ DEFAULT_PARAMETERS = {
         "provenance": "Derived from provisional image-profile diameters: (16.2 - 13.3) / 2; this single radial clearance drives pole OD and front-plate bore ID"},
     "gap_axial_start": {"value": -1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Initial local gap station seed"},
-    "gap_axial_end": {"value": 3.5, "unit": "mm", "status": "preliminary",
-        "provenance": "Initial local gap station seed"},
     "central_land_outer_diameter": {"value": 22.0, "unit": "mm", "status": "preliminary",
         "provenance": "Visible broader concentric land; editable topology placeholder"},
     "central_land_height": {"value": 0.8, "unit": "mm", "status": "preliminary",
@@ -73,6 +71,10 @@ def _value(parameters, key):
 def resolve_parameters(parameters=None):
     """Resolve motor and carrier-surround interface parameters together."""
     parameters = parameters or {}
+    if "gap_axial_end" in parameters:
+        raise ValueError(
+            "gap_axial_end is derived from front_plate_depth and cannot be overridden"
+        )
     values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
     values["registration_feature_count"] = int(values["registration_feature_count"])
     values["lead_relief_count"] = int(values["lead_relief_count"])
