@@ -43,8 +43,10 @@ DEFAULT_PARAMETERS = {
         "provenance": "Unmeasured construction placeholder only; user has not supplied width"},
     "lead_relief_radial_extension": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Unmeasured construction placeholder for C/D intersection with lower circumference of B"},
-        "lead_relief_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
-        "provenance": "Legacy integrated macro screw/relief frame; approximate registered front-view phase"},
+        "lead_relief_angle_c": {"value": 281.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Construction-only angular placeholder for wire relief C; not established from image registration"},
+    "lead_relief_angle_d": {"value": 101.0, "unit": "deg", "status": "preliminary",
+        "provenance": "Construction-only angular placeholder for wire relief D; independent position unresolved; not evidence of diametric opposition"},
     "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
         "provenance": "Three driver-to-horn fixing locations identified in source photographs"},
     "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "preliminary",
@@ -97,9 +99,8 @@ def validate_parameters(v):
 
 
 def lead_relief_angles(v):
-    """Shared angular pattern for the motor cuts and carrier-surround cutouts."""
-    return tuple(v["lead_relief_phase"] + 360.0 * i / v["lead_relief_count"]
-                 for i in range(v["lead_relief_count"]))
+    """Return separately parameterized C/D angles; neither is image-registered."""
+    return (v["lead_relief_angle_c"], v["lead_relief_angle_d"])
 
 
 def fixing_pattern_centres(v):
@@ -231,7 +232,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are two distinct wire reliefs cut from its floor (0.5 mm provisional depth each) and intersecting its lower circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
-        "Two separate wire-relief cuts C/D begin at the floor of carrier recess B and intersect its lower circumference. Count and depth are user-supplied provisional placeholders; positions, width, radial extension and routing remain preliminary placeholders.")
+        "Two separate wire-relief cuts C/D begin at the floor of carrier recess B and intersect its lower circumference. Count and depth are user-supplied provisional placeholders; angular positions, width, radial extension and routing remain construction placeholders, not image-registered. C and D are independently parameterized; no diametric relationship is asserted.")
     _set_string_property(plate, "FixingPatternStatus",
         "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
