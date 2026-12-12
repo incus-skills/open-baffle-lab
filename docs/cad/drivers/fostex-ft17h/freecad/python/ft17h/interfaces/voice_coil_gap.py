@@ -53,11 +53,11 @@ class VoiceCoilGapFit:
 
 
 DEFAULT_FIT = VoiceCoilGapFit(
-    pole_piece_od=15.0,
-    former_id=15.4,
-    former_od=15.8,
-    winding_od=16.6,
-    gap_outer_id=17.2,
+    pole_piece_od=13.3,
+    former_id=13.7,
+    former_od=14.1,
+    winding_od=15.8,
+    gap_outer_id=16.2,
     winding_axial_start=0.0,
     winding_axial_end=2.5,
     gap_axial_start=-1.0,
