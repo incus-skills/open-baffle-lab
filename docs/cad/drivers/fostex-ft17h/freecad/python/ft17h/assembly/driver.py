@@ -1,0 +1,159 @@
+"""Top-level FT17H driver assembly composition.
+
+This module is the single composition boundary for the currently extracted
+component builders. Component modules own their geometry; this module owns
+only assembly grouping, placements, shared interface inputs and an explicit
+record of interfaces that remain unresolved.
+
+The front case is built exactly once by front_acoustic_stack. The terminal PCB
+is then built from that same case parameter set and placement; do not call
+front_case_terminal.build here because that helper independently builds a
+second front-case instance.
+"""
+
+
+def build(doc, parameters=None, context=None):
+    """Build the modular FT17H driver into one assembly parent.
+
+    Parameters are grouped by component builder name. Context may supply a
+    pre-existing parent, explicit placements, and the nested context accepted
+    by the front acoustic stack. Unspecified dimensions remain the builders'
+    labelled defaults; this function does not infer missing dimensions.
+    """
+    import FreeCAD as App
+
+    from ft17h.components import mounting_flange as flange_builder
+    from ft17h.components import aluminium_cover as cover_builder
+    from ft17h.components import rear_housing as rear_builder
+    from ft17h.components import terminal_pcb as pcb_builder
+    from ft17h.components import fasteners as fastener_builder
+    from ft17h.assembly import front_acoustic_stack as acoustic_builder
+
+    parameters = parameters or {}
+    context = context or {}
+    parent = context.get("parent")
+    if parent is None:
+        parent = doc.getObject("FT17H_DriverAssembly")
+        if parent is None:
+            parent = doc.addObject("App::Part", "FT17H_DriverAssembly")
+        parent.Label = "Fostex FT17H — modular driver assembly"
+
+    def component_parameters(name):
+        return parameters.get(name) or {}
+
+    # The flange establishes the assembly's front-face axial datum (Z=0).
+    flange_handle = flange_builder.build(
+        doc, parameters=component_parameters("mounting_flange"),
+        context={"parent": parent},
+    )
+
+    # The cover builder owns its profile; its own reference placement is the
+    # flange mating datum. An explicit caller placement takes precedence.
+    cover_context = {"parent": parent}
+    if "aluminium_cover" in (context.get("placements") or {}):
+        cover_context["placement"] = context["placements"]["aluminium_cover"]
+    cover_handle = cover_builder.build(
+        doc, parameters=component_parameters("aluminium_cover"),
+        context=cover_context,
+    )
+    cover_placement = (
+        context.get("placements", {}).get("aluminium_cover")
+        if context.get("placements") else None
+    ) or cover_handle["reference_placement"]
+    cover_handle["body"].Placement = cover_placement
+
+    # This helper builds the front case/horn, phase-plug stack, motor,
+    # carrier surround and voice-coil envelopes in one shared assembly.
+    acoustic_context = dict(context.get("front_acoustic_context") or {})
+    acoustic_context["parent"] = parent
+    acoustic_handle = acoustic_builder.build(
+        doc,
+        front_case_parameters=component_parameters("front_case"),
+        phase_plug_parameters=component_parameters("phase_plug"),
+        stack_parameters=component_parameters("front_acoustic_stack"),
+        context=acoustic_context,
+    )
+
+    # Rear housing local Z=0 is registered to the established Z=23.5 mm
+    # front/rear shell joint unless the caller supplies an explicit placement.
+    rear_handle = rear_builder.build(
+        doc, parameters=component_parameters("rear_housing"),
+        context={"parent": parent},
+    )
+    rear_placement = (
+        context.get("placements", {}).get("rear_housing")
+        if context.get("placements") else None
+    ) or rear_handle["reference_placement"]
+    rear_object = rear_handle["object"]
+    rear_object.Placement = rear_placement
+
+    # Pair the PCB with the exact front-case instance above. Do not rebuild
+    # the case through front_case_terminal.build (which is a standalone pair).
+    case_handle = acoustic_handle["components"]["front_case"]
+    case_object = case_handle["objects"]["front_case"]
+    case_placement = case_object.Placement
+    pcb_handle = pcb_builder.build(
+        doc,
+        parameters=component_parameters("terminal_pcb"),
+        case_parameters=component_parameters("front_case"),
+        context={"parent": parent, "placement": case_placement},
+    )
+
+    # Fastener datum references inherit the motor's placement and motor-owned
+    # fixing pattern. They remain reference vertices, not screw geometry.
+    motor_placement = acoustic_handle["motor_placement"]
+    fastener_handle = fastener_builder.build(
+        doc,
+        parameters={"motor_parameters": component_parameters("motor")},
+        context={"parent": parent, "placement": motor_placement},
+    )
+
+    doc.recompute()
+    components = {
+        "mounting_flange": flange_handle,
+        "aluminium_cover": cover_handle,
+        "front_acoustic_stack": acoustic_handle,
+        "rear_housing": rear_handle,
+        "terminal_pcb": pcb_handle,
+        "fastener_references": fastener_handle,
+    }
+    return {
+        "component_id": "ft17h_driver_assembly",
+        "parent": parent,
+        "components": components,
+        "interfaces": (
+            "flange_cover_mating",
+            "cover_horn_case_relationship",
+            "front_rear_case_joint",
+            "horn_throat_phase_plug_relationship",
+            "phase_plug_carrier_motor_surround_joint",
+            "motor_carrier_surround_locating_recess",
+            "voice_coil_former_magnetic_gap_fit",
+            "front_case_terminal_cutout",
+            "voice_coil_lead_terminal_route",
+            "motor_hidden_fastener_joint",
+            "flange_mounting_fasteners",
+        ),
+        "placements": {
+            "aluminium_cover": cover_placement,
+            "front_case": case_placement,
+            "rear_housing": rear_placement,
+            "motor": motor_placement,
+            "terminal_pcb": pcb_handle["objects"]["terminal_pcb"].Placement,
+        },
+        "unresolved_interfaces": (
+            "rear_motor_magnet_backplate_and_magnetic_circuit",
+            "terminal_blocks_contacts_solder_joints_and_lead_routing",
+            "motor_fixing_fastener_identity_and_host_hole_geometry",
+            "flange_counterbore_seat_vs_flange_thickness",
+            "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
+        ),
+        "evidence_boundary": (
+            "Composition only: builders retain their own parameter records, "
+            "evidence status and geometry. Provisional values remain valid "
+            "construction inputs and are not claims of dimensional precision. "
+            "The PCB is a preliminary carrier plate; fasteners are reference "
+            "locations only. No full-driver physical fit or collision validation "
+            "is implied by successful composition."
+        ),
+    }
