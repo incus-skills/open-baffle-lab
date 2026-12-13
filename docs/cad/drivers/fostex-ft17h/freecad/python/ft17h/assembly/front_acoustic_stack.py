@@ -49,8 +49,18 @@ def _stack_values(parameters, phase_plug_parameters=None):
         values["supports_behind_throat"]["value"] = (
             values["bullet_behind_throat"]["value"] + contact_station
         )
+        values["supports_behind_throat"]["provenance"] = (
+            "Derived from bullet_behind_throat %.4f mm plus support_contact_station "
+            "%.4f mm; establishes radial support contact" % (
+                values["bullet_behind_throat"]["value"], contact_station
+            )
+        )
     if "carrier_behind_throat" not in parameters:
         values["carrier_behind_throat"]["value"] = values["supports_behind_throat"]["value"]
+        values["carrier_behind_throat"]["provenance"] = (
+            "Derived from supports_behind_throat; keeps the support and carrier "
+            "on a shared provisional axial joint plane"
+        )
     return values
 
 
