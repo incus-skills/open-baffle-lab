@@ -185,10 +185,21 @@ def build(doc, parameters=None, context=None):
     )
     shell = outer.cut(inner)
     # Terminal opening is centred horizontally and on the lower (-Y) wall.
+    # The shell is cylindrical: a constant case_wall+2 cutter depth does not
+    # reach the inner wall at the lateral edges of this wide opening. Extend
+    # the cut just beyond the inner-wall chord at half opening width. This
+    # preserves the user-confirmed X/Z opening dimensions and rear datum.
     slot_centre_local_z = rear_depth - slot_from_rear
+    inner_wall_radius = radius - case_wall
+    inner_half_chord_squared = inner_wall_radius ** 2 - (slot_width / 2.0) ** 2
+    if inner_half_chord_squared <= 0.0:
+        raise ValueError("Terminal opening is too wide to pass through the inner case wall")
+    slot_start_y = -radius - 1.0
+    slot_end_y = -math.sqrt(inner_half_chord_squared) + 1.0
+    slot_depth = slot_end_y - slot_start_y
     slot = Part.makeBox(
-        slot_width, case_wall + 2.0, slot_height,
-        App.Vector(-slot_width / 2.0, -radius - 1.0,
+        slot_width, slot_depth, slot_height,
+        App.Vector(-slot_width / 2.0, slot_start_y,
                    slot_centre_local_z - slot_height / 2.0)
     )
     shell = shell.cut(slot)
@@ -255,6 +266,7 @@ def build(doc, parameters=None, context=None):
         "EvidenceStatus": "Outer radius and axial stations raster-derived; wall thickness preliminary",
         "WallThicknessStatus": "%.3f mm parameterised placeholder; not measured" % case_wall,
         "TerminalCutoutStatus": "%.1f × %.1f mm; horizontally centred; centreline %.1f mm from rear datum; lower (-Y) orientation is a photo-based placeholder" % (slot_width, slot_height, slot_from_rear),
+        "TerminalCutoutRadialDepthStatus": "%.3f mm calculated through-cut depth to clear the curved inner wall at the opening's lateral edge; opening width, height and centre unchanged" % slot_depth,
         "ModelBoundary": "Visible hollow shell with terminal opening; inner features remain visual approximations",
         "LocalDatum": "Local Z=0 at front shell start; reference assembly placement Z=3.0 mm",
     }
@@ -299,6 +311,7 @@ def build(doc, parameters=None, context=None):
             "horn_throat_depth": throat_depth,
             "horn_throat_local_z": throat_depth,
             "terminal_cutout_local_z": slot_centre_local_z,
+            "terminal_cutout_radial_depth": slot_depth,
         },
         "reference_placements": {
             "front_case": App.Placement(App.Vector(0, 0, flange_thickness), App.Rotation()),
