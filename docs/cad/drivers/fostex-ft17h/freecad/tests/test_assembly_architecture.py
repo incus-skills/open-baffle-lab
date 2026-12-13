@@ -55,11 +55,19 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["value"], 3)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["status"], "observed")
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "preliminary")
-        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 4.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 2.8)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"], 9.3)
-        radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 4.0)
-        self.assertAlmostEqual(radius, 3.5)
-        self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 0.3)
+        radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 2.8)
+        self.assertAlmostEqual(radius, 4.2)
+        terminal_radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], PHASE_PLUG_DEFAULTS["bullet_length"]["value"])
+        self.assertAlmostEqual(terminal_radius, PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"])
+        self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 1.0)
+        self.assertAlmostEqual(
+            PHASE_PLUG_DEFAULTS["support_contact_station"]["value"] +
+            PHASE_PLUG_DEFAULTS["support_thickness"]["value"],
+            PHASE_PLUG_DEFAULTS["bullet_length"]["value"],
+        )
+        self.assertGreater(PHASE_PLUG_DEFAULTS["support_carrier_overlap"]["value"], 0.0)
         self.assertAlmostEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"] - PHASE_PLUG_DEFAULTS["carrier_inner_radius"]["value"], 0.3)
         self.assertEqual(COVER_BUILDER_ID, "aluminium_cover")
         self.assertEqual(COVER_DEFAULTS["cover_height"]["value"], 7.1)
