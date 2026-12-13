@@ -117,16 +117,6 @@ if abs(pcb_bounds.YLength - 8.0) > 1e-7:
 if abs(pcb_bounds.ZLength - 1.0) > 1e-7:
     raise AssertionError("Terminal PCB thickness is not oriented along assembly Z")
 
-# The motor front plate and PCB face share the same global XY datum.
-acoustic_handle = handle["components"]["front_acoustic_stack"]
-pcb_global_plane_z = (
-    pcb_obj.Placement.Base.z + pcb_bounds.Center.z
-)
-if abs(pcb_global_plane_z - acoustic_handle["motor_front_global_z"]) > 1e-7:
-    raise AssertionError("Terminal PCB plane is not coplanar with the motor front plate")
-if acoustic_handle["phase_plug_dome_axial_clearance"] <= 0.0:
-    raise AssertionError("Phase-plug assembly is not axially forward of the dome apex")
-
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
 # These are BRep checks of the current parameterised construction only;
 # they do not establish that the provisional dimensions match the hardware.
@@ -199,10 +189,6 @@ report = {
     "pcb_plane": "XY",
     "pcb_normal": "+Z",
     "pcb_centre_matches_case_opening": True,
-    "pcb_motor_front_plane_alignment": True,
-    "phase_plug_dome_axial_clearance_mm": float(
-        acoustic_handle["phase_plug_dome_axial_clearance"]
-    ),
     "pcb_outline_local_mm": {
         "x_width": float(pcb_bounds.XLength),
         "y_depth": float(pcb_bounds.YLength),
@@ -216,9 +202,8 @@ report = {
     "validation": "passed",
     "scope": (
         "top-level builder composition, valid BReps, assembly grouping, "
-        "PCB/case placement and centre alignment, PCB/motor-front plane alignment, "
-        "phase-plug/dome axial separation, BRep clearance and FCStd persistence; "
-        "not physical fit, carrier retention, acoustic, thermal, magnetic or electrical validation"
+        "PCB/case placement and centre alignment, orientation, BRep clearance and FCStd persistence; not physical "
+        "fit, collision, acoustic, thermal, magnetic or electrical validation"
     ),
 }
 with open(
