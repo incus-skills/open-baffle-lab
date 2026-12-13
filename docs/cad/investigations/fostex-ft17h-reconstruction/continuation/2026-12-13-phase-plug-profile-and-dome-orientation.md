@@ -46,3 +46,12 @@ Loaded Skillselion skill `skill:github/awesome-copilot#freecad-scripts` and revi
 ## Next bounded action
 
 Run the targeted source tests and pinned FreeCAD 1.1.3 headless assembly smoke test on the latest PR head, then inspect the assembly locally. If the support/ring interface or dome/former seating differs from the photographs, revise only the corresponding parameterised interface while preserving the observed topology and provisional status.
+
+
+## Validation failure and test correction
+
+The first Actions run for this correction (run 161, head `3bb26312700ef99833d5eecb9571a86c17d75340`) completed with one failure in the pure-Python architecture test. The test still asserted the former support contact station (4.0 mm) and former profile radius (3.5 mm), although the corrected model now uses a 2.8 mm support start and a 4.2 mm maximum-radius cylindrical terminal section. The other 23 tests passed; FreeCAD geometry and top-level assembly smoke tests were skipped because the test job stopped at this stale assertion.
+
+Updated `tests/test_assembly_architecture.py` on the PR branch to assert the corrected 2.8 mm support start, 4.2 mm profile radius through the 4.0 mm terminal station, 1.0 mm radial overlap at the support start, support span ending at bullet length, and positive provisional carrier engagement.
+
+The test correction is committed as `bd7caf917b30495287d1e51b06b2cca33b471a95`. A new Actions run for this exact head has not yet appeared at the time of this record. Do not infer validation success from the previous run.
