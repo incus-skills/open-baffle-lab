@@ -18,18 +18,19 @@ DEFAULT_STACK_PARAMETERS = {
         "provenance": "Legacy integrated macro BULLET_BEHIND_THROAT; scaffold axial offset",
     },
     "supports_behind_throat": {
-        "value": 0.8, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro SUPPORT_BEHIND_THROAT; scaffold axial offset",
+        "value": 4.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Derived from bullet offset 0.8 mm plus provisional bullet contact station 4.0 mm; establishes radial support contact",
     },
     "carrier_behind_throat": {
-        "value": 0.4, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro CARRIER_BEHIND_THROAT; scaffold axial offset",
+        "value": 4.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Aligned with support plane so radial supports positively overlap the annular carrier; provisional construction placement",
     },
 }
 
 
-def _stack_values(parameters):
+def _stack_values(parameters, phase_plug_parameters=None):
     parameters = parameters or {}
+    phase_plug_parameters = phase_plug_parameters or {}
     values = {}
     for key, record in DEFAULT_STACK_PARAMETERS.items():
         supplied = parameters.get(key, record)
@@ -41,6 +42,15 @@ def _stack_values(parameters):
             merged["value"] = supplied
         merged["value"] = float(merged["value"])
         values[key] = merged
+    contact_station = float(phase_plug_builder._value(
+        phase_plug_parameters, "support_contact_station"
+    ))
+    if "supports_behind_throat" not in parameters:
+        values["supports_behind_throat"]["value"] = (
+            values["bullet_behind_throat"]["value"] + contact_station
+        )
+    if "carrier_behind_throat" not in parameters:
+        values["carrier_behind_throat"]["value"] = values["supports_behind_throat"]["value"]
     return values
 
 
@@ -74,7 +84,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         if obj is not None:
             obj.Placement = placement
 
-    stack = _stack_values(stack_parameters)
+    stack = _stack_values(stack_parameters, phase_plug_parameters)
     horn_placement = case_placements["horn_passage"]
     throat_depth = float(case_handle["references"]["horn_throat_depth"])
     throat_z = float(horn_placement.Base.z) + throat_depth
@@ -95,6 +105,19 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     }
     explicit_phase_placements = context.get("phase_plug_placements") or {}
     phase_placements.update(explicit_phase_placements)
+
+    # These are physical assembly interfaces, not independent display offsets.
+    # Reject caller placements that would disconnect the observed subassembly.
+    bullet_z = float(phase_placements["phase_plug_bullet"].Base.z)
+    supports_z = float(phase_placements["phase_plug_supports"].Base.z)
+    carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
+    contact_station = float(phase_plug_builder._value(
+        phase_plug_parameters or {}, "support_contact_station"
+    ))
+    if abs((supports_z - bullet_z) - contact_station) > 1e-7:
+        raise ValueError("Phase-plug supports must meet the bullet at the configured wider-section station")
+    if abs(supports_z - carrier_z) > 1e-7:
+        raise ValueError("Phase-plug supports and carrier must share an axial joint plane")
 
     phase_handle = phase_plug_builder.build(
         doc,
