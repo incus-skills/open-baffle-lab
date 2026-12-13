@@ -89,6 +89,7 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(captured["phase_plug_bullet"].Base.z, 4.8)
         self.assertEqual(captured["phase_plug_supports"].Base.z, 8.8)
         self.assertEqual(captured["phase_plug_carrier"].Base.z, 8.8)
+        self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"], "preliminary")
         self.assertEqual(result["throat_global_z"], 4.0)
         self.assertEqual(result["motor_front_global_z"], 10.8)
         self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
@@ -157,7 +158,7 @@ class FrontAcousticStackTests(unittest.TestCase):
                 Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
         )}), patch.object(front_acoustic_stack.front_case_builder, "build",
                           return_value=case_handle):
-            with self.assertRaisesRegex(ValueError, "supports must meet the bullet"):
+            with self.assertRaisesRegex(ValueError, "support terminal plane must meet the bullet end"):
                 front_acoustic_stack.build(doc, context={
                     "phase_plug_placements": {
                         "phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None)
