@@ -87,11 +87,11 @@ class FrontAcousticStackTests(unittest.TestCase):
 
         # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
         self.assertEqual(captured["phase_plug_bullet"].Base.z, 4.8)
-        self.assertEqual(captured["phase_plug_supports"].Base.z, 4.8)
-        self.assertEqual(captured["phase_plug_carrier"].Base.z, 4.4)
+        self.assertEqual(captured["phase_plug_supports"].Base.z, 8.8)
+        self.assertEqual(captured["phase_plug_carrier"].Base.z, 8.8)
         self.assertEqual(result["throat_global_z"], 4.0)
-        self.assertEqual(result["motor_front_global_z"], 6.4)
-        self.assertEqual(captured["motor"]["placement"].Base.z, 6.4)
+        self.assertEqual(result["motor_front_global_z"], 10.8)
+        self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
         self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
         self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
         self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
@@ -112,7 +112,11 @@ class FrontAcousticStackTests(unittest.TestCase):
             },
             "references": {"horn_throat_depth": 12.0},
         }
-        explicit = {"phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None)}
+        explicit = {
+            "phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None),
+            "phase_plug_supports": FakePlacement(FakeVector(0, 0, 103), None),
+            "phase_plug_carrier": FakePlacement(FakeVector(0, 0, 103), None),
+        }
         captured = {}
         with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
                 Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
@@ -135,7 +139,30 @@ class FrontAcousticStackTests(unittest.TestCase):
                 doc, context={"phase_plug_placements": explicit}
             )
         self.assertIs(captured["phase_plug_bullet"], explicit["phase_plug_bullet"])
+        self.assertIs(captured["phase_plug_supports"], explicit["phase_plug_supports"])
+        self.assertIs(captured["phase_plug_carrier"], explicit["phase_plug_carrier"])
         self.assertEqual(result["placement_status"], "explicit_caller_placements")
+
+    def test_rejects_disconnected_explicit_phase_plug_placements(self):
+        doc = FakeDocument()
+        case_handle = {
+            "objects": {},
+            "reference_placements": {
+                "front_case": FakePlacement(FakeVector(0, 0, 3), None),
+                "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
+            },
+            "references": {"horn_throat_depth": 12.0},
+        }
+        with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
+                Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
+        )}), patch.object(front_acoustic_stack.front_case_builder, "build",
+                          return_value=case_handle):
+            with self.assertRaisesRegex(ValueError, "supports must meet the bullet"):
+                front_acoustic_stack.build(doc, context={
+                    "phase_plug_placements": {
+                        "phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None)
+                    }
+                })
 
 
 if __name__ == "__main__":
