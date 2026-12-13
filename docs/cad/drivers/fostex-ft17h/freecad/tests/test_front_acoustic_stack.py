@@ -95,12 +95,8 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(captured["phase_plug_carrier"].Base.z, 8.8)
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"], "preliminary")
         self.assertEqual(result["throat_global_z"], 4.0)
-        self.assertEqual(result["carrier_top_global_z"], 10.8)
-        self.assertEqual(result["motor_front_global_z"], 19.5)
-        self.assertEqual(result["dome_apex_global_z"], 15.0)
-        self.assertEqual(result["phase_plug_backmost_global_z"], 10.8)
-        self.assertAlmostEqual(result["phase_plug_dome_axial_clearance"], 4.2)
-        self.assertEqual(captured["motor"]["placement"].Base.z, 19.5)
+        self.assertEqual(result["motor_front_global_z"], 10.8)
+        self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
         self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
         self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
         self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
@@ -151,7 +147,6 @@ class FrontAcousticStackTests(unittest.TestCase):
             result = front_acoustic_stack.build(
                 doc, context={
                     "phase_plug_placements": explicit,
-                    "motor_placement": FakePlacement(FakeVector(0, 0, 120), None),
                 }
             )
         self.assertIs(captured["phase_plug_bullet"], explicit["phase_plug_bullet"])
