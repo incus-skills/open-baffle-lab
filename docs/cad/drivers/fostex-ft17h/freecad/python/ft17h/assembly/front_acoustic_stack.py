@@ -19,11 +19,11 @@ DEFAULT_STACK_PARAMETERS = {
     },
     "supports_behind_throat": {
         "value": 4.8, "unit": "mm", "status": "preliminary",
-        "provenance": "Derived from bullet offset 0.8 mm plus provisional bullet contact station 4.0 mm; establishes radial support contact",
+        "provenance": "Derived from bullet offset plus provisional bullet length; places support terminal face at the bullet end / carrier-ring plane",
     },
     "carrier_behind_throat": {
         "value": 4.8, "unit": "mm", "status": "preliminary",
-        "provenance": "Aligned with support plane so radial supports positively overlap the annular carrier; provisional construction placement",
+        "provenance": "Aligned with bullet end plane; support terminal face and carrier start share this provisional joint plane",
     },
 }
 
@@ -50,9 +50,9 @@ def _stack_values(parameters, phase_plug_parameters=None):
             values["bullet_behind_throat"]["value"] + bullet_length
         )
         values["supports_behind_throat"]["provenance"] = (
-            "Derived from bullet_behind_throat %.4f mm plus support_contact_station "
-            "%.4f mm; establishes radial support contact" % (
-                values["bullet_behind_throat"]["value"], contact_station
+            "Derived from bullet_behind_throat %.4f mm plus bullet_length "
+            "%.4f mm; support terminal face meets the bullet end / carrier-ring plane" % (
+                values["bullet_behind_throat"]["value"], bullet_length
             )
         )
     if "carrier_behind_throat" not in parameters:
