@@ -30,7 +30,7 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
             "references": {
                 "opening": {"opening_width": 29.6, "opening_height": 5.3,
                             "centre_from_rear": 22.0},
-                "board_width": 29.2, "board_height": 4.9,
+                "board_width": 29.2, "board_depth": 8.0,
                 "board_thickness": 1.0,
             },
         }
@@ -60,6 +60,7 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
         self.assertIs(result["placements"]["front_case"], placement)
         self.assertIs(result["placements"]["terminal_pcb"], placement)
         self.assertEqual(result["references"]["pcb_outline"]["width"], 29.2)
+        self.assertEqual(result["references"]["pcb_outline"]["depth"], 8.0)
 
 
 if __name__ == "__main__":
