@@ -6,7 +6,7 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
-- [2026-12-13 — Terminal PCB plane and opening-centre correction](2026-12-13-terminal-pcb-plane-and-opening-centre.md): preserves the user-confirmed case opening and rear-datum centre while replacing the standing placeholder with a centred motor-front-plane PCB; records the provisional image-ratio depth and FreeCAD validation boundary.
+- [2026-12-13 — Terminal PCB plane and opening-centre correction](2026-12-13-terminal-pcb-plane-and-opening-centre.md): preserves the user-confirmed case opening and rear-datum centre while replacing the standing placeholder with a centred motor-front-plane PCB; records the provisional by-eye board depth and FreeCAD validation boundary.
 
 - [2026-12-13 — Phase-plug profile and dome orientation correction](2026-12-13-phase-plug-profile-and-dome-orientation.md): uses the two newly identified Ldsound photographs to orient the dome toward the horn and corrects the phase-plug bullet termination to the carrier-ring plane, retaining explicit provisional axial/radial support engagement and recording the FreeCAD validation boundary.
 
