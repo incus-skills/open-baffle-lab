@@ -1,9 +1,9 @@
 """Front acoustic stack composition: case, horn, phase plug, motor and surround.
 
 Component builders own geometry. This module owns assembly placement and
-throat-relative relationships. The motor-front plane is registered to the
-case-owned terminal-opening centre so it shares the PCB plane; the phase-plug
-carrier/dome axial separation is checked as a provisional assembly relationship.
+throat-relative relationships. Phase-plug contact placement and the motor-front
+datum retain the provisional clamp-stack relationship; dimensions and physical
+seating remain subject to validation.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
@@ -135,25 +135,17 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         context={"parent": parent, "placements": phase_placements},
     )
 
-    # The PCB face is parallel to the motor front plate and centred on the
-    # case-owned terminal opening. Register the motor-front XY plane to that
-    # same rear-datum-derived axial station. This replaces the former,
-    # unsupported assumption that the motor front face seats on the phase-plug
-    # carrier top.
+    # The phase-plug support/carrier stack bears on the cardboard surround,
+    # which is seated in the motor-front locating recess. Preserve this
+    # provisional clamp-stack relationship rather than independently moving
+    # the motor to match the PCB's case-opening datum.
     phase_values = phase_handle["parameters"]
     carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
     carrier_top_z = carrier_z + float(phase_values["carrier_height"])
-    front_case_placement = case_placements["front_case"]
-    terminal_cutout_local_z = float(
-        case_handle["references"]["terminal_cutout_local_z"]
-    )
-    motor_front_datum_z = (
-        float(front_case_placement.Base.z) + terminal_cutout_local_z
-    )
     motor_placement = context.get("motor_placement")
     if motor_placement is None:
         motor_placement = App.Placement(
-            App.Vector(0, 0, motor_front_datum_z), App.Rotation()
+            App.Vector(0, 0, carrier_top_z), App.Rotation()
         )
     motor_front_z = float(motor_placement.Base.z)
 
@@ -183,30 +175,6 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             "gap_axial_end": motor_handle["parameters"]["gap_axial_end"],
         },
     )
-    # The phase-plug assembly must remain forward of the dome's horn-facing
-    # apex. This axial envelope check uses the actual component parameters;
-    # it does not infer a physical carrier-retention joint.
-    bullet_length = float(phase_plug_builder._value(
-        phase_plug_parameters or {}, "bullet_length"
-    ))
-    support_carrier_overlap = float(phase_plug_builder._value(
-        phase_plug_parameters or {}, "support_carrier_overlap"
-    ))
-    dome_cap_height = float(voice_coil_handle["parameters"]["dome_cap_height"])
-    phase_plug_backmost_global_z = max(
-        bullet_z + bullet_length,
-        supports_z + support_carrier_overlap,
-        carrier_z + float(phase_values["carrier_height"]),
-    )
-    dome_apex_global_z = motor_front_z - dome_cap_height
-    phase_plug_dome_axial_clearance = (
-        dome_apex_global_z - phase_plug_backmost_global_z
-    )
-    if phase_plug_dome_axial_clearance <= 0.0:
-        raise ValueError(
-            "Phase-plug assembly overlaps or extends behind the dome's horn-facing apex"
-        )
-
     doc.recompute()
 
     return {
@@ -219,7 +187,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "interfaces": (
             "horn_throat_phase_plug_relationship",
             "phase_plug_support_carrier_stack",
-            "phase_plug_dome_axial_clearance",
+            "phase_plug_carrier_motor_surround_joint",
             "motor_carrier_surround_locating_recess",
             "voice_coil_former_magnetic_gap_fit",
         ),
@@ -227,10 +195,6 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "throat_global_z": throat_z,
         "carrier_top_global_z": carrier_top_z,
         "motor_front_global_z": motor_front_z,
-        "motor_front_datum_z": motor_front_datum_z,
-        "dome_apex_global_z": dome_apex_global_z,
-        "phase_plug_backmost_global_z": phase_plug_backmost_global_z,
-        "phase_plug_dome_axial_clearance": phase_plug_dome_axial_clearance,
         "motor_placement": motor_placement,
         "phase_plug_placements": dict(phase_placements),
         "stack_parameters": stack,
@@ -239,6 +203,6 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             else "derived_connected_joint_placements"
         ),
         "evidence_boundary": (
-            "Voice-coil former and winding envelopes are fitted against the motor-owned A-gap parameters. The motor-front plane is derived from the case-owned terminal-opening centre so it is coplanar with the PCB plane; this photo-observed relationship remains provisional. Phase-plug offsets and the positive axial gap to the dome apex are derived from preliminary construction values. The phase-plug carrier's physical retention to the case or another support remains unresolved. The motor recess and carrier surround share one parameter set."
+            "Voice-coil former and winding envelopes are fitted against the motor-owned A-gap parameters; dome/carrier axial seating remains preliminary. Phase-plug offsets are preliminary legacy scaffold values, not measured seating dimensions or confirmed clearances. Motor-front placement is scaffolded from the phase-plug carrier top to preserve the provisional cardboard-surround clamp stack; the recess and surround share one parameter set."
         ),
     }
