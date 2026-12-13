@@ -44,12 +44,15 @@ def build(doc, front_case_parameters=None, terminal_pcb_parameters=None,
                 "width": pcb_handle["references"]["board_width"],
                 "depth": pcb_handle["references"]["board_depth"],
                 "thickness": pcb_handle["references"]["board_thickness"],
+                "entry_edge_y": pcb_handle["references"]["board_entry_edge_y"],
+                "centre": pcb_handle["references"]["board_centre"],
             },
         },
         "evidence_boundary": (
             "Case opening width, height and rear-datum centreline are user-confirmed and unchanged. "
-            "The PCB face is parallel to the motor-front XY plane and centred on the opening. Its depth is "
-            "a provisional by-eye construction seed and thickness is a placeholder; terminals, pads and "
-            "lead routing are unmodelled."
+            "The PCB face is parallel to the motor-front XY plane; its X/Z centre aligns with the "
+            "opening and its outer Y entry edge is registered to the lower-wall opening reference plane. "
+            "It extends inward +Y. Depth and thickness are provisional construction values; terminals, "
+            "pads and lead routing are unmodelled."
         ),
     }
