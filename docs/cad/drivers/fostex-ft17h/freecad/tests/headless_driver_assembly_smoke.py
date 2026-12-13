@@ -99,8 +99,8 @@ pcb_obj = handle["components"]["terminal_pcb"]["objects"]["terminal_pcb"]
 if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
-# The PCB face is in the motor-front XY plane (normal +Z), with its centre
-# aligned to the case-owned opening centre in the case-local datum.
+# The PCB face is parallel to the motor-front XY plane (normal +Z), with its
+# centre aligned to the case-owned opening centre in the case-local datum.
 # Width/depth/thickness are checked independently: X/Y/Z respectively.
 opening = terminal_cutout_interface()
 pcb_bounds = pcb_obj.Shape.BoundBox
