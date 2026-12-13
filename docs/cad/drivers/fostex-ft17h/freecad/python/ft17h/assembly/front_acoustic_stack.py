@@ -1,9 +1,9 @@
 """Front acoustic stack composition: case, horn, phase plug, motor and surround.
 
 Component builders own geometry. This module owns assembly placement and
-throat-relative relationships. Phase-plug offsets and the motor-front datum
-are extracted from the legacy integrated macro and remain preliminary scaffold
-relationships, not verified seating dimensions.
+throat-relative relationships. Phase-plug contact placement and the motor-front
+datum are editable preliminary construction relationships, not verified seating
+dimensions.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
@@ -198,7 +198,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "stack_parameters": stack,
         "placement_status": (
             "explicit_caller_placements" if explicit_phase_placements
-            else "legacy_scaffold_offsets_applied"
+            else "derived_connected_joint_placements"
         ),
         "evidence_boundary": (
             "Voice-coil former and winding envelopes are fitted against the motor-owned A-gap parameters; dome/carrier axial seating remains preliminary. Phase-plug offsets are preliminary legacy scaffold values, not "
