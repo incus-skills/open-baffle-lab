@@ -68,3 +68,21 @@ Inspect the CI result for commit `b443a2bd5efa109fee54ffbc06b98295c8e39a25`. Che
 The CI run for `b443a2bd5efa109fee54ffbc06b98295c8e39a25` (run 108) completed with the 18 pure-Python tests and motor/surround smoke test passing, but the top-level smoke test failed its assembly-membership assertion. The log identified three objects absent from the *direct* top-level group: `CoverRevolution`, `FT17H_DriverAssembly` and `FlangeCounterborePocket`. Inspection of the builder contracts showed why the recursive handle walk was the wrong ownership boundary: it descends into each PartDesign::Body's feature history and into nested composition handles, which can expose the assembly parent itself. Those internal features are owned by their component Body; they are not intended to be direct members of the assembly App::Part.
 
 Commit `4e9b7900b938abc5efa0fabe3259c7513c088393` changes the headless smoke inventory to enumerate shape-bearing objects directly from `FT17H_DriverAssembly.Group`. The test now validates the assembly's direct component roots and lets each PartDesign::Body encapsulate its own feature history. It retains BRep validity/solid checks, PCB-to-case placement equality and save/reopen membership checks. This corrects the ownership model rather than relaxing the assertion. CI for this commit must still establish whether the actual direct members all recompute and persist successfully; no top-level validation pass is claimed yet.
+
+
+## Successful headless top-level assembly validation — 2026-12-13
+
+GitHub Actions run [49056479636](https://github.com/incus-skills/open-baffle-lab/actions/runs/49056479636), run 111, passed on code commit `4e9b7900b938abc5efa0fabe3259c7513c088393`, using Devuan Freia and FreeCAD `1.1.3+dfsg-3` (reported application version 1.1.3). All workflow steps passed: pure-Python motor/voice-coil interface tests, FT17H motor geometry smoke test, top-level driver assembly smoke test, and validation artifact upload.
+
+The archived `driver-assembly-validation-report.json` reports:
+- validation: `passed`;
+- six top-level component IDs: `mounting_flange`, `aluminium_cover`, `front_acoustic_stack`, `rear_housing`, `terminal_pcb`, `fastener_references`;
+- 21 inventoried direct component objects, 19 with at least one solid;
+- PCB/case assembly placement match: true;
+- save/reopen: passed, with 21 members and 21 inventoried objects persisted.
+
+The saved `FT17H_modular_driver_assembly.FCStd` is 223,140 bytes in artifact `freecad-1.1.3-motor-validation` (artifact ID `16651931799`). The report records bounds and volume for each inventoried object. In particular, it confirms the horn-incorporating front case, tractrix first-approximation horn, phase plug bullet/carrier/supports, motor front plate/pole/gap references, cardboard carrier surround, voice-coil former/dome/winding envelopes, rear housing, terminal PCB and fastener-location references are present in the composed document.
+
+This is a successful *software composition and persistence* milestone, not evidence of physical fit. The report explicitly excludes physical fit, collision, acoustic, thermal, magnetic and electrical validation. It retains five unresolved interfaces: rear magnet/backplate/magnetic circuit; terminal blocks/contacts/solder/leads; motor fixing fasteners and host holes; flange counterbore seating versus flange thickness; and physical seating/clearance of the front acoustic clamp stack. The provisional 4.0 mm counterbore depth against 3.0 mm flange thickness is not silently reconciled. The horn's tractrix first approximation and other provisional envelope geometry are not elevated to measured or accepted physical dimensions by this run.
+
+Next bounded engineering stage: add explicit paired interface contracts and geometry-level checks for the voice-coil former against the magnetic gap (including axial/radial clearance and shared datum), and the terminal PCB against its case cutout (including placement, envelope and relief). These checks must distinguish construction parameters from evidence and must not claim physical validation until measurements or physical inspection support it.
