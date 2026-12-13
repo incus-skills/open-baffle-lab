@@ -104,11 +104,17 @@ if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
 # Width/depth/thickness are checked independently: X/Y/Z respectively.
 opening = terminal_cutout_interface()
 pcb_bounds = pcb_obj.Shape.BoundBox
-if abs(pcb_bounds.Center.x - opening["centre_x"]) > 1e-7:
+case_placement = case_obj.Placement
+expected_global_centre = (
+    opening["centre_x"] + case_placement.Base.x,
+    opening["centre_y"] + case_placement.Base.y,
+    opening["centre_z"] + case_placement.Base.z,
+)
+if abs(pcb_bounds.Center.x - expected_global_centre[0]) > 1e-7:
     raise AssertionError("Terminal PCB X centre is not aligned with the case opening")
-if abs(pcb_bounds.Center.y - opening["centre_y"]) > 1e-7:
+if abs(pcb_bounds.Center.y - expected_global_centre[1]) > 1e-7:
     raise AssertionError("Terminal PCB Y centre is not aligned with the case opening")
-if abs(pcb_bounds.Center.z - opening["centre_z"]) > 1e-7:
+if abs(pcb_bounds.Center.z - expected_global_centre[2]) > 1e-7:
     raise AssertionError("Terminal PCB axial centre is not aligned with the rear-datum case opening")
 if abs(pcb_bounds.XLength - 29.2) > 1e-7:
     raise AssertionError("Terminal PCB X width differs from the opening-derived width")
