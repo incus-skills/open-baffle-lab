@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-13 — Connected phase-plug subassembly correction](2026-12-13-phase-plug-connected-subassembly.md): uses the user's isolated phase-plug photograph as topology evidence, corrects bullet/support/carrier contact and axial alignment with provisional editable overlaps, and records source-level tests plus the remaining FreeCAD validation boundary.
+
 - [2026-12-13 — Exploded-view implementation audit](2026-12-13-exploded-view-implementation-audit.md): confirms that complete-driver and motor/phase-plug view definitions are currently empty planned data-model scaffolds; no FreeCAD presentation adapter is wired into the assembly. Records exact-head CI, the local/live branch-head discrepancy, and the bounded adapter-validation next step.
 
 
