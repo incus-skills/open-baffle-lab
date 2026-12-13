@@ -1,8 +1,8 @@
 """Paired front-case and terminal-PCB composition.
 
-The case owns the opening; the PCB derives its outline from that opening.
-Both are given the same assembly placement. No terminal or lead geometry is
-invented by this composition helper.
+The case owns the opening; the PCB is centred on it in the motor-front XY
+plane. Both receive the same assembly placement. No terminal or lead geometry
+is invented by this composition helper.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import terminal_pcb as terminal_pcb_builder
@@ -42,13 +42,14 @@ def build(doc, front_case_parameters=None, terminal_pcb_parameters=None,
             "terminal_cutout": pcb_handle["references"]["opening"],
             "pcb_outline": {
                 "width": pcb_handle["references"]["board_width"],
-                "height": pcb_handle["references"]["board_height"],
+                "depth": pcb_handle["references"]["board_depth"],
                 "thickness": pcb_handle["references"]["board_thickness"],
             },
         },
         "evidence_boundary": (
-            "Case opening width, height and rear-datum centreline are user-confirmed. "
-            "The lower (-Y) orientation remains photo-based. PCB edge clearance and "
-            "thickness are preliminary; terminals, pads and lead routing are unmodelled."
+            "Case opening width, height and rear-datum centreline are user-confirmed and unchanged. "
+            "The PCB is centred on the opening in the XY motor-front plane. Its depth is "
+            "provisional/image-derived and thickness is a placeholder; terminals, pads and "
+            "lead routing are unmodelled."
         ),
     }
