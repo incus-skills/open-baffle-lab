@@ -66,9 +66,11 @@ The current integrated macro has since advanced the front case and rear housing 
 
 ## Current validation status
 
-The new assembly macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so FreeCAD recompute, shape validity, save/reopen and drawing-overlay comparison remain pending. Run the macro in FreeCAD 1.1.3 and record CAD validity, drawing correspondence and physical conformance separately.
+The modular top-level macro `build_ft17h_driver_assembly.FCMacro` has now been executed successfully in the user's local FreeCAD GUI; the user reports that the composed assembly is visible in the Part Design workbench. The local FreeCAD version, recompute messages, component-by-component visual inspection, repeat-run behaviour, local save/reopen and exploded-view presentation have not yet been reported. Do not infer these from headless CI.
 
-See the [2026-12-11 component-assembly continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-11-component-assembly-reconstruction.md).
+The pinned Devuan Freia / FreeCAD 1.1.3 headless workflow has separately passed the motor/voice-coil interface tests, motor geometry smoke test, top-level assembly smoke test and save/reopen validation on the recorded CI revisions. Always verify the exact head SHA and latest run before treating CI as evidence for a later source revision. Geometry validity, interface construction checks, interactive execution, drawing correspondence and physical conformance remain separate claims.
+
+See the [2026-12-13 local assembly execution and clean-session handoff](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-13-local-assembly-execution-and-clean-handoff.md) and the [2026-12-11 component-assembly continuation trace](../../investigations/fostex-ft17h-reconstruction/continuation/2026-12-11-component-assembly-reconstruction.md).
 
 
 ## Modular assembly and exploded-view work in progress
