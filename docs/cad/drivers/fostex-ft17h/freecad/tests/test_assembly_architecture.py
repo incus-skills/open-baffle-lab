@@ -58,10 +58,12 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 2.8)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"], 9.3)
         radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 2.8)
-        self.assertAlmostEqual(radius, 4.2)
+        # The 2.8 mm support-start station lies on the provisional taper;
+        # the 4.2 mm maximum-radius cylindrical section begins at 3.0 mm.
+        self.assertAlmostEqual(radius, 3.75)
         terminal_radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], PHASE_PLUG_DEFAULTS["bullet_length"]["value"])
         self.assertAlmostEqual(terminal_radius, PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"])
-        self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 1.0)
+        self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 0.55)
         self.assertAlmostEqual(
             PHASE_PLUG_DEFAULTS["support_contact_station"]["value"] +
             PHASE_PLUG_DEFAULTS["support_thickness"]["value"],
