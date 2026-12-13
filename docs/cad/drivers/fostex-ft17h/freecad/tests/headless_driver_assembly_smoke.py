@@ -107,13 +107,15 @@ pcb_bounds = pcb_obj.Shape.BoundBox
 case_placement = case_obj.Placement
 expected_global_centre = (
     opening["centre_x"] + case_placement.Base.x,
-    opening["centre_y"] + case_placement.Base.y,
+    opening["centre_y"] + pcb_bounds.YLength / 2.0 + case_placement.Base.y,
     opening["centre_z"] + case_placement.Base.z,
 )
 if abs(pcb_bounds.Center.x - expected_global_centre[0]) > 1e-7:
     raise AssertionError("Terminal PCB X centre is not aligned with the case opening")
 if abs(pcb_bounds.Center.y - expected_global_centre[1]) > 1e-7:
-    raise AssertionError("Terminal PCB Y centre is not aligned with the case opening")
+    raise AssertionError("Terminal PCB Y centre does not follow its inward insertion datum")
+if abs(pcb_bounds.YMin - (opening["centre_y"] + case_placement.Base.y)) > 1e-7:
+    raise AssertionError("Terminal PCB entry edge is not registered to the case opening plane")
 if abs(pcb_bounds.Center.z - expected_global_centre[2]) > 1e-7:
     raise AssertionError("Terminal PCB axial centre is not aligned with the rear-datum case opening")
 if abs(pcb_bounds.XLength - 29.2) > 1e-7:
