@@ -99,3 +99,12 @@ The successful composition report showed the PCB and case shared a placement, an
 The report now records these three checks separately. These are construction-geometry checks only. They do not turn the preliminary pole/gap/former/winding values into measured dimensions, nor establish physical running clearance, concentricity under manufacturing tolerances, axial excursion, thermal expansion or magnetic performance. In particular, the motor gap void is a reference envelope, not a material body.
 
 Implementation commits: `a89d264651aa9b267d8b7a1d129c451e9513904a` and `711c93c07c4ddc1750b0e25094ddb3756dc44a77`. CI must run before these checks are treated as validated. If they pass, the next extension should exercise explicit parameter perturbations at the interface boundary (including clearances collapsing to zero/negative and cutout dimensions changing) and retain failure explanations rather than silently accepting invalid construction.
+
+
+## Winding-envelope BRep mismatch found and corrected — 2026-12-13
+
+CI run 117 (`49056932009`) passed all pure-Python motor/voice-coil interface tests and the motor geometry smoke test, but the top-level BRep check failed: the winding envelope was not contained by the motor-owned annular gap void. The archived run artifact contains only the preceding motor smoke report and FCStd; the assembly smoke test stopped at this assertion, so it did not produce a top-level assembly report or persistence result.
+
+Inspection identified a genuine construction-shape mismatch, not a reason to weaken the test. The voice-coil builder represented `VoiceCoilWindingEnvelope` as a *solid cylinder* extending through the central pole region. The motor's gap void is correctly annular (outer radius from the bore ID, inner radius from pole OD). The fit contract already orders the radial envelopes as pole -> former -> winding -> outer gap, so the winding BRep must be an annulus around the former, not a solid cylinder.
+
+Commit `8431261050ac619169b00051ec8dfbe9f69dd25c` corrects the voice-coil builder: the winding outer cylinder is cut by an inner cylinder at the former OD, creating the annular winding envelope over the same axial interval. The dimensions remain provisional; this change makes the BRep topology agree with the existing interface contract and physical component relationship, without changing any parameter values. The next CI run must establish BRep containment, former/pole clearance, PCB/case interface checks and save/reopen persistence. No successful assembly validation is claimed for run 117.
