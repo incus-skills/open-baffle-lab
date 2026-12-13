@@ -121,11 +121,11 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     bullet_z = float(phase_placements["phase_plug_bullet"].Base.z)
     supports_z = float(phase_placements["phase_plug_supports"].Base.z)
     carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
-    contact_station = float(phase_plug_builder._value(
-        phase_plug_parameters or {}, "support_contact_station"
+    bullet_length = float(phase_plug_builder._value(
+        phase_plug_parameters or {}, "bullet_length"
     ))
-    if abs((supports_z - bullet_z) - contact_station) > 1e-7:
-        raise ValueError("Phase-plug supports must meet the bullet at the configured wider-section station")
+    if abs((supports_z - bullet_z) - bullet_length) > 1e-7:
+        raise ValueError("Phase-plug support terminal plane must meet the bullet end / carrier-ring plane")
     if abs(supports_z - carrier_z) > 1e-7:
         raise ValueError("Phase-plug supports and carrier must share an axial joint plane")
 
