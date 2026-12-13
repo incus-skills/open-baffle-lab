@@ -13,7 +13,7 @@ from ft17h.components.terminal_pcb import (
 
 
 class TerminalPCBInterfaceTests(unittest.TestCase):
-    def test_pcb_outline_is_derived_from_case_opening(self):
+    def test_pcb_width_and_centre_are_derived_from_case_opening(self):
         resolved = resolve_parameters()
         opening = resolved["opening"]
         self.assertEqual(COMPONENT_ID, "terminal_pcb")
@@ -22,11 +22,25 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(opening["centre_from_rear"], 22.0)
         self.assertEqual(opening["centre_z"], 16.5)
         self.assertEqual(resolved["board_width"], 29.2)
-        self.assertAlmostEqual(resolved["board_height"], 4.9)
+        self.assertAlmostEqual(resolved["board_depth"], 8.0)
         self.assertEqual(resolved["board_thickness"], 1.0)
-        self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"], "preliminary")
+        self.assertEqual(resolved["board_centre"], (0.0, -30.0, 16.5))
+        self.assertEqual(DEFAULT_PARAMETERS["board_depth"]["status"],
+                         "preliminary / image-derived")
+        self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"],
+                         "preliminary placeholder")
 
-    def test_case_parameter_change_propagates_to_pcb_outline(self):
+    def test_board_depth_is_independent_of_opening_height(self):
+        resolved = resolve_parameters(case_parameters={
+            "terminal_cutout_height": {"value": 6.0, "unit": "mm",
+                                       "status": "user_confirmed",
+                                       "provenance": "test override"}
+        })
+        self.assertEqual(resolved["board_depth"], 8.0)
+        self.assertEqual(resolved["board_thickness"], 1.0)
+        self.assertEqual(resolved["opening"]["opening_height"], 6.0)
+
+    def test_case_parameter_change_propagates_to_board_width(self):
         resolved = resolve_parameters(case_parameters={
             "terminal_cutout_width": {"value": 30.0, "unit": "mm",
                                       "status": "user_confirmed",
@@ -37,12 +51,17 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
 
     def test_pcb_clearance_must_leave_positive_outline(self):
         with self.assertRaises(ValueError):
-            resolve_parameters({"edge_clearance": 3.0})
+            resolve_parameters({"edge_clearance": 15.0})
+
+    def test_board_thickness_must_fit_opening_height(self):
+        with self.assertRaises(ValueError):
+            resolve_parameters({"board_thickness": 5.3})
 
     def test_case_opening_remains_case_owned(self):
         opening = terminal_cutout_interface()
         self.assertEqual(opening["centre_x"], 0.0)
         self.assertEqual(opening["centre_y"], -30.0)
+        self.assertEqual(opening["centre_z"], 16.5)
         self.assertEqual(opening["centre_from_rear"], 22.0)
 
 
