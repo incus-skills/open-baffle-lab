@@ -25,8 +25,10 @@ DEFAULT_PARAMETERS = {
                       "provenance": "Integrated macro scaffold orientation; not image-registered"},
     "support_inner_radius": {"value": 3.2, "unit": "mm", "status": "preliminary",
                              "provenance": "Generic scaffold only"},
-    "support_outer_radius": {"value": 9.0, "unit": "mm", "status": "preliminary",
-                             "provenance": "Generic scaffold only"},
+    "support_outer_radius": {"value": 9.3, "unit": "mm", "status": "preliminary",
+                             "provenance": "Provisional 0.3 mm positive overlap into the carrier annulus"},
+    "support_contact_station": {"value": 4.0, "unit": "mm", "status": "preliminary",
+                                "provenance": "Profile station selected to join the supports to the bullet wider section; not image-calibrated"},
     "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold only"},
     "support_thickness": {"value": 1.2, "unit": "mm", "status": "preliminary",
@@ -52,6 +54,21 @@ def _record(parameters, key):
 
 def _value(parameters, key):
     return _record(parameters, key)["value"]
+
+
+def profile_radius_at_station(stations, axial_station):
+    """Linearly interpolate the scaffold meridian radius at an axial station."""
+    points = sorted((float(z), float(radius)) for radius, z in stations)
+    z = float(axial_station)
+    if not points or z < points[0][0] or z > points[-1][0]:
+        raise ValueError("Support contact station lies outside the bullet profile")
+    for (z0, r0), (z1, r1) in zip(points, points[1:]):
+        if z0 <= z <= z1:
+            if z1 == z0:
+                return max(r0, r1)
+            ratio = (z - z0) / (z1 - z0)
+            return r0 + ratio * (r1 - r0)
+    return points[-1][1]
 
 
 def _set_string_property(obj, name, value, group="Evidence"):
@@ -98,6 +115,7 @@ def build(doc, parameters=None, context=None):
     r_out = float(_value(parameters, "support_outer_radius"))
     support_width = float(_value(parameters, "support_width"))
     support_thickness = float(_value(parameters, "support_thickness"))
+    support_contact_station = float(_value(parameters, "support_contact_station"))
     carrier_inner = float(_value(parameters, "carrier_inner_radius"))
     carrier_outer = float(_value(parameters, "carrier_outer_radius"))
     carrier_height = float(_value(parameters, "carrier_height"))
@@ -110,6 +128,13 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Support and carrier dimensions must be positive")
     if carrier_inner <= 0 or carrier_outer <= carrier_inner:
         raise ValueError("Invalid carrier annulus")
+    if support_contact_station < 0 or support_contact_station + support_thickness > bullet_length:
+        raise ValueError("Support axial span must lie within the bullet profile")
+    contact_radius = profile_radius_at_station(bullet_stations, support_contact_station)
+    if r_in >= contact_radius:
+        raise ValueError("Supports do not positively overlap the bullet at the contact station")
+    if r_out <= carrier_inner:
+        raise ValueError("Supports do not positively overlap the carrier annulus")
 
     parent = context.get("parent")
     bullet = _get_body(doc, "PhasePlugBullet", "Phase plug — bullet (provisional)")
@@ -222,7 +247,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(bullet, "ModelBoundary",
                          "Separate bullet approximation; profile stations are scaffold values")
     _set_string_property(supports, "ModelBoundary",
-                         "Separate compound of %d radial support solids" % support_count)
+                         "Separate compound of %d radial support solids; positioned to overlap the bullet wider section and carrier annulus" % support_count)
     _set_string_property(carrier, "ModelBoundary",
                          "Separate annular carrier; no material or fastening detail inferred")
 
@@ -238,4 +263,11 @@ def build(doc, parameters=None, context=None):
         },
         "local_placement_policy": "Builder creates component-local geometry; assembly supplies placements",
         "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
+        "interface_checks": {
+            "bullet_contact_station": support_contact_station,
+            "bullet_radius_at_contact": contact_radius,
+            "bullet_radial_overlap": contact_radius - r_in,
+            "carrier_radial_overlap": r_out - carrier_inner,
+            "support_axial_span": (support_contact_station, support_contact_station + support_thickness),
+        },
     }
