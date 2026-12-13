@@ -59,8 +59,11 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "board_width": width,
         "board_depth": depth,
         "board_thickness": thickness,
+        "board_entry_edge_y": opening["centre_y"],
         "board_centre": (
-            opening["centre_x"], opening["centre_y"], opening["centre_z"]
+            opening["centre_x"],
+            opening["centre_y"] + depth / 2.0,
+            opening["centre_z"],
         ),
         "clearance_record": clearance_record,
         "depth_record": depth_record,
@@ -80,6 +83,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     depth = resolved["board_depth"]
     thickness = resolved["board_thickness"]
     centre_x, centre_y, centre_z = resolved["board_centre"]
+    entry_edge_y = resolved["board_entry_edge_y"]
 
     # The board face is parallel to the motor front plate (XY); Z is laminate
     # thickness. Its centre is registered to the case opening's measured
@@ -88,7 +92,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         width, depth, thickness,
         App.Vector(
             centre_x - width / 2.0,
-            centre_y - depth / 2.0,
+            entry_edge_y,
             centre_z - thickness / 2.0,
         ),
     )
@@ -110,12 +114,13 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.terminal_pcb",
         "EvidenceStatus": "Board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; board depth and laminate thickness are provisional construction placeholders.",
-        "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its centre (X,Y,Z) is aligned to the case-owned opening centre; its X width is derived from opening width and the board passes through the opening edge-on. This PCB builder does not infer or change the motor's axial placement.",
+        "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its X/Z centre aligns with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and the board extends inward along +Y. Its X width is derived from opening width. This PCB builder does not infer or change the motor's axial placement.",
         "ElectricalRelationship": "Voice-coil leads terminate at this carrier; terminal positions, contacts and lead routing remain unresolved.",
         "ModelBoundary": "Carrier plate only. No terminal blocks, copper pads, holes, solder joints, conductor geometry or exact PCB laminate specification inferred.",
         "BoardPlane": "XY (parallel to motor-front datum)",
         "BoardNormal": "+Z",
         "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
+        "BoardEntryEdgeLocalY": "%.3f mm" % entry_edge_y,
         "BoardOutlineLocal": "%.3f x %.3f mm (X width x Y depth)" % (width, depth),
         "Parameter_edge_clearance_Value": resolved["edge_clearance"],
         "Parameter_edge_clearance_Unit": resolved["clearance_record"].get("unit", "mm"),
@@ -133,7 +138,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             opening["opening_width"], opening["opening_height"]),
         "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
         "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth and Z thickness are provisional construction placeholders, not image-measured dimensions.",
-        "CentreAlignmentStatus": "Board centre coincides with the case-owned opening centre in the front-case local datum; the opening geometry and rear-datum measurement are unchanged.",
+        "CentreAlignmentStatus": "Board X/Z centre coincides with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and extends inward +Y. The opening geometry and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
         if name not in obj.PropertiesList:
@@ -152,6 +157,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "board_depth": depth,
             "board_thickness": thickness,
             "board_centre": resolved["board_centre"],
+            "board_entry_edge_y": resolved["board_entry_edge_y"],
             "edge_clearance": resolved["edge_clearance"],
             "board_plane": "XY",
             "board_normal": "+Z",
