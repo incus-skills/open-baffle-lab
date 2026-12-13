@@ -19,7 +19,7 @@ DEFAULT_PARAMETERS = {
         "provenance": "Approximate depth-to-width ratio of about 0.27 from the front-view carrier footprint in fostex_ft17h-bare-drive-with-phase-plug.jpg, scaled to the opening-constrained 29.2 mm board width. Image-space edge selection and perspective are uncalibrated; revise when physical dimensions or a calibrated view are available.",
     },
     "board_thickness": {
-        "value": 1.0, "unit": "mm", "status": "preliminary placeholder",
+        "value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Initial laminate-thickness construction placeholder; actual PCB thickness is not established by the photograph.",
     },
 }
