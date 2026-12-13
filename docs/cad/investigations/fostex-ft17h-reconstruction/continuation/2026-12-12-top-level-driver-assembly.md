@@ -126,3 +126,24 @@ The JSON report states `validation: passed`, `save_reopen: passed`, six componen
 The saved document is `FT17H_modular_driver_assembly.FCStd` (223,311 bytes). The report retains the scope limitation: software composition, BRep validity, current construction clearances and persistence only—not physical fit, tolerance stack, excursion, acoustic, thermal, magnetic or electrical validation. The five unresolved interfaces remain unchanged, including flange counterbore seating versus flange thickness. No placeholder is promoted to measured evidence.
 
 Next bounded increment: add pure-Python parameter-boundary/perturbation tests around the motor gap and former/winding relationships. Cover valid positive clearances, zero/negative radial clearance, inconsistent bore ID versus pole OD plus twice the declared radial clearance, winding OD that exceeds the available gap, and axial interval non-overlap. Tests must exercise the authoritative relationship `bore_ID = pole_piece_OD + 2 * radial_gap_clearance` and preserve the current provisional nominal values; they must reject invalid combinations with explicit reasons rather than silently clamping or rewriting inputs.
+
+
+## Motor-gap parameter-boundary tests added — 2026-12-13
+
+After the successful run-118/119 BRep and persistence validation, the pure-Python interface contract has been strengthened. `VoiceCoilGapFit` now carries the explicit `radial_gap_clearance` and `bore_id` parameters and enforces the authoritative relationship:
+
+`bore_ID = pole_piece_OD + 2 * radial_gap_clearance`
+
+It also requires the gap outer boundary to use that same bore ID, and rejects non-positive magnetic-gap clearance. Existing nominal construction values are unchanged: pole OD 13.3 mm, radial magnetic-gap clearance 1.45 mm, bore ID 16.2 mm; the separate former/winding clearances remain 0.2 mm each in the current provisional fit.
+
+New tests cover:
+- authoritative pole-to-bore calculation;
+- inconsistent bore ID;
+- zero and negative radial magnetic-gap clearance;
+- winding OD exceeding the available gap;
+- zero axial overlap;
+- minimum inner-clearance threshold boundary.
+
+The test uses a margin below the nominal 0.2 mm to avoid making floating-point representation itself the acceptance criterion. Invalid parameter combinations must fail with explicit `ValueError` reasons. These are software contract tests, not physical measurement or manufacturing-tolerance claims.
+
+Implementation commits: `582000b6a6c30d09e37ff8900db7bdde5c5b5c55`, `9057144aa9c165c7967f880150bbaf489e9f5a7c`, `3bef033113bc40a8aac201efb8ddb849d5020c76`. The tests have not yet been executed in CI at the time of this record. Next gate: run the pinned FreeCAD 1.1.3 workflow, inspect the pure-Python boundary test result and confirm the top-level BRep/persistence checks remain green.
