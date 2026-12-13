@@ -21,17 +21,17 @@ The earlier plate was built in the XZ plane, with its 4.9 mm outline dimension i
 
 Current editable construction parameters:
 - X width: 29.2 mm, derived from the user-confirmed 29.6 mm opening width less a preliminary 0.2 mm allowance on each X edge;
-- Y depth: 8.0 mm, provisional/image-derived from an approximate 0.27 depth-to-width ratio of the visible purple carrier footprint, scaled to the opening-constrained 29.2 mm width;
+- Y depth: 8.0 mm, by-eye provisional construction seed selected to give the carrier a shallow footprint consistent with the qualitative photograph; not image-measured, scaled or derived;
 - Z thickness: 1.0 mm, provisional placeholder because the photograph does not establish laminate thickness.
 
-The 8.0 mm depth is a construction seed, not a measurement. Its image-space edge picks and perspective remain uncertain; replace it when a physical dimension or calibrated view becomes available. The 0.2 mm edge allowance applies only to X width. It is no longer used to derive the Y depth from the opening height.
+The 8.0 mm depth is a by-eye construction seed, not an image-derived or measured value. The photograph supplies qualitative footprint evidence only; replace the seed when a physical dimension or calibrated view becomes available. The 0.2 mm edge allowance applies only to X width. It is no longer used to derive the Y depth from the opening height.
 
 The phase-plug/dome visual overlap remains a separate unresolved assembly issue. This PCB correction does not move the motor front plate or alter the user-identified clamp relationship in which the phase-plug support bears on the cardboard carrier surround and the surround is clamped into the motor-front locating recess. The exact phase-plug/dome BRep relationship and its local GUI appearance still require separate inspection.
 
 ## Source and test changes
 
 Updated:
-- `python/ft17h/components/terminal_pcb.py`: constructs an XY plate centred at the case-opening centre; records plane, normal, centre, independent image-derived depth and placeholder thickness.
+- `python/ft17h/components/terminal_pcb.py`: constructs an XY plate centred at the case-opening centre; records plane, normal, centre, independent provisional depth and placeholder thickness.
 - `python/ft17h/assembly/front_case_terminal.py`: exposes width/depth/thickness using the corrected axis names.
 - `tests/test_terminal_pcb_interface.py`: verifies the case-owned centre/width, independent image-derived depth and thickness constraints.
 - `tests/test_front_case_terminal_assembly.py`: verifies the corrected outline contract.
