@@ -91,9 +91,9 @@ The integrated macro remains unchanged during this first architecture increment.
 
 ## Terminal PCB component and paired interface
 
-The modular implementation now includes `python/ft17h/components/terminal_pcb.py` and `python/ft17h/assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The case owns the user-confirmed 29.6 × 5.3 mm opening; the PCB outline derives from it with an explicit preliminary 0.2 mm per-edge clearance. The current board is 29.2 × 4.9 × 1.0 mm, with outline clearance and thickness both provisional.
+The modular implementation includes `python/ft17h/components/terminal_pcb.py` and `python/ft17h/assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The case owns the unchanged user-confirmed 29.6 × 5.3 mm opening and 22.0 mm rear-datum centreline. The PCB is oriented in the motor-front XY plane (normal +Z) and its centre is aligned with the case opening centre. Its X width is 29.2 mm (opening width less a preliminary 0.2 mm per-edge allowance), its Y depth is an 8.0 mm provisional/image-derived ratio, and its Z thickness is a 1.0 mm provisional placeholder. The former 29.2 × 4.9 × 1.0 mm standing-plate construction is superseded.
 
-See [component inventory](assembly/component-inventory.md) and [terminal PCB continuation record](../component-assembly-reconstruction.md#terminal-carrier-pcb--case-slot-pairing--2026-12-12). The source photograph establishes carrier topology only. Terminals, pads, solder joints, lead routing and actual board seating remain unresolved. FreeCAD 1.1.3 execution and shape validation are pending.
+See [component inventory](assembly/component-inventory.md) and [terminal PCB continuation record](../investigations/fostex-ft17h-reconstruction/continuation/2026-12-13-terminal-pcb-plane-and-opening-centre.md). The photograph `fostex_ft17h-bare-drive-with-phase-plug.jpg` establishes board topology/orientation and qualitative proportions, not calibrated dimensions. Terminals, pads, solder joints, lead routing and final physical seating remain unresolved.
 
 
 ## Hidden motor-fixing reference component
