@@ -134,7 +134,13 @@ class FrontAcousticStackTests(unittest.TestCase):
                     {"objects": {}, "parameters": {"carrier_height": 2.0}}), patch.object(
                 front_acoustic_stack.motor_builder, "build",
                 side_effect=lambda doc, parameters=None, context=None:
-                    captured.update({"motor": context}) or {"objects": {}}), patch.object(
+                    captured.update({"motor": context}) or {
+                        "objects": {},
+                        "parameters": {
+                            "pole_piece_od": 13.3, "gap_outer_id": 16.2,
+                            "gap_axial_start": -1.0, "gap_axial_end": 3.5,
+                        },
+                    }), patch.object(
                 front_acoustic_stack.surround_builder, "build",
                 side_effect=lambda doc, parameters=None, motor_parameters=None, context=None:
                     captured.update({"surround": context}) or {"objects": {}}), patch.object(
