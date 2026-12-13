@@ -10,13 +10,12 @@ import math
 
 COMPONENT_ID = "phase_plug"
 DEFAULT_PARAMETERS = {
-    "bullet_length": {"value": 12.0, "unit": "mm", "status": "preliminary",
+    "bullet_length": {"value": 4.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold profile in integrated and standalone phase-plug macros"},
     "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
                           "provenance": "Generic scaffold profile; not a physical estimate"},
     "bullet_stations": {"value": ((0.35, 0.35), (1.2, 1.0), (2.4, 2.2),
-                                  (3.5, 4.0), (4.2, 6.0), (4.0, 8.5),
-                                  (3.5, 10.8), (2.4, 11.7), (0.0, 12.0)),
+                                  (4.2, 3.0), (4.2, 4.0)),
                         "unit": "mm (radius, axial station)", "status": "preliminary",
                         "provenance": "Integrated macro BULLET_STATIONS; scaffold only"},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
@@ -27,8 +26,8 @@ DEFAULT_PARAMETERS = {
                              "provenance": "Generic scaffold only"},
     "support_outer_radius": {"value": 9.3, "unit": "mm", "status": "preliminary",
                              "provenance": "Provisional 0.3 mm positive overlap into the carrier annulus"},
-    "support_contact_station": {"value": 4.0, "unit": "mm", "status": "preliminary",
-                                "provenance": "Profile station selected to join the supports to the bullet wider section; not image-calibrated"},
+    "support_contact_station": {"value": 2.8, "unit": "mm", "status": "preliminary",
+                                "provenance": "Derived provisional start of the support axial span: bullet_length 4.0 mm minus support_thickness 1.2 mm; aligns the bullet end with the carrier-ring plane"},
     "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold only"},
     "support_thickness": {"value": 1.2, "unit": "mm", "status": "preliminary",
@@ -128,8 +127,8 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Support and carrier dimensions must be positive")
     if carrier_inner <= 0 or carrier_outer <= carrier_inner:
         raise ValueError("Invalid carrier annulus")
-    if support_contact_station < 0 or support_contact_station + support_thickness > bullet_length:
-        raise ValueError("Support axial span must lie within the bullet profile")
+    if support_contact_station < 0 or abs(support_contact_station + support_thickness - bullet_length) > 1e-7:
+        raise ValueError("Support axial span must terminate at the bullet end / carrier-ring plane")
     contact_radius = profile_radius_at_station(bullet_stations, support_contact_station)
     if r_in >= contact_radius:
         raise ValueError("Supports do not positively overlap the bullet at the contact station")
@@ -178,7 +177,7 @@ def build(doc, parameters=None, context=None):
         angle_deg = support_phase + index * 360.0 / support_count
         shape = Part.makeBox(
             r_out - r_in, support_width, support_thickness,
-            App.Vector(r_in, -support_width / 2.0, 0)
+            App.Vector(r_in, -support_width / 2.0, -support_thickness)
         )
         shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle_deg)
         support_shapes.append(shape)
@@ -269,5 +268,7 @@ def build(doc, parameters=None, context=None):
             "bullet_radial_overlap": contact_radius - r_in,
             "carrier_radial_overlap": r_out - carrier_inner,
             "support_axial_span": (support_contact_station, support_contact_station + support_thickness),
+            "bullet_end_station": bullet_length,
+            "support_terminal_plane": support_contact_station + support_thickness,
         },
     }
