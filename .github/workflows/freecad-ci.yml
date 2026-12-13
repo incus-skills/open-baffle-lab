@@ -56,7 +56,10 @@ jobs:
             "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_motor_voice_coil_assembly.py" \
             "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_voice_coil_gap.py" \
             "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_assembly_architecture.py" \
-            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_driver_assembly.py"
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_driver_assembly.py" \
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_terminal_pcb_interface.py" \
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_front_case_terminal_assembly.py" \
+            "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_front_acoustic_stack.py"
 
       - name: Run FT17H motor geometry smoke test
         shell: bash
