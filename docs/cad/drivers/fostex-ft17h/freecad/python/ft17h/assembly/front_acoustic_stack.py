@@ -42,12 +42,12 @@ def _stack_values(parameters, phase_plug_parameters=None):
             merged["value"] = supplied
         merged["value"] = float(merged["value"])
         values[key] = merged
-    contact_station = float(phase_plug_builder._value(
-        phase_plug_parameters, "support_contact_station"
+    bullet_length = float(phase_plug_builder._value(
+        phase_plug_parameters, "bullet_length"
     ))
     if "supports_behind_throat" not in parameters:
         values["supports_behind_throat"]["value"] = (
-            values["bullet_behind_throat"]["value"] + contact_station
+            values["bullet_behind_throat"]["value"] + bullet_length
         )
         values["supports_behind_throat"]["provenance"] = (
             "Derived from bullet_behind_throat %.4f mm plus support_contact_station "
