@@ -64,23 +64,31 @@ if actual_component_ids != expected_component_ids:
         )
     )
 
-# Resolve builder-owned shape objects, not sketches or other references.
+# Resolve actual FreeCAD document objects recursively. Builder handles are
+# intentionally heterogeneous: some expose "body"/"object", others expose
+# "objects", and nested composition handles add further dict/list layers.
+# Do not assume a particular handle-key convention to discover BReps.
 objects = {}
 def collect(component):
     if isinstance(component, dict):
-        for key, value in component.items():
-            if key == "components":
-                for nested in value.values():
-                    collect(nested)
-            elif key == "objects":
-                for obj in value.values():
-                    objects[obj.Name] = obj
-            elif key in ("body", "object"):
-                objects[value.Name] = value
+        for value in component.values():
+            collect(value)
+    elif isinstance(component, (list, tuple, set)):
+        for value in component:
+            collect(value)
+    elif (
+        hasattr(component, "Name")
+        and hasattr(component, "TypeId")
+        and hasattr(component, "Shape")
+        and not component.TypeId.startswith("Sketcher::")
+    ):
+        objects[component.Name] = component
 
 collect(handle["components"])
 if not objects:
-    raise AssertionError("Top-level assembly returned no CAD objects")
+    raise AssertionError(
+        "No builder-owned shape objects found in returned component handles"
+    )
 
 records = [shape_record(obj) for obj in objects.values()]
 solid_objects = [r for r in records if r["solid_count"] > 0]
