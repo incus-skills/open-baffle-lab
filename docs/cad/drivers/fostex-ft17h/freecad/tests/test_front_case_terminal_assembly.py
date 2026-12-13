@@ -32,6 +32,8 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
                             "centre_from_rear": 22.0},
                 "board_width": 29.2, "board_depth": 8.0,
                 "board_thickness": 1.0,
+                "board_entry_edge_y": -30.0,
+                "board_centre": (0.0, -26.0, 16.5),
             },
         }
         captured = {}
