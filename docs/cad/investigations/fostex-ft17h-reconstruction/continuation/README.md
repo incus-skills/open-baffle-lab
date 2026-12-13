@@ -6,6 +6,9 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-13 — Exploded-view implementation audit](2026-12-13-exploded-view-implementation-audit.md): confirms that complete-driver and motor/phase-plug view definitions are currently empty planned data-model scaffolds; no FreeCAD presentation adapter is wired into the assembly. Records exact-head CI, the local/live branch-head discrepancy, and the bounded adapter-validation next step.
+
+
 - [2026-12-13 — Local modular assembly execution and clean-session handoff](2026-12-13-local-assembly-execution-and-clean-handoff.md): records the user's successful local execution of the modular assembly macro, confirmed local branch/head and macro inventory, separates user-reported GUI evidence from CI evidence, and bounds the next task to exploded-view presentation validation.
 
 - [2026-12-12 — Top-level FT17H driver assembly composition](2026-12-12-top-level-driver-assembly.md): adds a single composition entry point for the existing component builders, reuses one front-case instance for the paired terminal PCB, and records the remaining physical/electrical interfaces and pending headless validation.\n\n- [2026-12-12 — Provisional parameter policy](2026-12-12-provisional-parameter-policy.md): establishes that provisional values are legitimate construction enablers, not claims of precision; records status, provenance, editability, dependency propagation and revision requirements.
