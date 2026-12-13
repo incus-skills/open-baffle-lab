@@ -1,6 +1,7 @@
 """FreeCAD-independent tests for the coupled voice-coil / magnetic-gap fit."""
 import sys
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 PACKAGE_ROOT = Path(__file__).resolve().parents[1] / "python"
@@ -23,6 +24,46 @@ class VoiceCoilGapTests(unittest.TestCase):
         self.assertLess(DEFAULT_PARAMETERS["former_od"]["value"],
                         DEFAULT_PARAMETERS["winding_od"]["value"])
         self.assertEqual(DEFAULT_PARAMETERS["former_od"]["status"], "preliminary")
+
+
+    def test_authoritative_pole_to_bore_relationship(self):
+        self.assertAlmostEqual(
+            DEFAULT_FIT.bore_id,
+            DEFAULT_FIT.pole_piece_od + 2 * DEFAULT_FIT.radial_gap_clearance,
+        )
+        self.assertTrue(DEFAULT_FIT.validate())
+
+    def test_inconsistent_bore_id_is_rejected(self):
+        fit = replace(DEFAULT_FIT, bore_id=16.3, gap_outer_id=16.3)
+        with self.assertRaisesRegex(ValueError, "bore_ID must equal"):
+            fit.validate()
+
+    def test_zero_or_negative_magnetic_gap_clearance_is_rejected(self):
+        for clearance in (0.0, -0.1):
+            with self.subTest(clearance=clearance):
+                fit = replace(
+                    DEFAULT_FIT,
+                    radial_gap_clearance=clearance,
+                    bore_id=13.3 + 2 * clearance,
+                    gap_outer_id=13.3 + 2 * clearance,
+                )
+                with self.assertRaisesRegex(ValueError, "must be positive"):
+                    fit.validate()
+
+    def test_winding_that_exceeds_gap_is_rejected(self):
+        fit = replace(DEFAULT_FIT, winding_od=16.3)
+        with self.assertRaisesRegex(ValueError, "Radial envelopes must nest"):
+            fit.validate()
+
+    def test_zero_axial_overlap_is_rejected(self):
+        fit = replace(DEFAULT_FIT, winding_axial_start=3.0, winding_axial_end=4.0)
+        with self.assertRaisesRegex(ValueError, "does not overlap"):
+            fit.validate()
+
+    def test_minimum_clearance_boundary_is_enforced(self):
+        self.assertTrue(DEFAULT_FIT.validate(minimum_clearance=0.2))
+        with self.assertRaisesRegex(ValueError, "Insufficient inner radial clearance"):
+            DEFAULT_FIT.validate(minimum_clearance=0.21)
 
     def test_interference_is_rejected(self):
         fit = VoiceCoilGapFit(
