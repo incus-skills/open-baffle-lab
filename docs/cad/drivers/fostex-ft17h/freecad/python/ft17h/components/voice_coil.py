@@ -109,11 +109,20 @@ def build(doc, parameters=None, context=None):
         winding = doc.addObject("Part::Feature", "VoiceCoilWindingEnvelope")
     elif winding.TypeId != "Part::Feature":
         raise TypeError("VoiceCoilWindingEnvelope exists but is not a Part::Feature")
-    winding.Shape = Part.makeCylinder(
+    winding_outer = Part.makeCylinder(
         values["winding_od"] / 2.0,
         values["winding_axial_end"] - values["winding_axial_start"],
         App.Vector(0, 0, values["winding_axial_start"])
     )
+    # The winding occupies an annulus outside the former, not a solid
+    # cylinder through its centre. Keep the former/winding boundary paired
+    # through the former OD so the winding BRep matches the gap-fit contract.
+    winding_inner = Part.makeCylinder(
+        values["former_od"] / 2.0,
+        values["winding_axial_end"] - values["winding_axial_start"] + 0.2,
+        App.Vector(0, 0, values["winding_axial_start"] - 0.1)
+    )
+    winding.Shape = winding_outer.cut(winding_inner)
     winding.Label = "Winding envelope — clearance reference, not winding detail"
 
     fit_defaults = DEFAULT_FIT
