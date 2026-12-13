@@ -57,7 +57,8 @@ class FrontAcousticStackTests(unittest.TestCase):
         case_handle = {
             "objects": {"front_case": case_obj, "horn_passage": horn_obj},
             "reference_placements": case_placements,
-            "references": {"horn_throat_depth": 12.0},
+            "references": {"horn_throat_depth": 12.0,
+                           "terminal_cutout_local_z": 16.5},
         }
         phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",),
                         "parameters": {"carrier_height": 2.0}}
@@ -82,7 +83,10 @@ class FrontAcousticStackTests(unittest.TestCase):
                     captured.update({"surround": context}) or {"objects": {}}), patch.object(
                 front_acoustic_stack.voice_coil_builder, "build",
                 side_effect=lambda doc, parameters=None, context=None:
-                    captured.update({"voice_coil": context}) or {"objects": {}, "fit": {}}):
+                    captured.update({"voice_coil": context}) or {
+                        "objects": {}, "fit": {},
+                        "parameters": {"dome_cap_height": 4.5},
+                    }):
             result = front_acoustic_stack.build(doc)
 
         # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
@@ -91,8 +95,12 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(captured["phase_plug_carrier"].Base.z, 8.8)
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"], "preliminary")
         self.assertEqual(result["throat_global_z"], 4.0)
-        self.assertEqual(result["motor_front_global_z"], 10.8)
-        self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
+        self.assertEqual(result["carrier_top_global_z"], 10.8)
+        self.assertEqual(result["motor_front_global_z"], 19.5)
+        self.assertEqual(result["dome_apex_global_z"], 15.0)
+        self.assertEqual(result["phase_plug_backmost_global_z"], 10.8)
+        self.assertAlmostEqual(result["phase_plug_dome_axial_clearance"], 4.2)
+        self.assertEqual(captured["motor"]["placement"].Base.z, 19.5)
         self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
         self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
         self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
@@ -111,7 +119,8 @@ class FrontAcousticStackTests(unittest.TestCase):
                 "front_case": FakePlacement(FakeVector(0, 0, 3), None),
                 "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
             },
-            "references": {"horn_throat_depth": 12.0},
+            "references": {"horn_throat_depth": 12.0,
+                           "terminal_cutout_local_z": 16.5},
         }
         explicit = {
             "phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None),
@@ -135,9 +144,15 @@ class FrontAcousticStackTests(unittest.TestCase):
                     captured.update({"surround": context}) or {"objects": {}}), patch.object(
                 front_acoustic_stack.voice_coil_builder, "build",
                 side_effect=lambda doc, parameters=None, context=None:
-                    captured.update({"voice_coil": context}) or {"objects": {}, "fit": {}}):
+                    captured.update({"voice_coil": context}) or {
+                        "objects": {}, "fit": {},
+                        "parameters": {"dome_cap_height": 4.5},
+                    }):
             result = front_acoustic_stack.build(
-                doc, context={"phase_plug_placements": explicit}
+                doc, context={
+                    "phase_plug_placements": explicit,
+                    "motor_placement": FakePlacement(FakeVector(0, 0, 120), None),
+                }
             )
         self.assertIs(captured["phase_plug_bullet"], explicit["phase_plug_bullet"])
         self.assertIs(captured["phase_plug_supports"], explicit["phase_plug_supports"])
@@ -152,7 +167,8 @@ class FrontAcousticStackTests(unittest.TestCase):
                 "front_case": FakePlacement(FakeVector(0, 0, 3), None),
                 "horn_passage": FakePlacement(FakeVector(0, 0, -8), None),
             },
-            "references": {"horn_throat_depth": 12.0},
+            "references": {"horn_throat_depth": 12.0,
+                           "terminal_cutout_local_z": 16.5},
         }
         with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
                 Vector=FakeVector, Rotation=lambda: "identity", Placement=FakePlacement
