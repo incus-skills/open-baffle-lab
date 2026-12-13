@@ -14,7 +14,7 @@ from ft17h.component_registry import COMPONENTS, validate_registry
 from ft17h.interfaces import INTERFACES, validate_interfaces
 from ft17h.parameters import ParameterSpec, validate_parameter, validate_parameters
 from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, DEFAULT_PARAMETERS as FLANGE_DEFAULTS, _record as flange_parameter_record, _value as flange_parameter_value
-from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS
+from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS, profile_radius_at_station
 from ft17h.components.aluminium_cover import COMPONENT_ID as COVER_BUILDER_ID, DEFAULT_PARAMETERS as COVER_DEFAULTS
 from ft17h.components.rear_housing import COMPONENT_ID as REAR_BUILDER_ID, DEFAULT_PARAMETERS as REAR_DEFAULTS
 from ft17h.components.front_case import COMPONENT_ID as FRONT_BUILDER_ID, DEFAULT_PARAMETERS as FRONT_DEFAULTS
@@ -55,6 +55,12 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["value"], 3)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["status"], "observed")
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "preliminary")
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 4.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"], 9.3)
+        radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 4.0)
+        self.assertAlmostEqual(radius, 3.5)
+        self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 0.3)
+        self.assertAlmostEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"] - PHASE_PLUG_DEFAULTS["carrier_inner_radius"]["value"], 0.3)
         self.assertEqual(COVER_BUILDER_ID, "aluminium_cover")
         self.assertEqual(COVER_DEFAULTS["cover_height"]["value"], 7.1)
         self.assertEqual(COVER_DEFAULTS["top_land_radial_width"]["status"], "preliminary")
