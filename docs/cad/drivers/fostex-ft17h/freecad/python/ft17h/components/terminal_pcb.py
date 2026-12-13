@@ -1,9 +1,10 @@
 """FT17H terminal carrier PCB builder.
 
-The front case owns the opening. This builder derives the PCB outline from
-that opening plus an explicit fit allowance; it never edits the case geometry.
-The board is a preliminary carrier plate only: terminals, pads, solder joints
-and lead routing are not dimensioned by the available photograph.
+The front case owns the opening. The PCB is centred on that opening but lies
+in the motor-front XY plane, with its laminate thickness along assembly Z.
+Its width is constrained by the case-owned opening; its in-plane depth is an
+editable image-derived provisional value. Terminals, pads, solder joints and
+lead routing remain outside this carrier-plate model.
 """
 from . import front_case as front_case_builder
 
@@ -11,11 +12,15 @@ COMPONENT_ID = "terminal_pcb"
 DEFAULT_PARAMETERS = {
     "edge_clearance": {
         "value": 0.2, "unit": "mm", "status": "preliminary",
-        "provenance": "Editable assembly-fit allowance on each edge of the user-confirmed case opening; not measured.",
+        "provenance": "Editable fit allowance on each X edge of the user-confirmed case opening; it does not set the board's Y depth or Z thickness.",
+    },
+    "board_depth": {
+        "value": 8.0, "unit": "mm", "status": "preliminary / image-derived",
+        "provenance": "Approximate depth-to-width ratio of about 0.27 from the front-view carrier footprint in fostex_ft17h-bare-drive-with-phase-plug.jpg, scaled to the opening-constrained 29.2 mm board width. Image-space edge selection and perspective are uncalibrated; revise when physical dimensions or a calibrated view are available.",
     },
     "board_thickness": {
-        "value": 1.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Initial visual construction placeholder; actual PCB laminate thickness not established.",
+        "value": 1.0, "unit": "mm", "status": "preliminary placeholder",
+        "provenance": "Initial laminate-thickness construction placeholder; actual PCB thickness is not established by the photograph.",
     },
 }
 
@@ -31,33 +36,40 @@ def _record(parameters, key):
 
 
 def resolve_parameters(parameters=None, case_parameters=None):
-    """Resolve board dimensions from the case-owned cutout contract."""
+    """Resolve the PCB width and centre from the case-owned opening contract."""
     opening = front_case_builder.terminal_cutout_interface(case_parameters)
     clearance_record = _record(parameters, "edge_clearance")
+    depth_record = _record(parameters, "board_depth")
     thickness_record = _record(parameters, "board_thickness")
     clearance = float(clearance_record["value"])
+    depth = float(depth_record["value"])
     thickness = float(thickness_record["value"])
     if clearance < 0:
         raise ValueError("PCB edge clearance cannot be negative")
-    if thickness <= 0:
-        raise ValueError("PCB thickness must be positive")
+    if depth <= 0 or thickness <= 0:
+        raise ValueError("PCB depth and thickness must be positive")
     width = opening["opening_width"] - 2.0 * clearance
-    height = opening["opening_height"] - 2.0 * clearance
-    if width <= 0 or height <= 0:
-        raise ValueError("PCB edge clearance consumes the case opening")
+    if width <= 0:
+        raise ValueError("PCB edge clearance consumes the case opening width")
+    if thickness >= opening["opening_height"]:
+        raise ValueError("PCB thickness must fit within the case opening height")
     return {
         "opening": opening,
         "edge_clearance": clearance,
-        "board_thickness": thickness,
         "board_width": width,
-        "board_height": height,
+        "board_depth": depth,
+        "board_thickness": thickness,
+        "board_centre": (
+            opening["centre_x"], opening["centre_y"], opening["centre_z"]
+        ),
         "clearance_record": clearance_record,
+        "depth_record": depth_record,
         "thickness_record": thickness_record,
     }
 
 
 def build(doc, parameters=None, case_parameters=None, context=None):
-    """Build a local-coordinate carrier plate; assembly owns its placement."""
+    """Build the centred XY carrier plate; assembly owns its placement."""
     import FreeCAD as App
     import Part
 
@@ -65,20 +77,27 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     resolved = resolve_parameters(parameters, case_parameters)
     opening = resolved["opening"]
     width = resolved["board_width"]
-    height = resolved["board_height"]
+    depth = resolved["board_depth"]
     thickness = resolved["board_thickness"]
+    centre_x, centre_y, centre_z = resolved["board_centre"]
 
+    # The board face is parallel to the motor front plate (XY); Z is laminate
+    # thickness. Its centre is registered to the case opening's measured
+    # rear-datum-derived centre, so the board passes through the opening edge-on.
     shape = Part.makeBox(
-        width, thickness, height,
-        App.Vector(-width / 2.0, opening["centre_y"],
-                   opening["centre_z"] - height / 2.0),
+        width, depth, thickness,
+        App.Vector(
+            centre_x - width / 2.0,
+            centre_y - depth / 2.0,
+            centre_z - thickness / 2.0,
+        ),
     )
     obj = doc.getObject("TerminalCarrierPCB")
     if obj is None:
         obj = doc.addObject("Part::Feature", "TerminalCarrierPCB")
     elif obj.TypeId != "Part::Feature":
         raise TypeError("TerminalCarrierPCB exists but is not a Part::Feature")
-    obj.Label = "Terminal carrier PCB — preliminary carrier plate"
+    obj.Label = "Terminal carrier PCB — provisional XY carrier plate"
     obj.Shape = shape
 
     parent = context.get("parent")
@@ -90,14 +109,22 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     properties = {
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.terminal_pcb",
-        "EvidenceStatus": "Separate purple carrier board and terminal carrier are visible in fostex_ft17h-bare-drive-without-phase-plug.jpg; image establishes topology only.",
-        "MechanicalRelationship": "Board outline is derived from the front-case terminal opening and shared edge-clearance parameter. Board uses the same local datum and assembly placement as the case.",
-        "ElectricalRelationship": "Voice-coil leads terminate at this carrier and pass through the motor-front lead-relief route; terminal positions and lead routing remain unresolved.",
+        "EvidenceStatus": "Board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; board depth is provisional/image-derived and laminate thickness is a placeholder.",
+        "MechanicalRelationship": "Board lies in the motor-front XY plane with normal +Z. Its centre (X,Y,Z) is aligned to the case-owned opening centre; its X width is derived from opening width and the board passes through the opening edge-on.",
+        "ElectricalRelationship": "Voice-coil leads terminate at this carrier; terminal positions, contacts and lead routing remain unresolved.",
         "ModelBoundary": "Carrier plate only. No terminal blocks, copper pads, holes, solder joints, conductor geometry or exact PCB laminate specification inferred.",
+        "BoardPlane": "XY",
+        "BoardNormal": "+Z",
+        "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
+        "BoardOutlineLocal": "%.3f x %.3f mm (X width x Y depth)" % (width, depth),
         "Parameter_edge_clearance_Value": resolved["edge_clearance"],
         "Parameter_edge_clearance_Unit": resolved["clearance_record"].get("unit", "mm"),
         "Parameter_edge_clearance_Status": resolved["clearance_record"].get("status", ""),
         "Parameter_edge_clearance_Provenance": resolved["clearance_record"].get("provenance", ""),
+        "Parameter_board_depth_Value": depth,
+        "Parameter_board_depth_Unit": resolved["depth_record"].get("unit", "mm"),
+        "Parameter_board_depth_Status": resolved["depth_record"].get("status", ""),
+        "Parameter_board_depth_Provenance": resolved["depth_record"].get("provenance", ""),
         "Parameter_board_thickness_Value": thickness,
         "Parameter_board_thickness_Unit": resolved["thickness_record"].get("unit", "mm"),
         "Parameter_board_thickness_Status": resolved["thickness_record"].get("status", ""),
@@ -105,7 +132,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "PairedCaseOpening": "%.3f x %.3f mm" % (
             opening["opening_width"], opening["opening_height"]),
         "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
-        "BoardOutlineStatus": "Derived from opening minus twice the explicit preliminary edge clearance; not an independent measured PCB outline.",
+        "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth is a provisional image-ratio estimate; Z thickness is a provisional placeholder.",
+        "CentreAlignmentStatus": "Board centre coincides with the case-owned opening centre in the front-case local datum; the opening geometry and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
         if name not in obj.PropertiesList:
@@ -121,13 +149,16 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "references": {
             "opening": opening,
             "board_width": width,
-            "board_height": height,
+            "board_depth": depth,
             "board_thickness": thickness,
+            "board_centre": resolved["board_centre"],
             "edge_clearance": resolved["edge_clearance"],
+            "board_plane": "XY",
+            "board_normal": "+Z",
         },
         "parameters": {
             "board_width": width,
-            "board_height": height,
+            "board_depth": depth,
             "board_thickness": thickness,
             "edge_clearance": resolved["edge_clearance"],
         },
