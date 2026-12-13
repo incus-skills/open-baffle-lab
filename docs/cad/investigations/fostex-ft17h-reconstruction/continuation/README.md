@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-13 — Local modular assembly execution and clean-session handoff](2026-12-13-local-assembly-execution-and-clean-handoff.md): records the user's successful local execution of the modular assembly macro, confirmed local branch/head and macro inventory, separates user-reported GUI evidence from CI evidence, and bounds the next task to exploded-view presentation validation.
+
 - [2026-12-12 — Top-level FT17H driver assembly composition](2026-12-12-top-level-driver-assembly.md): adds a single composition entry point for the existing component builders, reuses one front-case instance for the paired terminal PCB, and records the remaining physical/electrical interfaces and pending headless validation.\n\n- [2026-12-12 — Provisional parameter policy](2026-12-12-provisional-parameter-policy.md): establishes that provisional values are legitimate construction enablers, not claims of precision; records status, provenance, editability, dependency propagation and revision requirements.
 
 - [2026-12-12 — C/D angular evidence registration: bare-drive front view](2026-12-12-cd-angular-evidence-registration.md): records the Library front-view image, manual image-space candidate points, provisional angles, centre/parallax concern, and why the CAD angle placeholders remain unchanged.
