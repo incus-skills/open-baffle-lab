@@ -22,11 +22,11 @@ DEFAULT_PARAMETERS = {
     "central_land_height": {"value": 0.8, "unit": "mm", "status": "preliminary",
         "provenance": "Visible step represented with provisional axial height"},
     "registration_feature_count": {"value": 3, "unit": "count", "status": "observed",
-        "provenance": "Three small central features visible in drawing; physical role unresolved"},
+        "provenance": "User identification 2026-12-13: three drawing features are the motor-front fixing screw locations concealed by the aluminium cover; matching exposed screw heads shown in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg"},
     "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "preliminary",
-        "provenance": "Raster-derived radius from drawing; distinct from three motor fixing locations"},
+        "provenance": "Raster-derived radius for the three cover-concealed motor-front fixing locations; distinct from the separate three-point driver-to-horn fixing pattern"},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Display/construction placeholder only; no bore specification inferred"},
+        "provenance": "Visual reference-marker diameter only; not a screw-hole or counterbore diameter"},
     "carrier_recess_inner_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy integrated macro CARRIER_R_OUT; shared locating interface with carrier surround"},
     "carrier_recess_outer_radius": {"value": 12.5, "unit": "mm", "status": "preliminary",
@@ -283,7 +283,7 @@ def build(doc, parameters=None, context=None):
         marker_shapes.append(Part.makeCylinder(v["registration_feature_diameter"] / 2.0,
             0.5, App.Vector(x, y, v["front_plate_depth"])))
     markers.Shape = Part.makeCompound(marker_shapes)
-    markers.Label = "Three central drawing features — role unresolved"
+    markers.Label = "Three motor-front fixing locations — cover-concealed references"
 
     objects = {
         "front_plate": plate, "central_land": land, "pole_piece": pole,
@@ -312,7 +312,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(plate, "LeadReliefStatus",
         "Two outward-facing semicircular wire-relief cuts C/D begin at the floor of B. Each angle is defined by the farthest radial tangent point from A centre, projected onto A outer circumference. Count and depth are user-supplied provisional placeholders; semicircle radius is half the provisional width. Angles remain independent construction placeholders, not image-registered; no diametric relationship is asserted.")
     _set_string_property(plate, "FixingPatternStatus",
-        "Three image-identified fixing locations are returned as references only; radius/phase are preliminary. No screw solids, bores, thread or engagement dimensions are inferred.")
+        "Separate three-point driver-to-horn fixing pattern at the outer motor-front region; not the three cover-concealed motor-front screw locations. Radius/phase are preliminary; no screw solids, bores, thread or engagement dimensions are inferred.")
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
     _set_string_property(pole, "ModelBoundary", "Separate pole-piece material envelope from provisional lower axial station to the front plate inner-face datum; not a full magnetic circuit")
@@ -324,7 +324,7 @@ def build(doc, parameters=None, context=None):
         "The front plate has a through-bore; the pole piece is a separate CAD component and integral physical member of the motor magnetic assembly. Bore ID is derived from pole-piece OD plus twice the single radial magnetic-gap clearance. Pole-piece top terminates at the front plate inner-face datum (local Z=front_plate_depth). No front-plate/pole-piece material overlap is intended.")
     _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume between front-plate through-bore and pole-piece OD; dimensions remain preliminary")
     _set_string_property(gap_outer, "ModelBoundary", "Cylindrical outer gap boundary reference; ID derived from pole-piece OD plus twice radial clearance; not fused to plate or pole")
-    _set_string_property(markers, "ModelBoundary", "Three drawing-visible features; no functional identity or bore specification inferred")
+    _set_string_property(markers, "ModelBoundary", "Three drawing-visible features identified by the user as motor-front fixing screw locations concealed by the aluminium cover; marker cylinders remain references only and are not bores or counterbores")
     if "placement" in context:
         for obj in objects.values():
             obj.Placement = context["placement"]
