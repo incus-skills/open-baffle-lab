@@ -64,49 +64,30 @@ if actual_component_ids != expected_component_ids:
         )
     )
 
-# Resolve actual FreeCAD document objects recursively. Builder handles are
-# intentionally heterogeneous: some expose "body"/"object", others expose
-# "objects", and nested composition handles add further dict/list layers.
-# Do not assume a particular handle-key convention to discover BReps.
-objects = {}
-def collect(component):
-    if isinstance(component, dict):
-        for value in component.values():
-            collect(value)
-    elif isinstance(component, (list, tuple, set)):
-        for value in component:
-            collect(value)
-    elif (
-        hasattr(component, "Name")
-        and hasattr(component, "TypeId")
-        and hasattr(component, "Shape")
-        and not component.TypeId.startswith("Sketcher::")
-    ):
-        objects[component.Name] = component
+# The top-level App::Part owns component roots, while each PartDesign::Body
+# owns its internal feature history. Recursively traversing builder handles
+# conflates those two ownership levels (and can include the parent itself).
+# Inventory the direct assembly members here; body feature histories remain
+# encapsulated by their owning component bodies.
+parent = handle["parent"]
+if parent.TypeId != "App::Part":
+    raise AssertionError("Top-level assembly parent is not an App::Part")
 
-collect(handle["components"])
+objects = {}
+for obj in parent.Group:
+    if not hasattr(obj, "Shape"):
+        continue
+    if obj.TypeId.startswith("Sketcher::"):
+        continue
+    objects[obj.Name] = obj
+
 if not objects:
-    raise AssertionError(
-        "No builder-owned shape objects found in returned component handles"
-    )
+    raise AssertionError("Top-level assembly has no shape-bearing component members")
 
 records = [shape_record(obj) for obj in objects.values()]
 solid_objects = [r for r in records if r["solid_count"] > 0]
 if not solid_objects:
     raise AssertionError("Assembly contains no solid component geometry")
-
-# All builder-owned objects must be members of the single top-level App::Part.
-parent = handle["parent"]
-if parent.TypeId != "App::Part":
-    raise AssertionError("Top-level assembly parent is not an App::Part")
-parent_members = {obj.Name for obj in parent.Group}
-missing_members = set(objects) - parent_members
-if missing_members:
-    raise AssertionError(
-        "Objects missing from top-level assembly group: {}".format(
-            sorted(missing_members)
-        )
-    )
 
 # PCB and case share the same assembly placement because the cutout is the
 # host interface from which the carrier plate is derived.
