@@ -108,3 +108,21 @@ CI run 117 (`49056932009`) passed all pure-Python motor/voice-coil interface tes
 Inspection identified a genuine construction-shape mismatch, not a reason to weaken the test. The voice-coil builder represented `VoiceCoilWindingEnvelope` as a *solid cylinder* extending through the central pole region. The motor's gap void is correctly annular (outer radius from the bore ID, inner radius from pole OD). The fit contract already orders the radial envelopes as pole -> former -> winding -> outer gap, so the winding BRep must be an annulus around the former, not a solid cylinder.
 
 Commit `8431261050ac619169b00051ec8dfbe9f69dd25c` corrects the voice-coil builder: the winding outer cylinder is cut by an inner cylinder at the former OD, creating the annular winding envelope over the same axial interval. The dimensions remain provisional; this change makes the BRep topology agree with the existing interface contract and physical component relationship, without changing any parameter values. The next CI run must establish BRep containment, former/pole clearance, PCB/case interface checks and save/reopen persistence. No successful assembly validation is claimed for run 117.
+
+
+## Annular winding interface validation passed — 2026-12-13
+
+Both duplicate PR validation runs for source commit `8431261050ac619169b00051ec8dfbe9f69dd25c` completed successfully:
+- Run 118: [49057622971](https://github.com/incus-skills/open-baffle-lab/actions/runs/49057622971)
+- Run 119: [49057618687](https://github.com/incus-skills/open-baffle-lab/actions/runs/49057618687)
+
+Each run passed the pinned Devuan Freia / FreeCAD 1.1.3 workflow steps: pure-Python motor/voice-coil interface tests, motor geometry smoke test, top-level assembly smoke test and artifact upload. The archived run-118 report and FCStd were downloaded and inspected, not inferred from the green workflow badge.
+
+The JSON report states `validation: passed`, `save_reopen: passed`, six component IDs, 21 direct assembly objects (19 with solids), and all 21 members/objects persisted after reopening. The three BRep interface checks all report true:
+- `pcb_case_opening_brep_clearance`;
+- `voice_coil_former_pole_brep_clearance`;
+- `voice_coil_winding_contained_in_gap_brep`.
+
+The saved document is `FT17H_modular_driver_assembly.FCStd` (223,311 bytes). The report retains the scope limitation: software composition, BRep validity, current construction clearances and persistence only—not physical fit, tolerance stack, excursion, acoustic, thermal, magnetic or electrical validation. The five unresolved interfaces remain unchanged, including flange counterbore seating versus flange thickness. No placeholder is promoted to measured evidence.
+
+Next bounded increment: add pure-Python parameter-boundary/perturbation tests around the motor gap and former/winding relationships. Cover valid positive clearances, zero/negative radial clearance, inconsistent bore ID versus pole OD plus twice the declared radial clearance, winding OD that exceeds the available gap, and axial interval non-overlap. Tests must exercise the authoritative relationship `bore_ID = pole_piece_OD + 2 * radial_gap_clearance` and preserve the current provisional nominal values; they must reject invalid combinations with explicit reasons rather than silently clamping or rewriting inputs.
