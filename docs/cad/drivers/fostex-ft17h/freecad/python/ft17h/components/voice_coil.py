@@ -78,8 +78,9 @@ def build(doc, parameters=None, context=None):
     former.Shape = former_shape
     former.Label = "Voice-coil former — hollow preliminary envelope"
 
-    # The dome is a separate thin spherical-cap shell, clipped at its skirt
-    # plane. Its skirt meets the former at the shared local Z=0 datum.
+    # The dome is a separate thin spherical-cap shell, clipped to the negative-Z
+    # side of its skirt plane. Its convex face projects toward the horn (-Z);
+    # its skirt meets the former at the shared local Z=0 datum.
     ro = values["dome_outer_radius"]
     ri = values["dome_inner_radius"]
     h = values["dome_cap_height"]
@@ -88,10 +89,10 @@ def build(doc, parameters=None, context=None):
     sphere_ro = (ro * ro + h * h) / (2.0 * h)
     inner_skirt = ro - (ro - ri)
     sphere_ri = (inner_skirt * inner_skirt + h * h) / (2.0 * h)
-    outer_sphere = Part.makeSphere(sphere_ro, App.Vector(0, 0, h - sphere_ro))
-    inner_sphere = Part.makeSphere(sphere_ri, App.Vector(0, 0, h - sphere_ri))
+    outer_sphere = Part.makeSphere(sphere_ro, App.Vector(0, 0, sphere_ro - h))
+    inner_sphere = Part.makeSphere(sphere_ri, App.Vector(0, 0, sphere_ri - h))
     cap_clip = Part.makeBox(2 * ro + 2, 2 * ro + 2, h,
-                            App.Vector(-ro - 1, -ro - 1, 0))
+                            App.Vector(-ro - 1, -ro - 1, -h))
     dome_shape = outer_sphere.cut(inner_sphere).common(cap_clip)
 
     dome = doc.getObject("VoiceCoilDome")
@@ -154,7 +155,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
 
     _set_string_property(former, "ModelBoundary", "Hollow former only; winding is a separate envelope")
-    _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation")
+    _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation; convex face projects toward horn (-Z), former/motor is +Z")
     _set_string_property(winding, "ModelBoundary", "Clearance envelope only; no wire, adhesive or winding detail")
 
     parent = context.get("parent")
