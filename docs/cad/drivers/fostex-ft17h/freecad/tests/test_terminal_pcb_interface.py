@@ -28,7 +28,7 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(DEFAULT_PARAMETERS["board_depth"]["status"],
                          "preliminary / image-derived")
         self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"],
-                         "preliminary placeholder")
+                         "preliminary")
 
     def test_board_depth_is_independent_of_opening_height(self):
         resolved = resolve_parameters(case_parameters={
