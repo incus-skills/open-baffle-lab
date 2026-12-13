@@ -92,3 +92,34 @@ The user clarified that the three central drawing features are the screw locatio
 Keep these distinct from the separate outer three-point driver-to-horn fixing pattern (the legacy 24.7 mm radius / 281-degree phase image-registration scaffold). Do not merge the two patterns. The exposed image also establishes two visually distinct counterbored fastening groups: the three motor-front fixing screws and the four outer flange mounting screws. Host components own their respective holes/seats. The outer four-hole flange pattern remains flange-owned. Fastener identity, counterbore diameters/depths, screw-head dimensions and engagement remain unresolved; no dimensions are inferred from the photograph. The next geometry increment must establish the correct host face and common coordinate registration before cutting holes, then use explicit provisional fastener-seat parameters until physical screw measurements are available.
 
 Source change is limited to motor parameter provenance and labels plus architecture assertions. No hole/counterbore geometry was added in this increment. The PCB rotation and phase-plug/dome clearance correction remain separate assembly-placement tasks and are not claimed complete by this clarification.
+
+
+## PCB / phase-plug / dome follow-up and CI repair — 2026-12-13
+
+Live ingress rechecked at PR #64 head `7abdcfcb7a0d9029894f02f9b6771c0419070297`, base `investigation/ft17h-front-case-profile-scaffold`, draft, mergeable. Mandatory policy ingress read: `AGENTS.md`, `skills/agent-handoff-continuation/SKILL.md`, `PROJECT-STATE.md`, `PROGRESS.md`, this continuation trace, its index, assembly README and component inventory. Also read `skills/provisional-parameter-policy/SKILL.md` and `skills/fastener-interface-policy/SKILL.md`. Loaded Skillselion `skill:github/awesome-copilot#freecad-scripts` and consulted `references/geometry-and-shapes.md`. The local FreeCAD/Neko instance was not accessible in this execution; no interactive document inspection is claimed.
+
+### Current source findings
+
+- `terminal_pcb.py` constructs the carrier as an XY face with Z thickness, width along X and depth along Y; the top-level assembly passes the front-case placement unchanged. This does not encode an additional 90-degree in-plane orientation. The assembly test checks placement identity only. The actual reference photo establishes the PCB's front-view topology and fixing locations, but not a calibrated transform. Do not blindly apply an arbitrary 90-degree transform without resolving which local board axis in the image corresponds to the current X/Y axes.
+- `voice_coil.py` currently constructs the dome as a spherical-cap shell on the negative-Z side of the motor-front datum (skirt at local Z=0, cap extends to -dome_cap_height), which is the horn-facing direction. It already has the intended orientation in source. The current phase-plug bullet is placed at throat +0.8 mm and extends +4.0 mm; the carrier/support plane is throat +4.8 mm and the motor front is at carrier top. The default dome therefore occupies motor-front Z minus 4.5 mm through motor-front Z, while the bullet's axial interval overlaps that range. This explains the observed axial/projection overlap; no arbitrary move was made because moving the complete phase-plug/support/carrier stack would break its existing carrier-surround/motor locating relationship.
+- Added diagnostic reporting to `headless_driver_assembly_smoke.py`: bullet and dome Z bounds, axial projection overlap and exact BRep common volume are now included in the JSON report. This separates visual/axial projection overlap from actual material intersection without pretending either is acceptable. No geometry is moved by this diagnostic.
+- CI run `49176330537` failed in pure-Python tests before FreeCAD smoke tests. Its single failure was a stale fake PCB builder result missing the now-returned `board_entry_edge_y` and `board_centre` references. The fixture has been completed with the current test contract: entry edge -30.0 mm and centre (0.0, -26.0, 16.5) mm. This is a test-fixture repair, not a change to PCB geometry.
+
+### Fastener ownership clarification
+
+The motor builder has two different three-feature patterns: `registration_feature_*` at provisional radius 7.1 mm (user-identified central motor-front screw locations concealed by the aluminium cover), and `fixing_pattern_*` at provisional radius 24.7 mm / phase 281 degrees (separate outer driver-to-horn reference pattern). The four flange holes are independently flange-owned. The exposed photo identifies counterbored head-seat topology for the three central motor-front screws and four outer flange screws. Host geometry must be assigned to the correct mating component; fastener identity and counterbore diameters/depths remain provisional/unresolved. No counterbore geometry has yet been cut.
+
+### Exact changes and validation
+
+- `b6ca59b91862757266cbf4026c2d737db5d6c628`: complete the terminal-PCB assembly test fixture with its current reference fields.
+- `dad4cfb0d0d18d8cfbec7e244be2b114ec54b9fb`: add phase-plug/dome spatial diagnostic to the pinned FreeCAD headless assembly smoke report.
+- The earlier CI run `49176330537` (job `151278593772`) is **failed**: 1 failed, 33 passed, 2 subtests passed; motor and top-level assembly smoke tests were skipped. Its failure log identified only the stale PCB fake-handle fixture.
+- The new head after the diagnostic change is `dad4cfb0d0d18d8cfbec7e244be2b114ec54b9fb`; CI for this exact head must be checked before claiming validation.
+- No local FreeCAD GUI, Neko RPC, save/reopen or visual result is claimed.
+
+### Remaining bounded work
+
+1. Inspect the new head's CI and diagnostic JSON, including actual phase-plug/dome BRep common volume and axial intervals.
+2. Reconstruct the PCB's intended 90-degree transform from the Library front-view landmarks and motor-front coordinate frame; add a transform contract/test before changing placement.
+3. Reconcile the phase-plug tip, support plane, carrier ring and dome cap as one connected axial assembly. Do not shift only the bullet or detach the carrier from the motor/surround locating interface. Keep any seed offsets provisional and parameter-owned.
+4. Implement the three motor-front counterbored fixing seats and four flange counterbores only after the correct host faces and pattern coordinates are established; preserve separate ownership and explicit provisional fastener-seat dimensions.
