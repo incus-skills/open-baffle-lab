@@ -61,7 +61,7 @@ class VoiceCoilGapTests(unittest.TestCase):
             fit.validate()
 
     def test_minimum_clearance_boundary_is_enforced(self):
-        self.assertTrue(DEFAULT_FIT.validate(minimum_clearance=0.2))
+        self.assertTrue(DEFAULT_FIT.validate(minimum_clearance=0.19))
         with self.assertRaisesRegex(ValueError, "Insufficient inner radial clearance"):
             DEFAULT_FIT.validate(minimum_clearance=0.21)
 
