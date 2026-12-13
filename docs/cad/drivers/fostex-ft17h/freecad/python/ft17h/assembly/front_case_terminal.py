@@ -49,7 +49,7 @@ def build(doc, front_case_parameters=None, terminal_pcb_parameters=None,
         "evidence_boundary": (
             "Case opening width, height and rear-datum centreline are user-confirmed and unchanged. "
             "The PCB face is parallel to the motor-front XY plane and centred on the opening. Its depth is "
-            "provisional/image-derived and thickness is a placeholder; terminals, pads and "
+            "a provisional by-eye construction seed and thickness is a placeholder; terminals, pads and "
             "lead routing are unmodelled."
         ),
     }
