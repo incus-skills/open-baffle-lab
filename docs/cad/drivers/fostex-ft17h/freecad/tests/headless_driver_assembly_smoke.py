@@ -16,6 +16,7 @@ if PACKAGE_ROOT not in sys.path:
 
 import FreeCAD as App
 from ft17h.assembly.driver import build
+from ft17h.components.front_case import terminal_cutout_interface
 
 
 def shape_record(obj):
@@ -98,6 +99,24 @@ pcb_obj = handle["components"]["terminal_pcb"]["objects"]["terminal_pcb"]
 if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
+# The PCB face is in the motor-front XY plane (normal +Z), with its centre
+# aligned to the case-owned opening centre in the case-local datum.
+# Width/depth/thickness are checked independently: X/Y/Z respectively.
+opening = terminal_cutout_interface()
+pcb_bounds = pcb_obj.Shape.BoundBox
+if abs(pcb_bounds.Center.x - opening["centre_x"]) > 1e-7:
+    raise AssertionError("Terminal PCB X centre is not aligned with the case opening")
+if abs(pcb_bounds.Center.y - opening["centre_y"]) > 1e-7:
+    raise AssertionError("Terminal PCB Y centre is not aligned with the case opening")
+if abs(pcb_bounds.Center.z - opening["centre_z"]) > 1e-7:
+    raise AssertionError("Terminal PCB axial centre is not aligned with the rear-datum case opening")
+if abs(pcb_bounds.XLength - 29.2) > 1e-7:
+    raise AssertionError("Terminal PCB X width differs from the opening-derived width")
+if abs(pcb_bounds.YLength - 8.0) > 1e-7:
+    raise AssertionError("Terminal PCB Y depth differs from its provisional image-derived value")
+if abs(pcb_bounds.ZLength - 1.0) > 1e-7:
+    raise AssertionError("Terminal PCB thickness is not oriented along assembly Z")
+
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
 # These are BRep checks of the current parameterised construction only;
 # they do not establish that the provisional dimensions match the hardware.
@@ -167,6 +186,14 @@ report = {
     "persisted_member_count": len(persisted_members),
     "persisted_object_count": len(persisted_records),
     "pcb_case_placement_match": True,
+    "pcb_plane": "XY",
+    "pcb_normal": "+Z",
+    "pcb_centre_matches_case_opening": True,
+    "pcb_outline_local_mm": {
+        "x_width": float(pcb_bounds.XLength),
+        "y_depth": float(pcb_bounds.YLength),
+        "z_thickness": float(pcb_bounds.ZLength),
+    },
     "pcb_case_opening_brep_clearance": float(pcb_common.Volume) <= 1e-7,
     "voice_coil_former_pole_brep_clearance": float(former_pole_common.Volume) <= 1e-7,
     "voice_coil_winding_contained_in_gap_brep": abs(float(winding_gap_common.Volume) - winding_volume) <= max(1e-6, winding_volume * 1e-7),
@@ -175,7 +202,7 @@ report = {
     "validation": "passed",
     "scope": (
         "top-level builder composition, valid BReps, assembly grouping, "
-        "PCB/case placement inheritance and FCStd persistence; not physical "
+        "PCB/case placement and centre alignment, orientation, BRep clearance and FCStd persistence; not physical "
         "fit, collision, acoustic, thermal, magnetic or electrical validation"
     ),
 }
