@@ -85,6 +85,8 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")
         self.assertEqual(MOTOR_BUILDER_ID, "motor")
         self.assertEqual(MOTOR_DEFAULTS["pole_piece_od"]["value"], 13.3)
+        self.assertIn("motor-front fixing screw locations concealed by the aluminium cover", MOTOR_DEFAULTS["registration_feature_count"]["provenance"])
+        self.assertIn("distinct from the separate three-point driver-to-horn fixing pattern", MOTOR_DEFAULTS["registration_feature_radius"]["provenance"])
         self.assertAlmostEqual(resolve_motor_parameters()["gap_outer_id"], 16.2)
         self.assertEqual(TERMINAL_PCB_BUILDER_ID, "terminal_pcb")
         self.assertEqual(FASTENERS_BUILDER_ID, "fasteners")
