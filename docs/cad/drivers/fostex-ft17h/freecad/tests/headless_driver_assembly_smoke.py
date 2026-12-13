@@ -98,6 +98,33 @@ pcb_obj = handle["components"]["terminal_pcb"]["objects"]["terminal_pcb"]
 if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
+# Paired geometry checks: PCB/case opening and voice-coil/motor gap.
+# These are BRep checks of the current parameterised construction only;
+# they do not establish that the provisional dimensions match the hardware.
+pcb_common = pcb_obj.Shape.common(case_obj.Shape)
+if pcb_common.Volume > 1e-7:
+    raise AssertionError(
+        "Terminal PCB intersects the case wall outside its case-owned opening"
+    )
+
+motor_objects = handle["components"]["front_acoustic_stack"]["components"]["motor"]["objects"]
+voice_objects = handle["components"]["front_acoustic_stack"]["components"]["voice_coil"]["objects"]
+pole_obj = motor_objects["pole_piece"]
+gap_void_obj = motor_objects["gap_void"]
+former_obj = voice_objects["former"]
+winding_obj = voice_objects["winding_envelope"]
+
+former_pole_common = former_obj.Shape.common(pole_obj.Shape)
+if former_pole_common.Volume > 1e-7:
+    raise AssertionError("Voice-coil former intersects the motor pole-piece envelope")
+
+winding_gap_common = winding_obj.Shape.common(gap_void_obj.Shape)
+winding_volume = float(winding_obj.Shape.Volume)
+if abs(float(winding_gap_common.Volume) - winding_volume) > max(1e-6, winding_volume * 1e-7):
+    raise AssertionError(
+        "Voice-coil winding envelope is not fully contained by the motor-owned gap void"
+    )
+
 # The motor-fixing references are intentionally non-solid reference geometry.
 fastener_obj = handle["components"]["fastener_references"]["object"]
 if fastener_obj.Shape.isNull() or not fastener_obj.Shape.isValid():
