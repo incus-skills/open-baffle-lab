@@ -21,7 +21,7 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(opening["opening_height"], 5.3)
         self.assertEqual(opening["centre_from_rear"], 22.0)
         self.assertEqual(opening["centre_z"], 16.5)
-        self.assertEqual(resolved["board_width"], 29.2)
+        self.assertAlmostEqual(resolved["board_width"], 29.2)
         self.assertAlmostEqual(resolved["board_depth"], 8.0)
         self.assertEqual(resolved["board_thickness"], 1.0)
         self.assertEqual(resolved["board_centre"], (0.0, -30.0, 16.5))
@@ -46,7 +46,7 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
                                       "status": "user_confirmed",
                                       "provenance": "test override"}
         })
-        self.assertEqual(resolved["board_width"], 29.6)
+        self.assertAlmostEqual(resolved["board_width"], 29.6)
         self.assertEqual(resolved["opening"]["opening_width"], 30.0)
 
     def test_pcb_clearance_must_leave_positive_outline(self):
