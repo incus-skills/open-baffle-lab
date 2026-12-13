@@ -55,3 +55,10 @@ The first Actions run for this correction (run 161, head `3bb26312700ef99833d5ee
 Updated `tests/test_assembly_architecture.py` on the PR branch to assert the corrected 2.8 mm support start, 4.2 mm profile radius through the 4.0 mm terminal station, 1.0 mm radial overlap at the support start, support span ending at bullet length, and positive provisional carrier engagement.
 
 The test correction is committed as `bd7caf917b30495287d1e51b06b2cca33b471a95`. A new Actions run for this exact head has not yet appeared at the time of this record. Do not infer validation success from the previous run.
+
+
+## Follow-up CI result and profile-test correction — 2026-12-13
+
+Pinned Devuan Freia / FreeCAD 1.1.3 Actions run [#49117730832](https://github.com/incus-skills/open-baffle-lab/actions/runs/49117730832), job 151091759189, completed with **23 passed and 1 failed** in the pure-Python suite. The failure was in the architecture test's expected profile radius at the 2.8 mm support-start station. The test expected 4.2 mm, but the actual piecewise-linear profile is defined by `(radius, axial station)` pairs: the 2.8 mm station is still on the taper between `(2.4, 2.2)` and `(4.2, 3.0)`, giving radius 3.75 mm. The maximum 4.2 mm radius is maintained from the 3.0 mm station through the 4.0 mm bullet end.
+
+Corrected the architecture assertions to expect 3.75 mm at the support start and 0.55 mm radial overlap with the provisional 3.2 mm support inner radius. This preserves the source geometry and its stated profile; it does not promote any provisional dimension. The motor geometry and top-level assembly smoke tests were skipped because the pure-Python test step failed. The next action is to rerun this exact corrected head under the pinned FreeCAD environment. No FreeCAD BRep validation is claimed from run #49117730832.
