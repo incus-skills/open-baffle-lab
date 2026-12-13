@@ -15,8 +15,8 @@ DEFAULT_PARAMETERS = {
         "provenance": "Editable fit allowance on each X edge of the user-confirmed case opening; it does not set the board's Y depth or Z thickness.",
     },
     "board_depth": {
-        "value": 8.0, "unit": "mm", "status": "preliminary / image-derived",
-        "provenance": "Approximate depth-to-width ratio of about 0.27 from the front-view carrier footprint in fostex_ft17h-bare-drive-with-phase-plug.jpg, scaled to the opening-constrained 29.2 mm board width. Image-space edge selection and perspective are uncalibrated; revise when physical dimensions or a calibrated view are available.",
+        "value": 8.0, "unit": "mm", "status": "preliminary",
+        "provenance": "By-eye construction seed chosen to give the carrier a shallow in-plane footprint consistent with the qualitative front-view photograph fostex_ft17h-bare-drive-with-phase-plug.jpg. The image has no calibrated scale for this dimension; 8.0 mm is not image-measured or derived and must be revised when physical dimensions or a calibrated view are available.",
     },
     "board_thickness": {
         "value": 1.0, "unit": "mm", "status": "preliminary",
@@ -109,7 +109,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     properties = {
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.terminal_pcb",
-        "EvidenceStatus": "Board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; board depth is provisional/image-derived and laminate thickness is a placeholder.",
+        "EvidenceStatus": "Board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; board depth and laminate thickness are provisional construction placeholders.",
         "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its centre (X,Y,Z) is aligned to the case-owned opening centre; its X width is derived from opening width and the board passes through the opening edge-on. This PCB builder does not infer or change the motor's axial placement.",
         "ElectricalRelationship": "Voice-coil leads terminate at this carrier; terminal positions, contacts and lead routing remain unresolved.",
         "ModelBoundary": "Carrier plate only. No terminal blocks, copper pads, holes, solder joints, conductor geometry or exact PCB laminate specification inferred.",
@@ -132,7 +132,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "PairedCaseOpening": "%.3f x %.3f mm" % (
             opening["opening_width"], opening["opening_height"]),
         "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
-        "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth is a provisional image-ratio estimate; Z thickness is a provisional placeholder.",
+        "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth and Z thickness are provisional construction placeholders, not image-measured dimensions.",
         "CentreAlignmentStatus": "Board centre coincides with the case-owned opening centre in the front-case local datum; the opening geometry and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
