@@ -127,7 +127,7 @@ def build(doc, parameters=None, context=None):
             "cover_horn_case_relationship",
             "front_rear_case_joint",
             "horn_throat_phase_plug_relationship",
-            "phase_plug_carrier_motor_surround_joint",
+            "phase_plug_dome_axial_clearance",
             "motor_carrier_surround_locating_recess",
             "voice_coil_former_magnetic_gap_fit",
             "front_case_terminal_cutout",
@@ -147,6 +147,7 @@ def build(doc, parameters=None, context=None):
             "terminal_blocks_contacts_solder_joints_and_lead_routing",
             "motor_fixing_fastener_identity_and_host_hole_geometry",
             "flange_counterbore_seat_vs_flange_thickness",
+            "phase_plug_carrier_retention_to_front_case_or_other_support",
             "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
         ),
         "evidence_boundary": (
