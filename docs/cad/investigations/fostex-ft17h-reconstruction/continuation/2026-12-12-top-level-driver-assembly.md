@@ -86,3 +86,16 @@ The saved `FT17H_modular_driver_assembly.FCStd` is 223,140 bytes in artifact `fr
 This is a successful *software composition and persistence* milestone, not evidence of physical fit. The report explicitly excludes physical fit, collision, acoustic, thermal, magnetic and electrical validation. It retains five unresolved interfaces: rear magnet/backplate/magnetic circuit; terminal blocks/contacts/solder/leads; motor fixing fasteners and host holes; flange counterbore seating versus flange thickness; and physical seating/clearance of the front acoustic clamp stack. The provisional 4.0 mm counterbore depth against 3.0 mm flange thickness is not silently reconciled. The horn's tractrix first approximation and other provisional envelope geometry are not elevated to measured or accepted physical dimensions by this run.
 
 Next bounded engineering stage: add explicit paired interface contracts and geometry-level checks for the voice-coil former against the magnetic gap (including axial/radial clearance and shared datum), and the terminal PCB against its case cutout (including placement, envelope and relief). These checks must distinguish construction parameters from evidence and must not claim physical validation until measurements or physical inspection support it.
+
+
+## Paired interface BRep checks added — 2026-12-13
+
+The successful composition report showed the PCB and case shared a placement, and the voice-coil fit contract reported positive radial clearance and axial overlap. Those scalar/placement checks alone did not establish that the generated paired shapes actually satisfy their current construction interfaces. The headless assembly smoke test now adds three BRep-level checks:
+
+1. PCB shape common with the case shell must have negligible volume; the board is expected to occupy the case-owned opening, not the case wall.
+2. Voice-coil former shape common with the motor pole-piece envelope must have negligible volume.
+3. The winding-envelope shape common with the motor-owned annular gap-void reference must equal the full winding-envelope volume within a numerical tolerance, confirming containment in the current gap construction.
+
+The report now records these three checks separately. These are construction-geometry checks only. They do not turn the preliminary pole/gap/former/winding values into measured dimensions, nor establish physical running clearance, concentricity under manufacturing tolerances, axial excursion, thermal expansion or magnetic performance. In particular, the motor gap void is a reference envelope, not a material body.
+
+Implementation commits: `a89d264651aa9b267d8b7a1d129c451e9513904a` and `711c93c07c4ddc1750b0e25094ddb3756dc44a77`. CI must run before these checks are treated as validated. If they pass, the next extension should exercise explicit parameter perturbations at the interface boundary (including clearances collapsing to zero/negative and cutout dimensions changing) and retain failure explanations rather than silently accepting invalid construction.
