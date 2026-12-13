@@ -31,7 +31,9 @@ DEFAULT_PARAMETERS = {
     "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold only"},
     "support_thickness": {"value": 1.2, "unit": "mm", "status": "preliminary",
-                          "provenance": "Generic scaffold only"},
+                          "provenance": "Generic scaffold only; axial engagement along bullet"},
+    "support_carrier_overlap": {"value": 0.3, "unit": "mm", "status": "preliminary",
+                                "provenance": "Provisional positive axial engagement into carrier annulus; not measured"},
     "carrier_inner_radius": {"value": 9.0, "unit": "mm", "status": "preliminary",
                               "provenance": "Generic scaffold only"},
     "carrier_outer_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
@@ -114,6 +116,7 @@ def build(doc, parameters=None, context=None):
     r_out = float(_value(parameters, "support_outer_radius"))
     support_width = float(_value(parameters, "support_width"))
     support_thickness = float(_value(parameters, "support_thickness"))
+    support_carrier_overlap = float(_value(parameters, "support_carrier_overlap"))
     support_contact_station = float(_value(parameters, "support_contact_station"))
     carrier_inner = float(_value(parameters, "carrier_inner_radius"))
     carrier_outer = float(_value(parameters, "carrier_outer_radius"))
@@ -123,7 +126,7 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Bullet profile requires positive length and stations")
     if support_count < 1 or r_in <= 0 or r_out <= r_in:
         raise ValueError("Invalid phase-plug support pattern")
-    if min(support_width, support_thickness, carrier_height) <= 0:
+    if min(support_width, support_thickness, support_carrier_overlap, carrier_height) <= 0:
         raise ValueError("Support and carrier dimensions must be positive")
     if carrier_inner <= 0 or carrier_outer <= carrier_inner:
         raise ValueError("Invalid carrier annulus")
@@ -176,7 +179,7 @@ def build(doc, parameters=None, context=None):
     for index in range(support_count):
         angle_deg = support_phase + index * 360.0 / support_count
         shape = Part.makeBox(
-            r_out - r_in, support_width, support_thickness,
+            r_out - r_in, support_width, support_thickness + support_carrier_overlap,
             App.Vector(r_in, -support_width / 2.0, -support_thickness)
         )
         shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle_deg)
@@ -268,6 +271,7 @@ def build(doc, parameters=None, context=None):
             "bullet_radial_overlap": contact_radius - r_in,
             "carrier_radial_overlap": r_out - carrier_inner,
             "support_axial_span": (support_contact_station, support_contact_station + support_thickness),
+            "support_carrier_axial_overlap": support_carrier_overlap,
             "bullet_end_station": bullet_length,
             "support_terminal_plane": support_contact_station + support_thickness,
         },
