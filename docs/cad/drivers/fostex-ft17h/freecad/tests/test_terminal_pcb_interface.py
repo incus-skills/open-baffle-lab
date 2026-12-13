@@ -26,7 +26,7 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["board_thickness"], 1.0)
         self.assertEqual(resolved["board_centre"], (0.0, -30.0, 16.5))
         self.assertEqual(DEFAULT_PARAMETERS["board_depth"]["status"],
-                         "preliminary / image-derived")
+                         "preliminary")
         self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"],
                          "preliminary")
 
