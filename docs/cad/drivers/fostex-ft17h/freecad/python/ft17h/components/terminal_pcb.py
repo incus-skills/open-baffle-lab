@@ -225,13 +225,12 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_blade_thickness = resolved["terminal_blade_thickness"]
     terminal_depth_offset = resolved["terminal_depth_offset"]
     terminal_y = centre_y + terminal_depth_offset
-    terminal_bottom_z = centre_z - thickness / 2.0 - terminal_blade_projection
-    blade_length = terminal_blade_projection / math.cos(math.radians(bend_angle))
     terminal_shapes = []
     rivet_shapes = []
     attachment_width = resolved["terminal_attachment_width"]
     attachment_length = resolved["terminal_attachment_length"]
     bend_angle = resolved["terminal_bend_angle"]
+    blade_length = terminal_blade_projection / math.cos(math.radians(bend_angle))
     splay_angle = resolved["terminal_top_splay_angle"]
     rivet_diameter = resolved["terminal_rivet_diameter"]
     lower_board_face_z = centre_z - thickness / 2.0
@@ -258,7 +257,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             App.Vector(
                 rivet_centre.x - terminal_blade_width / 2.0,
                 rivet_centre.y - terminal_blade_thickness / 2.0,
-                lower_board_face_z - terminal_blade_projection,
+                lower_board_face_z - blade_length,
             ),
         )
         blade.rotate(rivet_centre, App.Vector(1, 0, 0), bend_angle)
