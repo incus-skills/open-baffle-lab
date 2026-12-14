@@ -24,6 +24,8 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertAlmostEqual(resolved["board_width"], 29.2)
         self.assertAlmostEqual(resolved["board_depth"], 8.0)
         self.assertEqual(resolved["board_thickness"], 1.0)
+        self.assertEqual(resolved["board_corner_radius"], 1.0)
+        self.assertEqual(resolved["carrier_rotation_deg"], 180.0)
         self.assertEqual(resolved["board_centre"], (0.0, -26.0, 16.5))
         self.assertEqual(resolved["board_entry_edge_y"], -30.0)
         self.assertEqual(resolved["terminal_depth_offset"], 0.0)
@@ -80,6 +82,14 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertAlmostEqual(terminal_plan_angle(-8.2, 35.0), 145.0)
         with self.assertRaises(ValueError):
             terminal_plan_angle(0.0, 35.0)
+
+    def test_180_degree_carrier_rotation_points_both_tabs_outward(self):
+        right_angle = (terminal_plan_angle(8.2, 35.0) + 180.0) % 360.0
+        left_angle = (terminal_plan_angle(-8.2, 35.0) + 180.0) % 360.0
+        self.assertAlmostEqual(right_angle, 215.0)
+        self.assertAlmostEqual(left_angle, 325.0)
+        self.assertLess(__import__("math").sin(__import__("math").radians(right_angle)), 0.0)
+        self.assertLess(__import__("math").sin(__import__("math").radians(left_angle)), 0.0)
 
     def test_terminal_angles_and_widths_are_editable_and_validated(self):
         resolved = resolve_parameters({
