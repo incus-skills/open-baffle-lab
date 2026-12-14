@@ -27,7 +27,7 @@ Each component has one independently callable builder. The intended builder set 
 | `motor` | Motor, pole piece and registration/relief geometry |
 | `carrier_surround` | Surround and locating/clamping interface |
 | `voice_coil` | Dome, former and winding-clearance envelope; constructed preliminary |
-| `terminal_pcb` | PCB, terminals and coil-lead/case-slot interface; to construct |
+| `terminal_pcb` | PCB carrier, two riveted bent/splayed spade terminals, rivets, retaining-screw reference and coil-lead/case-slot interface |
 | `fasteners` | Screw solids and shared fastener specifications; host-part holes/counterbores remain owned by the corresponding host builder |
 
 A builder can be run independently for component inspection or called by the assembly macro. A thin standalone macro entry point may create a document for inspection, but the builder itself must operate on the supplied document and must not create or close documents as a side effect.
@@ -66,7 +66,7 @@ A preliminary parameter must not be confused with missing geometry. For example:
 - the front case is constructed although its wall thickness is provisional;
 - the phase plug is constructed as a free-standing approximation;
 - the motor/pole-piece representation and registration relief are constructed even though this is not a fully measured magnetic-circuit model;
-- the dome/former and winding-clearance envelope are constructed with preliminary dimensions; the terminal carrier PCB remains unmodelled.
+- the dome/former and winding-clearance envelope are constructed with preliminary dimensions; the terminal PCB is constructed with preliminary board dimensions and simplified, user-constrained terminal geometry.
 
 Geometry state and parameter evidence state are independent. Do not mark a constructed component as absent merely because one or more dimensions are uncertain.
 
@@ -216,3 +216,14 @@ This section supersedes the earlier three-lead-relief description and values abo
 The four drawing-defined Ø4.5 mm mounting holes remain through-holes on the Ø76 mm PCD. Their hole sketch now starts below the lowest point of the 0.8 mm conical bevel so the Ø4.5 cylindrical opening is continuous through both bevel and flange plate; the earlier PCD-plane start could leave a partial cap at the bevel surface. The separate Ø7 mm counterbore remains a provisional head-envelope diameter, while its depth is user-confirmed at 0.8 mm. The pocket starts at the bevel's lower axial datum and is limited to the bevel-height zone, ending at the z=0 front-face datum rather than cutting through the 3.0 mm provisional flange plate. The head diameter/clearance and original fastener identity remain unresolved.
 
 The pinned FreeCAD headless smoke test probes each of the four locations: it checks an open Ø4.5 path through the whole flange, clearance through the bevel-zone counterbore, and retained flange material immediately beyond the counterbore depth. This is a geometric implementation check, not confirmation of the original screw specification or physical fastener seating.
+
+
+## Follow-on: rear concentric feature, horn-mouth land and terminal construction
+
+The rear-housing builder now owns a separate `RearHousingConcentricRearFeature` output. Its Ø51 mm diameter and 2 mm projection are user-confirmed. It shares the rear-housing assembly placement but remains a distinct CAD object; its internal bore/closure section is unresolved, so the current cylindrical solid is an envelope placeholder rather than a claim about hidden material continuity.
+
+The front-case builder now closes the horn meridian with an explicit 0.8 mm radial flat annular mouth edge, user-confirmed from the top elevation. The edge is dimensioned directly in the meridian rather than relying on the approximate numerical normal offset at the mouth endpoint.
+
+The terminal PCB builder now uses the Library photograph `fostex_ft17h-terminals.jpg` as qualitative topology evidence for the carrier, two spade terminals, riveted attachment and a separate retaining-screw reference. User-confirmed terminal constraints are 4 mm attachment-land width, 3 mm spade width, 45° side-elevation bend and 35° top-view splay measured from the radial line through each rivet centre. Rivets are separate solids; their 1.6 mm diameter and 2.0 mm attachment-land length remain preliminary. The retaining screw is represented by a distinct centre reference only; its identity, dimensions and seat remain unresolved.
+
+The 1.0 mm horn protrusion from the aluminium cover is user-confirmed but is not yet satisfied by the existing axial placement: the current drawing-derived stations (49.5 mm horn-mouth-to-rear-case surface and the 38.5 mm rear-depth datum) produce a calculated 0.1 mm protrusion from the cover's rear face using the present 7.1 mm cover height and −0.8 mm cover seat. The 0.9 mm discrepancy is reported and preserved; no source dimension or assembly placement has been silently changed to hide it. The 49.5 mm distance is measured to the rear-case surface, not the 2 mm rear projection.
