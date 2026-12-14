@@ -32,6 +32,14 @@ DEFAULT_PARAMETERS = {
                        "provenance": "User-identified concentric boundary; approximate/raster-derived"},
     "horn_wall_thickness": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
                             "provenance": "User-specified first-pass normal-offset wall assumption"},
+    "horn_mouth_flat_width": {
+        "value": 0.8, "unit": "mm", "status": "user_confirmed",
+        "provenance": "User-confirmed 0.8 mm flat annular top edge shown in the top elevation; represented explicitly at the horn-mouth meridian.",
+    },
+    "horn_protrusion_from_cover": {
+        "value": 1.0, "unit": "mm", "status": "user_confirmed",
+        "provenance": "User-confirmed horn-mouth top edge protrusion beyond the aluminium cover. Axial placement remains subject to reconciliation with the drawing's 49.5 mm overall and 38.5 mm rear-depth dimensions.",
+    },
     "horn_sample_count": {"value": 41, "unit": "count", "status": "preliminary",
                           "provenance": "Integrated macro numerical meridian sampling choice"},
 }
@@ -86,7 +94,8 @@ def _tractrix_axial_from_mouth(mouth_radius, radius):
     return mouth_radius * math.log((mouth_radius + q) / radius) - q
 
 
-def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count):
+def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count,
+                         mouth_flat_width=0.8):
     if sample_count < 3:
         raise ValueError("Tractrix sample_count must be at least 3")
     throat_depth = _tractrix_axial_from_mouth(mouth_radius, throat_radius)
@@ -133,6 +142,8 @@ def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count):
             (max_error, tolerance)
         )
 
+    if mouth_flat_width <= 0.0:
+        raise ValueError("Horn-mouth flat annular edge width must be positive")
     outer = []
     for index, (radius, axial) in enumerate(inner):
         p0 = inner[max(0, index - 1)]
@@ -144,6 +155,10 @@ def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count):
             raise RuntimeError("Degenerate tractrix sample tangent")
         nr, nz = dz / length, -dr / length
         outer.append((radius + wall * nr, axial + wall * nz))
+    # The top-elevation 0.8 mm flat edge is an explicit radial annular land,
+    # rather than relying on the numerical normal-offset approximation at the
+    # mouth endpoint.
+    outer[0] = (mouth_radius + mouth_flat_width, 0.0)
     return inner, outer, throat_depth, max_error, tolerance, areas[-1] / areas[0]
 
 
@@ -167,10 +182,12 @@ def build(doc, parameters=None, context=None):
     mouth_radius = float(_value(parameters, "horn_mouth_id")) / 2.0
     throat_radius = float(_value(parameters, "horn_throat_id")) / 2.0
     horn_wall = float(_value(parameters, "horn_wall_thickness"))
+    mouth_flat_width = float(_value(parameters, "horn_mouth_flat_width"))
+    horn_protrusion = float(_value(parameters, "horn_protrusion_from_cover"))
     sample_count = int(_value(parameters, "horn_sample_count"))
 
     if min(radius, length, case_wall, slot_width, slot_height, mouth_radius,
-           throat_radius, horn_wall) <= 0:
+           throat_radius, horn_wall, mouth_flat_width, horn_protrusion) <= 0:
         raise ValueError("Front-case and horn dimensions must be positive")
     if case_wall >= radius or throat_radius >= mouth_radius:
         raise ValueError("Invalid front-case wall or horn radii")
@@ -218,7 +235,8 @@ def build(doc, parameters=None, context=None):
     # Horn mouth local Z=0; the assembly later places it at the derived
     # mouth-top station. Preserve the integrated tractrix sampling and checks.
     inner_profile, outer_profile, throat_depth, tangent_error, tangent_tol, area_ratio = (
-        _build_horn_meridian(mouth_radius, throat_radius, horn_wall, sample_count)
+        _build_horn_meridian(mouth_radius, throat_radius, horn_wall, sample_count,
+                             mouth_flat_width)
     )
     horn = doc.getObject("TractrixHorn")
     if horn is None:
@@ -279,6 +297,8 @@ def build(doc, parameters=None, context=None):
         "MouthIDStatus": "Ø%.3f mm: raster-derived plan-view concentric boundary; provisional" % (2 * mouth_radius),
         "ThroatIDStatus": "Ø%.3f mm: user-identified concentric boundary; approximate/raster-derived" % (2 * throat_radius),
         "WallThicknessStatus": "%.3f mm: user-specified first-pass normal-offset assumption" % horn_wall,
+        "MouthFlatEdgeStatus": "%.3f mm radial flat annular top edge, user-confirmed from top elevation" % mouth_flat_width,
+        "CoverProtrusionStatus": "%.3f mm user-confirmed; the 49.5 mm overall and 38.5 mm rear-depth drawing datums currently imply a different axial station, so the placement discrepancy is preserved rather than silently resolved" % horn_protrusion,
         "ExpansionStatus": "Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry",
         "ThroatToMouthAreaCheck": "PASS: sampled radius and circular area increase throat-to-mouth",
         "MeridianConvexityCheck": "PASS: sampled dr/ds secant slopes increase throat-to-mouth",
