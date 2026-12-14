@@ -118,7 +118,7 @@ output_dir = os.environ.get("FREECAD_BUILD_DIR", os.path.join(os.getcwd(), "buil
 os.makedirs(output_dir, exist_ok=True)
 fcstd_path = os.path.join(output_dir, "FT17H_horn_phase_plug_smoke.FCStd")
 report_path = os.path.join(output_dir, "horn-phase-plug-validation-report.json")
-App.saveAs(fcstd_path)
+doc.saveAs(fcstd_path)
 App.closeDocument(doc.Name)
 reopened = App.openDocument(fcstd_path)
 persisted_horn = reopened.getObject("TractrixHorn")
