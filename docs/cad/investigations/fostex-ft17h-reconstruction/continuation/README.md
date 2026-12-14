@@ -26,6 +26,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-14 — Horn-mouth annular face boundary and exact-head validation](2026-12-14-horn-mouth-annular-face-boundary.md): establishes the PR #64 head/base relationship; diagnoses the 1.6 mm combined mouth face versus the intended separate 0.8 mm land; records the pinned FreeCAD 1.1.3 face-refinement experiment, exact CI run history/artifacts, exploded-view persistence test scope, and local Neko/FreeCAD access boundary. Exact-head run #575 is pending.
+
 - [2026-12-14 — Persistent carrier/support CI failure and coordinate diagnostics](2026-12-13-phase-plug-profile-and-dome-orientation.md) — records failed exact-head assembly smoke test and adds raw BRep-bound/placement diagnostics before further geometry changes.
 
 - [2026-12-14 — Carrier/support BRep terminal-face correction](2026-12-13-phase-plug-profile-and-dome-orientation.md) — fixes the 0.3 mm carrier/support joint offset exposed by FreeCAD 1.1.3 CI; exact-head rerun pending.
