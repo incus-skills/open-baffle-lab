@@ -153,6 +153,7 @@ def build(doc, parameters=None, context=None):
         "component_id": "ft17h_driver_assembly",
         "parent": parent,
         "components": components,
+        "presentation_objects": presentation_objects,
         "interfaces": (
             "flange_cover_mating",
             "cover_horn_case_relationship",
