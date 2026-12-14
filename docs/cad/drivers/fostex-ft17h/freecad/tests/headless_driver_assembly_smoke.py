@@ -518,6 +518,27 @@ stage("switch to motor/phase-plug detail and back to complete view")
 detail_result = apply_exploded_view(doc, handle, "motor_phase_plug_detail")
 if handle["parent"].FT17H_ExplodedViewID != "motor_phase_plug_detail":
     raise AssertionError("Motor/phase-plug detail presentation was not applied")
+
+# The requested detail stack is horn-facing to motor-facing:
+# dome > cardboard carrier > coil former > motor front plate.
+detail_objects = handle["presentation_objects"]
+stack_members = {
+    "dome": detail_objects["voice_coil_dome"],
+    "cardboard_carrier": detail_objects["carrier_surround"],
+    "coil_former": detail_objects["voice_coil_former"],
+    "motor_front_plate": detail_objects["motor_front"],
+}
+stack_names = [members[0].Name for members in stack_members.values()]
+if len(stack_names) != len(set(stack_names)):
+    raise AssertionError("Exploded stack identities alias the same document object")
+stack_z = [members[0].Placement.Base.z for members in stack_members.values()]
+if not all(left < right for left, right in zip(stack_z, stack_z[1:])):
+    raise AssertionError(
+        "Motor/phase-plug detail order is not dome > cardboard carrier > "
+        "coil former > motor front plate: %s" % stack_z
+    )
+if {obj.Name for obj in doc.Objects} != baseline_document_names:
+    raise AssertionError("Detail exploded view changed the document object inventory")
 for component_id, offset in detail_result["component_offsets"].items():
     dx, dy, dz = offset
     for obj in handle["presentation_objects"][component_id]:
