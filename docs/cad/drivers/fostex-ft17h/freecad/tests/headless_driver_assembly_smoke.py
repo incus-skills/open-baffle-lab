@@ -5,6 +5,7 @@ BRep validity, placement inheritance and FCStd persistence. It is not a
 physical-fit, collision, acoustic or electrical validation.
 """
 import json
+import math
 import os
 import sys
 
