@@ -184,3 +184,13 @@ The source-level tests and pinned FreeCAD smoke test have been updated but not y
 ### Next bounded action
 
 Run the exact-head Devuan Freia FreeCAD 1.1.3 CI, inspect the phase-plug axial-clearance report and any BRep failures. If it passes, ask the user to inspect the resulting front view in FreeCAD before considering the phase-plug placement accepted.
+
+
+### Follow-up correction to the regression fixture — 2026-12-14
+
+A subsequent branch read showed that the test file at the current branch head still contained the old legacy placement expectations, despite an earlier intermediate commit recording the intended new assertions. The stale values were replaced at the live branch tip and the test renamed to `test_forward_phase_plug_placement_clears_dome`. The assertions now check bullet/support/carrier origins (relative to the test's throat Z=4 mm): 1.5, 5.5 and 3.5 mm respectively, plus the support rear extent and carrier top-plane relationships. The assembly module docstring was also corrected to describe the independent phase-plug carrier and motor clamp datums.
+
+- `62b821bbf32a1bedba33514c8f9c2c9bab8e9944` — correct regression expectations at live branch tip.
+- `e8907791540b13fbfea936644701b40ba243461c` — clarify assembly datum ownership in source documentation.
+
+This correction is explicitly recorded because the intermediate test update and subsequent branch content were inconsistent. Verify the final test file and exact-head CI rather than relying on the earlier intermediate commit's diff.
