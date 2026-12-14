@@ -182,3 +182,10 @@ The earlier rectangular C/D slot description is superseded. C and D are now mode
 ## Motor/phase-plug exploded presentation identity
 
 The motor/phase-plug detail view uses four distinct presentation identities in the user-confirmed horn-to-motor order: `voice_coil_dome` → `carrier_surround` (cardboard carrier) → `voice_coil_former` → `motor_front` (front plate only). The phase-plug bullet, radial supports and phase-plug carrier remain separate additional horn-facing objects. The phase-plug carrier is not the cardboard carrier surround. Presentation translations are provisional display offsets, not physical removal distances. See the assembly architecture README and the 2026-12-14 ordered-stack/CI-efficiency continuation record.
+
+
+## Horn mouth and unified phase-plug revision — 2026-12-14
+
+The drawing top elevation shows three concentric horn-mouth boundaries. With the Ø87 flange outer circle used as the raster scale, the innermost tractrix mouth boundary is approximately Ø40 mm; the next two boundaries are consistent with the 0.8 mm normal-offset wall and 0.8 mm radial flat annular land. The previous Ø43 mm input corresponded approximately to the outermost ring, not the internal diameter of the tractrix curve. The builder now uses `horn_mouth_id=40.0 mm`, still explicitly preliminary/raster-derived pending calibrated registration. The 0.8 mm wall and 0.8 mm flat land retain their separate evidence statuses.
+
+The phase-plug bullet now has a 2.0 mm provisional rounded-tip transition followed by a 4.0 mm constant-diameter barrel (Ø8.4 mm scaffold maximum), for 6.0 mm provisional overall length. The radial support contact datum is moved to the barrel's rear region. These values are editable scaffold parameters; only the three-support topology and connected bullet/arms/ring arrangement are image-observed. The builder exposes the bullet, supports and carrier as construction sources and a single Boolean-fused `PhasePlugUnified` part for the assembled model and exploded presentation. The expected final BRep is one valid solid; exact-head FreeCAD smoke validation is required before acceptance.
