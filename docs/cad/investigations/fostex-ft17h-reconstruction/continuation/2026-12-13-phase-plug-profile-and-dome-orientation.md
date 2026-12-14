@@ -123,3 +123,20 @@ The motor builder has two different three-feature patterns: `registration_featur
 2. Reconstruct the PCB's intended 90-degree transform from the Library front-view landmarks and motor-front coordinate frame; add a transform contract/test before changing placement.
 3. Reconcile the phase-plug tip, support plane, carrier ring and dome cap as one connected axial assembly. Do not shift only the bullet or detach the carrier from the motor/surround locating interface. Keep any seed offsets provisional and parameter-owned.
 4. Implement the three motor-front counterbored fixing seats and four flange counterbores only after the correct host faces and pattern coordinates are established; preserve separate ownership and explicit provisional fastener-seat dimensions.
+
+
+## Cylindrical barrel support datum — 2026-12-14
+
+User reiterated that the isolated phase-plug reference shows a bullet with a cylindrical barrel behind the reduction/taper to the tip. The existing `bullet_stations` already contain a constant-radius cylindrical segment from axial station 3.0 to 4.0 mm (radius 4.2 mm); these are generic preliminary scaffold values, not image-calibrated dimensions.
+
+Source inspection found `support_contact_station=2.8` and `support_thickness=1.2` mm, placing the support contact across the taper transition. Updated the support contact datum to station 3.0 mm and axial span to 1.0 mm, so the support interface is wholly on the constant-radius barrel region and still terminates at the bullet end / carrier-ring plane. Updated parameter provenance to explain this is a provisional construction datum, not a measured value.
+
+Added a source-level test to `tests/test_front_acoustic_stack.py` asserting that the support span starts at station 3.0, ends at bullet station 4.0, and has equal bullet radius at both ends (cylindrical barrel contact).
+
+Commits:
+- `47bb644cc9a5cefdf2842ac1479fde8f5e2d8260` — barrel contact datum and span.
+- `d9d20598ce5c07bd2852a32090c1ac7ce52e2773` — test barrel contact geometry.
+
+Important limitation: this only corrects the radial-support-to-bullet contact station. It does not solve the user's reported radial-arm/dome intersection or the bullet being mostly behind the dome. The present stack still places the carrier on the motor-front clamp datum, while the dome extends forward from the motor datum; the support compound is a set of rectangular radial solids in the same axial region. Resolving the visible relationship requires reconstructing the support path/plane and the carrier's motor/surround interface as a coordinated assembly, not moving only the bullet. No dome, carrier, motor or PCB geometry was changed in this increment.
+
+No local FreeCAD/Neko session was available; no interactive inspection or headless FreeCAD execution is claimed. The test has been added but CI for the exact resulting head is pending. No PR merge or rebase performed.
