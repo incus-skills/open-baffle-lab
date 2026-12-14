@@ -111,7 +111,13 @@ class DriverAssemblyTests(unittest.TestCase):
         def pcb_build(doc, parameters=None, case_parameters=None, context=None):
             calls["pcb"] = (parameters, case_parameters, context)
             pcb_object.Placement = context["placement"]
-            return {"objects": {"terminal_pcb": pcb_object}}
+            contacts_object = SimpleNamespace(
+                Name="TerminalMetalContacts", Placement=context["placement"]
+            )
+            return {"objects": {
+                "terminal_pcb": pcb_object,
+                "terminal_contacts": contacts_object,
+            }}
 
         def fastener_build(doc, parameters=None, context=None):
             calls["fasteners"] = (parameters, context)
@@ -163,6 +169,10 @@ class DriverAssemblyTests(unittest.TestCase):
         self.assertIs(cover_object.Placement, cover_reference)
         self.assertIs(rear_object.Placement, rear_reference)
         self.assertIs(pcb_object.Placement, case_placement)
+        self.assertEqual(
+            [obj.Name for obj in result["presentation_objects"]["terminal_pcb"]],
+            ["TerminalCarrierPCB", "TerminalMetalContacts"],
+        )
         self.assertIs(calls["pcb"][1], parameters["front_case"])
         self.assertIs(calls["pcb"][2]["placement"], case_placement)
         self.assertIs(calls["acoustic"]["context"]["motor_parameters"],
