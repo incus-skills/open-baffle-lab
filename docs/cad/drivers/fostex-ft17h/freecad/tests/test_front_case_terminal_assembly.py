@@ -21,12 +21,16 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
         placement = object()
         case_object = SimpleNamespace(Placement=placement)
         pcb_object = SimpleNamespace(Placement=placement)
+        terminal_contacts_object = SimpleNamespace(Placement=placement)
         case_handle = {
             "objects": {"front_case": case_object},
             "reference_placements": {},
         }
         pcb_handle = {
-            "objects": {"terminal_pcb": pcb_object},
+            "objects": {
+                "terminal_pcb": pcb_object,
+                "terminal_contacts": terminal_contacts_object,
+            },
             "references": {
                 "opening": {"opening_width": 29.6, "opening_height": 5.3,
                             "centre_from_rear": 22.0},
@@ -34,6 +38,11 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
                 "board_thickness": 1.0,
                 "board_entry_edge_y": -30.0,
                 "board_centre": (0.0, -26.0, 16.5),
+                "terminal_count": 2,
+                "terminal_pair_half_spacing": 8.2,
+                "terminal_blade_width": 2.6,
+                "terminal_blade_projection": 4.2,
+                "terminal_blade_thickness": 0.5,
             },
         }
         captured = {}
@@ -61,6 +70,11 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
         self.assertIs(captured["pcb_context"]["placement"], placement)
         self.assertIs(result["placements"]["front_case"], placement)
         self.assertIs(result["placements"]["terminal_pcb"], placement)
+        self.assertIs(result["placements"]["terminal_contacts"], placement)
+        self.assertEqual(result["references"]["terminal_positions"]["count"], 2)
+        self.assertEqual(result["references"]["terminal_positions"]["pair_half_spacing"], 8.2)
+        self.assertEqual(result["references"]["terminal_positions"]["blade_projection"], 4.2)
+        self.assertIn("fostex_FT17H.png", result["evidence_boundary"])
         self.assertEqual(result["references"]["pcb_outline"]["width"], 29.2)
         self.assertEqual(result["references"]["pcb_outline"]["depth"], 8.0)
 
