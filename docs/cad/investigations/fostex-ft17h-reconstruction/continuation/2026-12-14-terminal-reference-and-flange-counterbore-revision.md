@@ -1,0 +1,107 @@
+# 2026-12-14 — Terminal reference and flange counterbore revision
+
+## Working position
+
+This continuation records two user-directed refinements to the FT17H modular assembly:
+1. Use the side elevation in Library image `fostex_FT17H.png` to represent the two metal terminal positions relative to the PCB carrier.
+2. Keep the four flange screw passages open through the bevel and flange, while limiting the counterbore to a shallow 0.8 mm bevel-zone recess rather than cutting through the complete flange thickness.
+
+The work is on PR #64, branch `investigation/ft17h-modular-assembly`. The branch is an investigation contribution, not a merged project-state decision. Do not update shared `PROJECT-STATE.md`, `PROGRESS.md` or `CHANGELOG.md` before integration.
+
+## Ingress and source authority
+
+Re-read:
+- `AGENTS.md`;
+- `skills/agent-handoff-continuation/SKILL.md`;
+- `skills/provisional-parameter-policy/SKILL.md`;
+- `skills/fastener-interface-policy/SKILL.md`;
+- `docs/cad/FREECAD-SKILL-REFERENCE.md`;
+- `PROJECT-STATE.md`, latest `PROGRESS.md`, `CHANGELOG.md`;
+- the continuation index and the exploded-presentation validation trace.
+
+Loaded the repository's exact preferred Skillselion skill, `skill:github/awesome-copilot#freecad-scripts`, and its `references/geometry-and-shapes.md` guide before changing FreeCAD builders. The project runtime remains pinned to Devuan Freia / FreeCAD 1.1.3.
+
+Inspected the actual Library image `fostex_FT17H.png` as a standalone image. Its right-hand side elevation shows the terminal pair below the rectangular carrier outline. The same image includes the drawing's Ø87 mm flange callout, which provides a raster registration reference. The image does not provide a direct dimension callout for terminal blade gauge or depth location.
+
+## Terminal positions relative to the PCB carrier
+
+### Source observation and provisional representation
+
+The PCB builder previously stopped at a carrier plate and explicitly left terminal positions unresolved. It now returns a separate `TerminalMetalContacts` Part::Feature containing two simple blade-envelope solids, placed relative to the existing carrier:
+- count: 2, status `observed`;
+- X pair half-spacing: 8.2 mm, status `preliminary`, raster-derived from the side elevation and Ø87 mm drawing registration;
+- blade envelope width: 2.6 mm, status `preliminary`, raster-derived;
+- downward projection below the carrier lower face: 4.2 mm, status `preliminary`, raster-derived;
+- blade thickness: 0.5 mm, status `preliminary`, visualisation-only placeholder;
+- Y/depth position: carrier mid-depth, explicitly a projection assumption because the side elevation does not resolve depth.
+
+These are not physical measurements. The rectangular envelopes do not claim the exact stamped bend/profile, metal gauge, solder pads, contact construction or conductor routing. The carrier board's existing width, depth, thickness and case-owned placement are unchanged.
+
+The PCB builder returns the carrier and metal terminal envelope as separate objects. The assembly's stable `terminal_pcb` and `terminal_carrier_pcb` presentation groups include both, so exploded presentations move them together without duplicating geometry or changing builder ownership.
+
+### Tests
+
+The FreeCAD-independent architecture tests now check the observed count and parameter provenance/status. The assembly composition tests check that the terminal envelope is part of the PCB presentation group. The pinned FreeCAD headless smoke test checks:
+- exactly two terminal solids;
+- symmetric X placement at ±8.2 mm relative to carrier centre;
+- contact at the carrier lower face;
+- 4.2 mm downward projection;
+- the provisional 2.6 × 0.5 mm cross-section envelope;
+- no volumetric overlap with the PCB laminate.
+
+The test does not claim physical fit, electrical continuity or exact terminal manufacture geometry.
+
+## Flange mounting holes and counterbore
+
+### User-confirmed and retained inputs
+
+- Four mounting holes, Ø4.5 mm, on Ø76 mm PCD remain drawing-defined.
+- The through-hole diameter is retained independently of the fastener head recess.
+- Counterbore depth is now 0.8 mm, status `user_confirmed`, provenance is the user's explicit instruction on 2026-12-14.
+- Counterbore diameter remains 7.0 mm and provisional; the candidate M4 socket-head envelope is not confirmation of original Fostex hardware.
+- Flange plate thickness remains a 3.0 mm preliminary placeholder.
+- The cover-mating bevel axial height remains 0.8 mm, user-confirmed.
+
+### Geometry change
+
+The through-hole sketch now starts at the lowest axial point of the bevel (`z = -bevel_height`) rather than at the bevel height evaluated only at the PCD radius. This avoids a partial cap where the conical bevel falls below the former sketch plane. The Ø4.5 mm holes therefore extend through the bevel and the full flange plate.
+
+The separate counterbore pocket starts at the bevel's lower axial datum and has a 0.8 mm axial length, ending at the `z = 0` front-face datum. It is confined to the bevel-height envelope and does not cut through the flange plate. A guard prevents a counterbore depth greater than the available bevel height. The 7.0 mm diameter and original fastener/head clearance remain provisional.
+
+This is a CAD construction definition; it does not establish the original fastener identity or prove physical seating. The precise counterbore/head interface remains unresolved.
+
+### Geometric tests
+
+The headless FreeCAD smoke test now probes all four mounting locations:
+- a Ø4.4 mm internal test cylinder must have no common volume with the final flange, establishing an unobstructed Ø4.5 mm through path through bevel and plate;
+- a cylinder within the Ø7 mm counterbore envelope and bevel-height zone must have no common volume with the flange;
+- an annular probe immediately above the counterbore's `z = 0` limit must retain flange material, checking that the counterbore does not continue through the flange plate.
+
+It also checks the four-hole count, Ø4.5 mm Hole feature diameter, ThroughAll mode, 0.8 mm Pocket length and the hole/counterbore sketch datum. These are geometric implementation checks, not physical fastener validation.
+
+## Source changes
+
+The principal source changes are:
+- `python/ft17h/components/mounting_flange.py`: user-confirmed 0.8 mm counterbore depth; through-hole datum moved below the bevel; bevel-zone pocket guard and evidence metadata.
+- `python/ft17h/components/terminal_pcb.py`: two separate image-derived terminal blade envelopes and explicit evidence/projection metadata.
+- `python/ft17h/assembly/driver.py`: includes the terminal envelopes in the PCB presentation groups; refines unresolved-interface/evidence wording.
+- `tests/test_assembly_architecture.py`: checks the new parameter statuses and values.
+- `tests/test_driver_assembly.py`: checks that terminal envelopes travel with the PCB presentation group.
+- `tests/headless_driver_assembly_smoke.py`: adds four-hole/counterbore BRep probes and terminal-to-carrier registration checks.
+- `assembly/README.md`: documents both changes and their limits.
+
+Code-bearing source at the latest pre-trace head is commit `96ab9287138304d0e779241f54de6cb109119cc4`. The changes were authored in commits `0050f9f9292b607dff3ae65baf6805fad3234e44`, `841ff9b6456edff85753bd290ffcc09596b65d7c`, `d87979c9c8c9114ca3789d2f39a8157c60ccbb1a`, `c395b87d9a0f0c55d2da5d49accb16e8287d03c3`, `7a947964eedd4a1d0afc6e5d232ddd380bfb472f`, `be23903c560cb7c5cbf4bf2a8a86428c849fa7d1`, `c7c421ef8f27b5c39d483ede7d4f17c356c5d3dd`, `50f22fc200b777649f8689e8781e791b283f5839`, `009afe9dbb7cd092c9287077305b94bec7f32e52` and `96ab9287138304d0e779241f54de6cb109119cc4`. Documentation-only continuation commits follow.
+
+## Prior exploded-view validation gate
+
+The previous exact-source run [#317](https://github.com/incus-skills/open-baffle-lab/actions/runs/49245517890), for source `923caeb66375c0f54df8b97287b342e8397e2601`, completed successfully under FreeCAD 1.1.3. The inspected artifact recorded both named exploded views switching successfully, 17 moved objects, exploded FCStd save, restoration after reopening, and canonical assembled FCStd save/reopen. This is the baseline before the present flange/terminal changes, not validation of the new head.
+
+## Current state and next action
+
+- PR #64: open, draft, not merged.
+- Base branch: `investigation/ft17h-front-case-profile-scaffold`, SHA `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`.
+- Code source SHA at the start of this trace: `96ab9287138304d0e779241f54de6cb109119cc4`.
+- The present flange/terminal changes have not yet been executed in the pinned FreeCAD CI environment.
+- No local FreeCAD instance or Neko RPC session is available in this session; no interactive inspection is claimed.
+
+Next: obtain a fresh exact-head workflow run after the continuation/index commits. Inspect the first failing stage and report/artifact; do not weaken geometry assertions merely to obtain a green run. If green, review the resulting FCStd/report and ask the user to inspect the terminal orientation and flange counterbore presentation in FreeCAD 1.1.3. Keep PR #64 draft and unmerged pending that reconciliation.
