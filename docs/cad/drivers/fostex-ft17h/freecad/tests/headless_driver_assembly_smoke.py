@@ -318,11 +318,7 @@ stage("capture plain validation report metrics before closing FreeCAD document")
 # document-object proxies or BRep wrappers for report construction after the
 # original document is closed; capture all report values while objects are live.
 validation_metrics = {
-    "pcb_outline_local_mm": {
-        "x_width": validation_metrics["pcb_outline_local_mm"]["x_width"],
-        "y_depth": validation_metrics["pcb_outline_local_mm"]["y_depth"],
-        "z_thickness": validation_metrics["pcb_outline_local_mm"]["z_thickness"],
-    },
+    "pcb_outline_local_mm": validation_metrics["pcb_outline_local_mm"],
     "pcb_case_opening_brep_clearance": validation_metrics["pcb_case_opening_brep_clearance"],
     "pcb_terminal_blade_count": validation_metrics["pcb_terminal_blade_count"],
     "pcb_terminal_depth_offset_mm": validation_metrics["pcb_terminal_depth_offset_mm"],
