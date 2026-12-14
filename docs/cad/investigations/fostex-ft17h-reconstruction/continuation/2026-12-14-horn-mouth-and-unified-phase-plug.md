@@ -41,3 +41,14 @@ No local FreeCAD/Neko RPC connection is available in this session. The new `Part
 ## Bounded next action
 
 Run the exact-head Devuan Freia / FreeCAD 1.1.3 workflow. If the phase-plug Boolean fails to produce exactly one solid, inspect the individual common volumes and placements, and correct only the interface geometry without weakening the one-solid assertion. Then inspect the horn mouth and phase-plug profile in the user's local FreeCAD GUI.
+
+
+## Exact-head CI result and process-isolation correction
+
+- Pure-Python contract tests passed at source head `aa5f18efbd8d9b41e6436c292e367d7ab986e54c`.
+- Workflow run [#49310494977](https://github.com/incus-skills/open-baffle-lab/actions/runs/49310494977) failed in the attempted single-FreeCAD-process runner before the top-level assembly smoke completed. Its console reported `Cannot access attribute 'Name' of deleted object` while transitioning from the completed motor smoke script to the assembly script. The uploaded artifact [#16764780113](https://github.com/incus-skills/open-baffle-lab/actions/runs/49310494977/artifacts/16764780113) contains the motor smoke FCStd and JSON report; motor geometry and save/reopen passed. It contains no assembly report, so no new phase-plug BRep result can be inferred.
+- This is a FreeCAD document-lifecycle failure in the test orchestration, not a demonstrated geometry failure. The same-process runner `headless_freecad_suite.py` was removed and the workflow restored to two separate `FreeCADCmd` invocations inside the same Devuan container. The pinned packages are still installed once and the pure-Python suite remains in the same job.
+- Workflow restoration commit: `069ffc4cabcb7d8b16fe96c8976767fe940f098d`.
+- Unsafe runner removal commit: `17b1cb619656ff07e5bda95c892faa4631e0ec55`.
+- The front-acoustic-stack test was updated for the 6 mm overall bullet and 4 mm barrel: `aa5f18efbd8d9b41e6436c292e367d7ab986e54c`.
+- The separate-process exact-head run at head `17b1cb619656ff07e5bda95c892faa4631e0ec55`, [#49311067931](https://github.com/incus-skills/open-baffle-lab/actions/runs/49311067931), was in progress at this record's preparation. Re-query after subsequent documentation commits; no full geometry pass is claimed.
