@@ -44,7 +44,8 @@ class DriverAssemblyTests(unittest.TestCase):
                           cover_reference, rear_reference):
         def flange_build(doc, parameters=None, context=None):
             calls["flange"] = (parameters, context)
-            return {"component_id": "mounting_flange"}
+            return {"component_id": "mounting_flange", "body": SimpleNamespace(
+                Name="MountingFlange", Placement=object())}
 
         def cover_build(doc, parameters=None, context=None):
             calls["cover"] = (parameters, context)
@@ -60,10 +61,44 @@ class DriverAssemblyTests(unittest.TestCase):
                 "stack_parameters": stack_parameters,
                 "context": context,
             }
+            phase_objects = {
+                key: SimpleNamespace(Name=name, Placement=object())
+                for key, name in (
+                    ("phase_plug_bullet", "PhasePlugBullet"),
+                    ("phase_plug_supports", "PhasePlugSupports"),
+                    ("phase_plug_carrier", "PhasePlugCarrier"),
+                )
+            }
+            motor_objects = {
+                key: SimpleNamespace(Name=name, Placement=object())
+                for key, name in (
+                    ("front_plate", "MotorFrontPlate"),
+                    ("central_land", "MotorCentralAnnularLand"),
+                    ("pole_piece", "MotorPolePieceEnvelope"),
+                    ("gap_void", "MotorMagneticGapVoid"),
+                    ("gap_outer_boundary", "MotorGapOuterBoundary"),
+                    ("lead_relief_tangent_datums", "MotorCDTangentDatumPoints"),
+                    ("registration_features", "MotorCentralRegistrationFeatures"),
+                )
+            }
+            surround_object = SimpleNamespace(Name="CardboardCarrierSurround", Placement=object())
+            voice_objects = {
+                key: SimpleNamespace(Name=name, Placement=object())
+                for key, name in (
+                    ("former", "VoiceCoilFormer"),
+                    ("dome", "VoiceCoilDome"),
+                    ("winding_envelope", "VoiceCoilWindingEnvelope"),
+                )
+            }
+            horn_object = SimpleNamespace(Name="TractrixHorn", Placement=object())
             return {
                 "components": {
-                    "front_case": {"objects": {"front_case": case_object}},
-                    "motor": {"component_id": "motor"},
+                    "front_case": {"objects": {
+                        "front_case": case_object, "horn_passage": horn_object}},
+                    "phase_plug": {"objects": phase_objects},
+                    "motor": {"objects": motor_objects},
+                    "carrier_surround": {"objects": {"carrier_surround": surround_object}},
+                    "voice_coil": {"objects": voice_objects},
                 },
                 "motor_placement": motor_placement,
             }
@@ -80,7 +115,8 @@ class DriverAssemblyTests(unittest.TestCase):
 
         def fastener_build(doc, parameters=None, context=None):
             calls["fasteners"] = (parameters, context)
-            return {"component_id": "fasteners"}
+            return {"component_id": "fasteners", "object": SimpleNamespace(
+                Name="MotorHiddenFastenerLocations", Placement=object())}
 
         for module, function in (
             (driver.flange_builder, flange_build),
@@ -98,10 +134,10 @@ class DriverAssemblyTests(unittest.TestCase):
         motor_placement = object()
         cover_reference = object()
         rear_reference = object()
-        case_object = SimpleNamespace(Placement=case_placement)
-        pcb_object = SimpleNamespace(Placement=None)
-        cover_object = SimpleNamespace(Placement=None)
-        rear_object = SimpleNamespace(Placement=None)
+        case_object = SimpleNamespace(Name="FrontCaseOuterEnvelope", Placement=case_placement)
+        pcb_object = SimpleNamespace(Name="TerminalCarrierPCB", Placement=None)
+        cover_object = SimpleNamespace(Name="AluminiumCover", Placement=None)
+        rear_object = SimpleNamespace(Name="RearHousingOuterEnvelope", Placement=None)
         calls = {}
         parameters = {
             "mounting_flange": {"flange_od": 87.0},
@@ -145,10 +181,10 @@ class DriverAssemblyTests(unittest.TestCase):
         doc = FakeDocument()
         explicit_cover = object()
         explicit_rear = object()
-        case_object = SimpleNamespace(Placement=object())
-        pcb_object = SimpleNamespace(Placement=None)
-        cover_object = SimpleNamespace(Placement=None)
-        rear_object = SimpleNamespace(Placement=None)
+        case_object = SimpleNamespace(Name="FrontCaseOuterEnvelope", Placement=object())
+        pcb_object = SimpleNamespace(Name="TerminalCarrierPCB", Placement=None)
+        cover_object = SimpleNamespace(Name="AluminiumCover", Placement=None)
+        rear_object = SimpleNamespace(Name="RearHousingOuterEnvelope", Placement=None)
         calls = {}
 
         with ExitStack() as stack:
