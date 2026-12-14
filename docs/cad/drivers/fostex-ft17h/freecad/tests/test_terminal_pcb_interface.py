@@ -26,6 +26,8 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["board_thickness"], 1.0)
         self.assertEqual(resolved["board_centre"], (0.0, -26.0, 16.5))
         self.assertEqual(resolved["board_entry_edge_y"], -30.0)
+        self.assertEqual(resolved["terminal_depth_offset"], 0.0)
+        self.assertEqual(DEFAULT_PARAMETERS["terminal_depth_offset"]["status"], "preliminary")
         self.assertEqual(DEFAULT_PARAMETERS["board_depth"]["status"],
                          "preliminary")
         self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"],
@@ -57,6 +59,12 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
     def test_board_thickness_must_fit_opening_height(self):
         with self.assertRaises(ValueError):
             resolve_parameters({"board_thickness": 5.3})
+
+    def test_terminal_depth_offset_remains_inside_carrier_and_editable(self):
+        resolved = resolve_parameters({"terminal_depth_offset": 1.0})
+        self.assertEqual(resolved["terminal_depth_offset"], 1.0)
+        with self.assertRaises(ValueError):
+            resolve_parameters({"terminal_depth_offset": 4.0})
 
     def test_case_opening_remains_case_owned(self):
         opening = terminal_cutout_interface()
