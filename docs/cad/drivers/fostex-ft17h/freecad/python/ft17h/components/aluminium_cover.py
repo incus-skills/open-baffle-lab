@@ -14,6 +14,8 @@ DEFAULT_PARAMETERS = {
                      "provenance": "Integrated macro; user-scaled drawing measurement"},
     "top_land_radial_width": {"value": 1.3, "unit": "mm", "status": "preliminary",
                               "provenance": "Raster-derived provisional top-land width"},
+    "cover_wall_thickness": {"value": 0.5, "unit": "mm", "status": "provisional_placeholder",
+                             "provenance": "User-requested provisional aluminium sheet thickness; no physical measurement supplied."},
     "cover_seat_offset": {"value": -0.8, "unit": "mm", "status": "derived",
                           "provenance": "Integrated macro cover placement; negative of user-confirmed 0.8 mm flange transition height"},
 }
@@ -51,8 +53,9 @@ def build(doc, parameters=None, context=None):
     inner_diameter = float(_value(parameters, "cover_id"))
     height = float(_value(parameters, "cover_height"))
     top_land = float(_value(parameters, "top_land_radial_width"))
+    wall = float(_value(parameters, "cover_wall_thickness"))
 
-    if min(outer_diameter, inner_diameter, height, top_land) <= 0:
+    if min(outer_diameter, inner_diameter, height, top_land, wall) <= 0:
         raise ValueError("Cover dimensions must be positive")
     if inner_diameter >= outer_diameter:
         raise ValueError("Cover ID must be smaller than OD")
@@ -77,18 +80,37 @@ def build(doc, parameters=None, context=None):
         outer_diameter, inner_diameter, height
     )
     sketch = body.newObject("Sketcher::SketchObject", "CoverSection")
-    sketch.Label = "Cover section — main external bevel and top land"
+    sketch.Label = "Cover section — 0.5 mm provisional cap and offset outer wall"
     sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
     inner_radius = inner_diameter / 2.0
     outer_radius = outer_diameter / 2.0
     top_radius = inner_radius + top_land
+    # The cover is a thin annular cap bonded underneath to the flange/horn
+    # mating surface, not a cup. Retain the top and external sloping contour,
+    # offset that contour inward by the provisional sheet thickness, and stop
+    # at the underside bond face. Do not create a deep inner cylindrical wall
+    # or an independent cup base.
+    slope_dr = top_radius - outer_radius
+    slope_dz = -height
+    slope_length = (slope_dr * slope_dr + slope_dz * slope_dz) ** 0.5
+    inward_r = slope_dz / slope_length
+    inward_z = -slope_dr / slope_length
+    offset_top = (
+        outer_radius + wall * inward_r,
+        wall * inward_z,
+    )
+    offset_bottom = (
+        top_radius + wall * inward_r,
+        -height + wall * inward_z,
+    )
     points = [
         (inner_radius, 0.0),
         (outer_radius, 0.0),
-        (top_radius, -height),
-        (inner_radius, -height),
+        offset_top,
+        offset_bottom,
+        (inner_radius, -wall),
     ]
     for index, point in enumerate(points):
         following = points[(index + 1) % len(points)]
@@ -122,9 +144,9 @@ def build(doc, parameters=None, context=None):
     _set_string_property(body, "TopLandStatus",
                          "%.3f mm radial width is raster-derived provisional" % top_land)
     _set_string_property(body, "ModelBoundary",
-                         "Separate cover solid; no adhesive, screw seats or hidden underside detail inferred")
+                         "Thin annular cap; underside is the bonded flange/horn mating interface; no cup wall or independent base")
     _set_string_property(body, "MatingPositionStatus",
-                         "Assembly placement is external; flange-to-cover transition bevel belongs to mounting_flange")
+                         "Underside bond face mates to the mounting-flange/bevel surface belonging to the separately built horn; assembly placement is external")
 
     for key in DEFAULT_PARAMETERS:
         record = _record(parameters, key)
@@ -152,4 +174,6 @@ def build(doc, parameters=None, context=None):
         "references": {"section_sketch": sketch},
         "reference_placement": reference_placement,
         "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
+        "section_profile": tuple(points),
+        "wall_thickness_mm": wall,
     }
