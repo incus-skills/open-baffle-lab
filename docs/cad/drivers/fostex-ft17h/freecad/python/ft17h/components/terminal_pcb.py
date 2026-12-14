@@ -3,8 +3,11 @@
 The front case owns the opening. The PCB is centred on that opening, with its
 face parallel to the motor-front XY plane and its laminate thickness along Z.
 Its width is constrained by the case-owned opening; its in-plane depth is an
-editable image-derived provisional value. Terminals, pads, solder joints and
-lead routing remain outside this carrier-plate model.
+editable image-derived provisional value. Two separate metal-terminal blade
+envelopes are placed relative to the carrier from the side elevation in
+Library image fostex_FT17H.png; their exact thickness, bend profile and
+through-depth location remain provisional. Pads, solder joints and lead
+routing remain outside this model.
 """
 from . import front_case as front_case_builder
 
@@ -21,6 +24,26 @@ DEFAULT_PARAMETERS = {
     "board_thickness": {
         "value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Initial laminate-thickness construction placeholder; actual PCB thickness is not established by the photograph.",
+    },
+    "terminal_count": {
+        "value": 2, "unit": "count", "status": "observed",
+        "provenance": "Two separate metal terminal blades are visible below the PCB carrier in the side elevation of Library image fostex_FT17H.png.",
+    },
+    "terminal_pair_half_spacing": {
+        "value": 8.2, "unit": "mm", "status": "preliminary",
+        "provenance": "Raster-derived estimate from the terminal pair's symmetric X positions relative to the carrier centre, registered to the drawing's Ø87 mm flange callout; not a physical measurement.",
+    },
+    "terminal_blade_width": {
+        "value": 2.6, "unit": "mm", "status": "preliminary",
+        "provenance": "Raster-derived envelope estimate from the side elevation in Library image fostex_FT17H.png; actual stamped profile is unresolved.",
+    },
+    "terminal_blade_projection": {
+        "value": 4.2, "unit": "mm", "status": "preliminary",
+        "provenance": "Raster-derived downward projection estimate from the PCB carrier edge in the side elevation in Library image fostex_FT17H.png; not a physical measurement.",
+    },
+    "terminal_blade_thickness": {
+        "value": 0.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Visualisation-only thickness placeholder; the side elevation does not establish the metal gauge.",
     },
 }
 
@@ -44,6 +67,11 @@ def resolve_parameters(parameters=None, case_parameters=None):
     clearance = float(clearance_record["value"])
     depth = float(depth_record["value"])
     thickness = float(thickness_record["value"])
+    terminal_count = int(_record(parameters, "terminal_count")["value"])
+    terminal_half_spacing = float(_record(parameters, "terminal_pair_half_spacing")["value"])
+    terminal_blade_width = float(_record(parameters, "terminal_blade_width")["value"])
+    terminal_blade_projection = float(_record(parameters, "terminal_blade_projection")["value"])
+    terminal_blade_thickness = float(_record(parameters, "terminal_blade_thickness")["value"])
     if clearance < 0:
         raise ValueError("PCB edge clearance cannot be negative")
     if depth <= 0 or thickness <= 0:
@@ -53,6 +81,15 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("PCB edge clearance consumes the case opening width")
     if thickness >= opening["opening_height"]:
         raise ValueError("PCB thickness must fit within the case opening height")
+    if terminal_count != 2:
+        raise ValueError("The current side-elevation terminal reference contains exactly two blades")
+    if min(terminal_half_spacing, terminal_blade_width,
+           terminal_blade_projection, terminal_blade_thickness) <= 0:
+        raise ValueError("Terminal blade envelope dimensions must be positive")
+    if terminal_half_spacing + terminal_blade_width / 2.0 >= width / 2.0:
+        raise ValueError("Terminal blade envelope lies outside the PCB carrier width")
+    if terminal_blade_thickness >= depth:
+        raise ValueError("Terminal blade thickness must fit within the PCB depth")
     return {
         "opening": opening,
         "edge_clearance": clearance,
@@ -68,6 +105,16 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "clearance_record": clearance_record,
         "depth_record": depth_record,
         "thickness_record": thickness_record,
+        "terminal_count": terminal_count,
+        "terminal_pair_half_spacing": terminal_half_spacing,
+        "terminal_blade_width": terminal_blade_width,
+        "terminal_blade_projection": terminal_blade_projection,
+        "terminal_blade_thickness": terminal_blade_thickness,
+        "terminal_records": {key: _record(parameters, key) for key in (
+            "terminal_count", "terminal_pair_half_spacing",
+            "terminal_blade_width", "terminal_blade_projection",
+            "terminal_blade_thickness",
+        )},
     }
 
 
@@ -110,13 +157,70 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     if "placement" in context:
         obj.Placement = context["placement"]
 
+    # The side elevation resolves the pair's X positions and downward Z
+    # projection relative to the carrier. Its Y/depth coordinate is not
+    # visible, so the mid-depth placement is an explicit projection assumption.
+    terminal_half_spacing = resolved["terminal_pair_half_spacing"]
+    terminal_blade_width = resolved["terminal_blade_width"]
+    terminal_blade_projection = resolved["terminal_blade_projection"]
+    terminal_blade_thickness = resolved["terminal_blade_thickness"]
+    terminal_y = centre_y
+    terminal_bottom_z = centre_z - thickness / 2.0 - terminal_blade_projection
+    terminal_shapes = []
+    for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
+        terminal_shapes.append(Part.makeBox(
+            terminal_blade_width,
+            terminal_blade_thickness,
+            terminal_blade_projection,
+            App.Vector(
+                centre_x + terminal_x - terminal_blade_width / 2.0,
+                terminal_y - terminal_blade_thickness / 2.0,
+                terminal_bottom_z,
+            ),
+        ))
+    contacts_obj = doc.getObject("TerminalMetalContacts")
+    if contacts_obj is None:
+        contacts_obj = doc.addObject("Part::Feature", "TerminalMetalContacts")
+    elif contacts_obj.TypeId != "Part::Feature":
+        raise TypeError("TerminalMetalContacts exists but is not a Part::Feature")
+    contacts_obj.Label = "Two metal terminal blades — side-elevation reference envelopes"
+    contacts_obj.Shape = Part.makeCompound(terminal_shapes)
+    if parent is not None and contacts_obj not in parent.Group:
+        parent.addObject(contacts_obj)
+    if "placement" in context:
+        contacts_obj.Placement = context["placement"]
+
+    terminal_properties = {
+        "ComponentID": "terminal_contacts",
+        "EvidenceStatus": "Two terminal positions observed in the side elevation of Library image fostex_FT17H.png; dimensions are raster-derived envelopes, not measured metal geometry.",
+        "CarrierRelationship": "Two blades are centred at X = +/- %.3f mm relative to the carrier centre and project %.3f mm below its lower Z face." % (terminal_half_spacing, terminal_blade_projection),
+        "DepthPlacementStatus": "Mid-depth Y placement is a projection-only assumption because the source side elevation does not resolve terminal depth relative to the carrier.",
+        "GeometryBoundary": "Separate two-solid rectangular envelope only; stamped bends, exact cross-section, metal gauge, solder pads, contacts and lead routing are unresolved.",
+    }
+    for key, value in terminal_properties.items():
+        if key not in contacts_obj.PropertiesList:
+            contacts_obj.addProperty("App::PropertyString", key, "Evidence")
+        setattr(contacts_obj, key, str(value))
+    for key, record in resolved["terminal_records"].items():
+        prefix = "Parameter_" + key
+        for suffix, value in (
+            ("Value", record.get("value")),
+            ("Unit", record.get("unit", "")),
+            ("Status", record.get("status", "")),
+            ("Provenance", record.get("provenance", "")),
+        ):
+            name = prefix + "_" + suffix
+            if name not in contacts_obj.PropertiesList:
+                contacts_obj.addProperty("App::PropertyString", name, "Evidence")
+            setattr(contacts_obj, name, str(value))
+
     properties = {
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.terminal_pcb",
         "EvidenceStatus": "Board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; board depth and laminate thickness are provisional construction placeholders.",
         "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its X/Z centre aligns with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and the board extends inward along +Y. Its X width is derived from opening width. This PCB builder does not infer or change the motor's axial placement.",
-        "ElectricalRelationship": "Voice-coil leads terminate at this carrier; terminal positions, contacts and lead routing remain unresolved.",
-        "ModelBoundary": "Carrier plate only. No terminal blocks, copper pads, holes, solder joints, conductor geometry or exact PCB laminate specification inferred.",
+        "ElectricalRelationship": "Two metal terminal blade positions are shown as separate raster-derived envelopes; copper pads, solder joints, contact construction and voice-coil lead routing remain unresolved.",
+        "ModelBoundary": "This object is the carrier plate only. Two separate metal terminal envelope solids are returned alongside it; no copper pads, holes, solder joints, conductor routing or exact PCB laminate specification is inferred.",
         "BoardPlane": "XY (parallel to motor-front datum)",
         "BoardNormal": "+Z",
         "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
@@ -138,6 +242,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             opening["opening_width"], opening["opening_height"]),
         "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
         "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth and Z thickness are provisional construction placeholders, not image-measured dimensions.",
+        "TerminalPositionEvidence": "Two metal terminal blade locations are observed relative to the carrier in the side elevation of Library image fostex_FT17H.png; the separate envelope geometry carries its own raster-derived parameter records.",
         "CentreAlignmentStatus": "Board X/Z centre coincides with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and extends inward +Y. The opening geometry and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
@@ -148,7 +253,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     doc.recompute()
     return {
         "component_id": COMPONENT_ID,
-        "objects": {"terminal_pcb": obj},
+        "objects": {"terminal_pcb": obj, "terminal_contacts": contacts_obj},
         "interfaces": ("front_case_terminal_cutout",
                        "voice_coil_lead_terminal_route"),
         "references": {
@@ -159,6 +264,11 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "board_centre": resolved["board_centre"],
             "board_entry_edge_y": resolved["board_entry_edge_y"],
             "edge_clearance": resolved["edge_clearance"],
+            "terminal_count": resolved["terminal_count"],
+            "terminal_pair_half_spacing": terminal_half_spacing,
+            "terminal_blade_width": terminal_blade_width,
+            "terminal_blade_projection": terminal_blade_projection,
+            "terminal_blade_thickness": terminal_blade_thickness,
             "board_plane": "XY",
             "board_normal": "+Z",
         },
