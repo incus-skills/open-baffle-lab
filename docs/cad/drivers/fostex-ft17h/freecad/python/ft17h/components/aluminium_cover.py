@@ -87,34 +87,33 @@ def build(doc, parameters=None, context=None):
     inner_radius = inner_diameter / 2.0
     outer_radius = outer_diameter / 2.0
     top_radius = inner_radius + top_land
-    # The lateral drawing shows the cover's upper surface falling outward
-    # from the inner horn-mouth boundary to the Ø65 outer edge. The previous
-    # profile put that full-length slope on the underside and left the upper
-    # face flat across the whole radial span: its meridian was reversed.
+    # The lateral drawing shows the upper cover contour rising rearward as
+    # radius increases: the inner edge is at the forward station and the
+    # Ø65 outer edge is 7.1 mm rearward. The previous profile put this
+    # long slope on the underside while leaving the upper face flat.
     #
-    # Keep the existing drawing-derived 7.1 mm station, provisional 1.3 mm
-    # inner return land and provisional 0.5 mm normal wall thickness. The
-    # underside is a parallel normal offset of the outward-falling upper
-    # slope; the short inner return remains a distinct profile station.
+    # Keep the drawing-derived 7.1 mm station, provisional 1.3 mm inner
+    # return land and provisional 0.5 mm normal wall thickness. The underside
+    # is a parallel normal offset of the outward/rearward upper slope.
     slope_dr = outer_radius - top_radius
-    slope_dz = -height
+    slope_dz = height
     slope_length = (slope_dr * slope_dr + slope_dz * slope_dz) ** 0.5
-    normal_r = -slope_dz / slope_length
+    normal_r = slope_dz / slope_length
     normal_z = -slope_dr / slope_length
     offset_outer = (
         outer_radius + wall * normal_r,
-        -height + wall * normal_z,
+        wall * normal_z,
     )
     offset_inner = (
         top_radius + wall * normal_r,
-        wall * normal_z,
+        -height + wall * normal_z,
     )
     points = [
-        (inner_radius, 0.0),
-        (outer_radius, -height),
+        (inner_radius, -height),
+        (outer_radius, 0.0),
         offset_outer,
         offset_inner,
-        (inner_radius, -wall),
+        (inner_radius, -height - wall),
     ]
     for index, point in enumerate(points):
         following = points[(index + 1) % len(points)]
@@ -148,7 +147,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(body, "TopLandStatus",
                          "%.3f mm radial width is raster-derived provisional" % top_land)
     _set_string_property(body, "ModelBoundary",
-                         "Separate annular sloping cover; outward-falling upper meridian and parallel normal-offset underside; no cup wall or independent base")
+                         "Separate annular sloping cover; upper meridian rises rearward from inner to outer radius with a parallel normal-offset underside; no cup wall or independent base")
     _set_string_property(body, "MatingPositionStatus",
                          "Underside bond face mates to the mounting-flange/bevel surface belonging to the separately built horn; assembly placement is external")
 
