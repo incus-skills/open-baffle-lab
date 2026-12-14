@@ -61,3 +61,14 @@ The user's current observation says the 1 mm difference and the 0.8 mm flat edge
 ## Bounded next action
 
 Inspect the exact-head FreeCAD CI result and report for the shaped carrier, notch BRep, spade-tab solids and rivet heads. Then obtain the user's confirmation of which aluminium-cover face defines the 1 mm horn projection, or an updated side-elevation screenshot showing the intended visible relationship. Only then revise the horn/cover axial placement; preserve the drawing's 49.5 mm datum and report any resulting discrepancy rather than hiding it.
+
+
+## Follow-on BRep validation and mouth-land display refinement
+
+The exact-head run for `719e5d42de28e905046a41886d637f7532867e1f` reached the terminal BRep construction. The new probe-solid/common-volume assertion for the terminal-facing PCB relief passed; execution then stopped because the builder referenced `rivet_head_diameter` before binding it from the resolved parameter set. The parameter resolution already contained the value; the component builder now binds both rivet head diameter and height before creating the rivet solids. Correction commit: `d447fbcdb0adfcf1ca119d2e7f93b57399128072`.
+
+The horn-mouth land was already verified by the previous exact-head BRep test as a planar annular face with the expected 0.8 mm radial width. To make this narrow flat easier to distinguish in the GUI, the front-case builder now applies a contrasting per-face display colour to that existing planar face. This is presentation only and does not add geometry or change its dimensions. Commit: `d5f8514dabfbcfb8fb48854433c679b025305c57`.
+
+Exact-source push workflow [#49285327422](https://github.com/incus-skills/open-baffle-lab/actions/runs/49285327422) was in progress against `d5f8514dabfbcfb8fb48854433c679b025305c57` at the last poll. The preceding PR/push runs for `d447fbcdb0adfcf1ca119d2e7f93b57399128072` were also in progress. No pass is claimed for the latest source.
+
+The 1 mm axial relationship remains referenced to the cover rear/underside face in source. The user's statement that the 1 mm difference at the horn/cover top is not visible is not silently reinterpreted; a different face reference may be intended. The 49.5 mm drawing datum and the 0.9 mm conflict with the current 50.4 mm assembled distance remain open.
