@@ -129,15 +129,15 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("PCB edge clearance cannot be negative")
     if depth <= 0 or thickness <= 0:
         raise ValueError("PCB depth and thickness must be positive")
+    width = opening["opening_width"] - 2.0 * clearance
+    if width <= 0:
+        raise ValueError("PCB edge clearance consumes the case opening width")
     corner_radius = float(_record(parameters, "board_corner_radius")["value"])
     carrier_rotation = float(_record(parameters, "carrier_rotation_deg")["value"])
     if corner_radius <= 0 or corner_radius >= min(depth, width) / 2.0:
         raise ValueError("PCB corner radius must be positive and smaller than half its outline")
     if not math.isfinite(carrier_rotation):
         raise ValueError("PCB carrier rotation must be finite")
-    width = opening["opening_width"] - 2.0 * clearance
-    if width <= 0:
-        raise ValueError("PCB edge clearance consumes the case opening width")
     if thickness >= opening["opening_height"]:
         raise ValueError("PCB thickness must fit within the case opening height")
     if terminal_count != 2:
