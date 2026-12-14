@@ -217,7 +217,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     properties = {
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.terminal_pcb",
-        "EvidenceStatus": "Board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; board depth and laminate thickness are provisional construction placeholders.",
+        "EvidenceStatus": "Carrier-board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; two metal terminal positions are observed in the side elevation of Library image fostex_FT17H.png. Board depth, laminate thickness and terminal envelope dimensions retain explicit provisional status.",
         "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its X/Z centre aligns with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and the board extends inward along +Y. Its X width is derived from opening width. This PCB builder does not infer or change the motor's axial placement.",
         "ElectricalRelationship": "Two metal terminal blade positions are shown as separate raster-derived envelopes; copper pads, solder joints, contact construction and voice-coil lead routing remain unresolved.",
         "ModelBoundary": "This object is the carrier plate only. Two separate metal terminal envelope solids are returned alongside it; no copper pads, holes, solder joints, conductor routing or exact PCB laminate specification is inferred.",
@@ -277,5 +277,10 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "board_depth": depth,
             "board_thickness": thickness,
             "edge_clearance": resolved["edge_clearance"],
+            "terminal_count": resolved["terminal_count"],
+            "terminal_pair_half_spacing": terminal_half_spacing,
+            "terminal_blade_width": terminal_blade_width,
+            "terminal_blade_projection": terminal_blade_projection,
+            "terminal_blade_thickness": terminal_blade_thickness,
         },
     }
