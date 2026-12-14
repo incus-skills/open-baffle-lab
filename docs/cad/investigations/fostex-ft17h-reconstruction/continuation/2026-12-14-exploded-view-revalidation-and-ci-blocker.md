@@ -1,0 +1,117 @@
+# 2026-12-14 — Exploded-view revalidation and current assembly CI blocker
+
+## Working position
+
+This increment re-established the live repository state and rechecked whether the exploded-view path can be exercised as an existing implementation. No component geometry, builder, assembly placement or presentation code was changed.
+
+**Finding remains: exploded-view execution is not implemented.** The repository contains named, empty planned view definitions and pure-Python offset arithmetic, but no FreeCAD presentation adapter, command or macro integration. There is therefore no existing assembled → exploded → assembled path to execute or validate.
+
+## Mandatory ingress and sources inspected
+
+Read on the live PR branch:
+- `AGENTS.md`
+- `skills/agent-handoff-continuation/SKILL.md`
+- `PROJECT-STATE.md`
+- `PROGRESS.md`
+- `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-13-local-assembly-execution-and-clean-handoff.md`
+- `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/README.md`
+- `docs/cad/drivers/fostex-ft17h/freecad/assembly/README.md`
+- `docs/cad/drivers/fostex-ft17h/freecad/assembly/component-inventory.md`
+- `python/ft17h/exploded_views.py`
+- `python/ft17h/placements.py`
+- `python/ft17h/assembly/driver.py`
+- `tests/test_assembly_architecture.py`
+- `tests/test_driver_assembly.py`
+- `tests/headless_driver_assembly_smoke.py`
+- `build_ft17h_driver_assembly.FCMacro`
+- `.github/workflows/freecad-ci.yml`
+- `docs/cad/FREECAD-COMPATIBILITY.md`
+- `docs/cad/FREECAD-SKILL-REFERENCE.md`
+- latest phase-plug/dome continuation record and the prior exploded-view audit.
+
+The PR changed-file inventory and complete patch were retrieved. Review in this increment concentrated on the assembly architecture, exploded-view source/tests, assembly entry point, recent phase-plug placement changes, CI configuration and continuation evidence. This is not an exhaustive line-by-line review of all 80 changed files.
+
+## Skillselion FreeCAD skill
+
+Loaded exact skill ID `skill:github/awesome-copilot#freecad-scripts`. Consulted bundled references:
+- `references/scripting-fundamentals.md`
+- `references/geometry-and-shapes.md`
+- `references/gui-and-interface.md`
+- `references/workbenches-and-advanced.md`
+
+These are operational references, not authority over repository construction sources or the pinned runtime.
+
+## Live Git and PR state
+
+- Repository: `incus-skills/open-baffle-lab`
+- PR #64: open, draft, GitHub reports mergeable.
+- Head branch: `investigation/ft17h-modular-assembly`
+- Live head at source inspection: `ec100e8d27bb3980dc1359f2cb5fe4bcf4701e7b`
+- Base branch: `investigation/ft17h-front-case-profile-scaffold`
+- Base SHA: `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`
+- Compare: 457 commits ahead, 0 behind; merge base equals the PR base SHA.
+- Changed files: 80.
+- The user-supplied local head in the prior handoff is `61689fc6f9bb04d1d9a09eedd7373b43b2d5b289`. Live GitHub is 105 commits ahead of that SHA and has no divergence from it. The older recorded `bbf764e42c66a560e14c2a134060a85a7e245533` is also not the live head.
+
+Do not assume the user's local checkout contains the live head. Fetch and verify before asking for GUI tests of current source.
+
+## Exploded-view implementation audit
+
+At the inspected source head:
+
+- `python/ft17h/exploded_views.py` defines `ExplodedStep` and `ExplodedView`, plus named entries `complete_driver` and `motor_phase_plug_detail`.
+- Both named entries have empty `steps=()` and default `status="planned"`. No component offsets or ordered movement sequence are defined.
+- `component_explosion_offsets()` only accumulates pure-Python translation tuples by stable component ID.
+- `python/ft17h/placements.py` provides vector addition, translation accumulation and a pure helper returning assembled translation plus presentation translation. It does not accept or mutate FreeCAD `Placement` objects.
+- `python/ft17h/assembly/driver.py` builds and returns component handles and assembled placements. It does not import or call the exploded-view module.
+- `build_ft17h_driver_assembly.FCMacro` builds the assembly and sets the normal view; it has no exploded-view selector or command.
+- Existing tests exercise test-only offset accumulation and unknown-component rejection. They do not apply offsets to document objects, preserve/restore placements, assert object identity/count, detect duplicate geometry, or save/reopen an exploded state.
+
+The architecture contract remains valid: assembled placements are authoritative; explosion transforms are presentation-only; no native Assembly workbench dependency is currently justified. The two named presentations exist only as empty planned data-model entries, not executable presentations.
+
+## Current-head CI result and separate assembly blocker
+
+Workflow run [#49206739030](https://github.com/incus-skills/open-baffle-lab/actions/runs/49206739030) was returned for exact source head `ec100e8d27bb3980dc1359f2cb5fe4bcf4701e7b`.
+
+- Job: Devuan Freia / FreeCAD `1.1.3+dfsg-3`
+- Pure-Python motor/voice-coil interface tests: passed.
+- Motor geometry smoke test: passed.
+- Top-level driver assembly smoke test: failed.
+- Artifact upload completed; artifact ID `16714849199` (not downloaded or inspected in this increment).
+
+The failure is the carrier/support terminal-plane assertion. The log reports:
+- carrier global top: 14.256815 mm (shape ZMax 8.128408, object Placement Z 6.128408);
+- support global top: 15.956815 mm (shape ZMax 8.128408, object Placement Z 7.828408);
+- reported difference: -1.700000 mm.
+
+The diagnostic values do not yet establish whether the discrepancy is in the BRep local/global coordinate interpretation, the test's placement arithmetic, or the source geometry/placement relationship. Do not change carrier/support dimensions or builder geometry merely to silence the assertion. First establish the FreeCAD 1.1.3 object/Shape.BoundBox coordinate semantics and compare the raw object placements with the generated geometry.
+
+The combined commit-status endpoint returned no status records; the Actions workflow result above is the current relevant CI evidence.
+
+## Local interactive and RPC boundary
+
+The prior user report remains: the user executed the assembly macro and saw the assembled model in the Part Design workbench at local head `61689fc...`. That report predates 105 commits now present on the live branch.
+
+No Neko/FreeCAD RPC tool or connected local FreeCAD instance is exposed in this session. I did not inspect, alter, save or reopen the user's local document. The local FreeCAD version, console diagnostics, repeat-run behaviour, local save/reopen and exploded presentation remain unverified.
+
+## Changes and validation performed in this increment
+
+- No CAD source, builder, geometry, parameter or assembly placement changes.
+- No tests were executed locally.
+- No new CI run was triggered.
+- Repository reads and GitHub CI log inspection only.
+- This continuation record and its index entry are documentation updates; their commit IDs are reported in the session summary.
+
+## Remaining uncertainties
+
+1. Whether the current carrier/support terminal mismatch is caused by a test coordinate calculation or actual BRep/placement state.
+2. Whether the user's local FreeCAD checkout is still at `61689fc...` or has since been advanced.
+3. The exact stable component groupings and ordered steps for each exploded presentation remain unselected.
+4. The compatible FreeCAD 1.1.3 presentation mechanism and its save/reopen policy remain unimplemented and untested.
+5. No exploded offsets have been accepted as physical disassembly dimensions or sequence evidence.
+
+## Next bounded action
+
+Resolve the current FreeCAD 1.1.3 carrier/support terminal-plane smoke-test discrepancy by inspecting the actual BRep bounds and object placements in the pinned runtime. Do not alter component geometry until the coordinate semantics are established. Once the assembled state is passing and its object mapping is stable, implement a separate presentation adapter with reversible offsets and tests for placement restoration, identity/count invariance, no duplicate geometry and persistence. Then request GUI execution against the synchronized live PR head; do not claim local validation without it.
+
+PR #64 remains draft and must not be merged on the basis of this increment.
