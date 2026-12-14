@@ -97,6 +97,11 @@ def resolve_parameters(parameters=None, case_parameters=None):
     terminal_blade_projection = float(_record(parameters, "terminal_blade_projection")["value"])
     terminal_blade_thickness = float(_record(parameters, "terminal_blade_thickness")["value"])
     terminal_depth_offset = float(_record(parameters, "terminal_depth_offset")["value"])
+    attachment_width = float(_record(parameters, "terminal_attachment_width")["value"])
+    bend_angle = float(_record(parameters, "terminal_bend_angle")["value"])
+    splay_angle = float(_record(parameters, "terminal_top_splay_angle")["value"])
+    rivet_diameter = float(_record(parameters, "terminal_rivet_diameter")["value"])
+    attachment_length = float(_record(parameters, "terminal_attachment_length")["value"])
     if clearance < 0:
         raise ValueError("PCB edge clearance cannot be negative")
     if depth <= 0 or thickness <= 0:
@@ -109,8 +114,13 @@ def resolve_parameters(parameters=None, case_parameters=None):
     if terminal_count != 2:
         raise ValueError("The current side-elevation terminal reference contains exactly two blades")
     if min(terminal_half_spacing, terminal_blade_width,
-           terminal_blade_projection, terminal_blade_thickness) <= 0:
-        raise ValueError("Terminal blade envelope dimensions must be positive")
+           terminal_blade_projection, terminal_blade_thickness,
+           attachment_width, rivet_diameter, attachment_length) <= 0:
+        raise ValueError("Terminal and rivet dimensions must be positive")
+    if not (0.0 < bend_angle < 90.0 and 0.0 < splay_angle < 90.0):
+        raise ValueError("Terminal bend and splay angles must be between 0 and 90 degrees")
+    if attachment_width < terminal_blade_width:
+        raise ValueError("PCB attachment land must not be narrower than the spade blade")
     if terminal_half_spacing + terminal_blade_width / 2.0 >= width / 2.0:
         raise ValueError("Terminal blade envelope lies outside the PCB carrier width")
     if abs(terminal_depth_offset) + terminal_blade_thickness / 2.0 >= depth / 2.0:
@@ -133,11 +143,11 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "terminal_count": terminal_count,
         "terminal_pair_half_spacing": terminal_half_spacing,
         "terminal_blade_width": terminal_blade_width,
-        "terminal_attachment_width": float(_record(parameters, "terminal_attachment_width")["value"]),
-        "terminal_bend_angle": float(_record(parameters, "terminal_bend_angle")["value"]),
-        "terminal_top_splay_angle": float(_record(parameters, "terminal_top_splay_angle")["value"]),
-        "terminal_rivet_diameter": float(_record(parameters, "terminal_rivet_diameter")["value"]),
-        "terminal_attachment_length": float(_record(parameters, "terminal_attachment_length")["value"]),
+        "terminal_attachment_width": attachment_width,
+        "terminal_bend_angle": bend_angle,
+        "terminal_top_splay_angle": splay_angle,
+        "terminal_rivet_diameter": rivet_diameter,
+        "terminal_attachment_length": attachment_length,
         "terminal_blade_projection": terminal_blade_projection,
         "terminal_blade_thickness": terminal_blade_thickness,
         "terminal_depth_offset": terminal_depth_offset,
@@ -393,6 +403,11 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "terminal_count": resolved["terminal_count"],
             "terminal_pair_half_spacing": terminal_half_spacing,
             "terminal_blade_width": terminal_blade_width,
+            "terminal_attachment_width": attachment_width,
+            "terminal_bend_angle": bend_angle,
+            "terminal_top_splay_angle": splay_angle,
+            "terminal_rivet_diameter": rivet_diameter,
+            "terminal_attachment_length": attachment_length,
             "terminal_blade_projection": terminal_blade_projection,
             "terminal_blade_thickness": terminal_blade_thickness,
             "terminal_depth_offset": terminal_depth_offset,
