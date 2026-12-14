@@ -194,3 +194,20 @@ A subsequent branch read showed that the test file at the current branch head st
 - `e8907791540b13fbfea936644701b40ba243461c` — clarify assembly datum ownership in source documentation.
 
 This correction is explicitly recorded because the intermediate test update and subsequent branch content were inconsistent. Verify the final test file and exact-head CI rather than relying on the earlier intermediate commit's diff.
+
+
+### Exact-head CI failure and fixture corrections — 2026-12-14
+
+Workflow `49188535097` on intermediate head `64b8d08e06a0f0c69307fd550aabbc3e1027f677` completed with three pure-Python test failures (32 passed, 3 failed, 2 subtests passed); both FreeCAD geometry smoke tests were skipped because the pure-Python stage failed.
+
+Inspected job `151317930473` logs. Failures:
+1. `test_assembly_architecture.py` still asserted the old support contact station 2.8 mm and taper radius 3.75 mm.
+2. `test_front_acoustic_stack.py` still had old axial placement expectations in the live branch version.
+3. Its explicit-placement fixture kept the carrier origin on the support plane instead of placing the 2.0 mm carrier pad's top face on that plane.
+
+Corrected these at the live branch tip:
+- `7871c30868512a37e485adff862f540ee614c4b7` — explicit carrier fixture now uses origin Z=101 when support plane is Z=103.
+- `623dabdf9d934f07bd8c6f787e507bd4c3a09452` — architecture contract now expects station 3.0 mm, barrel radius 4.2 mm and 1.0 mm radial overlap from support inner radius 3.2 mm.
+- The test placement correction `62b821bbf32a1bedba33514c8f9c2c9bab8e9944` and source doc correction `e8907791540b13fbfea936644701b40ba243461c` remain in the branch history.
+
+A new workflow is required for the resulting head; do not treat run 49188535097 as validation of the corrected tip.
