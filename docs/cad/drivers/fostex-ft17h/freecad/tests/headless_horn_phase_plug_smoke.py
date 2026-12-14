@@ -32,25 +32,39 @@ flat = float(horn_parameters["horn_mouth_flat_width"])
 mouth_radius = mouth_id / 2.0
 wall_outer_radius = mouth_radius + wall
 land_outer_radius = wall_outer_radius + flat
-# The revolved horn's mouth-end planar face spans from the tractrix ID
-# boundary to the outside of the flat land. Its radial width therefore
-# includes the wall-offset band AND the separate flat-land band.
-expected_mouth_face_area = math.pi * (
-    land_outer_radius ** 2 - mouth_radius ** 2
+# The meridian preserves two adjacent planar annuli at the mouth:
+# the 0.8 mm wall-top band (tractrix ID to wall OD), then the separate
+# 0.8 mm radial flat land (wall OD to outer land diameter).
+expected_wall_top_face_area = math.pi * (
+    wall_outer_radius ** 2 - mouth_radius ** 2
+)
+expected_land_face_area = math.pi * (
+    land_outer_radius ** 2 - wall_outer_radius ** 2
 )
 if abs(mouth_id - 40.0) > 1e-7:
     raise AssertionError("Tractrix internal mouth ID is not the revised 40 mm drawing fit")
 if not horn.Shape.isValid():
     raise AssertionError("Tractrix horn BRep is invalid")
-land_faces = [
+mouth_plane_faces = [
     face for face in horn.Shape.Faces
-    if abs(float(face.Area) - expected_mouth_face_area) <= max(1e-5, expected_mouth_face_area * 1e-7)
-    and abs(float(face.CenterOfMass.z)) <= 1e-7
+    if abs(float(face.CenterOfMass.z)) <= 1e-7
 ]
-if not land_faces:
+land_faces = [
+    face for face in mouth_plane_faces
+    if abs(float(face.Area) - expected_land_face_area) <=
+    max(1e-5, expected_land_face_area * 1e-7)
+]
+wall_top_faces = [
+    face for face in mouth_plane_faces
+    if abs(float(face.Area) - expected_wall_top_face_area) <=
+    max(1e-5, expected_wall_top_face_area * 1e-7)
+]
+if not land_faces or not wall_top_faces:
     raise AssertionError(
-        "Horn mouth-end face missing: expected planar annulus from tractrix ID to outer land, area %.9f mm2" %
-        expected_mouth_face_area
+        "Horn mouth must expose separate wall-top and 0.8 mm land annuli; "
+        "expected areas %.9f and %.9f mm2; actual mouth-plane faces=%s" %
+        (expected_wall_top_face_area, expected_land_face_area,
+         [float(face.Area) for face in mouth_plane_faces])
     )
 
 phase_parameters = {}
@@ -137,7 +151,9 @@ report = {
     "horn_wall_thickness_mm": wall,
     "horn_flat_land_radial_width_mm": flat,
     "horn_outer_land_diameter_mm": 2.0 * land_outer_radius,
-    "horn_planar_mouth_face_area_mm2": expected_mouth_face_area,
+    "horn_planar_mouth_face_area_mm2": expected_land_face_area,
+    "horn_wall_top_face_area_mm2": expected_wall_top_face_area,
+    "horn_wall_top_face_found": True,
     "horn_wall_outer_diameter_mm": 2.0 * wall_outer_radius,
     "horn_land_face_found": True,
     "horn_brep_valid": True,

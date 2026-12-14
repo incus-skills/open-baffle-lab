@@ -253,7 +253,14 @@ def build(doc, parameters=None, context=None):
     sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    profile = inner_profile + list(reversed(outer_profile))
+    # Preserve the radial boundary between the normal-offset wall and
+    # the separate flat annular land as an explicit meridian vertex. The
+    # revolved BRep must expose the 0.8 mm land independently of the wall-top
+    # annulus; this changes face topology, not the tractrix or outer envelope.
+    profile = (
+        inner_profile + list(reversed(outer_profile)) +
+        [(mouth_radius + horn_wall, 0.0)]
+    )
     for index, point in enumerate(profile):
         following = profile[(index + 1) % len(profile)]
         sketch.addGeometry(
