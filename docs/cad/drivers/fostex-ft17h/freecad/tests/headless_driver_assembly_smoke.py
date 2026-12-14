@@ -184,11 +184,20 @@ if len(phase_objects["phase_plug_supports"].Shape.Solids) != 3:
     raise AssertionError("Phase-plug support compound must retain three radial solids")
 if phase_intervals["phase_plug_bullet"][1] > phase_intervals["phase_plug_supports"][1]:
     raise AssertionError("Bullet extends beyond its radial-support plane")
-if abs(
-    phase_intervals["phase_plug_carrier"][1]
-    - phase_intervals["phase_plug_supports"][1]
-) > 1e-7:
-    raise AssertionError("Carrier top face does not meet the radial-support terminal plane")
+carrier_top = phase_intervals["phase_plug_carrier"][1]
+support_top = phase_intervals["phase_plug_supports"][1]
+if abs(carrier_top - support_top) > 1e-7:
+    carrier_obj = phase_objects["phase_plug_carrier"]
+    support_obj = phase_objects["phase_plug_supports"]
+    raise AssertionError(
+        "Carrier/support terminal mismatch: carrier_top_global=%.6f "
+        "(shape_zmax=%.6f placement_z=%.6f); support_top_global=%.6f "
+        "(shape_zmax=%.6f placement_z=%.6f); delta=%.6f" %
+        (carrier_top, float(carrier_obj.Shape.BoundBox.ZMax),
+         float(carrier_obj.Placement.Base.z), support_top,
+         float(support_obj.Shape.BoundBox.ZMax),
+         float(support_obj.Placement.Base.z), carrier_top - support_top)
+    )
 
 # The motor-fixing references are intentionally non-solid reference geometry.
 fastener_obj = handle["components"]["fastener_references"]["object"]
