@@ -112,7 +112,15 @@ An exploded view is a named presentation projection of assembled component insta
 - Explosion offsets are not physical dimensions, clearances, tolerances or evidence about real disassembly.
 - A complete-driver view and motor/phase-plug detail view are intended. Offsets and exact ordering follow component and placement verification.
 
-The initial explosion data model is independent of FreeCAD's native Assembly workbench API. Native 1.1.3 objects, persistence and TechDraw behaviour must be inspected in a live instance before an adapter is authored.
+The explosion data model and presentation adapter are independent of FreeCAD's native Assembly workbench API. The adapter uses ordinary document-object placements and persistent `App::PropertyPlacement` values to retain each mapped object's canonical assembled placement. It can apply either named view, switch between views from the saved assembled state, and restore the assembly after reopening an exploded FCStd. It does not modify component geometry or treat display offsets as physical disassembly dimensions. The pinned FreeCAD 1.1.3 headless smoke test exercises application, object/volume invariance, exploded save, assembled restore, and restore after reopening. GUI visual inspection and any TechDraw-specific presentation remain separate, unverified tasks.
+
+## Exploded presentation implementation
+
+Two named provisional presentations are now populated: `complete_driver` and `motor_phase_plug_detail`. Their offsets are illustrative display translations chosen to expose component relationships; they are not measured separations, clearances, service paths or a physical removal sequence. The top-level assembly handle exposes a stable-ID-to-object presentation map, while each builder remains the sole owner of its geometry.
+
+The adapter is in `python/ft17h/exploded_views.py`. It captures canonical assembled placements on the mapped document objects, applies translations in the assembly coordinate frame, records the active view on the assembly parent, and restores the canonical placements either from the live assembly handle or from a reopened document. The new `build_ft17h_exploded_driver_assembly.FCMacro` builds and displays the complete-driver presentation; `restore_ft17h_driver_assembly_presentation.FCMacro` restores a saved document to assembled placement. The original assembly macro remains the assembled-state entry point.
+
+The pinned FreeCAD 1.1.3 smoke test now exercises both the assembled and exploded FCStd paths, including object inventory and volume invariance, placement restoration, and restoration after reopening. A passing headless test will establish API/runtime and persistence behaviour only; user GUI inspection of both views remains necessary to assess visual usefulness and any further offset refinement.
 
 ## Current state
 
