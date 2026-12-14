@@ -1,5 +1,14 @@
 # Project progress trace
 
+## 2026-12-14 — Aluminium-cover topology test correction
+
+- Replaced the obsolete interpretation of the aluminium cover as the horn/flange structural body with the explicit distinction: joined horn-profile/flange/bevel structure, plus a separate provisional 0.5 mm aluminium cover bonded to it.
+- Inspected exact-head FreeCAD CI run #564. The cover smoke produced a valid BRep and passed save/reopen; the generated report recorded two solids. CI failed only because the workflow's independent JSON postcondition still required exactly one solid.
+- Updated the cover smoke contract to keep BRep validity, positive volume, 0.5 mm profile offset and save/reopen checks while treating the observed solid count as diagnostic. Updated the workflow gate to require a positive solid count and valid BRep rather than exactly one solid.
+- Added continuation trace `2026-12-14-aluminium-cover-topology-test-correction.md` and indexed it.
+- Commits: `dc360e0` (smoke contract), `7238c0a` (workflow gate), `410f465` (trace), `ac5c8d1` (trace index).
+- Validation boundary: the corrected workflow run was cancelled by a subsequent trace-index commit before completion. No pass is claimed. The joined structural horn/flange/bevel geometry and explicit cover bond-interface validation remain outstanding; exploded-view testing remains deferred until CI passes.
+
 This file is a chronological navigation and continuity record. It is not a substitute for technical documents, issue history or Git history. Append new entries; do not rewrite earlier entries to make the history appear more conclusive.
 
 ## 2026-12-01 — Repository initialisation
