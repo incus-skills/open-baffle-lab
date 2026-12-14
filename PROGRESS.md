@@ -1722,3 +1722,11 @@ Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-p
 ### Resume from
 
 Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab checks. Then confirm which aluminium-cover face defines the 1 mm horn projection, preferably from a current side-elevation FreeCAD screenshot. Only then change horn/cover axial placement; preserve the 49.5 mm drawing datum and document any conflict.
+
+
+### Follow-on validation and display refinement
+
+- The terminal-facing PCB relief's BRep common-volume probe passed in the pinned FreeCAD smoke run; the same run then exposed an unbound rivet-head parameter in the builder. Bound the resolved head diameter/height before construction in commit `d447fbcdb0adfcf1ca119d2e7f93b57399128072`.
+- The existing 0.8 mm horn-mouth annular BRep face was previously verified by exact-head CI. Added a contrasting GUI face colour to make that real planar land more legible without changing geometry in commit `d5f8514dabfbcfb8fb48854433c679b025305c57`.
+- Latest exact-source run #49285327422 for `d5f8514dabfbcfb8fb48854433c679b025305c57` was in progress at the last poll; no green result is claimed.
+- The user's report that the 1 mm horn/cover difference is not visible remains unresolved. The current 1 mm parameter is measured from the cover rear/underside face; confirm whether the intended reference is that face or the opposite visible face before changing horn placement. Preserve the 49.5 mm drawing datum and the existing 0.9 mm discrepancy.
