@@ -276,7 +276,7 @@ rear_case_end_z = (
     float(rear_handle["parameters"]["cylinder_length"]) +
     float(rear_handle["parameters"]["cone_length"])
 )
-cover_rear_face_z = float(cover_body.Placement.Base.z) - 7.1
+cover_rear_face_z = float(cover_body.Placement.Base.z) - float(handle["components"]["aluminium_cover"]["parameters"]["cover_height"])
 calculated_cover_protrusion = cover_rear_face_z - mouth_z
 if abs(calculated_cover_protrusion - 1.0) > 1e-7:
     raise AssertionError("Horn-mouth top land must project visibly 1.0 mm beyond the aluminium-cover rear face")
@@ -289,7 +289,7 @@ for face in horn_obj.Shape.Faces:
     surface = face.Surface
     axis = getattr(surface, "Axis", None)
     if (axis is not None and abs(abs(axis.z) - 1.0) <= 1e-7 and
-            abs(float(face.CenterOfMass.z) - mouth_z) <= 1e-7):
+            abs(float(face.CenterOfMass.z)) <= 1e-7):
         mouth_land_faces.append(float(face.Area))
 if not any(abs(area - expected_land_area) <= max(1e-5, expected_land_area * 1e-7)
            for area in mouth_land_faces):
