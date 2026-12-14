@@ -17,6 +17,14 @@ The Library photograph `fostex_ft17h-ldsound.ru-4.jpg` supports the separation b
 
 The aluminium cover must remain a distinct assembly component, not fused into the structural horn/flange/bevel body. This separation is intentional so the exploded view can move the cover aside and expose the three motor-mounting screws beneath it. In the assembled state the cover retains its registered/bonded position against the structural body; the exploded presentation changes component placement, not component identity or the underlying geometry. The three motor screws must therefore remain independently identifiable assembly items and must not be hidden inside a fused cover/structure solid. The four outer flange fasteners remain a separate pattern.
 
+## 2026-12-14 — PCB terminal-edge relief transformation correction
+
+- Exact-head CI run #565 passed the pure-Python motor/voice-coil interfaces, motor geometry, aluminium-cover and horn/unified-phase-plug smoke stages, then failed the top-level assembly smoke at the PCB terminal-edge relief probe. The reported common volume was the full probe volume (4.368 mm³), with the carrier bounds X ±14.6, Y −30 to −22, Z 19–20.
+- Inspection confirmed that the relief is authored on the local +Y perimeter and the user-confirmed 180° carrier orientation must place it on the assembled −Y terminal-facing edge. The failing probe therefore identifies a real mismatch in the generated PCB outline, not a marginal tolerance.
+- Reworked the PCB perimeter construction to apply the carrier's in-plane rotation directly to the outline and corner coordinates before creating the face and applying fillets. The PCB's critical notch location no longer depends on the post-construction TopoShape rotation API. Terminal tabs, rivets and retaining-screw reference remain separately constructed and retain their existing orientation path.
+- Kept the 8.5 × 1.4 mm notch and 0.35 mm corner radius unchanged as provisional image-derived values. No change to PCB orientation, placement, case opening, terminal geometry or user-confirmed constraints is intended.
+- Validation is pending an exact-head FreeCAD 1.1.3 CI run. Do not claim the correction passes until the terminal-facing notch probe and the complete top-level assembly smoke both pass. Exploded-view validation remains deferred.
+
 ## Exact-head CI diagnosis
 
 Branch: `investigation/ft17h-modular-assembly`  
