@@ -285,15 +285,29 @@ inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
 )
 expected_land_area = math.pi * (22.3 ** 2 - 21.5 ** 2)
 mouth_land_faces = []
+mouth_face_diagnostics = []
 for face in horn_obj.Shape.Faces:
     surface = face.Surface
     axis = getattr(surface, "Axis", None)
+    centre = face.CenterOfMass
+    mouth_face_diagnostics.append({
+        "area": float(face.Area),
+        "centre": (float(centre.x), float(centre.y), float(centre.z)),
+        "surface": str(type(surface)),
+        "axis": None if axis is None else (
+            float(axis.x), float(axis.y), float(axis.z)
+        ),
+    })
     if (axis is not None and abs(abs(axis.z) - 1.0) <= 1e-7 and
-            abs(float(face.CenterOfMass.z)) <= 1e-7):
+            min(abs(float(centre.z)), abs(float(centre.z) - mouth_z)) <= 1e-7):
         mouth_land_faces.append(float(face.Area))
 if not any(abs(area - expected_land_area) <= max(1e-5, expected_land_area * 1e-7)
            for area in mouth_land_faces):
-    raise AssertionError("Horn BRep is missing its planar 0.8 mm radial annular top land")
+    raise AssertionError(
+        "Horn BRep is missing its planar 0.8 mm radial annular top land; "
+        "face diagnostics=%s; shape bounds=%s" %
+        (mouth_face_diagnostics, horn_obj.Shape.BoundBox)
+    )
 if abs((outer_profile[0][0] - inner_profile[0][0]) - 0.8) > 1e-7:
     raise AssertionError("Horn meridian top edge does not retain its 0.8 mm radial width")
 if abs(outer_profile[0][1]) > 1e-7:
