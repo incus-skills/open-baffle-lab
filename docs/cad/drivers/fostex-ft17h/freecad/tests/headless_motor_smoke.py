@@ -184,5 +184,6 @@ with open(os.path.join(output_dir, "motor-validation-report.json"), "w") as stre
     json.dump(report, stream, indent=2, sort_keys=True)
 
 App.closeDocument(reopened.Name)
-App.closeDocument(doc.Name)
+# The original document was already closed before reopening; do not reuse
+# its invalidated Python wrapper or attempt to close it a second time.
 print('FT17H headless motor + carrier-surround smoke test: PASS')
