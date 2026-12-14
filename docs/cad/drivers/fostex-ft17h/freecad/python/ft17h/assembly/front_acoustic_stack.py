@@ -1,9 +1,10 @@
 """Front acoustic stack composition: case, horn, phase plug, motor and surround.
 
 Component builders own geometry. This module owns assembly placement and
-throat-relative relationships. Phase-plug contact placement and the motor-front
-datum retain the provisional clamp-stack relationship; dimensions and physical
-seating remain subject to validation.
+throat-relative relationships. The phase-plug bullet/support/carrier assembly
+is placed forward of the dome; its carrier is distinct from the motor-front
+cardboard-surround clamp datum. All axial seating and clearance values remain
+provisional pending image/physical comparison.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
