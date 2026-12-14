@@ -277,6 +277,11 @@ def build(doc, parameters=None, context=None):
     # Keep the collinear meridian boundary between the wall-top annulus and
     # the separate flat land. FreeCAD's default refinement merges these
     # adjacent coplanar faces and removes the circular boundary edge.
+    if "Refine" not in revolution.PropertiesList:
+        raise RuntimeError(
+            "Pinned FreeCAD PartDesign Revolution lacks the Refine property "
+            "required to preserve the separate horn-mouth annular land face"
+        )
     revolution.Refine = False
     doc.recompute()
     sketch.Visibility = False
