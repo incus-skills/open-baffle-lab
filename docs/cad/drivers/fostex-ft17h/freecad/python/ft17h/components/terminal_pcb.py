@@ -115,6 +115,7 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "terminal_blade_width": terminal_blade_width,
         "terminal_blade_projection": terminal_blade_projection,
         "terminal_blade_thickness": terminal_blade_thickness,
+        "terminal_depth_offset": terminal_depth_offset,
         "terminal_records": {key: _record(parameters, key) for key in (
             "terminal_count", "terminal_pair_half_spacing",
             "terminal_blade_width", "terminal_blade_projection",
