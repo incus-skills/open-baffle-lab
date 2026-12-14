@@ -43,11 +43,11 @@ DEFAULT_PARAMETERS = {
     },
     "terminal_blade_thickness": {
         "value": 0.5, "unit": "mm", "status": "preliminary",
-        "provenance": "Visualisation-only thickness placeholder; the side elevation does not establish the metal gauge.",
+        "provenance": "Visualisation-only thickness placeholder; the side elevation in Library image fostex_FT17H.png does not establish the metal gauge.",
     },
     "terminal_depth_offset": {
         "value": 0.0, "unit": "mm", "status": "preliminary",
-        "provenance": "The side elevation does not resolve terminal position through PCB depth. Zero places the blade envelopes at carrier mid-depth as a neutral, editable projection assumption; revise from physical inspection or another calibrated view.",
+        "provenance": "The side elevation in Library image fostex_FT17H.png does not resolve terminal position through PCB depth. Zero places the blade envelopes at carrier mid-depth as a neutral, editable projection assumption; revise from physical inspection or another calibrated view.",
     },
 }
 
