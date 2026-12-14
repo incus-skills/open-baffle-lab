@@ -104,3 +104,24 @@ Current preliminary values remain pole OD 13.3 mm, radial clearance 1.45 mm, bor
 ## Bounded next action
 
 Poll exact-head run #575 and inspect its job result and artifact. If the horn-land smoke passes, verify that the top-level assembly stage reaches and passes exploded-view switching plus both FCStd save/reopen paths, then inspect the resulting JSON and documents. If it fails, use the exact pinned-runtime face diagnostics to correct the BRep topology or test contract without weakening assertions. Keep PR #64 draft and unmerged until the complete diff, exact-head CI, local interactive assembly and exploded presentation have all been reviewed.
+
+
+## Follow-on: top-level assembly reaches terminal-reference report boundary
+
+After the preceding trace checkpoint, run #575 was retried as attempt 2 against exact code head `055c81a936c1b7e39eddbefeefeae344fe302fcf`:
+- Run #575 attempt 2: https://github.com/incus-skills/open-baffle-lab/actions/runs/49407932945
+- Result: failed in the top-level assembly smoke test after all preceding component stages and the assembly's geometry/interface assertions completed. The failure was a `KeyError: 'terminal_rivet_head_diameter'` while assembling validation metrics.
+- The artifact #16816634087 contains the three component smoke FCStd documents/reports; no top-level assembly FCStd/report was emitted because report capture failed before the exploded/persistence stages.
+- The exact source review found that `terminal_pcb.build()` resolved and used `terminal_shoulder_length`, `terminal_tip_chamfer`, `terminal_rivet_head_diameter` and `terminal_rivet_head_height`, but omitted those values from the returned `references` mapping. The assembly test correctly expected these builder-resolved parameters to be available there; this was a builder-handle contract omission, not a geometry failure.
+
+Commit `4a591f7c5b0c252b39d370cb0f97c5af0b93ff55` adds those four existing resolved values to the PCB builder's returned `references` mapping. It does not change any geometry, default parameter, evidence status, or placement. The existing assembly test then exercises the returned values and records the provisional rivet head dimensions and blade detail; no assertion was relaxed.
+
+Exact-head run #577 was triggered for commit `4a591f7c5b0c252b39d370cb0f97c5af0b93ff55`:
+- https://github.com/incus-skills/open-baffle-lab/actions/runs/49411938962
+- At this trace update it is queued/in progress during the pinned FreeCAD installation stage; no result is claimed.
+
+The top-level assembly test's subsequent exploded-view switching, restoration, exploded FCStd save/reopen and canonical assembly FCStd save/reopen remain unverified until #577 completes. PR #64 remains open, draft and unmerged. Local FreeCAD/Neko remains unavailable in this session; no local document inspection or modification is claimed.
+
+## Bounded next action
+
+Poll exact-head run #577. If the report stage passes, inspect the assembly smoke report and both FCStd artifacts to confirm exploded presentation and persistence checks actually ran and passed. If another failure occurs, diagnose the missing contract or actual geometry boundary from exact-head logs without weakening tests. Keep the PR draft and unmerged; full diff review and local interactive validation remain outstanding.
