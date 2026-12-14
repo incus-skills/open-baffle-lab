@@ -17,6 +17,12 @@ The Library photograph `fostex_ft17h-ldsound.ru-4.jpg` supports the separation b
 
 The aluminium cover must remain a distinct assembly component, not fused into the structural horn/flange/bevel body. This separation is intentional so the exploded view can move the cover aside and expose the three motor-mounting screws beneath it. In the assembled state the cover retains its registered/bonded position against the structural body; the exploded presentation changes component placement, not component identity or the underlying geometry. The three motor screws must therefore remain independently identifiable assembly items and must not be hidden inside a fused cover/structure solid. The four outer flange fasteners remain a separate pattern.
 
+## 2026-12-14 — Preserve terminal-feature rotation centre after PCB profile refactor
+
+- Follow-up CI run #570 confirmed all preceding stages pass, then the top-level assembly macro stopped during PCB construction with `NameError: carrier_centre is not defined`. This was introduced when the PCB outline's post-construction rotation was removed: the same local variable was also still required by the independently constructed terminal tabs, rivets and retaining-screw reference.
+- Restored the carrier-centre datum for those separate terminal features while keeping the PCB outline's 180° rotation applied directly to its profile coordinates. Thus the profile relief correction remains, and the terminal/rivet/reference rotation path is preserved unchanged.
+- No geometry dimensions, placement or evidence status changed. Exact-head FreeCAD 1.1.3 CI rerun required; PCB relief probe and full assembly remain unvalidated until it passes.
+
 ## 2026-12-14 — PCB terminal-edge relief transformation correction
 
 - Exact-head CI run #565 passed the pure-Python motor/voice-coil interfaces, motor geometry, aluminium-cover and horn/unified-phase-plug smoke stages, then failed the top-level assembly smoke at the PCB terminal-edge relief probe. The reported common volume was the full probe volume (4.368 mm³), with the carrier bounds X ±14.6, Y −30 to −22, Z 19–20.
