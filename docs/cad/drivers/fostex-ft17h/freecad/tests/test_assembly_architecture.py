@@ -57,14 +57,29 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["value"], 3)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["status"], "observed")
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "preliminary")
-        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 3.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_barrel_height"]["value"], 4.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_tip_length"]["value"], 2.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["value"], 6.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 5.0)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"], 9.3)
         radius = profile_radius_at_station(
             PHASE_PLUG_DEFAULTS["bullet_stations"]["value"],
             PHASE_PLUG_DEFAULTS["support_contact_station"]["value"],
         )
-        # The radial supports now contact the constant-radius barrel.
+        # Supports contact the rear of the 4 mm constant-radius barrel.
         self.assertAlmostEqual(radius, PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"])
+        tip_radius = profile_radius_at_station(
+            PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 0.0
+        )
+        self.assertAlmostEqual(tip_radius, 0.35)
+        self.assertAlmostEqual(
+            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 2.0),
+            PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
+        )
+        self.assertAlmostEqual(
+            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 6.0),
+            PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
+        )
         terminal_radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], PHASE_PLUG_DEFAULTS["bullet_length"]["value"])
         self.assertAlmostEqual(terminal_radius, PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"])
         self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 1.0)
@@ -90,6 +105,8 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(FRONT_BUILDER_ID, "front_case")
         self.assertEqual(FRONT_DEFAULTS["terminal_cutout_centre_from_rear"]["value"], 22.0)
         self.assertEqual(FRONT_DEFAULTS["overall_depth_drawing"]["value"], 49.5)
+        self.assertEqual(FRONT_DEFAULTS["horn_mouth_id"]["value"], 40.0)
+        self.assertIn("innermost horn-mouth boundary", FRONT_DEFAULTS["horn_mouth_id"]["provenance"])
         self.assertEqual(FRONT_DEFAULTS["horn_mouth_flat_width"]["value"], 0.8)
         self.assertEqual(FRONT_DEFAULTS["horn_mouth_flat_width"]["status"], "user_confirmed")
         self.assertEqual(FRONT_DEFAULTS["horn_protrusion_from_cover"]["value"], 1.0)
@@ -201,9 +218,10 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertIn("rear_housing", complete_offsets)
         self.assertIn("phase_plug", complete_offsets)
         self.assertIn("motor_front", detail_offsets)
-        self.assertIn("phase_plug_bullet", detail_offsets)
-        self.assertIn("phase_plug_supports", detail_offsets)
-        self.assertIn("phase_plug_carrier", detail_offsets)
+        self.assertIn("phase_plug", detail_offsets)
+        self.assertNotIn("phase_plug_bullet", detail_offsets)
+        self.assertNotIn("phase_plug_supports", detail_offsets)
+        self.assertNotIn("phase_plug_carrier", detail_offsets)
         self.assertIn("voice_coil_dome", detail_offsets)
         self.assertIn("carrier_surround", detail_offsets)
         self.assertIn("voice_coil_former", detail_offsets)
