@@ -256,7 +256,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             blade_length,
             App.Vector(
                 rivet_centre.x - terminal_blade_width / 2.0,
-                rivet_centre.y - terminal_blade_thickness / 2.0,
+                rivet_centre.y - terminal_blade_thickness,
                 lower_board_face_z - blade_length,
             ),
         )
