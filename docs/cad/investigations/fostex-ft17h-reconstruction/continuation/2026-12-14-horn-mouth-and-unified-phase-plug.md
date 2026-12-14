@@ -52,3 +52,22 @@ Run the exact-head Devuan Freia / FreeCAD 1.1.3 workflow. If the phase-plug Bool
 - Unsafe runner removal commit: `17b1cb619656ff07e5bda95c892faa4631e0ec55`.
 - The front-acoustic-stack test was updated for the 6 mm overall bullet and 4 mm barrel: `aa5f18efbd8d9b41e6436c292e367d7ab986e54c`.
 - The separate-process exact-head run at head `17b1cb619656ff07e5bda95c892faa4631e0ec55`, [#49311067931](https://github.com/incus-skills/open-baffle-lab/actions/runs/49311067931), was in progress at this record's preparation. Re-query after subsequent documentation commits; no full geometry pass is claimed.
+
+
+## Drawing-land radial construction correction and focused BRep smoke
+
+A second inspection of the top-view concentric boundaries clarified that the 0.8 mm wall offset and 0.8 mm flat top land are two successive radial increments. The innermost tractrix diameter is approximately Ø40.0 mm, the wall's outer boundary approximately Ø41.6 mm, and the outside of the flat land approximately Ø43.2 mm. Updated `front_case.py` so the outer meridian endpoint is `mouth_radius + wall + flat_width`; the planar land is the annulus between `mouth_radius + wall` and `mouth_radius + wall + flat_width`. The face-colour detection area calculation now uses that same annular band. Source commit: `6a6320ee29bf3903810229e21e420a00c8819439`.
+
+The full assembly smoke test previously hard-coded the old Ø43 mm/Ø21.5 mm mouth values. It now derives the inner mouth radius, throat radius, wall and flat width from the front-case builder parameter records, checks the separate 0.8 mm flat band, and calculates its expected annular BRep area from those inputs. Source/test commit: `db80214a66d30088d7568019fd49c7c9824a34ef`.
+
+Added `tests/headless_horn_phase_plug_smoke.py` to validate the changed geometry independently of the unrelated PCB/case collision. It checks the horn's Ø40 mm internal mouth, valid horn BRep and planar annular land; bullet solid validity and 4 mm constant-radius barrel; three radial supports; positive common volume at bullet/support and support/carrier joints; one valid fused phase-plug solid; and save/reopen persistence. It writes `horn-phase-plug-validation-report.json`. The workflow now runs this focused smoke between motor and full-assembly smoke tests. Script commits: `d47edbfc5a8da50ff0f911c984d960a8a6a46e33`, `7113f0e28fbc0d2e877c43faaf41e2677d86770d`; workflow step commit: `58afd117c5370e94f57d19c3e521dc7853afb7b5`.
+
+## Exact-head CI history
+
+- [#49310494977](https://github.com/incus-skills/open-baffle-lab/actions/runs/49310494977), head `aa5f18efbd8d9b41e6436c292e367d7ab986e54c): pure-Python tests passed; experimental shared-FreeCAD-process runner failed during document teardown with `Cannot access attribute 'Name' of deleted object`. Motor smoke itself passed and produced artifact [#16764780113](https://github.com/incus-skills/open-baffle-lab/actions/runs/49310494977/artifacts/16764780113). The unsafe combined runner was removed.
+- [#49311067931](https://github.com/incus-skills/open-baffle-lab/actions/runs/49311067931), head `17b1cb619656ff07e5bda95c892faa4631e0ec55): pure-Python tests and motor smoke passed. Full assembly smoke stopped at the existing PCB terminal-facing relief probe: 4.368 mm³ common volume at bounds `(-14.6,-30,19)` to `(14.6,-22,20)`. The horn/phase-plug portion occurs later in that script and was not reached. This is the same pre-existing PCB issue, not a result about the revised horn or phase plug.
+- Exact-head run [#49311990814](https://github.com/incus-skills/open-baffle-lab/actions/runs/49311990814), source head `db80214a66d30088d7568019fd49c7c9824a34ef`, includes the separate-process workflow, focused horn/phase-plug smoke and dynamic full-assembly horn assertion. It was in progress at the time this record was updated; re-query before reporting its result.
+
+## Remaining validation boundary
+
+The 40 mm mouth diameter remains raster-derived/preliminary; the 2 mm tip transition and Ø8.4 mm bullet diameter remain preliminary. The 4 mm barrel height is user-requested provisional. The focused FreeCAD smoke is intended to establish valid connected BRep and persistence, not physical fit or acoustic correctness. The full-driver smoke remains independently blocked by the PCB relief overlap. No local FreeCAD/Neko GUI session is available here; user-side visual inspection is still required.
