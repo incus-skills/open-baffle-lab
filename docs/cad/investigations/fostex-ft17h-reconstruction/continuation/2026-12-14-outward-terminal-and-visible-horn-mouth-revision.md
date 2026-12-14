@@ -91,3 +91,12 @@ At the last poll, exact-source Devuan Freia / FreeCAD 1.1.3 workflows [PR #49280
 ## Bounded next action
 
 Inspect the latest exact-head Devuan Freia / FreeCAD 1.1.3 run and artifacts. Correct genuine geometry/test failures without weakening assertions. If the headless gate passes, ask the user to inspect the rotated PCB, tab profile, visible 0.8 mm annular land and 1 mm projection in their local FreeCAD GUI. Keep PR #64 draft and unmerged until those interactive observations are recorded and the 0.9 mm axial datum conflict is reconstructed.
+
+
+## Actual horn BRep failure and diagnostic follow-up
+
+Exact-head PR workflow [#49280529038](https://github.com/incus-skills/open-baffle-lab/actions/runs/49280529038) completed with failure at source head `96f9d2caf9f29b55656532e4d18c6d7d18e0564e`. Pure-Python tests and earlier smoke stages passed; the top-level assembly smoke failed at the new actual-face assertion: `Horn BRep is missing its planar 0.8 mm radial annular top land`.
+
+This is a geometry/BRep finding, not a test-only mismatch. The existing meridian coordinates alone do not prove the annular land exists as a face in the resulting PartDesign Body. The next source revision `f6622d71a3ea807a29b32d62c23bba56d4a652a1` adds diagnostic output for every horn face (surface type, area, centre of mass and axis) and accepts either local or placed mouth-plane Z when identifying the face. This distinguishes a coordinate-frame error in the assertion from a genuinely missing/reduced face.
+
+Exact-head PR workflow [#49280885015](https://github.com/incus-skills/open-baffle-lab/actions/runs/49280885015) and push workflow [#49280874464](https://github.com/incus-skills/open-baffle-lab/actions/runs/49280874464) were still running against `f6622d71a3ea807a29b32d62c23bba56d4a652a1` at the last poll; FreeCAD installation had not yet completed. No pass is claimed. The live branch has since advanced with this trace/index update, so re-query exact head and CI before relying on it.
