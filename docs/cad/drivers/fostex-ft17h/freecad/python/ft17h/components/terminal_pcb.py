@@ -152,6 +152,12 @@ def board_outline_points(width, depth, notch_width, notch_depth):
     )
 
 
+def _rotate_shape(shape, centre, axis, angle):
+    """Apply a FreeCAD TopoShape rotation across mutating/returning API forms."""
+    result = shape.rotate(centre, axis, angle)
+    return result if result is not None else shape
+
+
 def _vertical_edges(shape, thickness, predicate):
     selected = []
     for edge in shape.Edges:
@@ -341,8 +347,10 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     if shape.isNull() or not shape.isValid():
         raise RuntimeError("Rounded PCB carrier outline is not a valid BRep")
     carrier_centre = App.Vector(centre_x, centre_y, centre_z)
-    shape.rotate(carrier_centre, App.Vector(0, 0, 1),
-                 resolved["carrier_rotation_deg"])
+    shape = _rotate_shape(
+        shape, carrier_centre, App.Vector(0, 0, 1),
+        resolved["carrier_rotation_deg"],
+    )
     obj = doc.getObject("TerminalCarrierPCB")
     if obj is None:
         obj = doc.addObject("Part::Feature", "TerminalCarrierPCB")
@@ -395,7 +403,9 @@ def build(doc, parameters=None, case_parameters=None, context=None):
                 lower_board_face_z - terminal_blade_thickness,
             ),
         )
-        attachment.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
+        attachment = _rotate_shape(
+            attachment, rivet_centre, App.Vector(0, 0, 1), plan_rotation
+        )
         half_attachment = attachment_width / 2.0
         half_blade = terminal_blade_width / 2.0
         tab_outline = [
@@ -428,13 +438,19 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         blade = Part.Face(tab_wire).extrude(
             App.Vector(0, terminal_blade_thickness, 0)
         )
-        blade.rotate(rivet_centre, App.Vector(1, 0, 0), bend_angle)
-        blade.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
+        blade = _rotate_shape(
+            blade, rivet_centre, App.Vector(1, 0, 0), bend_angle
+        )
+        blade = _rotate_shape(
+            blade, rivet_centre, App.Vector(0, 0, 1), plan_rotation
+        )
         terminal = attachment.fuse(blade)
         if len(terminal.Solids) != 1 or not terminal.isValid():
             raise RuntimeError("Bent male spade tab must resolve to one valid solid")
-        terminal.rotate(carrier_centre, App.Vector(0, 0, 1),
-                        resolved["carrier_rotation_deg"])
+        terminal = _rotate_shape(
+            terminal, carrier_centre, App.Vector(0, 0, 1),
+            resolved["carrier_rotation_deg"],
+        )
         terminal_shapes.append(terminal)
         rivet_shank = Part.makeCylinder(
             rivet_diameter / 2.0, thickness + terminal_blade_thickness,
@@ -451,8 +467,10 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         rivet = rivet_shank.fuse(rivet_head)
         if len(rivet.Solids) != 1 or not rivet.isValid():
             raise RuntimeError("PCB rivet shank and head must form one valid solid")
-        rivet.rotate(carrier_centre, App.Vector(0, 0, 1),
-                     resolved["carrier_rotation_deg"])
+        rivet = _rotate_shape(
+            rivet, carrier_centre, App.Vector(0, 0, 1),
+            resolved["carrier_rotation_deg"],
+        )
         rivet_shapes.append(rivet)
     contacts_obj = doc.getObject("TerminalMetalContacts")
     if contacts_obj is None:
