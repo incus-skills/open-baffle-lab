@@ -129,6 +129,15 @@ def build(doc, parameters=None, context=None):
     motor_objects = acoustic_handle["components"]["motor"]["objects"]
     surround_objects = acoustic_handle["components"]["carrier_surround"]["objects"]
     voice_objects = acoustic_handle["components"]["voice_coil"]["objects"]
+    terminal_presentation_objects = [
+        pcb_handle["objects"]["terminal_pcb"],
+        pcb_handle["objects"]["terminal_contacts"],
+    ] + [
+        obj for obj in (
+            pcb_handle["objects"].get("terminal_rivets"),
+            pcb_handle["objects"].get("retaining_screw_reference"),
+        ) if obj is not None
+    ]
     presentation_objects = {
         "mounting_flange": [flange_handle["body"]],
         "aluminium_cover": [cover_handle["body"]],
@@ -149,18 +158,8 @@ def build(doc, parameters=None, context=None):
             voice_objects["former"], voice_objects["dome"],
             voice_objects["winding_envelope"],
         ],
-        "terminal_pcb": [
-            pcb_handle["objects"]["terminal_pcb"],
-            pcb_handle["objects"]["terminal_contacts"],
-            pcb_handle["objects"].get("terminal_rivets"),
-            pcb_handle["objects"].get("retaining_screw_reference"),
-        ],
-        "terminal_carrier_pcb": [
-            pcb_handle["objects"]["terminal_pcb"],
-            pcb_handle["objects"]["terminal_contacts"],
-            pcb_handle["objects"].get("terminal_rivets"),
-            pcb_handle["objects"].get("retaining_screw_reference"),
-        ],
+        "terminal_pcb": list(terminal_presentation_objects),
+        "terminal_carrier_pcb": list(terminal_presentation_objects),
         "fasteners": [fastener_handle["object"]],
         "hidden_screws": [fastener_handle["object"]],
     }
