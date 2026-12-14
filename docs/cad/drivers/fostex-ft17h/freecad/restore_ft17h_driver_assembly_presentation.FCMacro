@@ -1,0 +1,19 @@
+# Restore a saved FT17H assembly document from any exploded presentation.
+import FreeCAD as App
+
+_doc = App.ActiveDocument
+if _doc is None:
+    raise RuntimeError("Open an FT17H assembly document before running this macro.")
+
+from ft17h.exploded_views import restore_document_presentation
+
+_restored = restore_document_presentation(_doc)
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H assembly presentation restored to assembled placements.")
+print("Restored objects: %s" % ", ".join(_restored))
