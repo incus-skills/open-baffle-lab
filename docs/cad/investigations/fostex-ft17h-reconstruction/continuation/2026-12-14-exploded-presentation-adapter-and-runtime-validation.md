@@ -96,3 +96,12 @@ No local FreeCAD installation or Neko RPC session is exposed in this session. Th
 5. Keep PR #64 draft and unmerged until the runtime gate and user visual review are reconciled.
 
 The next action is to poll run #311, not to infer success from the earlier assembled-baseline runs.
+
+
+## Follow-on: first expanded smoke-test failure and handle correction
+
+Run [#311](https://github.com/incus-skills/open-baffle-lab/actions/runs/49245209328), source commit `02a9f6ae3b9f39eb0dd1a004415decfbd34e2011`, completed with failure in the new presentation stage. The pure-Python interface tests and motor geometry smoke test passed; the assembly smoke test reached the phase-plug, dome-clearance and fastener-reference checks, then failed at `handle["presentation_objects"]` with a missing-key exception.
+
+The mapping had been constructed in `assembly/driver.py` but was not included in the returned assembly handle. This was a wiring omission, not a FreeCAD placement, geometry or persistence failure. Corrected by adding the existing map to the returned handle in commit `923caeb66375c0f54df8b97287b342e8397e2601`. No component builder, geometry, parameter, assembled placement or exploded offset changed.
+
+The corrected source needs a fresh pinned-runtime run. The earlier run #305 also failed in the assembly smoke stage, but run #311 provides the exact stage and missing-key diagnosis for the expanded test.
