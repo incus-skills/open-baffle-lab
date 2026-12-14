@@ -253,13 +253,24 @@ if not pcb_obj.Shape.isValid():
 # terminal-facing -Y edge by the user-confirmed 180-degree in-plane rotation.
 notch_width = float(terminal_refs["board_edge_notch_width"])
 notch_depth = float(terminal_refs["board_edge_notch_depth"])
-notch_test_point = App.Vector(
-    pcb_bounds.Center.x,
-    pcb_bounds.YMin + notch_depth / 2.0,
-    pcb_bounds.Center.z,
+notch_probe = Part.makeBox(
+    notch_width - 2.0 * float(terminal_refs["board_notch_corner_radius"]),
+    notch_depth * 0.5,
+    float(terminal_refs["board_thickness"]) * 0.8,
+    App.Vector(
+        pcb_bounds.Center.x - notch_width / 2.0 +
+        float(terminal_refs["board_notch_corner_radius"]),
+        pcb_bounds.YMin + notch_depth * 0.1,
+        pcb_bounds.ZMin + float(terminal_refs["board_thickness"]) * 0.1,
+    ),
 )
-if pcb_obj.Shape.isInside(notch_test_point, 1e-7, True):
-    raise AssertionError("PCB central edge relief is not present on the terminal-facing edge")
+notch_intersection = pcb_obj.Shape.common(notch_probe)
+if float(notch_intersection.Volume) > 1e-7:
+    raise AssertionError(
+        "PCB central edge relief is not present on the terminal-facing edge; "
+        "probe volume=%s bounds=%s" %
+        (notch_intersection.Volume, pcb_bounds)
+    )
 if float(terminal_contacts_obj.Shape.BoundBox.YMin) >= expected_rivet_y - 2.0:
     raise AssertionError("Male spade tabs do not project outward from the rotated PCB carrier")
 if "male flat spade quick-connect tab" not in terminal_contacts_obj.TerminalType.lower():
