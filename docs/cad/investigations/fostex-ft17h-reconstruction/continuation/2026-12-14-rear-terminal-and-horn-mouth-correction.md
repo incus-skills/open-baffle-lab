@@ -101,3 +101,12 @@ The source and tests in this increment have not yet completed their exact-head g
 ## Bounded next action
 
 Wait for and inspect the latest exact-head Devuan Freia / FreeCAD 1.1.3 CI run and report artifact. Correct genuine source/test failures without weakening assertions. If it passes, have the user inspect the terminal orientation, rivet/screw references, rear projection and horn-mouth edge in their local FreeCAD document. Resolve the 0.9 mm axial discrepancy before changing assembled horn/rear-case placements. Keep PR #64 draft and unmerged.
+
+
+## Test-fixture correction and terminal projection refinement
+
+The first exact-source runs for the new paired helper (#49266397982 and #49266482382) failed in the pure-Python test stage, not in geometry execution. The helper evidence-boundary assertion still required the drawing filename `fostex_FT17H.png`; the rewritten prose had retained the terminal photograph but accidentally omitted the drawing filename. The failure was one assertion (`38 passed, 1 failed`); the motor geometry and top-level assembly stages were skipped. Restored the drawing filename in the helper's evidence statement in commit `889ae0db764822b3758cd995087e5ac3e6b3a5a3`. No geometry or parameter changed in that correction.
+
+The terminal construction was then refined so the existing 4.2 mm side-elevation parameter continues to mean **vertical projection** after the user-confirmed 45° bend. The blade's developed length is derived as `vertical_projection / cos(bend_angle)`, while the blade base remains registered at the rivet centre. The top-view orientation is centralised in `terminal_plan_angle()`: the right terminal centreline is 35° from +X and the left is 145° from +X, i.e. each is splayed outward by 35° from its own radial centreline. The attachment land and blade share that plan orientation. Commits: `537aef9cc8869211e00d163b83c50210d6af01df` and `b37b989578b6e04c357f34a0b80f85a5a6f17d93`; the splay helper/test commits are `a008a30d11e0b8b909ecd53b755e196508df2327`, `bd14333c68c2a734d9808841e9c8648b7fd20bbb` and `45e0e6a8c9188756e0d4d8084ddc149a80b56740`.
+
+At the last poll, push workflow [#49266941897](https://github.com/incus-skills/open-baffle-lab/actions/runs/49266941897) was running against the current code/test head `b37b989578b6e04c357f34a0b80f85a5a6f17d93`; pinned FreeCAD installation had not yet completed. Re-check the branch head and PR workflow after this trace/index commit. The run is pending evidence, not a pass.
