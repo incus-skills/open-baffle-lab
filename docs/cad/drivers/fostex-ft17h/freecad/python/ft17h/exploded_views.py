@@ -63,12 +63,8 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         "motor_phase_plug_detail",
         "FT17H motor and phase-plug detail — exploded",
         (
-            ExplodedStep("bullet", ("phase_plug_bullet",), (0.0, 0.0, -10.0),
-                         "Separate the horn-facing phase-plug bullet from its supports."),
-            ExplodedStep("supports", ("phase_plug_supports",), (0.0, 0.0, -16.0),
-                         "Expose the three radial support solids."),
-            ExplodedStep("carrier", ("phase_plug_carrier",), (0.0, 0.0, -22.0),
-                         "Expose the separate phase-plug carrier ring."),
+            ExplodedStep("phase_plug", ("phase_plug",), (0.0, 0.0, -16.0),
+                         "Move the connected bullet, three radial arms and annular ring as one part."),
             # Axial order from horn-facing to motor-facing: dome, cardboard
             # carrier-surround, former, motor front plate. The dome is -Z
             # facing; +Z is the motorward direction. These are display offsets,
