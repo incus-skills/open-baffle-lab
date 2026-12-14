@@ -220,3 +220,44 @@ Commits:
 At the time of this update, the PR head is `73239d1903a39dfacd9105aca85b9e5e993e8c98`, still open and draft against base `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`. A push-triggered workflow run was not yet returned by the commit-run query. Do not claim the diagnostic run has started or passed until a run ID and job state are observed.
 
 Next: poll Actions for the diagnostic commit. Use the emitted stage marker and object context to fix only the proven lifecycle/test issue. Keep the assembled baseline as the gate before implementing exploded presentation behaviour.
+
+
+---
+
+## Follow-on: deleted proxy traced to post-close report construction
+
+### Exact failure location
+
+The two diagnostic runs (#281 and #282) both reached all of the following stages:
+- assembly build and recompute;
+- direct assembly-member shape inventory;
+- PCB/case and voice-coil/motor BRep checks;
+- phase-plug/dome clearance and carrier/support checks;
+- motor fixing-reference validation;
+- save of the assembled FCStd;
+- close of the original document;
+- reopen and recompute of the saved FCStd;
+- persisted parent, membership and object-shape inspection;
+- entry into successful validation-report construction.
+
+The final exception occurred after the `write successful assembly validation report` stage marker. Reviewing the report expression against document lifecycle established the precise stale reference: the report recomputed `len(phase_objects["phase_plug_supports"].Shape.Solids)` after the original document had been closed. `phase_objects` still held Python proxies belonging to that closed document. The exception was therefore caused by the smoke test retaining and dereferencing a deleted document-object proxy after close, not by the builders, assembly geometry or save/reopen operation.
+
+The successful report was not written because its construction accessed that stale proxy. This explains why the earlier stage log appeared to stop immediately after entering report emission.
+
+### Narrow correction
+
+Commit `0b2917936f25896539e7bba42ddaf2c3db1488bb` changes only the smoke test:
+- Capture the phase-plug support solid count while the original document and its objects are still live, immediately after the three-support assertion.
+- Use that plain integer in the report after close/reopen.
+- No document-object proxy is accessed after its owning document has been closed for this report field.
+- No builder, geometry, parameter, placement, or presentation code changed.
+
+### Validation state
+
+Runs #281 and #282 both failed at report construction, but their stage traces show that save/reopen and persisted-object shape checks completed before the stale-proxy access. This is strong diagnostic evidence, not yet a passing smoke test. The narrow correction must pass the pinned runtime before the assembled baseline is considered green.
+
+The source commit above was pushed to `investigation/ft17h-modular-assembly`. At the time this record was written, its Actions run had not yet appeared in the commit-run query. PR #64 remains open and draft.
+
+### Next bounded action
+
+Poll the workflow for `0b2917936f25896539e7bba42ddaf2c3db1488bb`. If it passes, inspect the generated assembly report and confirm save/reopen, object counts, support count and BRep checks. If it fails, use the exact new failure location; do not change builders to compensate for a test-only lifecycle error. Exploded-view implementation remains gated on a fully passing assembled baseline.
