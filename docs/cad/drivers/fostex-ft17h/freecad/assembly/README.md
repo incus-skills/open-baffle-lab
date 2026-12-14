@@ -236,3 +236,21 @@ The carrier is no longer represented as a plain rounded rectangle. Its provision
 The carrier outline now includes a central terminal-facing edge relief (8.5 × 1.4 mm with 0.35 mm corner radius; all three values provisional/image-derived). The male flat spade-tab representation exposes editable shoulder length, clipped-tip chamfer and rivet shank/head parameters. Current provisional visualisation seeds are 0.8 mm shoulder, 0.5 mm tip chamfer, Ø1.6 mm shank and Ø2.4 × 0.3 mm low-profile head. The 3 mm blade, 4 mm attachment land, 45° side bend, 35° outward top splay and 180° carrier rotation retain user-confirmed status. Exact stamped profile, sheet gauge, rivet profile and receptacle fit remain unresolved.
 
 The horn's 0.8 mm annular mouth face is already represented as a planar BRep face and is now highlighted with a contrasting GUI face colour for legibility. The colour is presentation only; it adds no geometry. The 1 mm cover-relative placement currently references the cover's rear/underside face, and the user's latest visual observation indicates that the intended visible face/datum may need clarification before any axial repositioning.
+
+
+## Motor/phase-plug detail exploded ordering
+
+The motor/phase-plug detail presentation keeps the physical component identities separate and shows the axial stack from the horn-facing side toward the motor:
+
+1. Voice-coil dome.
+2. Cardboard carrier surround.
+3. Voice-coil former.
+4. Motor front plate.
+
+This is the user's required exploded-view ordering, not a newly inferred physical disassembly sequence. The dome builder output, cardboard carrier-surround builder output, former builder output and motor front-plate output are mapped independently. The winding-clearance envelope follows the former as a non-physical visualisation object; it is not presented as another physical component. The motor front-plate identity maps only to the motor builder's `front_plate` object, not the whole motor/pole-piece group. The phase-plug bullet, radial supports and its own annular carrier remain separate additional outputs toward the horn side; the phase-plug carrier is not the cardboard carrier surround.
+
+The detail view's axial offsets are provisional display translations in assembly coordinates. The current sign convention is hornward `-Z`, motorward `+Z`; the offsets establish visual ordering only and do not represent measured extraction distances or alter the canonical assembled placements. Headless validation checks distinct object identity, strict displayed Z ordering, object inventory invariance, BRep volume invariance and the existing save/reopen restoration path.
+
+## FreeCAD CI execution efficiency
+
+The pinned Devuan Freia / FreeCAD 1.1.3 job remains one container. The pure-Python contract suite runs first under system Python; the motor and full-assembly document smoke tests now run sequentially through `tests/headless_freecad_suite.py` in one `FreeCADCmd` process. This avoids launching and initialising the FreeCAD application/kernel twice. The motor smoke document is explicitly closed before the assembly smoke begins. The workflow is limited to PR events for feature branches and push events on `main` / the stacked base branch, avoiding duplicate push-plus-PR validation for the same feature-branch commit. A concurrency group cancels superseded runs for the same PR/ref. Test assertions are unchanged; efficiency changes do not relax validation.
