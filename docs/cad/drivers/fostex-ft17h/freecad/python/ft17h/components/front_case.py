@@ -274,6 +274,10 @@ def build(doc, parameters=None, context=None):
     revolution.Profile = sketch
     revolution.ReferenceAxis = (sketch, ["V_Axis"])
     revolution.Angle = 360.0
+    # Keep the collinear meridian boundary between the wall-top annulus and
+    # the separate flat land. FreeCAD's default refinement merges these
+    # adjacent coplanar faces and removes the circular boundary edge.
+    revolution.Refine = False
     doc.recompute()
     sketch.Visibility = False
     # The 0.8 mm mouth land is a real planar annular face in the BRep. Give
