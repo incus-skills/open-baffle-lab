@@ -47,6 +47,8 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(FLANGE_DEFAULTS["flange_thickness"]["status"], "preliminary")
         self.assertEqual(FLANGE_DEFAULTS["bevel_height"]["value"], 0.8)
         self.assertEqual(FLANGE_DEFAULTS["bevel_height"]["status"], "user_confirmed")
+        self.assertAlmostEqual(FLANGE_DEFAULTS["counterbore_depth"]["value"], 0.8)
+        self.assertEqual(FLANGE_DEFAULTS["counterbore_depth"]["status"], "user_confirmed")
         self.assertEqual(
             flange_parameter_record({}, "flange_thickness")["provenance"],
             "Raster-derived placeholder; not dimensioned",
