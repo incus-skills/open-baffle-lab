@@ -30,11 +30,11 @@ DEFAULT_PARAMETERS = {
                      "provenance": "User-confirmed axial height of flange-to-cover bevel"},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
                          "provenance": "Raster-derived placeholder; not dimensioned"},
-    "counterbore_standard": {"value": "ISO 4762 M4", "unit": "standard",
-                             "status": "preliminary",
-                             "provenance": "Provisional socket-head cap-screw envelope; not confirmed original hardware"},
+    "counterbore_standard": {"value": "ISO 7045 M3.5 Phillips pan head", "unit": "standard",
+                             "status": "provisional_candidate",
+                             "provenance": "User-authorised provisional candidate 2026-12-14; visible hardware has Phillips crosshead. Candidate selected to fit existing Ø7 mm seat; not confirmed original hardware."},
     "counterbore_diameter": {"value": 7.0, "unit": "mm", "status": "provisional_placeholder",
-                             "provenance": "ISO 4762 M4 nominal head diameter; no radial clearance allowance established"},
+                             "provenance": "Retained existing Ø7 mm counterbore; candidate M3.5 ISO 7045 pan-head nominal envelope, clearance not yet validated."},
     "counterbore_depth": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
                           "provenance": "User-confirmed shallow counterbore depth; confined to the 0.8 mm bevel-height envelope and not through the flange plate"},
 }
@@ -255,7 +255,7 @@ def build(doc, parameters=None, context=None):
     metadata = {
         "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
             % (flange_od, hole_count, hole_diameter, outer_pcd),
-        "FastenerDefinitionStatus": "Provisional %s socket-head cap-screw envelope; not confirmed original FT17H hardware" % counterbore_standard,
+        "FastenerDefinitionStatus": "Provisional %s Phillips pan-head envelope; not confirmed original FT17H hardware" % counterbore_standard,
         "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter through the full flange and bevel; a separate shallow PartDesign Pocket creates the user-confirmed 0.8 mm bevel-zone counterbore",
         "CounterboreEntrySide": "Separate PartDesign Pocket from the lowest bevel axial datum; through-hole and counterbore axes parallel to global Z; both patterns cross the full conical bevel footprint",
         "CounterboreSeatStatus": "User-confirmed %.3f mm counterbore pocket depth, limited to the %.3f mm bevel-height envelope and ending at or below the z=0 front-face datum; it does not pass through the %.3f mm flange plate. Counterbore diameter and fastener head clearance remain provisional."
