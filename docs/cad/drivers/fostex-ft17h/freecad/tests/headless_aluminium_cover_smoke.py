@@ -25,7 +25,23 @@ shape = body.Shape
 if shape.isNull() or not shape.isValid():
     raise AssertionError("Aluminium cover BRep is null or invalid")
 if len(shape.Solids) != 1:
-    raise AssertionError("Aluminium cover must be one continuous solid")
+    revolution = handle["shape"]
+    revolution_shape = revolution.Shape
+    raise AssertionError(
+        "Aluminium cover must be one continuous solid; "
+        "body ShapeType=%s solids=%d shells=%d faces=%d edges=%d volume=%.9g; "
+        "revolution State=%r ShapeType=%s solids=%d shells=%d faces=%d; "
+        "section geometry=%d wires=%d profile=%r"
+        % (
+            shape.ShapeType, len(shape.Solids), len(shape.Shells),
+            len(shape.Faces), len(shape.Edges), shape.Volume,
+            getattr(revolution, "State", None), revolution_shape.ShapeType,
+            len(revolution_shape.Solids), len(revolution_shape.Shells),
+            len(revolution_shape.Faces), len(handle["references"]["section_sketch"].Geometry),
+            len(handle["references"]["section_sketch"].Shape.Wires),
+            handle["section_profile"],
+        )
+    )
 wall = float(handle["wall_thickness_mm"])
 if abs(wall - 0.5) > 1e-9:
     raise AssertionError("Provisional aluminium cover wall is not 0.5 mm")
