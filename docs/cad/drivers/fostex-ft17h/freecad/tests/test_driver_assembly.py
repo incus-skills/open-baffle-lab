@@ -212,6 +212,12 @@ class DriverAssemblyTests(unittest.TestCase):
                       parameters["carrier_surround"])
         self.assertIs(calls["acoustic"]["context"]["voice_coil_parameters"],
                       parameters["voice_coil"])
+        horn_placement = calls["acoustic"]["context"]["front_case_placements"]["horn_passage"]
+        self.assertAlmostEqual(horn_placement.Base.z, -8.9)
+        self.assertAlmostEqual(
+            calls["acoustic"]["context"]["front_case_placements"]["front_case"].Base.z,
+            3.0,
+        )
         self.assertIs(calls["fasteners"][1]["placement"], motor_placement)
         self.assertEqual(result["component_id"], "ft17h_driver_assembly")
         self.assertIn("rear_motor_magnet_backplate_and_magnetic_circuit",
