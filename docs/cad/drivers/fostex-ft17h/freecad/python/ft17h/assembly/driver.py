@@ -87,6 +87,9 @@ def build(doc, parameters=None, context=None):
     ) or rear_handle["reference_placement"]
     rear_object = rear_handle["object"]
     rear_object.Placement = rear_placement
+    rear_feature_object = rear_handle.get("objects", {}).get("rear_feature")
+    if rear_feature_object is not None:
+        rear_feature_object.Placement = rear_placement
 
     # Pair the PCB with the exact front-case instance above. Do not rebuild
     # the case through front_case_terminal.build (which is a standalone pair).
@@ -131,7 +134,9 @@ def build(doc, parameters=None, context=None):
         "aluminium_cover": [cover_handle["body"]],
         "front_case": [front_case_objects["front_case"]],
         "horn_passage": [front_case_objects["horn_passage"]],
-        "rear_housing": [rear_handle["object"]],
+        "rear_housing": [rear_handle["object"]] + (
+            [rear_feature_object] if rear_feature_object is not None else []
+        ),
         "phase_plug": list(phase_objects.values()),
         "phase_plug_bullet": [phase_objects["phase_plug_bullet"]],
         "phase_plug_supports": [phase_objects["phase_plug_supports"]],
@@ -177,9 +182,19 @@ def build(doc, parameters=None, context=None):
             "aluminium_cover": cover_placement,
             "front_case": case_placement,
             "rear_housing": rear_placement,
+            "rear_concentric_feature": (
+                rear_feature_object.Placement if rear_feature_object is not None
+                else rear_placement
+            ),
             "motor": motor_placement,
             "terminal_pcb": pcb_handle["objects"]["terminal_pcb"].Placement,
             "terminal_contacts": pcb_handle["objects"]["terminal_contacts"].Placement,
+            "terminal_rivets": pcb_handle["objects"].get(
+                "terminal_rivets", pcb_handle["objects"]["terminal_contacts"]
+            ).Placement,
+            "terminal_retaining_screw_reference": pcb_handle["objects"].get(
+                "retaining_screw_reference", pcb_handle["objects"]["terminal_pcb"]
+            ).Placement,
         },
         "unresolved_interfaces": (
             "rear_motor_magnet_backplate_and_magnetic_circuit",
