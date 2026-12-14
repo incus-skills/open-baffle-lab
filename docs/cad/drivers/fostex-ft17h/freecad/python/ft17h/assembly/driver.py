@@ -177,10 +177,12 @@ def build(doc, parameters=None, context=None):
         "rear_housing": [rear_handle["object"]] + (
             [rear_feature_object] if rear_feature_object is not None else []
         ),
-        "phase_plug": list(phase_objects.values()),
-        "phase_plug_bullet": [phase_objects["phase_plug_bullet"]],
-        "phase_plug_supports": [phase_objects["phase_plug_supports"]],
-        "phase_plug_carrier": [phase_objects["phase_plug_carrier"]],
+        "phase_plug": [phase_objects["phase_plug_assembly"]],
+        # Legacy subcomponent selectors resolve to the same unified part;
+        # exploded presentations must move it only once via "phase_plug".
+        "phase_plug_bullet": [phase_objects["phase_plug_assembly"]],
+        "phase_plug_supports": [phase_objects["phase_plug_assembly"]],
+        "phase_plug_carrier": [phase_objects["phase_plug_assembly"]],
         "motor": list(motor_objects.values()),
         # The detailed exploded view means the actual front plate, not the
         # whole motor component (which would obscure the carrier/former order).
