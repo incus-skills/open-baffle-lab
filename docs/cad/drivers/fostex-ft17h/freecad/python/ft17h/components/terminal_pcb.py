@@ -317,40 +317,65 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     # rear-datum-derived centre, so the board passes through the opening edge-on.
     board_bottom_z = centre_z - thickness / 2.0
     local_outline = resolved["board_outline_points"]
+    rotation = math.radians(resolved["carrier_rotation_deg"])
+    cos_rotation, sin_rotation = math.cos(rotation), math.sin(rotation)
+
+    def rotate_outline_point(x, y):
+        """Rotate a local XY point about the carrier centre before BRep creation."""
+        return (
+            centre_x + x * cos_rotation - y * sin_rotation,
+            centre_y + x * sin_rotation + y * cos_rotation,
+        )
+
+    # Apply the carrier orientation to the profile coordinates themselves.
+    # This avoids relying on TopoShape.rotate() return/mutation semantics for
+    # the PCB's defining edge relief.
+    rotated_outline = [rotate_outline_point(x, y) for x, y in local_outline]
     outline_vertices = [
-        App.Vector(centre_x + x, centre_y + y, board_bottom_z)
-        for x, y in local_outline
+        App.Vector(x, y, board_bottom_z) for x, y in rotated_outline
     ]
     outline_wire = Part.Wire(
         Part.makePolygon(outline_vertices + [outline_vertices[0]]).Edges
     )
     shape = Part.Face(outline_wire).extrude(App.Vector(0, 0, thickness))
     half_width, half_depth = width / 2.0, depth / 2.0
+    outer_corner_points = [
+        rotate_outline_point(x, y)
+        for x, y in (
+            (-half_width, -half_depth),
+            (half_width, -half_depth),
+            (half_width, half_depth),
+            (-half_width, half_depth),
+        )
+    ]
     outer_edges = _vertical_edges(
         shape, thickness,
-        lambda x, y: abs(abs(x - centre_x) - half_width) <= 1e-7 and
-                     abs(abs(y - centre_y) - half_depth) <= 1e-7,
+        lambda x, y: any(
+            abs(x - px) <= 1e-7 and abs(y - py) <= 1e-7
+            for px, py in outer_corner_points
+        ),
     )
     if len(outer_edges) != 4:
         raise RuntimeError("PCB outline must expose four external corner edges")
     shape = shape.makeFillet(resolved["board_corner_radius"], outer_edges)
     notch_half = resolved["board_edge_notch_width"] / 2.0
-    notch_floor_y = centre_y + half_depth - resolved["board_edge_notch_depth"]
+    notch_floor_local_y = half_depth - resolved["board_edge_notch_depth"]
+    notch_corner_points = [
+        rotate_outline_point(x, notch_floor_local_y)
+        for x in (-notch_half, notch_half)
+    ]
     notch_edges = _vertical_edges(
         shape, thickness,
-        lambda x, y: abs(abs(x - centre_x) - notch_half) <= 1e-7 and
-                     abs(y - notch_floor_y) <= 1e-7,
+        lambda x, y: any(
+            abs(x - px) <= 1e-7 and abs(y - py) <= 1e-7
+            for px, py in notch_corner_points
+        ),
     )
     if len(notch_edges) != 2:
         raise RuntimeError("PCB terminal-edge relief must expose two internal corners")
     shape = shape.makeFillet(resolved["board_notch_corner_radius"], notch_edges)
     if shape.isNull() or not shape.isValid():
         raise RuntimeError("Rounded PCB carrier outline is not a valid BRep")
-    carrier_centre = App.Vector(centre_x, centre_y, centre_z)
-    shape = _rotate_shape(
-        shape, carrier_centre, App.Vector(0, 0, 1),
-        resolved["carrier_rotation_deg"],
-    )
     obj = doc.getObject("TerminalCarrierPCB")
     if obj is None:
         obj = doc.addObject("Part::Feature", "TerminalCarrierPCB")
