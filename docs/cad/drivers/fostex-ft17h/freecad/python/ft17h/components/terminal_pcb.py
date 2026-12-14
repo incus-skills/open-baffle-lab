@@ -45,6 +45,10 @@ DEFAULT_PARAMETERS = {
         "value": 0.5, "unit": "mm", "status": "preliminary",
         "provenance": "Visualisation-only thickness placeholder; the side elevation does not establish the metal gauge.",
     },
+    "terminal_depth_offset": {
+        "value": 0.0, "unit": "mm", "status": "preliminary",
+        "provenance": "The side elevation does not resolve terminal position through PCB depth. Zero places the blade envelopes at carrier mid-depth as a neutral, editable projection assumption; revise from physical inspection or another calibrated view.",
+    },
 }
 
 
@@ -72,6 +76,7 @@ def resolve_parameters(parameters=None, case_parameters=None):
     terminal_blade_width = float(_record(parameters, "terminal_blade_width")["value"])
     terminal_blade_projection = float(_record(parameters, "terminal_blade_projection")["value"])
     terminal_blade_thickness = float(_record(parameters, "terminal_blade_thickness")["value"])
+    terminal_depth_offset = float(_record(parameters, "terminal_depth_offset")["value"])
     if clearance < 0:
         raise ValueError("PCB edge clearance cannot be negative")
     if depth <= 0 or thickness <= 0:
@@ -88,8 +93,8 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("Terminal blade envelope dimensions must be positive")
     if terminal_half_spacing + terminal_blade_width / 2.0 >= width / 2.0:
         raise ValueError("Terminal blade envelope lies outside the PCB carrier width")
-    if terminal_blade_thickness >= depth:
-        raise ValueError("Terminal blade thickness must fit within the PCB depth")
+    if abs(terminal_depth_offset) + terminal_blade_thickness / 2.0 >= depth / 2.0:
+        raise ValueError("Terminal depth offset places the blade outside the PCB carrier depth")
     return {
         "opening": opening,
         "edge_clearance": clearance,
@@ -113,7 +118,7 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "terminal_records": {key: _record(parameters, key) for key in (
             "terminal_count", "terminal_pair_half_spacing",
             "terminal_blade_width", "terminal_blade_projection",
-            "terminal_blade_thickness",
+            "terminal_blade_thickness", "terminal_depth_offset",
         )},
     }
 
@@ -164,7 +169,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_blade_width = resolved["terminal_blade_width"]
     terminal_blade_projection = resolved["terminal_blade_projection"]
     terminal_blade_thickness = resolved["terminal_blade_thickness"]
-    terminal_y = centre_y
+    terminal_depth_offset = resolved["terminal_depth_offset"]
+    terminal_y = centre_y + terminal_depth_offset
     terminal_bottom_z = centre_z - thickness / 2.0 - terminal_blade_projection
     terminal_shapes = []
     for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
@@ -194,7 +200,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "ComponentID": "terminal_contacts",
         "EvidenceStatus": "Two terminal positions observed in the side elevation of Library image fostex_FT17H.png; dimensions are raster-derived envelopes, not measured metal geometry.",
         "CarrierRelationship": "Two blades are centred at X = +/- %.3f mm relative to the carrier centre and project %.3f mm below its lower Z face." % (terminal_half_spacing, terminal_blade_projection),
-        "DepthPlacementStatus": "Mid-depth Y placement is a projection-only assumption because the source side elevation does not resolve terminal depth relative to the carrier.",
+        "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth is a projection-only assumption because the source side elevation does not resolve terminal depth; the offset remains editable." % terminal_depth_offset,
         "GeometryBoundary": "Separate two-solid rectangular envelope only; stamped bends, exact cross-section, metal gauge, solder pads, contacts and lead routing are unresolved.",
     }
     for key, value in terminal_properties.items():
@@ -269,6 +275,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "terminal_blade_width": terminal_blade_width,
             "terminal_blade_projection": terminal_blade_projection,
             "terminal_blade_thickness": terminal_blade_thickness,
+            "terminal_depth_offset": terminal_depth_offset,
             "board_plane": "XY",
             "board_normal": "+Z",
         },
@@ -282,5 +289,6 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "terminal_blade_width": terminal_blade_width,
             "terminal_blade_projection": terminal_blade_projection,
             "terminal_blade_thickness": terminal_blade_thickness,
+            "terminal_depth_offset": terminal_depth_offset,
         },
     }
