@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-14 — Persistent carrier/support CI failure and coordinate diagnostics](2026-12-13-phase-plug-profile-and-dome-orientation.md) — records failed exact-head assembly smoke test and adds raw BRep-bound/placement diagnostics before further geometry changes.
+
 - [2026-12-14 — Carrier/support BRep terminal-face correction](2026-12-13-phase-plug-profile-and-dome-orientation.md) — fixes the 0.3 mm carrier/support joint offset exposed by FreeCAD 1.1.3 CI; exact-head rerun pending.
 
 - [2026-12-14 — Forward phase-plug assembly and dome clearance](2026-12-13-phase-plug-profile-and-dome-orientation.md) — separates the phase-plug carrier from the motor clamp datum and derives bullet/support/ring placement to maintain a positive provisional axial gap ahead of the dome; exact-head CI and user visual inspection pending.
