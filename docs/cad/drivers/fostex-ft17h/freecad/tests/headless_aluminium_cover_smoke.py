@@ -41,14 +41,14 @@ inner_radius = float(handle["parameters"]["cover_id"]) / 2.0
 outer_radius = float(handle["parameters"]["cover_od"]) / 2.0
 height = float(handle["parameters"]["cover_height"])
 top_land = float(handle["parameters"]["top_land_radial_width"])
-if abs(profile[0][0] - inner_radius) > 1e-9 or abs(profile[0][1]) > 1e-9:
-    raise AssertionError("Cover top inner datum changed unexpectedly")
-if abs(profile[1][0] - outer_radius) > 1e-9 or abs(profile[1][1] + height) > 1e-9:
-    raise AssertionError("Cover upper outer datum must fall by the drawing-derived axial section height")
-if profile[1][0] <= profile[0][0] or profile[1][1] >= profile[0][1]:
-    raise AssertionError("Cover upper meridian must fall outward from the inner horn-mouth boundary")
-if abs(profile[4][0] - inner_radius) > 1e-9 or abs(profile[4][1] + wall) > 1e-9:
-    raise AssertionError("Cover underside bond face does not begin at the 0.5 mm inner-edge return")
+if abs(profile[0][0] - inner_radius) > 1e-9 or abs(profile[0][1] + height) > 1e-9:
+    raise AssertionError("Cover upper inner datum must remain at the forward end of the 7.1 mm section")
+if abs(profile[1][0] - outer_radius) > 1e-9 or abs(profile[1][1]) > 1e-9:
+    raise AssertionError("Cover upper outer datum must remain at the rearward reference plane")
+if profile[1][0] <= profile[0][0] or profile[1][1] <= profile[0][1]:
+    raise AssertionError("Cover upper meridian must rise rearward as radius increases")
+if abs(profile[4][0] - inner_radius) > 1e-9 or abs(profile[4][1] + height + wall) > 1e-9:
+    raise AssertionError("Cover underside bond face does not preserve the inner-edge return")
 # The underside slope must be parallel to the outward-falling upper slope.
 upper_dr = profile[1][0] - profile[0][0]
 upper_dz = profile[1][1] - profile[0][1]
@@ -62,7 +62,7 @@ if abs(connector - wall) > 1e-7:
     raise AssertionError("Cover outer-wall normal offset is not 0.5 mm")
 if abs(profile[3][0] - (inner_radius + top_land + (profile[2][0] - outer_radius))) > 1e-7:
     raise AssertionError("Cover inner return does not preserve the provisional radial land")
-if abs(profile[3][1] - (profile[2][1] + height)) > 1e-7:
+if abs(profile[3][1] - (profile[2][1] - height)) > 1e-7:
     raise AssertionError("Cover inner/outer sloping wall axial stations are inconsistent")
 if shape.Volume <= 0:
     raise AssertionError("Aluminium cover has no positive material volume")
