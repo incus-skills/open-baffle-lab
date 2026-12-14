@@ -152,3 +152,12 @@ The latest code-bearing source head is `58ef8752675ba9ab2a60b68dc70ab1d7eb20dad8
 - [Run #373](https://github.com/incus-skills/open-baffle-lab/actions/runs/49251227397) (push)
 
 Both were in progress at the last poll. The preceding #367–#372 runs cover earlier source revisions in the same sequence; prefer #373/#374 for the latest code and test state. Documentation-only commits after the code head do not alter the tested Python sources.
+
+
+## Source provenance and placement follow-on
+
+The editable terminal-depth offset is now exposed in both the paired front-case/PCB helper and the top-level assembly handle. The top-level `placements` map includes `terminal_contacts`, and the assembly composition regression test checks that it shares the case-owned placement with the PCB carrier. The side-view source image is also named explicitly in the terminal-gauge and depth-offset parameter provenance and asserted by the architecture tests.
+
+Relevant follow-on commits: `471e27b112c245cf44e88ce5a46a352dfee76e53`, `58ef8752675ba9ab2a60b68dc70ab1d7eb20dad8`, `df718db5939549d934540117303a4eb1a3b076f1`, and `5748b0d59885ba60f2c492f7de8a3eb55567276c`.
+
+The latest code-bearing head is `5748b0d59885ba60f2c492f7de8a3eb55567276c`. Runs #373–#376 were still in progress or testing earlier source revisions at the last poll. Re-check the Actions list for a run on this exact head; do not treat an earlier green or failed run as validation of the latest provenance assertions.
