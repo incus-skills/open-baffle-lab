@@ -81,6 +81,22 @@ DEFAULT_PARAMETERS = {
         "value": 2.0, "unit": "mm", "status": "preliminary",
         "provenance": "Editable footprint placeholder for the 4 mm-wide riveted PCB attachment land; not calibrated from the photograph.",
     },
+    "terminal_shoulder_length": {
+        "value": 0.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Editable tapered transition length from the 4 mm riveted attachment land to the 3 mm male blade; the low-resolution photograph does not calibrate this stamped feature.",
+    },
+    "terminal_tip_chamfer": {
+        "value": 0.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Editable clipped-nose construction seed for the male flat spade blade; exact manufactured tip treatment remains unresolved.",
+    },
+    "terminal_rivet_head_diameter": {
+        "value": 2.4, "unit": "mm", "status": "preliminary",
+        "provenance": "Visualisation placeholder for the rivet head observed on the PCB carrier; the photograph does not establish head diameter.",
+    },
+    "terminal_rivet_head_height": {
+        "value": 0.3, "unit": "mm", "status": "preliminary",
+        "provenance": "Visualisation placeholder for a low-profile rivet head above the PCB surface; the photograph does not establish head height or profile.",
+    },
     "terminal_blade_projection": {
         "value": 4.2, "unit": "mm", "status": "preliminary",
         "provenance": "Raster-derived downward projection estimate from the PCB carrier edge in the side elevation in Library image fostex_FT17H.png; not a physical measurement.",
@@ -181,6 +197,10 @@ def resolve_parameters(parameters=None, case_parameters=None):
     splay_angle = float(_record(parameters, "terminal_top_splay_angle")["value"])
     rivet_diameter = float(_record(parameters, "terminal_rivet_diameter")["value"])
     attachment_length = float(_record(parameters, "terminal_attachment_length")["value"])
+    shoulder_length = float(_record(parameters, "terminal_shoulder_length")["value"])
+    tip_chamfer = float(_record(parameters, "terminal_tip_chamfer")["value"])
+    rivet_head_diameter = float(_record(parameters, "terminal_rivet_head_diameter")["value"])
+    rivet_head_height = float(_record(parameters, "terminal_rivet_head_height")["value"])
     if clearance < 0:
         raise ValueError("PCB edge clearance cannot be negative")
     if depth <= 0 or thickness <= 0:
@@ -207,12 +227,18 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("The current side-elevation terminal reference contains exactly two blades")
     if min(terminal_half_spacing, terminal_blade_width,
            terminal_blade_projection, terminal_blade_thickness,
-           attachment_width, rivet_diameter, attachment_length) <= 0:
+           attachment_width, rivet_diameter, attachment_length,
+           shoulder_length, tip_chamfer, rivet_head_diameter,
+           rivet_head_height) <= 0:
         raise ValueError("Terminal and rivet dimensions must be positive")
     if not (0.0 < bend_angle < 90.0 and 0.0 < splay_angle < 90.0):
         raise ValueError("Terminal bend and splay angles must be between 0 and 90 degrees")
     if attachment_width < terminal_blade_width:
         raise ValueError("PCB attachment land must not be narrower than the spade blade")
+    if shoulder_length >= terminal_blade_projection or tip_chamfer >= terminal_blade_width / 2.0:
+        raise ValueError("Male spade shoulder/tip dimensions exceed the blade envelope")
+    if rivet_head_diameter < rivet_diameter:
+        raise ValueError("Rivet head diameter must not be smaller than its shank")
     if terminal_half_spacing + terminal_blade_width / 2.0 >= width / 2.0:
         raise ValueError("Terminal blade envelope lies outside the PCB carrier width")
     if abs(terminal_depth_offset) + terminal_blade_thickness / 2.0 >= depth / 2.0:
@@ -246,6 +272,10 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "terminal_top_splay_angle": splay_angle,
         "terminal_rivet_diameter": rivet_diameter,
         "terminal_attachment_length": attachment_length,
+        "terminal_shoulder_length": shoulder_length,
+        "terminal_tip_chamfer": tip_chamfer,
+        "terminal_rivet_head_diameter": rivet_head_diameter,
+        "terminal_rivet_head_height": rivet_head_height,
         "terminal_blade_projection": terminal_blade_projection,
         "terminal_blade_thickness": terminal_blade_thickness,
         "terminal_depth_offset": terminal_depth_offset,
@@ -254,6 +284,8 @@ def resolve_parameters(parameters=None, case_parameters=None):
             "terminal_blade_width", "terminal_attachment_width",
             "terminal_bend_angle", "terminal_top_splay_angle",
             "terminal_rivet_diameter", "terminal_attachment_length",
+            "terminal_shoulder_length", "terminal_tip_chamfer",
+            "terminal_rivet_head_diameter", "terminal_rivet_head_height",
             "terminal_blade_projection", "terminal_blade_thickness",
             "terminal_depth_offset",
         )},
@@ -341,8 +373,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     bend_angle = resolved["terminal_bend_angle"]
     blade_length = terminal_blade_projection / math.cos(math.radians(bend_angle))
     splay_angle = resolved["terminal_top_splay_angle"]
-    shoulder_length = min(0.8, blade_length * 0.2)
-    tip_chamfer = min(0.5, terminal_blade_width * 0.2)
+    shoulder_length = resolved["terminal_shoulder_length"]
+    tip_chamfer = resolved["terminal_tip_chamfer"]
     rivet_diameter = resolved["terminal_rivet_diameter"]
     lower_board_face_z = centre_z - thickness / 2.0
     for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
@@ -402,12 +434,21 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         terminal.rotate(carrier_centre, App.Vector(0, 0, 1),
                         resolved["carrier_rotation_deg"])
         terminal_shapes.append(terminal)
-        rivet = Part.makeCylinder(
+        rivet_shank = Part.makeCylinder(
             rivet_diameter / 2.0, thickness + terminal_blade_thickness,
             App.Vector(rivet_centre.x, rivet_centre.y,
                        lower_board_face_z - terminal_blade_thickness),
             App.Vector(0, 0, 1),
         )
+        rivet_head = Part.makeCylinder(
+            rivet_head_diameter / 2.0, rivet_head_height,
+            App.Vector(rivet_centre.x, rivet_centre.y,
+                       centre_z + thickness / 2.0),
+            App.Vector(0, 0, 1),
+        )
+        rivet = rivet_shank.fuse(rivet_head)
+        if len(rivet.Solids) != 1 or not rivet.isValid():
+            raise RuntimeError("PCB rivet shank and head must form one valid solid")
         rivet.rotate(carrier_centre, App.Vector(0, 0, 1),
                      resolved["carrier_rotation_deg"])
         rivet_shapes.append(rivet)
@@ -428,7 +469,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         rivets_obj = doc.addObject("Part::Feature", "TerminalAttachmentRivets")
     elif rivets_obj.TypeId != "Part::Feature":
         raise TypeError("TerminalAttachmentRivets exists but is not a Part::Feature")
-    rivets_obj.Label = "Two PCB terminal attachment rivets — diameter placeholder"
+    rivets_obj.Label = "Two PCB terminal attachment rivets — provisional shank and head"
     rivets_obj.Shape = Part.makeCompound(rivet_shapes)
     if parent is not None and rivets_obj not in parent.Group:
         parent.addObject(rivets_obj)
@@ -436,7 +477,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         rivets_obj.Placement = context["placement"]
     _set = {
         "ComponentID": "terminal_rivets",
-        "EvidenceStatus": "Two riveted terminal attachments observed in fostex_ft17h-terminals.jpg; 1.6 mm diameter is a provisional visualisation value.",
+        "EvidenceStatus": "Two riveted terminal attachments observed in fostex_ft17h-terminals.jpg; 1.6 mm shank and 2.4 x 0.3 mm head dimensions are provisional visualisation values.",
     }
     for key, value in _set.items():
         if key not in rivets_obj.PropertiesList:
@@ -468,8 +509,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "CarrierRelationship": "Each 4 mm attachment land is riveted at X = +/- %.3f mm relative to the carrier centre; blade width %.3f mm and vertical projection %.3f mm." % (terminal_half_spacing, terminal_blade_width, terminal_blade_projection),
         "Orientation": "Side bend %.3f degrees; top splay %.3f degrees from the radial line through each rivet centre, applied symmetrically outward." % (bend_angle, splay_angle),
         "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth remains a projection-only assumption because the side elevation does not resolve terminal depth." % terminal_depth_offset,
-        "GeometryBoundary": "Two simplified male quick-connect spade-tab solids with tapered shoulders and clipped tips, plus two separate rivet solids; exact stamped radii, metal gauge, rivet head profile and mating receptacle fit remain unresolved.",
-        "TerminalType": "Male flat spade quick-connect tab; 3 mm blade width is user-confirmed, while shoulder contour, 0.5 mm sheet gauge and tip treatment are provisional.",
+        "GeometryBoundary": "Two male flat quick-connect spade-tab solids with a 4 mm riveted land, tapered shoulder, constant-width 3 mm blade and clipped nose; two separate rivets have explicit provisional shanks and low-profile heads. Stamped radii, metal gauge, exact head profile and mating receptacle fit remain unresolved.",
+        "TerminalType": "Male flat spade quick-connect tab; 3 mm blade width is user-confirmed. Tapered shoulder and clipped nose are explicit editable geometry; their lengths, 0.5 mm sheet gauge and rivet-head dimensions remain provisional.",
         "CarrierOrientation": "PCB, terminal tabs, rivets and retaining-screw reference rotated %.3f degrees in-plane so the tabs point outward." % resolved["carrier_rotation_deg"],
     }
     for key, value in terminal_properties.items():
