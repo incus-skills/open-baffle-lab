@@ -210,9 +210,10 @@ def build(doc, parameters=None, context=None):
             "Composition only: builders retain their own parameter records, "
             "evidence status and geometry. Provisional values remain valid "
             "construction inputs and are not claims of dimensional precision. "
-            "The PCB is a preliminary carrier with side-elevation terminal "
-            "position envelopes; terminal gauge, bends and electrical joints "
-            "remain unresolved. Fasteners are reference locations only. No "
+            "The PCB is a preliminary carrier with separate riveted bent/splayed "
+            "spade terminals and a retaining-screw centre reference; rivet diameter, "
+            "metal gauge, stamped radii and electrical joints remain unresolved. "
+            "The motor hidden fasteners remain reference locations only. No "
             "full-driver physical fit or collision validation "
             "is implied by successful composition."
         ),
