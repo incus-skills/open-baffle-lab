@@ -248,7 +248,18 @@ terminal_pcb_common = terminal_contacts_obj.Shape.common(pcb_obj.Shape)
 if float(terminal_pcb_common.Volume) > 1e-7:
     raise AssertionError("Bent terminal solids overlap the PCB laminate")
 if not pcb_obj.Shape.isValid():
-    raise AssertionError("Rounded terminal PCB outline is not a valid BRep")
+    raise AssertionError("Shaped terminal PCB outline is not a valid BRep")
+# The carrier's central edge relief is authored on +Y and brought to the
+# terminal-facing -Y edge by the user-confirmed 180-degree in-plane rotation.
+notch_width = float(terminal_refs["board_edge_notch_width"])
+notch_depth = float(terminal_refs["board_edge_notch_depth"])
+notch_test_point = App.Vector(
+    pcb_bounds.Center.x,
+    pcb_bounds.YMin + notch_depth / 2.0,
+    pcb_bounds.Center.z,
+)
+if pcb_obj.Shape.isInside(notch_test_point, 1e-7, True):
+    raise AssertionError("PCB central edge relief is not present on the terminal-facing edge")
 if float(terminal_contacts_obj.Shape.BoundBox.YMin) >= expected_rivet_y - 2.0:
     raise AssertionError("Male spade tabs do not project outward from the rotated PCB carrier")
 if "male flat spade quick-connect tab" not in terminal_contacts_obj.TerminalType.lower():
@@ -414,6 +425,9 @@ validation_metrics = {
     "pcb_terminal_top_splay_angle_deg": float(terminal_refs["terminal_top_splay_angle"]),
     "pcb_carrier_rotation_deg": float(terminal_refs["carrier_rotation_deg"]),
     "pcb_corner_radius_mm": float(terminal_refs["board_corner_radius"]),
+    "pcb_edge_notch_width_mm": float(terminal_refs["board_edge_notch_width"]),
+    "pcb_edge_notch_depth_mm": float(terminal_refs["board_edge_notch_depth"]),
+    "pcb_edge_notch_visible_on_terminal_edge": True,
     "pcb_terminal_type": str(terminal_contacts_obj.TerminalType),
     "pcb_terminal_rivet_count": len(terminal_rivets_obj.Shape.Solids),
     "pcb_retaining_screw_reference_count": len(retaining_screw_ref.Shape.Vertexes),
