@@ -125,3 +125,33 @@ The top-level assembly test's subsequent exploded-view switching, restoration, e
 ## Bounded next action
 
 Poll exact-head run #577. If the report stage passes, inspect the assembly smoke report and both FCStd artifacts to confirm exploded presentation and persistence checks actually ran and passed. If another failure occurs, diagnose the missing contract or actual geometry boundary from exact-head logs without weakening tests. Keep the PR draft and unmerged; full diff review and local interactive validation remain outstanding.
+
+
+
+## Follow-on: exact-head assembly persistence pass and complete pure-Python suite expansion
+
+The exact PR head `c92559e1af28e406cf1ad99af4b17da88ffea94a` passed workflow run #578:
+- Run: https://github.com/incus-skills/open-baffle-lab/actions/runs/49412091676
+- Pinned runtime: Devuan Freia / FreeCAD `1.1.3+dfsg-3`.
+- All existing workflow stages passed: selected pure-Python tests, motor, aluminium-cover, horn/unified phase-plug, and top-level driver assembly.
+- Artifact #16817618799: https://github.com/incus-skills/open-baffle-lab/actions/runs/49412091676/artifacts/16817618799
+- The downloaded archive contains the canonical and exploded assembly FCStd documents plus four JSON validation reports. The assembly report records 26 direct assembly members, 23 objects with solids, 19 moved objects in the complete-driver presentation, successful detail-view switching, successful assembled-placement restoration, and successful save/reopen for both the canonical and exploded documents.
+- The phase-plug bullet/support/carrier group is ahead of the dome and has a positive 0.5 mm minimum axial clearance in the constructed geometry. This remains a provisional CAD relationship, not a physical measurement.
+- The 0.9 mm horn-to-rear-case drawing/surface-distance discrepancy remains explicit. Five interface groups remain unresolved, including rear magnetic circuit, final terminal construction/lead routing, motor fasteners/host holes, flange counterbore fastener clearance, and physical front acoustic clamp seating.
+- This run verifies headless geometry construction and persistence only. It does not establish physical fit, collision freedom, acoustic, thermal, magnetic or electrical performance. No local FreeCAD/Neko session was available for interactive inspection.
+
+A workflow review found that the pure-Python step invoked only 7 of the 11 `test_*.py` modules. Commit `b82284b2a6bb5cbb07ac9b9e5dbed8b6a3095d2c` changed the command to discover the complete tests directory; it did not alter tests or geometry.
+
+The expanded run #49415377945 then exposed a latent fixture error in `tests/test_pattern_registration.py`: three tests called `triangle()`, but that helper was absent. The run reported 56 passed, 3 failed, and 2 subtests passed; the FreeCAD geometry stages were skipped because pytest failed first. This was an existing test-module defect that the narrower CI selection had hidden, not a new CAD geometry regression.
+
+Commit `54cd0b6f04bd73c5ab8d3c2ac0e2e754ca13c814` adds the missing centred three-point reference fixture. It changes no production code, CAD geometry, dimensions or assertions. A local arithmetic check confirms the deliberately mismatched pattern has normalized residual approximately 0.239, above the test's 0.01 threshold.
+
+Exact-head workflow run #49415745429 is now running against commit `54cd0b6f04bd73c5ab8d3c2ac0e2e754ca13c814`:
+- https://github.com/incus-skills/open-baffle-lab/actions/runs/49415745429
+- At this trace update, the pinned FreeCAD installation has completed and the expanded pure-Python test step is in progress. No result is claimed yet.
+
+The PR description now has a current verification-status section at the top and explicitly distinguishes the historical implementation narrative from current evidence. PR #64 remains draft and unmerged.
+
+## Bounded next action
+
+Poll run #49415745429. If all 11 pure-Python test modules pass, inspect the same run's remaining four FreeCAD smoke stages and artifact. If another failure occurs, classify it as a test-fixture/interface/geometry defect from the exact logs and repair without relaxing assertions. After exact-head CI, complete the remaining source review and arrange user-side interactive inspection of assembled and exploded states. Do not merge PR #64 or claim local FreeCAD inspection.
