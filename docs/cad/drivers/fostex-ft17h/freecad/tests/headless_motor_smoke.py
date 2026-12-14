@@ -184,4 +184,5 @@ with open(os.path.join(output_dir, "motor-validation-report.json"), "w") as stre
     json.dump(report, stream, indent=2, sort_keys=True)
 
 App.closeDocument(reopened.Name)
+App.closeDocument(doc.Name)
 print('FT17H headless motor + carrier-surround smoke test: PASS')
