@@ -242,8 +242,8 @@ for bounds, expected_x in zip(rivet_bounds, expected_rivet_x):
         raise AssertionError("Terminal rivet centre does not match the side-elevation carrier registration")
     if abs(bounds.Center.y - expected_rivet_y) > 1e-7:
         raise AssertionError("Terminal rivet centre differs from the editable carrier-depth offset")
-    if abs(bounds.XLength - 1.6) > 1e-7 or abs(bounds.YLength - 1.6) > 1e-7:
-        raise AssertionError("Provisional rivet diameter differs from its editable 1.6 mm seed")
+    if abs(bounds.XLength - 2.4) > 1e-7 or abs(bounds.YLength - 2.4) > 1e-7:
+        raise AssertionError("Provisional rivet head diameter differs from its editable 2.4 mm seed")
 terminal_pcb_common = terminal_contacts_obj.Shape.common(pcb_obj.Shape)
 if float(terminal_pcb_common.Volume) > 1e-7:
     raise AssertionError("Bent terminal solids overlap the PCB laminate")
@@ -430,6 +430,10 @@ validation_metrics = {
     "pcb_edge_notch_visible_on_terminal_edge": True,
     "pcb_terminal_type": str(terminal_contacts_obj.TerminalType),
     "pcb_terminal_rivet_count": len(terminal_rivets_obj.Shape.Solids),
+    "pcb_terminal_rivet_head_diameter_mm": float(terminal_refs["terminal_rivet_head_diameter"]),
+    "pcb_terminal_rivet_head_height_mm": float(terminal_refs["terminal_rivet_head_height"]),
+    "pcb_terminal_shoulder_length_mm": float(terminal_refs["terminal_shoulder_length"]),
+    "pcb_terminal_tip_chamfer_mm": float(terminal_refs["terminal_tip_chamfer"]),
     "pcb_retaining_screw_reference_count": len(retaining_screw_ref.Shape.Vertexes),
     "pcb_terminal_depth_offset_mm": float(terminal_depth_offset),
     "rear_concentric_feature_diameter_mm": float(rear_feature_obj.Shape.BoundBox.XLength),
