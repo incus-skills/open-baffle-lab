@@ -113,6 +113,9 @@ def build(doc, parameters=None, context=None):
     parameters = parameters or {}
     context = context or {}
     bullet_length = float(_value(parameters, "bullet_length"))
+    bullet_tip_length = float(_value(parameters, "bullet_tip_length"))
+    bullet_barrel_height = float(_value(parameters, "bullet_barrel_height"))
+    bullet_max_radius = float(_value(parameters, "bullet_max_radius"))
     bullet_stations = tuple(tuple(float(v) for v in pair)
                             for pair in _value(parameters, "bullet_stations"))
     support_count = int(_value(parameters, "support_count"))
@@ -129,6 +132,14 @@ def build(doc, parameters=None, context=None):
 
     if bullet_length <= 0 or not bullet_stations:
         raise ValueError("Bullet profile requires positive length and stations")
+    if abs(bullet_length - bullet_tip_length - bullet_barrel_height) > 1e-7:
+        raise ValueError("Bullet length must equal tip transition plus cylindrical barrel height")
+    if (abs(bullet_stations[0][1]) > 1e-7 or
+            abs(bullet_stations[-1][1] - bullet_length) > 1e-7 or
+            abs(bullet_stations[-2][1] - bullet_tip_length) > 1e-7 or
+            abs(bullet_stations[-2][0] - bullet_max_radius) > 1e-7 or
+            abs(bullet_stations[-1][0] - bullet_max_radius) > 1e-7):
+        raise ValueError("Bullet stations must end the tip transition at full radius and retain a full-radius barrel")
     if support_count < 1 or r_in <= 0 or r_out <= r_in:
         raise ValueError("Invalid phase-plug support pattern")
     if min(support_width, support_thickness, support_carrier_overlap, carrier_height) <= 0:
@@ -157,8 +168,11 @@ def build(doc, parameters=None, context=None):
     bullet_sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    profile = [(0.0, 0.0)] + list(bullet_stations)
-    if profile[-1][1] > bullet_length:
+    # Close the meridian along the axis at the rear barrel plane. Closing
+    # directly from the last radial station to the tip-axis origin creates an
+    # unintended diagonal internal face and can yield multiple solids.
+    profile = [(0.0, 0.0)] + list(bullet_stations) + [(0.0, bullet_length)]
+    if profile[-2][1] > bullet_length:
         raise ValueError("Bullet station exceeds bullet_length")
     for index, point in enumerate(profile):
         following = profile[(index + 1) % len(profile)]
@@ -254,6 +268,12 @@ def build(doc, parameters=None, context=None):
         source.Visibility = False
     unified.Visibility = True
     objects["phase_plug_assembly"] = unified
+    _set_string_property(unified, "ComponentID", "phase_plug",
+                         "Component")
+    _set_string_property(unified, "EvidenceStatus",
+                         "Three-support connected topology observed; all dimensions remain preliminary")
+    _set_string_property(unified, "ConstructionSources",
+                         "PhasePlugBullet; PhasePlugSupports; PhasePlugCarrier")
 
     for component_id, obj, output in (
         ("phase_plug_bullet", bullet, bullet_revolution),
