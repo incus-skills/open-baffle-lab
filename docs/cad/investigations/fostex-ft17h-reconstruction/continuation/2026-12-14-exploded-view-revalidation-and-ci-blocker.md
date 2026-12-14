@@ -197,3 +197,26 @@ Do not infer that the component builders or geometry are defective from this exc
 ### Next bounded action
 
 Add stage-specific diagnostics to the top-level smoke test around the post-build checks, document save, close, reopen, and persisted-object inspection. Include the object name and stage when a deleted or unavailable document object is encountered. Re-run the pinned Devuan Freia / FreeCAD 1.1.3 CI job. Do not begin exploded-view presentation implementation until the assembled baseline completes its smoke test and persistence checks.
+
+
+---
+
+## Follow-on: stage diagnostics for the deleted-object failure
+
+The failed run's artifact and source review narrowed the next step to the top-level smoke-test lifecycle. The assembly FCStd was written before the exception, while the success report was not. The available FreeCAD log does not provide a Python traceback or identify the object or source expression. It would be premature to attribute the failure to any component builder.
+
+Added diagnostics to `headless_driver_assembly_smoke.py`:
+
+- Explicit flushed stage markers now bracket assembly build, document recompute, initial member shape inventory, PCB/case checks, BRep interface checks, phase-stack checks, fastener-reference checks, final save, close, reopen, reopened recompute, persistence inspection and report emission.
+- `shape_record` now wraps Shape access with stage and object-name context, preserving the original exception as the cause.
+- The diagnostic name lookup itself is guarded because a deleted FreeCAD proxy can reject access to `Name` as well as `Shape`.
+- No component builder, CAD geometry, parameter, placement, or exploded-view implementation was changed.
+
+Commits:
+- Continuation record of run #275: `5027420236ac011c38ef6b1b5abc95259e017225`.
+- Stage diagnostics: `750942a13f90e4dd566d5544eb4079702bdcdb68`.
+- Hardened deleted-object diagnostic context: `73239d1903a39dfacd9105aca85b9e5e993e8c98`.
+
+At the time of this update, the PR head is `73239d1903a39dfacd9105aca85b9e5e993e8c98`, still open and draft against base `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`. A push-triggered workflow run was not yet returned by the commit-run query. Do not claim the diagnostic run has started or passed until a run ID and job state are observed.
+
+Next: poll Actions for the diagnostic commit. Use the emitted stage marker and object context to fix only the proven lifecycle/test issue. Keep the assembled baseline as the gate before implementing exploded presentation behaviour.
