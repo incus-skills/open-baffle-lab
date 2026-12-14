@@ -24,7 +24,7 @@ DEFAULT_STACK_PARAMETERS = {
     },
     "carrier_behind_throat": {
         "value": -0.5, "unit": "mm", "status": "preliminary",
-        "provenance": "Derived so carrier annulus top face meets support terminal plane; carrier pad extends hornward, away from dome",
+        "provenance": "Derived so carrier annulus top face meets the support compound's actual upper BRep face, including its 0.3 mm carrier overlap; carrier pad extends hornward, away from dome",
     },
     "motor_front_behind_throat": {
         "value": 6.8, "unit": "mm", "status": "preliminary",
@@ -96,12 +96,15 @@ def _stack_values(parameters, phase_plug_parameters=None,
         )
     if "carrier_behind_throat" not in parameters:
         values["carrier_behind_throat"]["value"] = (
-            values["supports_behind_throat"]["value"] - carrier_height
+            values["supports_behind_throat"]["value"] + support_overlap
+            - carrier_height
         )
         values["carrier_behind_throat"]["provenance"] = (
-            "Derived from supports_behind_throat %.4f mm minus carrier_height %.4f mm; "
-            "carrier top face meets support terminal plane" %
-            (values["supports_behind_throat"]["value"], carrier_height)
+            "Derived from support origin %.4f mm plus support_carrier_overlap %.4f mm "
+            "minus carrier_height %.4f mm; carrier top face meets the actual support "
+            "compound upper BRep face" %
+            (values["supports_behind_throat"]["value"], support_overlap,
+             carrier_height)
         )
     return values
 
@@ -174,8 +177,11 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     carrier_height = float(phase_plug_builder._value(
         phase_plug_parameters or {}, "carrier_height"
     ))
-    if abs((carrier_z + carrier_height) - supports_z) > 1e-7:
-        raise ValueError("Phase-plug carrier top face must meet the support terminal plane")
+    support_overlap = float(phase_plug_builder._value(
+        phase_plug_parameters or {}, "support_carrier_overlap"
+    ))
+    if abs((carrier_z + carrier_height) - (supports_z + support_overlap)) > 1e-7:
+        raise ValueError("Phase-plug carrier top face must meet the support compound upper BRep face")
 
     phase_handle = phase_plug_builder.build(
         doc,
