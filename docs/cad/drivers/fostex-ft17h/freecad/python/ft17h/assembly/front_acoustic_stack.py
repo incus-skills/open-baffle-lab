@@ -68,13 +68,22 @@ def _stack_values(parameters, phase_plug_parameters=None,
     dome_apex = motor_front - dome_height
     support_plane = dome_apex - values["phase_plug_dome_clearance"]["value"] - support_overlap
     if "supports_behind_throat" not in parameters:
+        if "bullet_behind_throat" in parameters:
+            support_plane = (
+                values["bullet_behind_throat"]["value"] + bullet_length
+            )
+            support_basis = (
+                "Derived from explicit bullet_behind_throat plus bullet_length"
+            )
+        else:
+            support_basis = (
+                "Derived: motor_front_behind_throat %.4f - dome_cap_height %.4f "
+                "- phase_plug_dome_clearance %.4f - support_carrier_overlap %.4f mm" %
+                (motor_front, dome_height,
+                 values["phase_plug_dome_clearance"]["value"], support_overlap)
+            )
         values["supports_behind_throat"]["value"] = support_plane
-        values["supports_behind_throat"]["provenance"] = (
-            "Derived: motor_front_behind_throat %.4f - dome_cap_height %.4f "
-            "- phase_plug_dome_clearance %.4f - support_carrier_overlap %.4f mm" %
-            (motor_front, dome_height,
-             values["phase_plug_dome_clearance"]["value"], support_overlap)
-        )
+        values["supports_behind_throat"]["provenance"] = support_basis
     if "bullet_behind_throat" not in parameters:
         values["bullet_behind_throat"]["value"] = (
             values["supports_behind_throat"]["value"] - bullet_length
