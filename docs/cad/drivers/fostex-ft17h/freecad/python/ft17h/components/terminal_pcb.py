@@ -390,6 +390,11 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     if "placement" in context:
         obj.Placement = context["placement"]
 
+    # Shared rotation centre for the separately constructed terminal tabs,
+    # rivets and retaining-screw reference. The PCB outline itself has already
+    # been rotated in profile coordinates above.
+    carrier_centre = App.Vector(centre_x, centre_y, centre_z)
+
     # The side elevation resolves the pair's X positions and downward Z
     # projection relative to the carrier. Its Y/depth coordinate is not
     # visible, so the mid-depth placement is an explicit projection assumption.
