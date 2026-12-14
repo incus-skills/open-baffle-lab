@@ -155,10 +155,10 @@ def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count,
             raise RuntimeError("Degenerate tractrix sample tangent")
         nr, nz = dz / length, -dr / length
         outer.append((radius + wall * nr, axial + wall * nz))
-    # The top-elevation 0.8 mm flat edge is an explicit radial annular land,
-    # rather than relying on the numerical normal-offset approximation at the
-    # mouth endpoint.
-    outer[0] = (mouth_radius + mouth_flat_width, 0.0)
+    # The drawing shows the tractrix internal mouth, the 0.8 mm wall
+    # offset, then a separate 0.8 mm flat annular land. Keep both radial
+    # increments: the outermost top-view circle is not the tractrix ID.
+    outer[0] = (mouth_radius + wall + mouth_flat_width, 0.0)
     return inner, outer, throat_depth, max_error, tolerance, areas[-1] / areas[0]
 
 
@@ -273,8 +273,10 @@ def build(doc, parameters=None, context=None):
     # that face a contrasting display colour so the narrow flat is legible
     # in the assembled GUI view; this is presentation only, not extra geometry.
     try:
+        land_inner_radius = mouth_radius + horn_wall
+        land_outer_radius = land_inner_radius + mouth_flat_width
         expected_mouth_land_area = math.pi * (
-            (mouth_radius + mouth_flat_width) ** 2 - mouth_radius ** 2
+            land_outer_radius ** 2 - land_inner_radius ** 2
         )
         face_colours = [
             tuple(revolution.ViewObject.ShapeColor)
