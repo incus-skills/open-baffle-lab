@@ -31,7 +31,7 @@ DEFAULT_PARAMETERS = {
     },
     "terminal_pair_half_spacing": {
         "value": 8.2, "unit": "mm", "status": "preliminary",
-        "provenance": "Raster-derived estimate from the terminal pair's symmetric X positions relative to the carrier centre, registered to the drawing's Ø87 mm flange callout; not a physical measurement.",
+        "provenance": "Raster-derived estimate from the terminal pair's symmetric X positions relative to the carrier centre in Library image fostex_FT17H.png, registered to the drawing's Ø87 mm flange callout; not a physical measurement.",
     },
     "terminal_blade_width": {
         "value": 2.6, "unit": "mm", "status": "preliminary",
