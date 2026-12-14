@@ -1730,3 +1730,11 @@ Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab 
 - The existing 0.8 mm horn-mouth annular BRep face was previously verified by exact-head CI. Added a contrasting GUI face colour to make that real planar land more legible without changing geometry in commit `d5f8514dabfbcfb8fb48854433c679b025305c57`.
 - Latest exact-source run #49285327422 for `d5f8514dabfbcfb8fb48854433c679b025305c57` was in progress at the last poll; no green result is claimed.
 - The user's report that the 1 mm horn/cover difference is not visible remains unresolved. The current 1 mm parameter is measured from the cover rear/underside face; confirm whether the intended reference is that face or the opposite visible face before changing horn placement. Preserve the 49.5 mm drawing datum and the existing 0.9 mm discrepancy.
+
+
+### PCB/terminal rotation defect identified and corrected
+
+- The pinned FreeCAD BRep test found the central PCB relief still on the wrong edge at source head `d447fbcdb0adfcf1ca119d2e7f93b57399128072`. The probe volume was 4.368 mm³, demonstrating that the 180° transformation had not reached the shape.
+- Root cause: the builder called `TopoShape.rotate()` without consuming its returned shape. Added a compatibility helper that accepts either a returned transformed shape or an in-place mutation, and applied it to the PCB, attachment lands, blades, fused tabs and rivets.
+- Correction: `4146a9be9cd008d1cc889b31d051536ed422798d`. Exact-head push workflow #49285601914 was in progress at the last poll; no pass is claimed.
+- Updated the [terminal carrier continuation record](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-14-terminal-carrier-outline-and-spade-geometry.md) and continuation index. The 1 mm horn projection face datum remains to be confirmed.
