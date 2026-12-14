@@ -17,6 +17,14 @@ DEFAULT_PARAMETERS = {
                     "provenance": "Integrated macro: rear face Z=41.5 minus cone start Z=40.5"},
     "wall_thickness": {"value": 1.0, "unit": "mm", "status": "preliminary",
                        "provenance": "Established modelling seed; not a measured manufactured wall"},
+    "rear_concentric_feature_diameter": {
+        "value": 51.0, "unit": "mm", "status": "user_confirmed",
+        "provenance": "User-confirmed diameter of the concentric circular rear feature visible in the side elevation; circular topology also observed in Library drawing fostex_FT17H.png.",
+    },
+    "rear_concentric_feature_projection": {
+        "value": 2.0, "unit": "mm", "status": "user_confirmed",
+        "provenance": "User-confirmed axial projection beyond the rear-case surface; exact internal section remains unresolved.",
+    },
 }
 
 
@@ -52,8 +60,11 @@ def build(doc, parameters=None, context=None):
     cap_radius = float(_value(parameters, "cap_radius"))
     cone_length = float(_value(parameters, "cone_length"))
     wall = float(_value(parameters, "wall_thickness"))
+    rear_feature_diameter = float(_value(parameters, "rear_concentric_feature_diameter"))
+    rear_feature_projection = float(_value(parameters, "rear_concentric_feature_projection"))
 
-    if min(radius, cylinder_length, cap_radius, cone_length, wall) <= 0:
+    if min(radius, cylinder_length, cap_radius, cone_length, wall,
+           rear_feature_diameter, rear_feature_projection) <= 0:
         raise ValueError("Rear-housing dimensions must be positive")
     if cap_radius >= radius or wall >= min(radius, cap_radius):
         raise ValueError("Rear-housing cap radius/wall thickness is invalid")
@@ -102,7 +113,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(feature, "WallThicknessStatus",
                          "%.3f mm parameterised placeholder; not a measured manufactured thickness" % wall)
     _set_string_property(feature, "ModelBoundary",
-                         "Visible hollow rear housing shell; motor internals and rear closure details remain approximate")
+                         "Visible hollow rear housing shell; the concentric rear projection is a separately identified envelope; motor internals and rear closure details remain approximate")
     _set_string_property(feature, "LocalDatum",
                          "Local Z=0 at shell front; assembly places this datum at integrated macro Z=23.5 mm")
 
@@ -114,10 +125,43 @@ def build(doc, parameters=None, context=None):
         _set_string_property(feature, prefix + "_Status", record.get("status", ""))
         _set_string_property(feature, prefix + "_Provenance", record.get("provenance", ""))
 
+    # The user-identified circular rear feature is kept as its own object.
+    # It is a cylindrical envelope only: its internal bore/closure profile is
+    # unresolved, so the provisional solid does not assert hidden construction.
+    rear_feature = doc.getObject("RearHousingConcentricRearFeature")
+    if rear_feature is None:
+        rear_feature = doc.addObject("Part::Feature", "RearHousingConcentricRearFeature")
+    elif rear_feature.TypeId != "Part::Feature":
+        raise TypeError("RearHousingConcentricRearFeature exists but is not a Part::Feature")
+    if parent is not None and rear_feature not in parent.Group:
+        parent.addObject(rear_feature)
+    rear_feature.Label = "Concentric rear-case projection — Ø%.3g × %.3g mm" % (
+        rear_feature_diameter, rear_feature_projection
+    )
+    rear_feature.Shape = Part.makeCylinder(
+        rear_feature_diameter / 2.0, rear_feature_projection,
+        App.Vector(0, 0, cylinder_length + cone_length),
+        App.Vector(0, 0, 1),
+    )
+    if "placement" in context:
+        rear_feature.Placement = context["placement"]
+    _set_string_property(rear_feature, "ComponentID", "rear_concentric_feature", "Component")
+    _set_string_property(rear_feature, "EvidenceStatus",
+                         "User-confirmed Ø51 mm diameter and 2 mm projection; internal section and material continuity unresolved")
+    for key in ("rear_concentric_feature_diameter", "rear_concentric_feature_projection"):
+        record = _record(parameters, key)
+        prefix = "Parameter_" + key
+        for suffix, value in (
+            ("Value", record.get("value")), ("Unit", record.get("unit", "")),
+            ("Status", record.get("status", "")), ("Provenance", record.get("provenance", "")),
+        ):
+            _set_string_property(rear_feature, prefix + "_" + suffix, value)
+
     doc.recompute()
     return {
         "component_id": COMPONENT_ID,
         "object": feature,
+        "objects": {"rear_housing": feature, "rear_feature": rear_feature},
         "shape": feature,
         "interfaces": ("front_rear_case_joint",),
         "references": {"front_datum": App.Vector(0, 0, 0)},
