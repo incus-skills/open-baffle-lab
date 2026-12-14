@@ -55,6 +55,7 @@ def build(doc, front_case_parameters=None, terminal_pcb_parameters=None,
                 "blade_width": pcb_handle["references"]["terminal_blade_width"],
                 "blade_projection": pcb_handle["references"]["terminal_blade_projection"],
                 "blade_thickness": pcb_handle["references"]["terminal_blade_thickness"],
+                "depth_offset": pcb_handle["references"]["terminal_depth_offset"],
             },
         },
         "evidence_boundary": (
