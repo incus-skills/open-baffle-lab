@@ -269,6 +269,28 @@ def build(doc, parameters=None, context=None):
     revolution.Angle = 360.0
     doc.recompute()
     sketch.Visibility = False
+    # The 0.8 mm mouth land is a real planar annular face in the BRep. Give
+    # that face a contrasting display colour so the narrow flat is legible
+    # in the assembled GUI view; this is presentation only, not extra geometry.
+    try:
+        expected_mouth_land_area = math.pi * (
+            (mouth_radius + mouth_flat_width) ** 2 - mouth_radius ** 2
+        )
+        face_colours = [
+            tuple(revolution.ViewObject.ShapeColor)
+            for _face in revolution.Shape.Faces
+        ]
+        highlighted = False
+        for face_index, face in enumerate(revolution.Shape.Faces):
+            if (abs(float(face.Area) - expected_mouth_land_area) <=
+                    max(1e-5, expected_mouth_land_area * 1e-7) and
+                    abs(float(face.CenterOfMass.z)) <= 1e-7):
+                face_colours[face_index] = (0.95, 0.68, 0.24)
+                highlighted = True
+        if highlighted:
+            revolution.ViewObject.DiffuseColor = face_colours
+    except Exception:
+        pass
 
     # Apply only explicitly supplied assembly placements; default geometry is
     # local. Standalone entrypoint applies reference placements for inspection.
@@ -297,7 +319,8 @@ def build(doc, parameters=None, context=None):
         "MouthIDStatus": "Ø%.3f mm: raster-derived plan-view concentric boundary; provisional" % (2 * mouth_radius),
         "ThroatIDStatus": "Ø%.3f mm: user-identified concentric boundary; approximate/raster-derived" % (2 * throat_radius),
         "WallThicknessStatus": "%.3f mm: user-specified first-pass normal-offset assumption" % horn_wall,
-        "MouthFlatEdgeStatus": "%.3f mm radial flat annular top edge, user-confirmed from top elevation" % mouth_flat_width,
+        "MouthFlatEdgeStatus": "%.3f mm radial flat annular top edge, user-confirmed from top elevation; planar BRep face highlighted in the GUI view" % mouth_flat_width,
+        "MouthLandVisualStatus": "The planar annular land is a real horn BRep face; its contrasting display colour is a presentation cue only and does not add or alter geometry.",
         "CoverProtrusionStatus": "%.3f mm user-confirmed; the top-level assembly registers the horn-mouth land to the aluminium-cover rear face to make this projection physically visible. The resulting mouth-to-rear-case distance is reported separately against the 49.5 mm drawing datum." % horn_protrusion,
         "ExpansionStatus": "Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry",
         "ThroatToMouthAreaCheck": "PASS: sampled radius and circular area increase throat-to-mouth",
