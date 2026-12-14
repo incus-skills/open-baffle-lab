@@ -71,3 +71,18 @@ Added `tests/headless_horn_phase_plug_smoke.py` to validate the changed geometry
 ## Remaining validation boundary
 
 The 40 mm mouth diameter remains raster-derived/preliminary; the 2 mm tip transition and Ø8.4 mm bullet diameter remain preliminary. The 4 mm barrel height is user-requested provisional. The focused FreeCAD smoke is intended to establish valid connected BRep and persistence, not physical fit or acoustic correctness. The full-driver smoke remains independently blocked by the PCB relief overlap. No local FreeCAD/Neko GUI session is available here; user-side visual inspection is still required.
+
+
+## Reinspection against the drawing and exact-head BRep assertion correction
+
+The original Library technical drawing `fostex_FT17H.png` was materialised and visually inspected in this session. The top elevation supports three radial boundaries: the tractrix internal mouth (approximately Ø40.0 mm), the wall-offset outer boundary (approximately Ø41.6 mm), and the outside of the flat land (approximately Ø43.2 mm). These remain raster-derived, not dimension callouts. The side elevation shows the horn passage widening continuously towards this mouth and a narrow flat at the mouth. The existing `front_case.py` meridian preserves the sampled tractrix ID, normal-offset 0.8 mm wall and separate 0.8 mm land width; the mouth endpoint is at radius 21.6 mm. No acoustic-profile dimensions beyond the approximate mouth registration were promoted to drawing-specified status.
+
+The isolated `fostex_ft17h-phase-plug.jpg` was also reviewed. The current phase-plug builder already creates a 4.0 mm constant-radius cylindrical barrel behind a 2.0 mm provisional rounded taper-to-tip, plus three radial supports and annular ring. It retains editable builder-owned source features and exposes `PhasePlugUnified` as one `Part::MultiFuse` result. The assembly presentation map uses only this unified object, avoiding duplicate exploded movement. The focused smoke test checks one valid fused solid and save/reopen persistence. Barrel height is user-requested provisional; tip profile, 2 mm transition and Ø8.4 mm full barrel diameter remain preliminary.
+
+The exact-head run [#49312364846](https://github.com/incus-skills/open-baffle-lab/actions/runs/49312364846), head `e27e677483ff903036d0cfa16ff409b57f962f2b`, passed the pure-Python suite and motor smoke but failed the focused horn smoke before phase-plug assertions. The failing test expected only the 0.8 mm flat-land band area (radii 20.8–21.6 mm), whereas the actual mouth-end planar annular face spans from the tractrix ID boundary (radius 20.0 mm) to the outer land boundary (radius 21.6 mm), including both the wall-offset band and flat land. This is a regression-test boundary error, not yet a demonstrated horn BRep defect.
+
+Corrected `headless_horn_phase_plug_smoke.py` to calculate and assert the actual mouth-end face area from tractrix ID radius to outer land radius, while reporting the wall outer diameter separately. No builder geometry or dimension was changed. Correction commit: `e891b85208e4f740e5c8c54cc70ddcd6781a49e0`.
+
+## Remaining validation
+
+The new exact-head run triggered by `e891b85208e4f740e5c8c54cc70ddcd6781a49e0` must confirm the horn mouth face and proceed through the one-solid phase-plug Boolean and save/reopen checks. The top-level assembly smoke and local GUI visual inspection remain separate gates. No local FreeCAD/Neko connection is available in this session.
