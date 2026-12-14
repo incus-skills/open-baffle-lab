@@ -30,9 +30,13 @@ def shape_record(obj, stage_name="unspecified"):
         object_name = obj.Name
         shape = obj.Shape
     except Exception as exc:
+        try:
+            object_name = obj.Name
+        except Exception:
+            object_name = "<deleted-or-unavailable>"
         raise RuntimeError(
             "Shape access failed during {} for object {!r}: {}".format(
-                stage_name, getattr(obj, "Name", "<deleted-or-unavailable>"), exc
+                stage_name, object_name, exc
             )
         ) from exc
     if shape.isNull():
