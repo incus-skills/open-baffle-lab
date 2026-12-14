@@ -72,6 +72,19 @@ DEFAULT_PARAMETERS = {
 }
 
 
+def terminal_plan_angle(terminal_x, splay_angle=35.0):
+    """Return the spade centreline angle in XY from the +X axis.
+
+    Each terminal splays outward by the signed angle from the radial line
+    joining the PCB centre to its own rivet centre.
+    """
+    if terminal_x == 0:
+        raise ValueError("Terminal rivet must be offset from the PCB centre")
+    radial_angle = 0.0 if terminal_x > 0.0 else 180.0
+    signed_splay = float(splay_angle) if terminal_x > 0.0 else -float(splay_angle)
+    return radial_angle + signed_splay
+
+
 def _record(parameters, key):
     record = dict(DEFAULT_PARAMETERS[key])
     supplied = (parameters or {}).get(key)
@@ -227,8 +240,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         # Flat 4 mm PCB attachment land and 3 mm spade blade are separate
         # portions of one stamped terminal. The blade is rotated 45 degrees
         # in side elevation, then splayed 35 degrees about the rivet centre.
-        radial_angle = 0.0 if terminal_x > 0.0 else 180.0
-        blade_plan_angle = radial_angle + splay_sign * splay_angle
+        blade_plan_angle = terminal_plan_angle(terminal_x, splay_angle)
         plan_rotation = blade_plan_angle - 90.0
         attachment = Part.makeBox(
             attachment_width, attachment_length, terminal_blade_thickness,
