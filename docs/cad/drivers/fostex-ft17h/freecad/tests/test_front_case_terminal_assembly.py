@@ -22,6 +22,8 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
         case_object = SimpleNamespace(Placement=placement)
         pcb_object = SimpleNamespace(Placement=placement)
         terminal_contacts_object = SimpleNamespace(Placement=placement)
+        terminal_rivets_object = SimpleNamespace(Placement=placement)
+        retaining_screw_reference = SimpleNamespace(Placement=placement)
         case_handle = {
             "objects": {"front_case": case_object},
             "reference_placements": {},
@@ -30,6 +32,8 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
             "objects": {
                 "terminal_pcb": pcb_object,
                 "terminal_contacts": terminal_contacts_object,
+                "terminal_rivets": terminal_rivets_object,
+                "retaining_screw_reference": retaining_screw_reference,
             },
             "references": {
                 "opening": {"opening_width": 29.6, "opening_height": 5.3,
@@ -40,7 +44,11 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
                 "board_centre": (0.0, -26.0, 16.5),
                 "terminal_count": 2,
                 "terminal_pair_half_spacing": 8.2,
-                "terminal_blade_width": 2.6,
+                "terminal_blade_width": 3.0,
+                "terminal_attachment_width": 4.0,
+                "terminal_bend_angle": 45.0,
+                "terminal_top_splay_angle": 35.0,
+                "terminal_rivet_diameter": 1.6,
                 "terminal_blade_projection": 4.2,
                 "terminal_blade_thickness": 0.5,
                 "terminal_depth_offset": 0.0,
@@ -72,6 +80,8 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
         self.assertIs(result["placements"]["front_case"], placement)
         self.assertIs(result["placements"]["terminal_pcb"], placement)
         self.assertIs(result["placements"]["terminal_contacts"], placement)
+        self.assertIs(result["placements"]["terminal_rivets"], placement)
+        self.assertIs(result["placements"]["retaining_screw_reference"], placement)
         self.assertEqual(result["references"]["terminal_positions"]["count"], 2)
         self.assertEqual(result["references"]["terminal_positions"]["pair_half_spacing"], 8.2)
         self.assertEqual(result["references"]["terminal_positions"]["blade_projection"], 4.2)
