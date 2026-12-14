@@ -313,6 +313,29 @@ fastener_obj = handle["components"]["fastener_references"]["object"]
 if fastener_obj.Shape.isNull() or not fastener_obj.Shape.isValid():
     raise AssertionError("Motor fixing reference geometry is invalid")
 
+stage("capture plain validation report metrics before closing FreeCAD document")
+# The final report is written after save/close/reopen checks. Do not retain
+# document-object proxies or BRep wrappers for report construction after the
+# original document is closed; capture all report values while objects are live.
+validation_metrics = {
+    "pcb_outline_local_mm": {
+        "x_width": validation_metrics["pcb_outline_local_mm"]["x_width"],
+        "y_depth": validation_metrics["pcb_outline_local_mm"]["y_depth"],
+        "z_thickness": validation_metrics["pcb_outline_local_mm"]["z_thickness"],
+    },
+    "pcb_case_opening_brep_clearance": validation_metrics["pcb_case_opening_brep_clearance"],
+    "pcb_terminal_blade_count": validation_metrics["pcb_terminal_blade_count"],
+    "pcb_terminal_depth_offset_mm": validation_metrics["pcb_terminal_depth_offset_mm"],
+    "flange_mounting_hole_count": validation_metrics["flange_mounting_hole_count"],
+    "flange_through_hole_diameter_mm": validation_metrics["flange_through_hole_diameter_mm"],
+    "flange_counterbore_diameter_mm": validation_metrics["flange_counterbore_diameter_mm"],
+    "flange_counterbore_depth_mm": validation_metrics["flange_counterbore_depth_mm"],
+    "voice_coil_former_pole_brep_clearance": validation_metrics["voice_coil_former_pole_brep_clearance"],
+    "voice_coil_winding_contained_in_gap_brep": abs(
+        float(winding_gap_common.Volume) - winding_volume
+    ) <= max(1e-6, winding_volume * 1e-7),
+}
+
 output_dir = os.environ.get(
     "FREECAD_BUILD_DIR", os.path.join(os.getcwd(), "build")
 )
@@ -463,7 +486,7 @@ report = {
     "flange_counterbore_depth_mm": float(flange_counterbore.Length),
     "flange_counterbores_confined_to_bevel_zone": True,
     "voice_coil_former_pole_brep_clearance": float(former_pole_common.Volume) <= 1e-7,
-    "voice_coil_winding_contained_in_gap_brep": abs(float(winding_gap_common.Volume) - winding_volume) <= max(1e-6, winding_volume * 1e-7),
+    "voice_coil_winding_contained_in_gap_brep": validation_metrics["voice_coil_winding_contained_in_gap_brep"],
     "phase_plug_dome_axial_clearance_mm": phase_dome_axial_clearance,
     "phase_plug_support_solid_count": phase_plug_support_solid_count,
     "phase_plug_bullet_support_carrier_axial_order": True,
