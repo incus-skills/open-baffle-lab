@@ -25,7 +25,7 @@ from ft17h.components.fasteners import COMPONENT_ID as FASTENERS_BUILDER_ID
 from ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, fit_report
 from ft17h.exploded_views import (
     ExplodedStep, ExplodedView, component_explosion_offsets,
-    validate_exploded_view,
+    validate_exploded_view, get_exploded_view,
 )
 
 
@@ -159,6 +159,32 @@ class AssemblyArchitectureTests(unittest.TestCase):
         offsets = component_explosion_offsets(view)
         self.assertEqual(offsets["phase_plug_bullet"], (1.0, 0.0, 5.0))
         self.assertEqual(offsets["phase_plug_supports"], (0.0, 0.0, 5.0))
+
+    def test_named_exploded_views_are_executable_provisional_presentations(self):
+        complete = get_exploded_view("complete_driver")
+        detail = get_exploded_view("motor_phase_plug_detail")
+        self.assertEqual(complete.status, "provisional_presentation")
+        self.assertEqual(detail.status, "provisional_presentation")
+        self.assertTrue(complete.steps)
+        self.assertTrue(detail.steps)
+        complete_offsets = component_explosion_offsets(complete)
+        detail_offsets = component_explosion_offsets(detail)
+        self.assertIn("aluminium_cover", complete_offsets)
+        self.assertIn("rear_housing", complete_offsets)
+        self.assertIn("phase_plug", complete_offsets)
+        self.assertIn("motor_front", detail_offsets)
+        self.assertIn("phase_plug_bullet", detail_offsets)
+        self.assertIn("phase_plug_supports", detail_offsets)
+        self.assertIn("phase_plug_carrier", detail_offsets)
+
+    def test_exploded_view_rejects_duplicate_component_within_step(self):
+        view = ExplodedView(
+            "duplicate", "Duplicate component",
+            (ExplodedStep("bad", ("phase_plug_bullet", "phase_plug_bullet"),
+                          (0.0, 0.0, 1.0)),), "test",
+        )
+        with self.assertRaises(ValueError):
+            validate_exploded_view(view)
 
     def test_exploded_view_rejects_unknown_component(self):
         view = ExplodedView(
