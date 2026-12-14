@@ -454,6 +454,9 @@ report = {
     "pcb_terminal_blade_projection_mm": 4.2,
     "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation; raster-derived envelopes; Y mid-depth is projection-only",
     "flange_through_holes_open_through_bevel_and_plate": True,
+    "flange_mounting_hole_count": len(flange_handle["references"]["mounting_hole_centres"]),
+    "flange_through_hole_diameter_mm": float(flange_hole.Diameter),
+    "flange_counterbore_diameter_mm": float(flange_handle["parameters"]["counterbore_diameter"]),
     "flange_counterbore_depth_mm": float(flange_counterbore.Length),
     "flange_counterbores_confined_to_bevel_zone": True,
     "voice_coil_former_pole_brep_clearance": float(former_pole_common.Volume) <= 1e-7,
@@ -469,8 +472,8 @@ report = {
     "save_reopen": "passed",
     "validation": "passed",
     "scope": (
-        "top-level builder composition, valid BReps, assembly grouping, "
-        "PCB/case placement and centre alignment, orientation, BRep clearance and FCStd persistence; not physical "
+        "top-level builder composition, valid BReps, assembly grouping, flange through-hole/counterbore geometry, "
+        "PCB/case placement, terminal-to-carrier registration, orientation, BRep clearance and FCStd persistence; not physical "
         "fit, collision, acoustic, thermal, magnetic or electrical validation"
     ),
 }
