@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-14 — Forward phase-plug assembly and dome clearance](2026-12-13-phase-plug-profile-and-dome-orientation.md) — separates the phase-plug carrier from the motor clamp datum and derives bullet/support/ring placement to maintain a positive provisional axial gap ahead of the dome; exact-head CI and user visual inspection pending.
+
 - [2026-12-14 — Cylindrical phase-plug barrel support datum](2026-12-13-phase-plug-profile-and-dome-orientation.md) — moves the radial-support contact from the taper onto the constant-radius barrel and adds a source-level regression test; dome clearance remains unresolved.
 
 - [2026-12-13 — PCB orientation, phase-plug/dome diagnostic and fastener interface follow-up](2026-12-13-phase-plug-profile-and-dome-orientation.md) — records current source placement, axial overlap diagnosis, stale test-fixture repair, fastener pattern distinctions and pending exact-head CI.
