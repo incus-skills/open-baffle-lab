@@ -1,4 +1,5 @@
 """FreeCAD-independent tests for the paired case-opening / terminal-PCB contract."""
+import math
 import sys
 import unittest
 from pathlib import Path
@@ -88,8 +89,8 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         left_angle = (terminal_plan_angle(-8.2, 35.0) + 180.0) % 360.0
         self.assertAlmostEqual(right_angle, 215.0)
         self.assertAlmostEqual(left_angle, 325.0)
-        self.assertLess(__import__("math").sin(__import__("math").radians(right_angle)), 0.0)
-        self.assertLess(__import__("math").sin(__import__("math").radians(left_angle)), 0.0)
+        self.assertLess(math.sin(math.radians(right_angle)), 0.0)
+        self.assertLess(math.sin(math.radians(left_angle)), 0.0)
 
     def test_terminal_angles_and_widths_are_editable_and_validated(self):
         resolved = resolve_parameters({
