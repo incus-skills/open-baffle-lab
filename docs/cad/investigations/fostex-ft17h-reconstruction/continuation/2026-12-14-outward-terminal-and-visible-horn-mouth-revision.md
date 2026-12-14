@@ -1,0 +1,93 @@
+# 2026-12-14 — Outward terminal carrier and visible horn-mouth revision
+
+## Working position
+
+This increment responds to the user's direct visual review: the PCB terminals must face outward after a 180-degree rotation; the PCB needs a shaped outline and non-placeholder spade tabs; the 1 mm horn projection and 0.8 mm flat horn-mouth edge must be visible in the assembled model, not merely present in parameter records.
+
+PR #64 remains open and draft on `investigation/ft17h-modular-assembly`. The live branch head at trace preparation is `96f9d2caf9f29b55656532e4d18c6d7d18e0564e`. Re-check it before further work.
+
+## Ingress performed
+
+Read the current branch versions of:
+- `AGENTS.md` and `skills/agent-handoff-continuation/SKILL.md`
+- `PROJECT-STATE.md`, `PROGRESS.md`
+- the latest rear/terminal/horn continuation record and continuation index
+- assembly README and component inventory
+- terminal PCB, front case, aluminium cover, front acoustic stack and top-level driver builders
+- terminal PCB, front-stack and top-level assembly tests and the headless assembly smoke test
+- current PR #64 metadata/diff and live branch head.
+
+Loaded the repository-pinned Skillselion skill `skill:github/awesome-copilot#freecad-scripts`, including its geometry/shapes and parametric-objects references. The skill was treated as API guidance only; repository builders, policies and the pinned FreeCAD 1.1.3 runtime remain authoritative.
+
+Inspected Library references `fostex_FT17H.png` and `fostex_ft17h-terminals.jpg`. The latter is a low-resolution photograph; it provides qualitative carrier/terminal topology only, not calibrated PCB dimensions. The drawing's side elevation provides the two terminal positions and 45-degree side bend; the user has supplied the 3 mm tab width, 4 mm attachment width and 35-degree top splay.
+
+No local FreeCAD/Neko RPC tool is available in this session. No local GUI inspection or interactive build is claimed.
+
+## Changes made
+
+### Terminal PCB builder
+
+`docs/cad/drivers/fostex-ft17h/freecad/python/ft17h/components/terminal_pcb.py`
+
+- Added a rounded carrier outline using a 1.0 mm corner-radius construction seed. This is a provisional silhouette interpretation of the low-resolution terminal photograph; the radius, board depth (8.0 mm) and laminate thickness (1.0 mm) remain provisional.
+- Added the user-directed 180-degree in-plane carrier rotation about the board centre. The PCB, both tabs, both rivets and the retaining-screw centre reference are transformed together; the case-owned opening and shared assembly placement are not changed.
+- Replaced rectangular blade envelopes with a recognisable male flat quick-connect spade-tab profile: 4 mm attachment land, tapered shoulder to a 3 mm blade, clipped tip and separate rivet. The 3 mm blade width, 4 mm attachment width, 45-degree side bend and 35-degree top splay remain user-confirmed. Sheet gauge, shoulder/tip details, rivet dimensions and mating receptacle fit remain provisional/unresolved.
+- Kept the 4.2 mm parameter as vertical projection; developed blade length is derived for the 45-degree bend.
+- Added parameter/evidence properties for carrier outline and orientation.
+
+The rounded outline and tab contour are provisional geometric representations, not claims of exact manufactured profiles.
+
+### Assembly horn placement
+
+`docs/cad/drivers/fostex-ft17h/freecad/python/ft17h/assembly/driver.py`
+
+- The top-level assembly now derives the horn-mouth plane from the actual aluminium-cover rear face and the user-confirmed 1.0 mm protrusion.
+- This moves the horn mouth from the former drawing-derived `Z=-8.0 mm` station to `Z=-8.9 mm` with the current cover placement/height.
+- The front case and rear housing builders are not moved or redrawn. The cover remains on its existing placement.
+- The horn passage builder still owns the horn geometry; the assembly owns the cross-component placement relationship.
+
+### Horn mouth land
+
+`components/front_case.py` already generated a radial 0.8 mm mouth land in its meridian, but the land was masked by the cover in the assembled state. The cover-relative horn placement now exposes it beyond the cover. The headless smoke test now inspects the actual horn BRep for a planar annular face of the expected area, rather than only checking the meridian point coordinates.
+
+### Tests and records
+
+- Pure-Python terminal tests now cover the 180-degree carrier rotation and outward tab direction.
+- Top-level driver composition tests now check the horn mouth is placed 1.0 mm beyond the cover rear face.
+- Headless FreeCAD smoke checks now validate the rounded PCB shape, outward terminal projection, male spade-tab identity, actual planar annular BRep face and 1.0 mm cover-relative horn projection.
+- Assembly README and component inventory updated.
+
+## Axial datum conflict retained
+
+With the current unchanged rear-case end station, the horn mouth moving from `Z=-8.0` to `Z=-8.9 mm` changes the assembled horn-mouth-to-rear-case distance from 49.5 mm to 50.4 mm. The user-confirmed 1.0 mm protrusion is now made visible, but this no longer satisfies the drawing-stated 49.5 mm relationship; the 0.9 mm discrepancy is explicitly reported by the smoke-test output.
+
+No rear-case geometry or placement was altered to conceal this conflict. A later reconstruction must determine whether the drawing's 49.5 mm dimension references another horn/cover surface or whether another axial datum needs revision.
+
+## Validation and failure history
+
+The previous baseline run [#49267290075](https://github.com/incus-skills/open-baffle-lab/actions/runs/49267290075) passed at old head `7acaeecd958c66aa66d05ed529219f817efbd5ab`; it does not validate this increment.
+
+The first run for the new carrier work, [#49279962906](https://github.com/incus-skills/open-baffle-lab/actions/runs/49279962906), failed in pure-Python tests:
+- the rounded-corner validation referenced `width` before it was calculated;
+- top-level assembly unit tests required a mocked FreeCAD placement module after the assembly began deriving the cover-relative horn placement.
+
+The width calculation order was corrected in commit `278e97193d17711905a8b8c401977f7e53e1726f`; FreeCAD placement test doubles and a cover-relative placement assertion were added in `133d8b28b92d79533a0b307bdfca80077a9ab4fe` and `08bf3fb62df54321807102e86f90f11d8cb54689`.
+
+A potential terminal/PCB clearance issue was pre-emptively addressed by placing the bent tab sheet thickness fully below the PCB lower face in commit `6f2b95928b9b72cd043fdc7a67452e19efa89ad7`.
+
+At the last poll, exact-source Devuan Freia / FreeCAD 1.1.3 workflows [PR #49280493427](https://github.com/incus-skills/open-baffle-lab/actions/runs/49280493427) and [push #49280486280](https://github.com/incus-skills/open-baffle-lab/actions/runs/49280486280) were still running against code/test head `08bf3fb62df54321807102e86f90f11d8cb54689`. Later source/documentation commits advanced the branch to `96f9d2caf9f29b55656532e4d18c6d7d18e0564e`; an exact-head run for that SHA must be checked before claiming validation. No green result is claimed for this increment.
+
+## Current state and limitations
+
+- PR #64 remains open, draft and unmerged.
+- Branch head at trace preparation: `96f9d2caf9f29b55656532e4d18c6d7d18e0564e`.
+- No local FreeCAD/Neko GUI validation is available.
+- PCB outline radius, depth, thickness, exact manufactured contour and board screw location remain provisional.
+- Tab sheet gauge, stamped bend radius, tip details, rivet dimensions and receptacle mating fit remain unresolved.
+- Horn annular land BRep and visible 1 mm projection now have explicit headless assertions, but await exact-head execution.
+- The actual horn-mouth-to-rear-case distance is now 50.4 mm against the 49.5 mm drawing datum; discrepancy 0.9 mm remains unresolved.
+- No physical measurement, physical conformance, electrical continuity or acoustic validation is claimed.
+
+## Bounded next action
+
+Inspect the latest exact-head Devuan Freia / FreeCAD 1.1.3 run and artifacts. Correct genuine geometry/test failures without weakening assertions. If the headless gate passes, ask the user to inspect the rotated PCB, tab profile, visible 0.8 mm annular land and 1 mm projection in their local FreeCAD GUI. Keep PR #64 draft and unmerged until those interactive observations are recorded and the 0.9 mm axial datum conflict is reconstructed.
