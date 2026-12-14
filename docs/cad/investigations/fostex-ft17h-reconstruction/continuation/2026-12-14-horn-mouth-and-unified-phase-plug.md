@@ -86,3 +86,12 @@ Corrected `headless_horn_phase_plug_smoke.py` to calculate and assert the actual
 ## Remaining validation
 
 The new exact-head run triggered by `e891b85208e4f740e5c8c54cc70ddcd6781a49e0` must confirm the horn mouth face and proceed through the one-solid phase-plug Boolean and save/reopen checks. The top-level assembly smoke and local GUI visual inspection remain separate gates. No local FreeCAD/Neko connection is available in this session.
+
+
+## Follow-up: exact-head smoke failure and cover/flange/horn interface clarification
+
+Rechecked exact-head workflow [#49313500647](https://github.com/incus-skills/open-baffle-lab/actions/runs/49313500647), head `2a42c6e1d2ed9806fe391954fba425fec3bc6017`. Pure-Python motor/voice-coil tests and motor geometry smoke passed. The targeted horn/phase-plug test did not reach its BRep assertions: it called `App.saveAs(fcstd_path)`, but FreeCAD 1.1.3 exposes saveAs on the document, not the FreeCAD module. Corrected this to `doc.saveAs(fcstd_path)` in commit `6ac7c437c823fd3493bf941e9e4f482eb4a0f2de`. This is a test harness/API correction; no geometry or assertion was weakened. Exact-head rerun is pending.
+
+User clarified the aluminium-cover structural relationship: the cover underside is bonded to a mating surface belonging to the mounting flange and its transition bevel; that mating surface is itself part of the separately constructed horn. Thus the cover, flange/bevel and horn must remain separate component/builders, with coincident mating geometry and an explicit adhesive/interface relationship. The flange bevel is not a bevel on the horn-mouth outside edge. The horn mouth's outer edge remains unbevelled.
+
+The aluminium-cover builder currently revolves a filled four-edge annular section (Ø65 OD, Ø41.5 provisional ID, 7.1 mm height, 1.3 mm provisional top land). It has no independently represented 0.5 mm sheet wall or bonded underside interface. User's 0.5 mm wall request is provisional. Do not model this as a closed cup or invent an independent bottom/base: the underside is the bonded mating face against the flange/horn surface. Keep the cover's inner face and the flange/horn mating surface as distinct component geometry. Next geometry increment must derive the cover's inner contour as a 0.5 mm offset of its external sheet contour and terminate it at the bonded interface, while keeping the mounting-flange transition bevel and horn passage separate. Add a focused section/BRep thickness and contact-coincidence test before full assembly smoke.
