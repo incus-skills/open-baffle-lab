@@ -6,6 +6,8 @@ Do not create a trace that pretends to describe work not actually performed. The
 
 ## Current status
 
+- [2026-12-14 — Cylindrical phase-plug barrel support datum](2026-12-13-phase-plug-profile-and-dome-orientation.md) — moves the radial-support contact from the taper onto the constant-radius barrel and adds a source-level regression test; dome clearance remains unresolved.
+
 - [2026-12-13 — PCB orientation, phase-plug/dome diagnostic and fastener interface follow-up](2026-12-13-phase-plug-profile-and-dome-orientation.md) — records current source placement, axial overlap diagnosis, stale test-fixture repair, fastener pattern distinctions and pending exact-head CI.
 
 - [2026-12-13 — Cover-concealed motor-front fixing locations](2026-12-13-phase-plug-profile-and-dome-orientation.md) — user identifies the three central drawing features as motor-front fixing screw locations hidden by the aluminium cover; distinguishes them from the separate outer driver-to-horn pattern and four flange fasteners.
