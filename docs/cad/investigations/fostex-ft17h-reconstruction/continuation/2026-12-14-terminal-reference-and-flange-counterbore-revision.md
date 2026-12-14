@@ -125,3 +125,10 @@ The first workflow runs for the flange/terminal revision (#339–#342) failed be
 This was a provenance-record/test-contract mismatch, not a FreeCAD API or BRep failure. Corrected the source provenance to explicitly identify Library image `fostex_FT17H.png` in commit `21fbdea5618b4b0f17bd9e00ad54e158eba5d731`. No geometry or parameter value changed.
 
 At the time of this note, the new exact-head workflow for `21fbdea5618b4b0f17bd9e00ad54e158eba5d731` had not yet appeared in the Actions run list. The existing runs #343–#347 are on earlier source heads and cannot validate this correction. Re-check the live Actions list for the new head before claiming the tests have rerun.
+
+
+## Paired-helper test fixture follow-on
+
+The paired composition helper's existing unit-test fake still returned only a PCB object and omitted the newly returned terminal-contact object and its parameter references. Updated `test_front_case_terminal_assembly.py` to provide both builder-owned objects and assert that their placements are shared and the side-view terminal positions propagate through the helper. This is a test-fixture contract update; it does not change geometry. Commit: `9c3ff40c790cab03fd9223f433bbb4a78e8ffb10c`.
+
+The exact-head workflow for this latest test fixture commit was not yet visible at the time of this note. Run #350 is for earlier head `39da92de7f3d34c19505c80aeefc750b3a62f80a` and predates this fixture update. Re-check the live Actions list for the branch head.
