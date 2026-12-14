@@ -141,3 +141,14 @@ The side elevation does not constrain terminal position through the PCB carrier'
 Updated the FreeCAD-independent interface/architecture tests, paired-helper test fixture, and headless smoke test to validate the offset and its default projection. No other board dimensions, terminal X/Z positions or envelope values changed. Principal follow-on commits include `0f67dfbb066fd4dfe751a674a2d1233b44fc97e9`, `4b923b963c77b54153f7543231eae929e90da66b`, `1406d1e6a8003049b3aa37b1f33cf673171f41de`, `76f04af98acd5c3e02ffe526a01c283f7060851d`, `319a5e5c3a7db193b0cb230a838297d4de577a35`, `1d7e79d1f748c6e548d7230936028ecba0d7dc3f` and `fa96cc942af440c977a5e9e00c071bf8b2f5c107`. Documentation follow-ons record the editable assumption.
 
 A new exact-head run is required for this parameterisation and its tests; earlier workflows did not include these commits.
+
+
+## Latest source and exact-head validation
+
+The top-level assembly handle now also exposes the terminal-contact placement directly, with a corresponding regression assertion. This is commit `471e27b112c245cf44e88ce5a46a352dfee76e53`; the test update is `58ef8752675ba9ab2a60b68dc70ab1d7eb20dad8`.
+
+The latest code-bearing source head is `58ef8752675ba9ab2a60b68dc70ab1d7eb20dad8`. Exact-source workflows are:
+- [Run #374](https://github.com/incus-skills/open-baffle-lab/actions/runs/49251237091) (pull request)
+- [Run #373](https://github.com/incus-skills/open-baffle-lab/actions/runs/49251227397) (push)
+
+Both were in progress at the last poll. The preceding #367–#372 runs cover earlier source revisions in the same sequence; prefer #373/#374 for the latest code and test state. Documentation-only commits after the code head do not alter the tested Python sources.
