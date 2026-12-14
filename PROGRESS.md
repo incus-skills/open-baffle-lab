@@ -2,6 +2,8 @@
 
 ## 2026-12-14 — Aluminium-cover topology test correction
 
+- User clarified that the 0.5 mm aluminium cover remains a distinct assembly component specifically so exploded view can displace it and expose the three motor-mounting screws; the assembled position remains registered against the joined horn/flange/bevel structure. Preserve separate cover and screw component identities; do not fuse them into the structure. See `2026-12-14-aluminium-cover-topology-test-correction.md`.
+
 - Replaced the obsolete interpretation of the aluminium cover as the horn/flange structural body with the explicit distinction: joined horn-profile/flange/bevel structure, plus a separate provisional 0.5 mm aluminium cover bonded to it.
 - Inspected exact-head FreeCAD CI run #564. The cover smoke produced a valid BRep and passed save/reopen; the generated report recorded two solids. CI failed only because the workflow's independent JSON postcondition still required exactly one solid.
 - Updated the cover smoke contract to keep BRep validity, positive volume, 0.5 mm profile offset and save/reopen checks while treating the observed solid count as diagnostic. Updated the workflow gate to require a positive solid count and valid BRep rather than exactly one solid.
