@@ -282,6 +282,21 @@ for name, expected_volume in baseline_volumes.items():
     actual_volume = float(doc.getObject(name).Shape.Volume)
     if abs(actual_volume - expected_volume) > max(1e-7, abs(expected_volume) * 1e-9):
         raise AssertionError("Exploded presentation changed geometry volume for {}".format(name))
+
+stage("switch to motor/phase-plug detail and back to complete view")
+detail_result = apply_exploded_view(doc, handle, "motor_phase_plug_detail")
+if handle["parent"].FT17H_ExplodedViewID != "motor_phase_plug_detail":
+    raise AssertionError("Motor/phase-plug detail presentation was not applied")
+for component_id, offset in detail_result["component_offsets"].items():
+    dx, dy, dz = offset
+    for obj in handle["presentation_objects"][component_id]:
+        baseline = baseline_placements[obj.Name]
+        expected = baseline.Base + App.Vector(dx, dy, dz)
+        if (obj.Placement.Base - expected).Length > 1e-7:
+            raise AssertionError("Detail-view placement mismatch for {}".format(obj.Name))
+apply_exploded_view(doc, handle, "complete_driver")
+if handle["parent"].FT17H_ExplodedViewID != "complete_driver":
+    raise AssertionError("Switching back to the complete-driver view failed")
 stage("save exploded presentation FCStd")
 doc.recompute()
 doc.saveAs(exploded_path)
@@ -367,6 +382,7 @@ report = {
     "phase_plug_bullet_support_carrier_axial_order": True,
     "exploded_view_id": "complete_driver",
     "exploded_moved_object_count": len(exploded_result["moved_object_names"]),
+    "exploded_detail_view_switch": "passed",
     "exploded_restore_save_reopen": "passed",
     "unresolved_interfaces": list(handle["unresolved_interfaces"]),
     "save_reopen": "passed",
