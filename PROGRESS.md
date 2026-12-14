@@ -1,5 +1,11 @@
 # Project progress trace
 
+## 2026-12-14 — PCB terminal-edge relief transformation correction
+
+- CI run #565 confirmed the motor, cover and horn/phase-plug stages pass; the top-level assembly failed because the PCB terminal-edge relief was absent at the −Y probe region (full probe intersection, 4.368 mm³).
+- Reworked PCB profile construction so the user-confirmed carrier rotation is applied to outline and fillet-reference coordinates before BRep creation. This removes reliance on post-construction TopoShape rotation for the PCB's defining relief. Notch dimensions and the separate terminal/rivet geometry are unchanged.
+- Exact-head CI validation is pending; no pass is claimed. Continue to defer exploded-view testing until all assembly tests pass. See `2026-12-14-aluminium-cover-topology-test-correction.md`.
+
 ## 2026-12-14 — Aluminium-cover topology test correction
 
 - Corrected FreeCAD CI rerun #565: pure-Python interfaces, motor geometry, aluminium-cover smoke and horn/phase-plug smoke all passed. Top-level assembly smoke now fails at the PCB terminal-edge relief probe (probe volume 4.368 mm³ intersects the carrier at bounds X ±14.6, Y −30 to −22, Z 19–20). Investigate generated PCB outline/rotation and test probe placement before changing geometry; keep exploded-view validation deferred.
