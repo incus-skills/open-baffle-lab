@@ -1,3 +1,5 @@
+- [2026-12-14 — Exploded-view revalidation and current assembly CI blocker](2026-12-14-exploded-view-revalidation-and-ci-blocker.md): rechecks live PR #64 state, confirms the named exploded views remain empty planned scaffolds without a FreeCAD presentation adapter, records the 105-commit local/live discrepancy and exact-head carrier/support CI failure, and bounds the next action to resolving the pinned-runtime coordinate diagnostic.
+
 # FT17H reconstruction continuation traces
 
 Continuation traces are created at genuine session or agent handoff points. Each trace records the observer/working position at handoff, actions performed in that session, changed artefacts, results created, tooling state, failures and the next useful action.
