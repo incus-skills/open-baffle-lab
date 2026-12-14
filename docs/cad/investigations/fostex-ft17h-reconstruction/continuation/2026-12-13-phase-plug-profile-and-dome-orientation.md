@@ -140,3 +140,47 @@ Commits:
 Important limitation: this only corrects the radial-support-to-bullet contact station. It does not solve the user's reported radial-arm/dome intersection or the bullet being mostly behind the dome. The present stack still places the carrier on the motor-front clamp datum, while the dome extends forward from the motor datum; the support compound is a set of rectangular radial solids in the same axial region. Resolving the visible relationship requires reconstructing the support path/plane and the carrier's motor/surround interface as a coordinated assembly, not moving only the bullet. No dome, carrier, motor or PCB geometry was changed in this increment.
 
 No local FreeCAD/Neko session was available; no interactive inspection or headless FreeCAD execution is claimed. The test has been added but CI for the exact resulting head is pending. No PR merge or rebase performed.
+
+
+## Forward phase-plug assembly and dome clearance reconstruction — 2026-12-14
+
+User clarified that the terminal PCB is now correctly oriented; its fixing-screw size can remain adjustable for later. No PCB geometry was changed in this increment.
+
+### Reconstruction finding
+
+The prior placement model incorrectly coupled the phase-plug carrier ring to the motor-front/cardboard-surround clamp datum. This forced the bullet/support/ring stack into the dome's axial envelope. The user's requirement is that the bullet and its three radial arms sit forward (horn-facing, negative-Z side) of the dome, with no contact, while remaining connected to the carrier ring.
+
+The voice-coil builder defines the dome as a negative-Z spherical cap from the motor-front skirt plane. The motor-front datum is retained at a provisional 6.8 mm behind the horn throat (the current scaffold relationship). With a provisional 4.5 mm dome cap height, the dome apex is therefore 2.3 mm behind the throat. This is derived from two provisional construction inputs, not a physical measurement.
+
+### Changes
+
+- Reconstructed the phase-plug support/carrier axial arrangement in `assembly/front_acoustic_stack.py`.
+- Added editable `phase_plug_dome_clearance=0.5 mm`, explicitly marked `provisional_placeholder`; its purpose is a positive construction gap, not a measured tolerance.
+- Support terminal plane is derived from motor-front offset minus dome cap height, the provisional clearance, and the support compound's 0.3 mm rearward extension.
+- Bullet origin is derived one bullet length hornward of the support terminal plane. The existing cylindrical barrel remains the support contact region (station 3.0 to 4.0 mm).
+- Carrier placement is derived so the top face of its existing 2.0 mm annular pad meets the support terminal plane. The ring extends hornward, not into the dome.
+- Motor and cardboard carrier-surround placement are now independently derived from the motor-front/throat datum; the phase-plug carrier is no longer treated as the motor clamp datum.
+- Explicit caller placements remain supported, with validation that the bullet end meets the support plane and the carrier top face meets the support terminal plane.
+- Updated `test_front_acoustic_stack.py` to assert the new connected placement and provisional clearance relationship.
+- Updated `headless_driver_assembly_smoke.py` to compute assembled axial intervals for bullet, support compound, carrier and dome; it fails if any phase-plug part reaches the dome, verifies three support solids and verifies the carrier/support joint plane.
+
+For the current test fixture (throat Z=4.0 mm): bullet origin Z=1.5 mm; support plane Z=5.5 mm; carrier origin Z=3.5 mm; motor front Z=10.8 mm; dome apex Z=6.3 mm; support rear extent Z=5.8 mm; resulting axial gap=0.5 mm. These are calculated scaffold outputs, not measured FT17H dimensions. The positive axial separation means the phase-plug elements are on the horn-facing side of the dome; it is not a radial/physical fit validation.
+
+### Commits
+
+- `61fb65c71d44f83ee6c5f2fc69119dc5146e46cb` — separate forward phase-plug support from motor clamp datum.
+- `407884a1192572a5ecd211be18daa22680b43211` — test forward phase-plug placement and dome clearance.
+- `6b6199014746b8dbba280c3c46f73186bd144511` — preserve explicit bullet datum compatibility.
+- `7c959a32fcafaf762c3848e1e860027f1d032d12` — headless axial clearance and three-support validation.
+- `e983eecb4f550a4f3d3cf502ff305f9d26a949b3` — retain explicit bullet datum compatibility in derived stack.
+- `bb20f57b1a0925c17892cd604070d9d537a4f9e0` — assert provisional clearance contract.
+
+### Validation and limitations
+
+The FreeCAD Scripts skill `skill:github/awesome-copilot#freecad-scripts` was loaded and `references/geometry-and-shapes.md` consulted. Repository ingress reviewed `AGENTS.md`, handoff skill, project state, latest progress, continuation trace/index, assembly architecture/inventory, phase-plug/voice-coil/front-stack builders and relevant tests. Provisional-parameter and fastener policies were consulted. The local FreeCAD/Neko instance is not available in this execution; no GUI inspection or interactive save/reopen is claimed.
+
+The source-level tests and pinned FreeCAD smoke test have been updated but not yet executed against the resulting head. The smoke check uses translation-only placement intervals and the current identity rotations to prove positive axial separation; it does not claim complete radial BRep clearance, physical fit, acoustic adequacy or image-calibrated dimensions. Verify CI on the exact resulting head and inspect the JSON artifact before treating the new layout as validated.
+
+### Next bounded action
+
+Run the exact-head Devuan Freia FreeCAD 1.1.3 CI, inspect the phase-plug axial-clearance report and any BRep failures. If it passes, ask the user to inspect the resulting front view in FreeCAD before considering the phase-plug placement accepted.
