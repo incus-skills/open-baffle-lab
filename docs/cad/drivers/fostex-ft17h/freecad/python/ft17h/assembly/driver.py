@@ -182,12 +182,20 @@ def build(doc, parameters=None, context=None):
         "phase_plug_supports": [phase_objects["phase_plug_supports"]],
         "phase_plug_carrier": [phase_objects["phase_plug_carrier"]],
         "motor": list(motor_objects.values()),
-        "motor_front": list(motor_objects.values()),
+        # The detailed exploded view means the actual front plate, not the
+        # whole motor component (which would obscure the carrier/former order).
+        "motor_front": [motor_objects["front_plate"]],
         "carrier_surround": list(surround_objects.values()),
         "voice_coil": list(voice_objects.values()),
         "dome_voice_coil_former": [
             voice_objects["former"], voice_objects["dome"],
             voice_objects["winding_envelope"],
+        ],
+        "voice_coil_dome": [voice_objects["dome"]],
+        # The winding envelope is a non-physical clearance representation;
+        # keep it with the former rather than presenting it as another part.
+        "voice_coil_former": [
+            voice_objects["former"], voice_objects["winding_envelope"],
         ],
         "terminal_pcb": list(terminal_presentation_objects),
         "terminal_carrier_pcb": list(terminal_presentation_objects),
