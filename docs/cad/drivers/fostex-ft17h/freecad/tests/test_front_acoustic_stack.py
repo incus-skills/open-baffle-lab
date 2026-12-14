@@ -5,6 +5,7 @@ import unittest
 from unittest.mock import patch
 
 from ft17h.assembly import front_acoustic_stack
+from ft17h.components import phase_plug
 
 
 class FakeVector:
@@ -45,6 +46,18 @@ class FakeDocument:
 
 
 class FrontAcousticStackTests(unittest.TestCase):
+    def test_radial_support_contact_is_on_cylindrical_barrel(self):
+        parameters = phase_plug.DEFAULT_PARAMETERS
+        stations = parameters["bullet_stations"]["value"]
+        contact = parameters["support_contact_station"]["value"]
+        span = parameters["support_thickness"]["value"]
+        self.assertEqual(contact, 3.0)
+        self.assertEqual(span, 1.0)
+        self.assertEqual(contact + span, parameters["bullet_length"]["value"])
+        self.assertEqual(
+            phase_plug.profile_radius_at_station(stations, contact),
+            phase_plug.profile_radius_at_station(stations, contact + span),
+        )
     def test_throat_relative_placements_use_legacy_scaffold_offsets(self):
         doc = FakeDocument()
         case_obj = FakeObject("FrontCaseOuterEnvelope")
