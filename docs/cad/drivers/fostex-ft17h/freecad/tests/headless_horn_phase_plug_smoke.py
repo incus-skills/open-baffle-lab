@@ -104,6 +104,8 @@ if unified_solid_count != 1:
     )
 
 doc.recompute()
+bullet_solid_count = len(bullet.Shape.Solids)
+support_solid_count = len(supports.Shape.Solids)
 output_dir = os.environ.get("FREECAD_BUILD_DIR", os.path.join(os.getcwd(), "build"))
 os.makedirs(output_dir, exist_ok=True)
 fcstd_path = os.path.join(output_dir, "FT17H_horn_phase_plug_smoke.FCStd")
@@ -134,8 +136,8 @@ report = {
     "phase_plug_barrel_height_mm": float(phase_parameters.get("bullet_barrel_height", 4.0)),
     "phase_plug_barrel_start_radius_mm": barrel_r0,
     "phase_plug_barrel_end_radius_mm": barrel_r1,
-    "phase_plug_bullet_solid_count": len(bullet.Shape.Solids),
-    "phase_plug_support_solid_count": len(supports.Shape.Solids),
+    "phase_plug_bullet_solid_count": bullet_solid_count,
+    "phase_plug_support_solid_count": support_solid_count,
     "phase_plug_bullet_support_common_volume_mm3": float(bullet_support_common.Volume),
     "phase_plug_support_carrier_common_volume_mm3": float(support_carrier_common.Volume),
     "phase_plug_unified_solid_count": unified_solid_count,
