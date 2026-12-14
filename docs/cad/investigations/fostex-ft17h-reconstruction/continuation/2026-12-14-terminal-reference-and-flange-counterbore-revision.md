@@ -132,3 +132,12 @@ At the time of this note, the new exact-head workflow for `21fbdea5618b4b0f17bd9
 The paired composition helper's existing unit-test fake still returned only a PCB object and omitted the newly returned terminal-contact object and its parameter references. Updated `test_front_case_terminal_assembly.py` to provide both builder-owned objects and assert that their placements are shared and the side-view terminal positions propagate through the helper. This is a test-fixture contract update; it does not change geometry. Commit: `9c3ff40c790cab03fd9223f433bbb4a78e8ffb10c`.
 
 The exact-head workflow for this latest test fixture commit was not yet visible at the time of this note. Run #350 is for earlier head `39da92de7f3d34c19505c80aeefc750b3a62f80a` and predates this fixture update. Re-check the live Actions list for the branch head.
+
+
+## Follow-on: terminal depth projection made editable
+
+The side elevation does not constrain terminal position through the PCB carrier's Y/depth axis. The initial mid-depth placement was explicitly described as an assumption but was a literal in the builder. To preserve the provisional-parameter policy, added editable `terminal_depth_offset` (default 0.0 mm, status `preliminary`) relative to carrier mid-depth. The resolver constrains the blade envelope to remain within the carrier depth; the builder metadata and paired composition helper expose the offset and its provenance.
+
+Updated the FreeCAD-independent interface/architecture tests, paired-helper test fixture, and headless smoke test to validate the offset and its default projection. No other board dimensions, terminal X/Z positions or envelope values changed. Principal follow-on commits include `0f67dfbb066fd4dfe751a674a2d1233b44fc97e9`, `4b923b963c77b54153f7543231eae929e90da66b`, `1406d1e6a8003049b3aa37b1f33cf673171f41de`, `76f04af98acd5c3e02ffe526a01c283f7060851d`, `319a5e5c3a7db193b0cb230a838297d4de577a35`, `1d7e79d1f748c6e548d7230936028ecba0d7dc3f` and `fa96cc942af440c977a5e9e00c071bf8b2f5c107`. Documentation follow-ons record the editable assumption.
+
+A new exact-head run is required for this parameterisation and its tests; earlier workflows did not include these commits.
