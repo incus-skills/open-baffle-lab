@@ -1,5 +1,10 @@
 # Project progress trace
 
+## 2026-12-14 — PCB terminal-feature rotation-centre follow-up
+
+- CI run #570 failed during PCB construction with `NameError: carrier_centre is not defined`. The outline refactor had removed a datum still used by the separately constructed terminal tabs, rivets and retaining-screw reference.
+- Restored the shared rotation-centre datum for those features without reintroducing post-construction rotation of the PCB outline. No dimensions or orientation changed. Exact-head validation is pending; relief and assembly checks are not yet passed.
+
 ## 2026-12-14 — PCB terminal-edge relief transformation correction
 
 - CI run #565 confirmed the motor, cover and horn/phase-plug stages pass; the top-level assembly failed because the PCB terminal-edge relief was absent at the −Y probe region (full probe intersection, 4.368 mm³).
