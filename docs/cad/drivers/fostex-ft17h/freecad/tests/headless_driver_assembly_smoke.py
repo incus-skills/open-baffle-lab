@@ -206,7 +206,10 @@ if phase_dome_axial_clearance <= 0.0:
     raise AssertionError(
         "Phase-plug bullet/support/carrier assembly touches or overlaps the dome"
     )
-if len(phase_objects["phase_plug_supports"].Shape.Solids) != 3:
+phase_plug_support_solid_count = len(
+    phase_objects["phase_plug_supports"].Shape.Solids
+)
+if phase_plug_support_solid_count != 3:
     raise AssertionError("Phase-plug support compound must retain three radial solids")
 if phase_intervals["phase_plug_bullet"][1] > phase_intervals["phase_plug_supports"][1]:
     raise AssertionError("Bullet extends beyond its radial-support plane")
@@ -286,7 +289,7 @@ report = {
     "voice_coil_former_pole_brep_clearance": float(former_pole_common.Volume) <= 1e-7,
     "voice_coil_winding_contained_in_gap_brep": abs(float(winding_gap_common.Volume) - winding_volume) <= max(1e-6, winding_volume * 1e-7),
     "phase_plug_dome_axial_clearance_mm": phase_dome_axial_clearance,
-    "phase_plug_support_solid_count": len(phase_objects["phase_plug_supports"].Shape.Solids),
+    "phase_plug_support_solid_count": phase_plug_support_solid_count,
     "phase_plug_bullet_support_carrier_axial_order": True,
     "unresolved_interfaces": list(handle["unresolved_interfaces"]),
     "save_reopen": "passed",
