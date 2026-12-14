@@ -98,8 +98,8 @@ def build(doc, parameters=None, context=None):
     slope_dr = outer_radius - top_radius
     slope_dz = height
     slope_length = (slope_dr * slope_dr + slope_dz * slope_dz) ** 0.5
-    normal_r = slope_dz / slope_length
-    normal_z = -slope_dr / slope_length
+    normal_r = -slope_dz / slope_length
+    normal_z = slope_dr / slope_length
     offset_outer = (
         outer_radius + wall * normal_r,
         wall * normal_z,
