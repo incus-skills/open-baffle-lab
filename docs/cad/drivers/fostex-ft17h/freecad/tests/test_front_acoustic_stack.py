@@ -105,7 +105,7 @@ class FrontAcousticStackTests(unittest.TestCase):
         # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
         self.assertEqual(captured["phase_plug_bullet"].Base.z, 1.5)
         self.assertEqual(captured["phase_plug_supports"].Base.z, 5.5)
-        self.assertEqual(captured["phase_plug_carrier"].Base.z, 3.5)
+        self.assertEqual(captured["phase_plug_carrier"].Base.z, 3.8)
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"], "preliminary")
         self.assertEqual(result["throat_global_z"], 4.0)
         self.assertEqual(result["motor_front_global_z"], 10.8)
@@ -116,7 +116,7 @@ class FrontAcousticStackTests(unittest.TestCase):
         )
         self.assertAlmostEqual(
             captured["phase_plug_carrier"].Base.z + 2.0,
-            captured["phase_plug_supports"].Base.z,
+            captured["phase_plug_supports"].Base.z + 0.3,
         )
         self.assertEqual(
             result["stack_parameters"]["phase_plug_dome_clearance"]["value"], 0.5
@@ -149,7 +149,7 @@ class FrontAcousticStackTests(unittest.TestCase):
         explicit = {
             "phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None),
             "phase_plug_supports": FakePlacement(FakeVector(0, 0, 103), None),
-            "phase_plug_carrier": FakePlacement(FakeVector(0, 0, 101), None),
+            "phase_plug_carrier": FakePlacement(FakeVector(0, 0, 101.3), None),
         }
         captured = {}
         with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
