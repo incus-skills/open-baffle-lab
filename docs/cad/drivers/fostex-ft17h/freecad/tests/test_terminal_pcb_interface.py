@@ -8,7 +8,7 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 
 from ft17h.components.front_case import terminal_cutout_interface
 from ft17h.components.terminal_pcb import (
-    COMPONENT_ID, DEFAULT_PARAMETERS, resolve_parameters,
+    COMPONENT_ID, DEFAULT_PARAMETERS, resolve_parameters, terminal_plan_angle,
 )
 
 
@@ -74,6 +74,12 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["terminal_depth_offset"], 1.0)
         with self.assertRaises(ValueError):
             resolve_parameters({"terminal_depth_offset": 4.0})
+
+    def test_top_view_splay_is_measured_from_each_rivet_radial_line(self):
+        self.assertAlmostEqual(terminal_plan_angle(8.2, 35.0), 35.0)
+        self.assertAlmostEqual(terminal_plan_angle(-8.2, 35.0), 145.0)
+        with self.assertRaises(ValueError):
+            terminal_plan_angle(0.0, 35.0)
 
     def test_terminal_angles_and_widths_are_editable_and_validated(self):
         resolved = resolve_parameters({
