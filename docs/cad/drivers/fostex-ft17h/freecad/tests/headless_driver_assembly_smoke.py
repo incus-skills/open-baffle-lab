@@ -17,7 +17,7 @@ if PACKAGE_ROOT not in sys.path:
 import FreeCAD as App
 import Part
 from ft17h.assembly.driver import build
-from ft17h.components.front_case import terminal_cutout_interface
+from ft17h.components.front_case import terminal_cutout_interface, _build_horn_meridian
 from ft17h.exploded_views import (
     capture_assembled_placements, apply_exploded_view,
     restore_assembled_placements, restore_document_presentation,
@@ -209,26 +209,79 @@ if (terminal_contacts_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7
 terminal_solids = terminal_contacts_obj.Shape.Solids
 if len(terminal_solids) != 2:
     raise AssertionError("Side-elevation terminal reference must contain exactly two metal blade envelopes")
-terminal_bounds = sorted(
-    (solid.BoundBox for solid in terminal_solids), key=lambda bounds: bounds.Center.x
+terminal_rivets_obj = handle["components"]["terminal_pcb"]["objects"]["terminal_rivets"]
+retaining_screw_ref = handle["components"]["terminal_pcb"]["objects"]["retaining_screw_reference"]
+terminal_solids = terminal_contacts_obj.Shape.Solids
+if len(terminal_solids) != 2 or any(not solid.isValid() for solid in terminal_solids):
+    raise AssertionError("Two bent spade terminals must be separate valid solids")
+terminal_refs = handle["components"]["terminal_pcb"]["references"]
+if abs(float(terminal_refs["terminal_attachment_width"]) - 4.0) > 1e-7:
+    raise AssertionError("PCB attachment land width is not user-confirmed 4 mm")
+if abs(float(terminal_refs["terminal_blade_width"]) - 3.0) > 1e-7:
+    raise AssertionError("Spade terminal width is not user-confirmed 3 mm")
+if abs(float(terminal_refs["terminal_bend_angle"]) - 45.0) > 1e-7:
+    raise AssertionError("Side-elevation terminal bend is not 45 degrees")
+if abs(float(terminal_refs["terminal_top_splay_angle"]) - 35.0) > 1e-7:
+    raise AssertionError("Top-view terminal splay is not 35 degrees")
+if len(terminal_rivets_obj.Shape.Solids) != 2:
+    raise AssertionError("Two separate rivet solids must retain the terminal attachments")
+if not terminal_rivets_obj.Shape.isValid():
+    raise AssertionError("Terminal rivet geometry is invalid")
+if len(retaining_screw_ref.Shape.Vertexes) != 1:
+    raise AssertionError("PCB retaining screw centre reference must remain a distinct point")
+rivet_bounds = sorted(
+    (solid.BoundBox for solid in terminal_rivets_obj.Shape.Solids),
+    key=lambda bounds: bounds.Center.x,
 )
-expected_terminal_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
-terminal_depth_offset = handle["components"]["terminal_pcb"]["references"]["terminal_depth_offset"]
-expected_terminal_y = pcb_bounds.Center.y + terminal_depth_offset
-for bounds, expected_x in zip(terminal_bounds, expected_terminal_x):
+expected_rivet_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
+terminal_depth_offset = terminal_refs["terminal_depth_offset"]
+expected_rivet_y = pcb_bounds.Center.y + terminal_depth_offset
+for bounds, expected_x in zip(rivet_bounds, expected_rivet_x):
     if abs(bounds.Center.x - expected_x) > 1e-7:
-        raise AssertionError("Metal terminal X position does not match the side-elevation carrier registration")
-    if abs(bounds.Center.y - expected_terminal_y) > 1e-7:
-        raise AssertionError("Metal terminal Y projection differs from its editable carrier-depth offset")
-    if abs(bounds.ZMax - pcb_bounds.ZMin) > 1e-7:
-        raise AssertionError("Metal terminal blade does not meet the PCB carrier lower face")
-    if abs(bounds.ZLength - 4.2) > 1e-7:
-        raise AssertionError("Metal terminal blade projection differs from its raster-derived placeholder")
-    if abs(bounds.XLength - 2.6) > 1e-7 or abs(bounds.YLength - 0.5) > 1e-7:
-        raise AssertionError("Metal terminal blade envelope dimensions differ from their placeholders")
+        raise AssertionError("Terminal rivet centre does not match the side-elevation carrier registration")
+    if abs(bounds.Center.y - expected_rivet_y) > 1e-7:
+        raise AssertionError("Terminal rivet centre differs from the editable carrier-depth offset")
+    if abs(bounds.XLength - 1.6) > 1e-7 or abs(bounds.YLength - 1.6) > 1e-7:
+        raise AssertionError("Provisional rivet diameter differs from its editable 1.6 mm seed")
 terminal_pcb_common = terminal_contacts_obj.Shape.common(pcb_obj.Shape)
 if float(terminal_pcb_common.Volume) > 1e-7:
-    raise AssertionError("Metal terminal envelopes overlap the PCB laminate instead of meeting its lower face")
+    raise AssertionError("Bent terminal solids overlap the PCB laminate")
+if (terminal_rivets_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
+    raise AssertionError("Terminal rivets do not share the PCB placement")
+if (retaining_screw_ref.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
+    raise AssertionError("PCB retaining screw reference does not share the PCB placement")
+
+stage("validate rear concentric projection and horn-mouth annular edge")
+rear_handle = handle["components"]["rear_housing"]
+rear_shell_obj = rear_handle["object"]
+rear_feature_obj = rear_handle["objects"]["rear_feature"]
+if abs(float(rear_feature_obj.Shape.BoundBox.XLength) - 51.0) > 1e-7:
+    raise AssertionError("Rear concentric feature diameter is not user-confirmed Ø51 mm")
+if abs(float(rear_feature_obj.Shape.BoundBox.ZLength) - 2.0) > 1e-7:
+    raise AssertionError("Rear concentric feature projection is not user-confirmed 2 mm")
+if (rear_feature_obj.Placement.Base - rear_shell_obj.Placement.Base).Length > 1e-7:
+    raise AssertionError("Rear concentric feature does not share the rear-housing placement")
+horn_obj = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["objects"]["horn_passage"]
+cover_body = handle["components"]["aluminium_cover"]["body"]
+mouth_z = float(horn_obj.Placement.Base.z)
+rear_case_end_z = (
+    float(rear_shell_obj.Placement.Base.z) +
+    float(rear_handle["parameters"]["cylinder_length"]) +
+    float(rear_handle["parameters"]["cone_length"])
+)
+if abs((rear_case_end_z - mouth_z) - 49.5) > 1e-7:
+    raise AssertionError("Horn-mouth top edge to rear-case surface must remain 49.5 mm")
+cover_rear_face_z = float(cover_body.Placement.Base.z) - 7.1
+calculated_cover_protrusion = cover_rear_face_z - mouth_z
+if abs(calculated_cover_protrusion - 0.1) > 1e-7:
+    raise AssertionError("Drawing-derived axial placement should expose the current 0.1 mm cover projection")
+inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
+    21.5, 8.45, 0.8, 41, 0.8
+)
+if abs((outer_profile[0][0] - inner_profile[0][0]) - 0.8) > 1e-7:
+    raise AssertionError("Horn-mouth top edge does not have its explicit 0.8 mm flat annular width")
+if abs(outer_profile[0][1]) > 1e-7:
+    raise AssertionError("Horn-mouth flat annular edge is not coplanar with the mouth datum")
 
 stage("validate PCB/case and voice-coil/motor BRep interfaces")
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
@@ -325,7 +378,20 @@ validation_metrics = {
     },
     "pcb_case_opening_brep_clearance": float(pcb_common.Volume) <= 1e-7,
     "pcb_terminal_blade_count": len(terminal_solids),
+    "pcb_terminal_attachment_width_mm": float(terminal_refs["terminal_attachment_width"]),
+    "pcb_terminal_spade_width_mm": float(terminal_refs["terminal_blade_width"]),
+    "pcb_terminal_side_bend_angle_deg": float(terminal_refs["terminal_bend_angle"]),
+    "pcb_terminal_top_splay_angle_deg": float(terminal_refs["terminal_top_splay_angle"]),
+    "pcb_terminal_rivet_count": len(terminal_rivets_obj.Shape.Solids),
+    "pcb_retaining_screw_reference_count": len(retaining_screw_ref.Shape.Vertexes),
     "pcb_terminal_depth_offset_mm": float(terminal_depth_offset),
+    "rear_concentric_feature_diameter_mm": float(rear_feature_obj.Shape.BoundBox.XLength),
+    "rear_concentric_feature_projection_mm": float(rear_feature_obj.Shape.BoundBox.ZLength),
+    "horn_mouth_flat_edge_width_mm": float(outer_profile[0][0] - inner_profile[0][0]),
+    "horn_to_rear_case_surface_distance_mm": float(rear_case_end_z - mouth_z),
+    "horn_protrusion_from_cover_calculated_mm": float(calculated_cover_protrusion),
+    "horn_protrusion_from_cover_user_confirmed_mm": 1.0,
+    "horn_cover_protrusion_discrepancy_mm": float(1.0 - calculated_cover_protrusion),
     "flange_mounting_hole_count": len(flange_handle["references"]["mounting_hole_centres"]),
     "flange_through_hole_diameter_mm": float(flange_hole.Diameter),
     "flange_counterbore_diameter_mm": float(flange_handle["parameters"]["counterbore_diameter"]),
@@ -474,7 +540,7 @@ report = {
     "pcb_terminal_pair_half_spacing_mm": 8.2,
     "pcb_terminal_blade_projection_mm": 4.2,
     "pcb_terminal_depth_offset_mm": validation_metrics["pcb_terminal_depth_offset_mm"],
-    "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation; raster-derived envelopes; Y mid-depth is projection-only",
+    "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation and fostex_ft17h-terminals.jpg; 4 mm attachment land, 3 mm spade, 45 degree side bend and 35 degree rivet-centred top splay; rivet diameter remains preliminary",
     "flange_through_holes_open_through_bevel_and_plate": True,
     "flange_mounting_hole_count": validation_metrics["flange_mounting_hole_count"],
     "flange_through_hole_diameter_mm": validation_metrics["flange_through_hole_diameter_mm"],
@@ -495,7 +561,7 @@ report = {
     "validation": "passed",
     "scope": (
         "top-level builder composition, valid BReps, assembly grouping, flange through-hole/counterbore geometry, "
-        "PCB/case placement, terminal-to-carrier registration, orientation, BRep clearance and FCStd persistence; not physical "
+        "PCB/case placement, riveted terminal topology, rear concentric projection, horn-mouth flat edge, axial datum diagnostics, orientation, BRep clearance and FCStd persistence; not physical "
         "fit, collision, acoustic, thermal, magnetic or electrical validation"
     ),
 }
