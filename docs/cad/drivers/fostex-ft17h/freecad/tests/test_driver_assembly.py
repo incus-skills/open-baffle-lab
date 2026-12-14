@@ -12,6 +12,29 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 from ft17h.assembly import driver
 
 
+class FakeVector:
+    def __init__(self, x=0.0, y=0.0, z=0.0):
+        self.x, self.y, self.z = x, y, z
+
+
+class FakeRotation:
+    def __init__(self, *args):
+        self.args = args
+
+
+class FakePlacement:
+    def __init__(self, base=None, rotation=None):
+        self.Base = base or FakeVector()
+        self.Rotation = rotation
+
+    def multVec(self, vector):
+        return FakeVector(
+            self.Base.x + vector.x,
+            self.Base.y + vector.y,
+            self.Base.z + vector.z,
+        )
+
+
 class FakeParent:
     def __init__(self):
         self.Group = []
@@ -50,7 +73,8 @@ class DriverAssemblyTests(unittest.TestCase):
         def cover_build(doc, parameters=None, context=None):
             calls["cover"] = (parameters, context)
             return {"body": cover_object,
-                    "reference_placement": cover_reference}
+                    "reference_placement": cover_reference,
+                    "parameters": {"cover_height": 7.1}}
 
         def acoustic_build(doc, front_case_parameters=None,
                            phase_plug_parameters=None, stack_parameters=None,
@@ -138,7 +162,7 @@ class DriverAssemblyTests(unittest.TestCase):
         doc = FakeDocument()
         case_placement = object()
         motor_placement = object()
-        cover_reference = object()
+        cover_reference = FakePlacement(FakeVector(0, 0, -0.8), FakeRotation())
         rear_reference = object()
         case_object = SimpleNamespace(Name="FrontCaseOuterEnvelope", Placement=case_placement)
         pcb_object = SimpleNamespace(Name="TerminalCarrierPCB", Placement=None)
@@ -159,6 +183,12 @@ class DriverAssemblyTests(unittest.TestCase):
         }
 
         with ExitStack() as stack:
+            stack.enter_context(patch.dict(sys.modules, {
+                "FreeCAD": SimpleNamespace(
+                    Vector=FakeVector, Rotation=FakeRotation,
+                    Placement=FakePlacement,
+                )
+            }))
             self._install_builders(
                 stack, calls, case_object, pcb_object, cover_object,
                 rear_object, motor_placement, cover_reference, rear_reference,
@@ -190,7 +220,7 @@ class DriverAssemblyTests(unittest.TestCase):
 
     def test_explicit_cover_and_rear_placements_override_builder_references(self):
         doc = FakeDocument()
-        explicit_cover = object()
+        explicit_cover = FakePlacement(FakeVector(0, 0, -0.8), FakeRotation())
         explicit_rear = object()
         case_object = SimpleNamespace(Name="FrontCaseOuterEnvelope", Placement=object())
         pcb_object = SimpleNamespace(Name="TerminalCarrierPCB", Placement=None)
@@ -199,6 +229,12 @@ class DriverAssemblyTests(unittest.TestCase):
         calls = {}
 
         with ExitStack() as stack:
+            stack.enter_context(patch.dict(sys.modules, {
+                "FreeCAD": SimpleNamespace(
+                    Vector=FakeVector, Rotation=FakeRotation,
+                    Placement=FakePlacement,
+                )
+            }))
             self._install_builders(
                 stack, calls, case_object, pcb_object, cover_object,
                 rear_object, object(), object(), object(),
