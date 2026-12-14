@@ -33,9 +33,29 @@ DEFAULT_PARAMETERS = {
         "value": 8.2, "unit": "mm", "status": "preliminary",
         "provenance": "Raster-derived estimate from the terminal pair's symmetric X positions relative to the carrier centre in Library image fostex_FT17H.png, registered to the drawing's Ø87 mm flange callout; not a physical measurement.",
     },
+    "terminal_attachment_width": {
+        "value": 4.0, "unit": "mm", "status": "user_confirmed",
+        "provenance": "User-confirmed width of the metal terminal portion attached to the PCB; geometry is riveted. Shape correspondence is also informed by Library image fostex_ft17h-terminals.jpg.",
+    },
     "terminal_blade_width": {
-        "value": 2.6, "unit": "mm", "status": "preliminary",
-        "provenance": "Raster-derived envelope estimate from the side elevation in Library image fostex_FT17H.png; actual stamped profile is unresolved.",
+        "value": 3.0, "unit": "mm", "status": "user_confirmed",
+        "provenance": "User-confirmed 3 mm spade-terminal width. The terminal photograph fostex_ft17h-terminals.jpg supplies qualitative topology, not a dimensional calibration.",
+    },
+    "terminal_bend_angle": {
+        "value": 45.0, "unit": "deg", "status": "user_confirmed",
+        "provenance": "User-confirmed side-elevation bend angle for each spade terminal.",
+    },
+    "terminal_top_splay_angle": {
+        "value": 35.0, "unit": "deg", "status": "user_confirmed",
+        "provenance": "User-confirmed top-view splay referenced to the radial line through each rivet centre; terminal photograph fostex_ft17h-terminals.jpg provides qualitative orientation evidence.",
+    },
+    "terminal_rivet_diameter": {
+        "value": 1.6, "unit": "mm", "status": "preliminary",
+        "provenance": "Editable visualisation placeholder for the two rivet attachments; Library image fostex_ft17h-terminals.jpg shows riveted attachment but does not establish rivet diameter.",
+    },
+    "terminal_attachment_length": {
+        "value": 2.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Editable footprint placeholder for the 4 mm-wide riveted PCB attachment land; not calibrated from the photograph.",
     },
     "terminal_blade_projection": {
         "value": 4.2, "unit": "mm", "status": "preliminary",
@@ -113,13 +133,21 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "terminal_count": terminal_count,
         "terminal_pair_half_spacing": terminal_half_spacing,
         "terminal_blade_width": terminal_blade_width,
+        "terminal_attachment_width": float(_record(parameters, "terminal_attachment_width")["value"]),
+        "terminal_bend_angle": float(_record(parameters, "terminal_bend_angle")["value"]),
+        "terminal_top_splay_angle": float(_record(parameters, "terminal_top_splay_angle")["value"]),
+        "terminal_rivet_diameter": float(_record(parameters, "terminal_rivet_diameter")["value"]),
+        "terminal_attachment_length": float(_record(parameters, "terminal_attachment_length")["value"]),
         "terminal_blade_projection": terminal_blade_projection,
         "terminal_blade_thickness": terminal_blade_thickness,
         "terminal_depth_offset": terminal_depth_offset,
         "terminal_records": {key: _record(parameters, key) for key in (
             "terminal_count", "terminal_pair_half_spacing",
-            "terminal_blade_width", "terminal_blade_projection",
-            "terminal_blade_thickness", "terminal_depth_offset",
+            "terminal_blade_width", "terminal_attachment_width",
+            "terminal_bend_angle", "terminal_top_splay_angle",
+            "terminal_rivet_diameter", "terminal_attachment_length",
+            "terminal_blade_projection", "terminal_blade_thickness",
+            "terminal_depth_offset",
         )},
     }
 
@@ -174,35 +202,105 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_y = centre_y + terminal_depth_offset
     terminal_bottom_z = centre_z - thickness / 2.0 - terminal_blade_projection
     terminal_shapes = []
-    for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
-        terminal_shapes.append(Part.makeBox(
-            terminal_blade_width,
-            terminal_blade_thickness,
+    rivet_shapes = []
+    attachment_width = resolved["terminal_attachment_width"]
+    attachment_length = resolved["terminal_attachment_length"]
+    bend_angle = resolved["terminal_bend_angle"]
+    splay_angle = resolved["terminal_top_splay_angle"]
+    rivet_diameter = resolved["terminal_rivet_diameter"]
+    lower_board_face_z = centre_z - thickness / 2.0
+    for terminal_x, splay_sign in (
+        (-terminal_half_spacing, -1.0), (terminal_half_spacing, 1.0)
+    ):
+        rivet_centre = App.Vector(centre_x + terminal_x, terminal_y,
+                                  lower_board_face_z)
+        # Flat 4 mm PCB attachment land and 3 mm spade blade are separate
+        # portions of one stamped terminal. The blade is rotated 45 degrees
+        # in side elevation, then splayed 35 degrees about the rivet centre.
+        attachment = Part.makeBox(
+            attachment_width, attachment_length, terminal_blade_thickness,
+            App.Vector(
+                rivet_centre.x - attachment_width / 2.0,
+                rivet_centre.y - attachment_length / 2.0,
+                lower_board_face_z - terminal_blade_thickness,
+            ),
+        )
+        blade = Part.makeBox(
+            terminal_blade_width, terminal_blade_thickness,
             terminal_blade_projection,
             App.Vector(
-                centre_x + terminal_x - terminal_blade_width / 2.0,
-                terminal_y - terminal_blade_thickness / 2.0,
-                terminal_bottom_z,
+                rivet_centre.x - terminal_blade_width / 2.0,
+                rivet_centre.y - terminal_blade_thickness / 2.0,
+                lower_board_face_z - terminal_blade_projection,
             ),
+        )
+        blade.rotate(rivet_centre, App.Vector(1, 0, 0), bend_angle)
+        blade.rotate(rivet_centre, App.Vector(0, 0, 1),
+                     splay_sign * splay_angle)
+        terminal = attachment.fuse(blade)
+        if len(terminal.Solids) != 1 or not terminal.isValid():
+            raise RuntimeError("Bent terminal must resolve to one valid solid")
+        terminal_shapes.append(terminal)
+        rivet_shapes.append(Part.makeCylinder(
+            rivet_diameter / 2.0, thickness + terminal_blade_thickness,
+            App.Vector(rivet_centre.x, rivet_centre.y,
+                       lower_board_face_z - terminal_blade_thickness),
+            App.Vector(0, 0, 1),
         ))
     contacts_obj = doc.getObject("TerminalMetalContacts")
     if contacts_obj is None:
         contacts_obj = doc.addObject("Part::Feature", "TerminalMetalContacts")
     elif contacts_obj.TypeId != "Part::Feature":
         raise TypeError("TerminalMetalContacts exists but is not a Part::Feature")
-    contacts_obj.Label = "Two metal terminal blades — side-elevation reference envelopes"
+    contacts_obj.Label = "Two bent and splayed 3 mm spade terminals — riveted"
     contacts_obj.Shape = Part.makeCompound(terminal_shapes)
     if parent is not None and contacts_obj not in parent.Group:
         parent.addObject(contacts_obj)
     if "placement" in context:
         contacts_obj.Placement = context["placement"]
 
+    rivets_obj = doc.getObject("TerminalAttachmentRivets")
+    if rivets_obj is None:
+        rivets_obj = doc.addObject("Part::Feature", "TerminalAttachmentRivets")
+    elif rivets_obj.TypeId != "Part::Feature":
+        raise TypeError("TerminalAttachmentRivets exists but is not a Part::Feature")
+    rivets_obj.Label = "Two PCB terminal attachment rivets — diameter placeholder"
+    rivets_obj.Shape = Part.makeCompound(rivet_shapes)
+    if parent is not None and rivets_obj not in parent.Group:
+        parent.addObject(rivets_obj)
+    if "placement" in context:
+        rivets_obj.Placement = context["placement"]
+    _set = {
+        "ComponentID": "terminal_rivets",
+        "EvidenceStatus": "Two riveted terminal attachments observed in fostex_ft17h-terminals.jpg; 1.6 mm diameter is a provisional visualisation value.",
+    }
+    for key, value in _set.items():
+        if key not in rivets_obj.PropertiesList:
+            rivets_obj.addProperty("App::PropertyString", key, "Evidence")
+        setattr(rivets_obj, key, str(value))
+
+    screw_ref = doc.getObject("TerminalCarrierRetainingScrewReference")
+    if screw_ref is None:
+        screw_ref = doc.addObject("Part::Feature", "TerminalCarrierRetainingScrewReference")
+    elif screw_ref.TypeId != "Part::Feature":
+        raise TypeError("TerminalCarrierRetainingScrewReference exists but is not a Part::Feature")
+    screw_ref.Label = "PCB retaining screw centre — reference only"
+    screw_ref.Shape = Part.Vertex(App.Vector(centre_x, centre_y, centre_z + thickness / 2.0))
+    if parent is not None and screw_ref not in parent.Group:
+        parent.addObject(screw_ref)
+    if "placement" in context:
+        screw_ref.Placement = context["placement"]
+    if "EvidenceStatus" not in screw_ref.PropertiesList:
+        screw_ref.addProperty("App::PropertyString", "EvidenceStatus", "Evidence")
+    screw_ref.EvidenceStatus = "Retaining screw observed in fostex_ft17h-terminals.jpg; position is a provisional carrier-centre reference and screw identity/size remain unresolved."
+
     terminal_properties = {
         "ComponentID": "terminal_contacts",
-        "EvidenceStatus": "Two terminal positions observed in the side elevation of Library image fostex_FT17H.png; dimensions are raster-derived envelopes, not measured metal geometry.",
-        "CarrierRelationship": "Two blades are centred at X = +/- %.3f mm relative to the carrier centre and project %.3f mm below its lower Z face." % (terminal_half_spacing, terminal_blade_projection),
-        "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth is a projection-only assumption because the source side elevation does not resolve terminal depth; the offset remains editable." % terminal_depth_offset,
-        "GeometryBoundary": "Separate two-solid rectangular envelope only; stamped bends, exact cross-section, metal gauge, solder pads, contacts and lead routing are unresolved.",
+        "EvidenceStatus": "Terminal topology informed by Library image fostex_ft17h-terminals.jpg; terminal positions also observed in the side elevation of Library image fostex_FT17H.png. User-confirmed 3 mm spade width, 4 mm PCB attachment width, 45 degree side bend and 35 degree top splay.",
+        "CarrierRelationship": "Each 4 mm attachment land is riveted at X = +/- %.3f mm relative to the carrier centre; blade width %.3f mm and projection %.3f mm." % (terminal_half_spacing, terminal_blade_width, terminal_blade_projection),
+        "Orientation": "Side bend %.3f degrees; top splay %.3f degrees from the radial line through each rivet centre." % (bend_angle, splay_angle),
+        "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth remains a projection-only assumption because the side elevation does not resolve terminal depth." % terminal_depth_offset,
+        "GeometryBoundary": "Two simplified bent terminal solids and two separate rivet solids; exact stamped radii, metal gauge, rivet head profile and electrical joints remain unresolved.",
     }
     for key, value in terminal_properties.items():
         if key not in contacts_obj.PropertiesList:
@@ -260,7 +358,9 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     doc.recompute()
     return {
         "component_id": COMPONENT_ID,
-        "objects": {"terminal_pcb": obj, "terminal_contacts": contacts_obj},
+        "objects": {"terminal_pcb": obj, "terminal_contacts": contacts_obj,
+                    "terminal_rivets": rivets_obj,
+                    "retaining_screw_reference": screw_ref},
         "interfaces": ("front_case_terminal_cutout",
                        "voice_coil_lead_terminal_route"),
         "references": {
@@ -274,6 +374,11 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "terminal_count": resolved["terminal_count"],
             "terminal_pair_half_spacing": terminal_half_spacing,
             "terminal_blade_width": terminal_blade_width,
+            "terminal_attachment_width": attachment_width,
+            "terminal_bend_angle": bend_angle,
+            "terminal_top_splay_angle": splay_angle,
+            "terminal_rivet_diameter": rivet_diameter,
+            "terminal_attachment_length": attachment_length,
             "terminal_blade_projection": terminal_blade_projection,
             "terminal_blade_thickness": terminal_blade_thickness,
             "terminal_depth_offset": terminal_depth_offset,
