@@ -1707,3 +1707,18 @@ Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-p
 - Recorded the Ø41.5 mm flange aperture as a provisional interface assumption, not a separate drawing callout. Kept unestablished wall thickness, horn passage, dome and motor internals out of the model.
 - Preserved the 0.3 mm closure discrepancy between the drawing-stated 49.5 mm overall depth and current provisional axial stations (49.2 mm); did not force closure by changing a stated dimension.
 - Python syntax checked outside FreeCAD. FreeCAD 1.1.3 execution and geometric comparison remain pending. PR #62 remains draft pending user execution and drawing-overlay inspection.
+
+
+## 2026-12-14 — FT17H terminal carrier outline and male spade geometry refinement
+
+- Re-inspected the Library terminal photograph, engineering drawing and current assembly screenshot. The photograph is low-resolution (176 × 78 pixels) and supports qualitative topology only: a shaped carrier with a central terminal-edge relief, two separate terminal attachments and a central retaining screw.
+- Retained the user-confirmed 180° in-plane carrier rotation so the PCB, tabs, rivets and retaining-screw reference turn together and the tabs face outward. Added a provisional rounded carrier outline with a central terminal-facing relief (8.5 × 1.4 mm, 0.35 mm corner radius); these are image-derived construction placeholders, not calibrated dimensions.
+- Made the male flat quick-connect spade-tab construction more explicit: 4 mm riveted land, tapered shoulder, constant-width 3 mm blade, 45° side bend, 35° outward top splay, editable shoulder/tip parameters, and separate provisional rivet shank/head geometry. The 3 mm and 4 mm widths and bend/splay angles retain user-confirmed status; sheet gauge, stamped contour, rivet dimensions and mating receptacle fit remain provisional/unresolved.
+- The first BRep notch test used a point-in-solid predicate and failed to detect the expected relief. Replaced it with a probe-solid common-volume test; exact-head CI is still pending.
+- The prior exact-head CI run #49281765381 passed for source head c7748c7add2a5631e17f81fa44f4734e67521723 and its artifact recorded the 0.8 mm planar horn-mouth annulus and 1.0 mm projection beyond the cover rear/underside face. The user's latest observation says these are not visibly apparent. The intended cover face for the 1 mm projection remains ambiguous; do not move axial geometry until the visible datum is confirmed. The 50.4 mm assembled mouth-to-rear-case distance versus 49.5 mm drawing datum (0.9 mm discrepancy) remains unresolved.
+- Current branch source/test head at the time of this record: 719e5d42de28e905046a41886d637f7532867e1f. Exact-head workflows #49284859214 and #49284849202 were in progress; no pass is claimed. PR #64 remains open, draft and unmerged.
+- Added the [terminal carrier outline and male spade geometry continuation record](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-14-terminal-carrier-outline-and-spade-geometry.md) and updated the continuation index and component inventory.
+
+### Resume from
+
+Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab checks. Then confirm which aluminium-cover face defines the 1 mm horn projection, preferably from a current side-elevation FreeCAD screenshot. Only then change horn/cover axial placement; preserve the 49.5 mm drawing datum and document any conflict.
