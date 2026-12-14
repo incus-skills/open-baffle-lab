@@ -43,6 +43,7 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
                 "terminal_blade_width": 2.6,
                 "terminal_blade_projection": 4.2,
                 "terminal_blade_thickness": 0.5,
+                "terminal_depth_offset": 0.0,
             },
         }
         captured = {}
@@ -74,6 +75,7 @@ class FrontCaseTerminalAssemblyTests(unittest.TestCase):
         self.assertEqual(result["references"]["terminal_positions"]["count"], 2)
         self.assertEqual(result["references"]["terminal_positions"]["pair_half_spacing"], 8.2)
         self.assertEqual(result["references"]["terminal_positions"]["blade_projection"], 4.2)
+        self.assertEqual(result["references"]["terminal_positions"]["depth_offset"], 0.0)
         self.assertIn("fostex_FT17H.png", result["evidence_boundary"])
         self.assertEqual(result["references"]["pcb_outline"]["width"], 29.2)
         self.assertEqual(result["references"]["pcb_outline"]["depth"], 8.0)
