@@ -58,7 +58,7 @@ class FrontAcousticStackTests(unittest.TestCase):
             phase_plug.profile_radius_at_station(stations, contact),
             phase_plug.profile_radius_at_station(stations, contact + span),
         )
-    def test_throat_relative_placements_use_legacy_scaffold_offsets(self):
+    def test_forward_phase_plug_placement_clears_dome(self):
         doc = FakeDocument()
         case_obj = FakeObject("FrontCaseOuterEnvelope")
         horn_obj = FakeObject("TractrixHorn")
@@ -103,13 +103,21 @@ class FrontAcousticStackTests(unittest.TestCase):
             result = front_acoustic_stack.build(doc)
 
         # Throat = horn mouth Z (-8) + tractrix depth (12) = Z 4.
-        self.assertEqual(captured["phase_plug_bullet"].Base.z, 4.8)
-        self.assertEqual(captured["phase_plug_supports"].Base.z, 8.8)
-        self.assertEqual(captured["phase_plug_carrier"].Base.z, 8.8)
+        self.assertEqual(captured["phase_plug_bullet"].Base.z, 1.5)
+        self.assertEqual(captured["phase_plug_supports"].Base.z, 5.5)
+        self.assertEqual(captured["phase_plug_carrier"].Base.z, 3.5)
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"], "preliminary")
         self.assertEqual(result["throat_global_z"], 4.0)
         self.assertEqual(result["motor_front_global_z"], 10.8)
         self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
+        self.assertAlmostEqual(
+            captured["phase_plug_supports"].Base.z + 0.3,
+            result["motor_front_global_z"] - 4.5 - 0.5,
+        )
+        self.assertAlmostEqual(
+            captured["phase_plug_carrier"].Base.z + 2.0,
+            captured["phase_plug_supports"].Base.z,
+        )
         self.assertEqual(
             result["stack_parameters"]["phase_plug_dome_clearance"]["value"], 0.5
         )
