@@ -105,6 +105,8 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertIn("side elevation", TERMINAL_PCB_DEFAULTS["terminal_blade_projection"]["provenance"])
         self.assertEqual(TERMINAL_PCB_DEFAULTS["terminal_depth_offset"]["value"], 0.0)
         self.assertEqual(TERMINAL_PCB_DEFAULTS["terminal_depth_offset"]["status"], "preliminary")
+        self.assertIn("fostex_FT17H.png", TERMINAL_PCB_DEFAULTS["terminal_depth_offset"]["provenance"])
+        self.assertIn("fostex_FT17H.png", TERMINAL_PCB_DEFAULTS["terminal_blade_thickness"]["provenance"])
         self.assertEqual(VOICE_COIL_DEFAULTS["former_od"]["status"], "preliminary")
         self.assertLess(VOICE_COIL_DEFAULTS["former_od"]["value"], VOICE_COIL_DEFAULTS["winding_od"]["value"])
         self.assertIn("voice_coil_magnetic_gap_fit", {i.interface_id for i in INTERFACES})
