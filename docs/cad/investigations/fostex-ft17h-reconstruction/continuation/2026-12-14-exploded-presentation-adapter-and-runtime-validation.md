@@ -117,3 +117,19 @@ At last poll:
 - pure-Python tests, motor geometry smoke test and expanded top-level assembly/exploded-presentation smoke test had not yet run.
 
 The current PR branch head after the continuation updates is `49b5f81f7df91de172c0c6f343578d8e50f82824`; PR #64 remains open, draft and unmerged. Do not infer the expanded presentation test has passed from the earlier assembled-only baseline.
+
+
+## Superseding result — exact-source run #317 passed
+
+The corrected assembly-handle source commit `923caeb66375c0f54df8b97287b342e8397e2601` was validated by [run #317](https://github.com/incus-skills/open-baffle-lab/actions/runs/49245517890), which completed successfully under the pinned Devuan Freia / FreeCAD 1.1.3 environment. All workflow steps passed, including pure-Python interface tests, motor geometry smoke test, and the expanded top-level assembly/exploded-presentation smoke test.
+
+The artifact `freecad-1.1.3-motor-validation` was inspected. Its `driver-assembly-validation-report.json` records:
+- validation passed; 21 direct assembly members, 21 persisted members and 19 solid-bearing objects;
+- three phase-plug support solids and 0.5 mm positive phase-plug/dome axial clearance;
+- complete-driver exploded presentation applied, with 17 moved document objects;
+- switching between the complete-driver and motor/phase-plug detail views passed;
+- exploded FCStd save, persisted assembled-placement restoration after reopen, and canonical assembled FCStd save/reopen passed.
+
+This establishes the adapter's pinned-runtime and persistence behaviour at that exact source SHA. It does not establish visual usefulness, physical separation distances, physical fit or collision conformance. The user has not yet inspected the views in the GUI.
+
+Subsequent flange and terminal-reference changes are recorded separately in `2026-12-14-terminal-reference-and-flange-counterbore-revision.md` and require their own exact-head CI run. This result supersedes the earlier pending-run status above.
