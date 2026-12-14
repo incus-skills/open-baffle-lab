@@ -12,6 +12,11 @@ The previous solid aluminium-cover interpretation is superseded. The intended fr
 
 The Library photograph `fostex_ft17h-ldsound.ru-4.jpg` supports the separation between the central structural part and the separate bright annular cover. It does not establish the hidden joint geometry or exact dimensions.
 
+
+## Exploded-view component requirement — user clarification
+
+The aluminium cover must remain a distinct assembly component, not fused into the structural horn/flange/bevel body. This separation is intentional so the exploded view can move the cover aside and expose the three motor-mounting screws beneath it. In the assembled state the cover retains its registered/bonded position against the structural body; the exploded presentation changes component placement, not component identity or the underlying geometry. The three motor screws must therefore remain independently identifiable assembly items and must not be hidden inside a fused cover/structure solid. The four outer flange fasteners remain a separate pattern.
+
 ## Exact-head CI diagnosis
 
 Branch: `investigation/ft17h-modular-assembly`  
