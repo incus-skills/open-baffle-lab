@@ -35,8 +35,8 @@ DEFAULT_PARAMETERS = {
                              "provenance": "Provisional socket-head cap-screw envelope; not confirmed original hardware"},
     "counterbore_diameter": {"value": 7.0, "unit": "mm", "status": "provisional_placeholder",
                              "provenance": "ISO 4762 M4 nominal head diameter; no radial clearance allowance established"},
-    "counterbore_depth": {"value": 4.0, "unit": "mm", "status": "provisional_placeholder",
-                          "provenance": "ISO 4762 M4 nominal head height used as initial recess depth; seating clearance unresolved"},
+    "counterbore_depth": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
+                          "provenance": "User-confirmed shallow counterbore depth; confined to the 0.8 mm bevel-height envelope and not through the flange plate"},
 }
 
 
@@ -169,10 +169,11 @@ def build(doc, parameters=None, context=None):
         "%d × Ø%.3g mounting-hole centres on Ø%.3g PCD — bevel-side entry"
         % (hole_count, hole_diameter, outer_pcd)
     )
-    bevel_surface_z = -bevel_height * (pcd_radius - cover_radius) / (
-        outer_radius - cover_radius
-    )
-    holes_sketch.Placement.Base = App.Vector(0, 0, bevel_surface_z)
+    # Start the through-hole below the lowest point of the bevel. A sketch
+    # plane at the PCD's local bevel height would leave part of the cylindrical
+    # opening capped where the conical bevel falls below that plane.
+    bevel_entry_z = -bevel_height
+    holes_sketch.Placement.Base = App.Vector(0, 0, bevel_entry_z)
     centres = []
     for index in range(hole_count):
         angle_deg = hole_phase + index * 360.0 / hole_count
@@ -189,6 +190,12 @@ def build(doc, parameters=None, context=None):
     counterbore_standard = str(_value(parameters, "counterbore_standard"))
     counterbore_diameter = float(_value(parameters, "counterbore_diameter"))
     counterbore_depth = float(_value(parameters, "counterbore_depth"))
+    if counterbore_diameter <= hole_diameter:
+        raise ValueError("Counterbore diameter must exceed the through-hole diameter")
+    if counterbore_depth <= 0 or counterbore_depth > bevel_height + 1e-9:
+        raise ValueError(
+            "Counterbore depth must be positive and remain within the flange bevel height"
+        )
     holes = body.newObject("PartDesign::Hole", "FlangeMountingHole")
     holes.Label = (
         "%d × Ø%.3g through — provisional %s counterbore from bevel side"
@@ -214,7 +221,11 @@ def build(doc, parameters=None, context=None):
         "%d × Ø%.3g provisional counterbore profiles — bevel/front side"
         % (hole_count, counterbore_diameter)
     )
-    counterbore_sketch.Placement.Base = App.Vector(0, 0, bevel_surface_z)
+    # The recess begins at the bevel's lowest axial datum. Its 0.8 mm depth
+    # reaches the z=0 front-face datum but does not continue into the flange
+    # plate. The smaller through-hole above remains continuous through all
+    # flange material.
+    counterbore_sketch.Placement.Base = App.Vector(0, 0, bevel_entry_z)
     for angle_deg, x, y in centres:
         counterbore_sketch.addGeometry(
             Part.Circle(
@@ -245,10 +256,10 @@ def build(doc, parameters=None, context=None):
         "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
             % (flange_od, hole_count, hole_diameter, outer_pcd),
         "FastenerDefinitionStatus": "Provisional %s socket-head cap-screw envelope; not confirmed original FT17H hardware" % counterbore_standard,
-        "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter; a separate PartDesign Pocket creates the counterbore using explicit provisional placeholders",
-        "CounterboreEntrySide": "Separate PartDesign Pocket from bevel/front-side plane; hole axes parallel to global Z; sketch plane lies on bevel at PCD radius",
-        "CounterboreSeatStatus": "Provisional %.3f mm recess depth versus provisional %.3f mm flange thickness; expected to break through rear face. Nominal head envelope and radial clearance unresolved; do not silently alter either value."
-            % (counterbore_depth, thickness),
+        "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter through the full flange and bevel; a separate shallow PartDesign Pocket creates the user-confirmed 0.8 mm bevel-zone counterbore",
+        "CounterboreEntrySide": "Separate PartDesign Pocket from the lowest bevel axial datum; through-hole and counterbore axes parallel to global Z; both patterns cross the full conical bevel footprint",
+        "CounterboreSeatStatus": "User-confirmed %.3f mm counterbore pocket depth, limited to the %.3f mm bevel-height envelope and ending at or below the z=0 front-face datum; it does not pass through the %.3f mm flange plate. Counterbore diameter and fastener head clearance remain provisional."
+            % (counterbore_depth, bevel_height, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
