@@ -213,11 +213,13 @@ terminal_bounds = sorted(
     (solid.BoundBox for solid in terminal_solids), key=lambda bounds: bounds.Center.x
 )
 expected_terminal_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
+terminal_depth_offset = handle["components"]["terminal_pcb"]["references"]["terminal_depth_offset"]
+expected_terminal_y = pcb_bounds.Center.y + terminal_depth_offset
 for bounds, expected_x in zip(terminal_bounds, expected_terminal_x):
     if abs(bounds.Center.x - expected_x) > 1e-7:
         raise AssertionError("Metal terminal X position does not match the side-elevation carrier registration")
-    if abs(bounds.Center.y - pcb_bounds.Center.y) > 1e-7:
-        raise AssertionError("Metal terminal Y projection is not at the declared PCB mid-depth datum")
+    if abs(bounds.Center.y - expected_terminal_y) > 1e-7:
+        raise AssertionError("Metal terminal Y projection differs from its editable carrier-depth offset")
     if abs(bounds.ZMax - pcb_bounds.ZMin) > 1e-7:
         raise AssertionError("Metal terminal blade does not meet the PCB carrier lower face")
     if abs(bounds.ZLength - 4.2) > 1e-7:
@@ -452,6 +454,7 @@ report = {
     "pcb_terminal_blade_count": len(terminal_solids),
     "pcb_terminal_pair_half_spacing_mm": 8.2,
     "pcb_terminal_blade_projection_mm": 4.2,
+    "pcb_terminal_depth_offset_mm": float(terminal_depth_offset),
     "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation; raster-derived envelopes; Y mid-depth is projection-only",
     "flange_through_holes_open_through_bevel_and_plate": True,
     "flange_mounting_hole_count": len(flange_handle["references"]["mounting_hole_centres"]),
