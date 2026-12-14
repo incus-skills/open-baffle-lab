@@ -232,9 +232,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     splay_angle = resolved["terminal_top_splay_angle"]
     rivet_diameter = resolved["terminal_rivet_diameter"]
     lower_board_face_z = centre_z - thickness / 2.0
-    for terminal_x, splay_sign in (
-        (-terminal_half_spacing, -1.0), (terminal_half_spacing, 1.0)
-    ):
+    for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
         rivet_centre = App.Vector(centre_x + terminal_x, terminal_y,
                                   lower_board_face_z)
         # Flat 4 mm PCB attachment land and 3 mm spade blade are separate
