@@ -110,3 +110,16 @@ The first exact-source runs for the new paired helper (#49266397982 and #4926648
 The terminal construction was then refined so the existing 4.2 mm side-elevation parameter continues to mean **vertical projection** after the user-confirmed 45° bend. The blade's developed length is derived as `vertical_projection / cos(bend_angle)`, while the blade base remains registered at the rivet centre. The top-view orientation is centralised in `terminal_plan_angle()`: the right terminal centreline is 35° from +X and the left is 145° from +X, i.e. each is splayed outward by 35° from its own radial centreline. The attachment land and blade share that plan orientation. Commits: `537aef9cc8869211e00d163b83c50210d6af01df` and `b37b989578b6e04c357f34a0b80f85a5a6f17d93`; the splay helper/test commits are `a008a30d11e0b8b909ecd53b755e196508df2327`, `bd14333c68c2a734d9808841e9c8648b7fd20bbb` and `45e0e6a8c9188756e0d4d8084ddc149a80b56740`.
 
 At the last poll, push workflow [#49266941897](https://github.com/incus-skills/open-baffle-lab/actions/runs/49266941897) was running against the current code/test head `b37b989578b6e04c357f34a0b80f85a5a6f17d93`; pinned FreeCAD installation had not yet completed. Re-check the branch head and PR workflow after this trace/index commit. The run is pending evidence, not a pass.
+
+
+## FreeCAD BRep clearance failure and correction
+
+The top-level smoke test on source head `889ae0db764822b3758cd995087e5ac3e6b3a5a3` reached the new terminal BRep check and failed because the bent blade's finite sheet thickness projected slightly above the PCB lower-face datum after the 45° rotation. The same failure was present on source head `b37b989578b6e04c357f34a0b80f85a5a6f17d93`; the test correctly rejected the terminal/laminate common volume. No acceptance check was weakened.
+
+Corrected the blade's pre-rotation placement so the sheet thickness lies entirely on the underside of the PCB plane while its upper edge remains registered to the rivet centre. The attachment land and bent blade still overlap to form one terminal solid. The 4.2 mm side-elevation parameter remains the vertical projection; the developed blade length is derived for the 45° bend. This correction is commit `7acaeecd958c66aa66d05ed529219f817efbd5ab`.
+
+Exact-head Devuan Freia / FreeCAD 1.1.3 runs for `7acaeecd958c66aa66d05ed529219f817efbd5ab`:
+- [PR run #49267204719](https://github.com/incus-skills/open-baffle-lab/actions/runs/49267204719)
+- [Push run #49267196501](https://github.com/incus-skills/open-baffle-lab/actions/runs/49267196501)
+
+Both were in progress at the last poll. The branch head was `7acaeecd958c66aa66d05ed529219f817efbd5ab` at that observation. Re-check after the documentation update; no green exact-head result is yet claimed.
