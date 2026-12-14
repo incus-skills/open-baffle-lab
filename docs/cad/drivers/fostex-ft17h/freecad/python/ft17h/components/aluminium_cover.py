@@ -1,8 +1,8 @@
 """FT17H aluminium-cover component builder.
 
-Preserves the integrated reference macro's annular revolved profile and its
-main external bevel/top-land geometry. The flange-to-cover 0.8 mm transition
-bevel belongs to the mounting flange, not this component.
+Builds the separate annular cover from the lateral drawing's outward-falling
+upper profile and its normal-offset underside. The flange-to-cover 0.8 mm
+transition bevel belongs to the mounting flange, not this component.
 """
 COMPONENT_ID = "aluminium_cover"
 DEFAULT_PARAMETERS = {
@@ -80,36 +80,40 @@ def build(doc, parameters=None, context=None):
         outer_diameter, inner_diameter, height
     )
     sketch = body.newObject("Sketcher::SketchObject", "CoverSection")
-    sketch.Label = "Cover section — 0.5 mm provisional cap and offset outer wall"
+    sketch.Label = "Cover section — outward-falling profile and 0.5 mm provisional normal offset"
     sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
     inner_radius = inner_diameter / 2.0
     outer_radius = outer_diameter / 2.0
     top_radius = inner_radius + top_land
-    # The cover is a thin annular cap bonded underneath to the flange/horn
-    # mating surface, not a cup. Retain the top and external sloping contour,
-    # offset that contour inward by the provisional sheet thickness, and stop
-    # at the underside bond face. Do not create a deep inner cylindrical wall
-    # or an independent cup base.
-    slope_dr = top_radius - outer_radius
+    # The lateral drawing shows the cover's upper surface falling outward
+    # from the inner horn-mouth boundary to the Ø65 outer edge. The previous
+    # profile put that full-length slope on the underside and left the upper
+    # face flat across the whole radial span: its meridian was reversed.
+    #
+    # Keep the existing drawing-derived 7.1 mm station, provisional 1.3 mm
+    # inner return land and provisional 0.5 mm normal wall thickness. The
+    # underside is a parallel normal offset of the outward-falling upper
+    # slope; the short inner return remains a distinct profile station.
+    slope_dr = outer_radius - top_radius
     slope_dz = -height
     slope_length = (slope_dr * slope_dr + slope_dz * slope_dz) ** 0.5
-    inward_r = slope_dz / slope_length
-    inward_z = -slope_dr / slope_length
-    offset_top = (
-        outer_radius + wall * inward_r,
-        wall * inward_z,
+    normal_r = -slope_dz / slope_length
+    normal_z = -slope_dr / slope_length
+    offset_outer = (
+        outer_radius + wall * normal_r,
+        -height + wall * normal_z,
     )
-    offset_bottom = (
-        top_radius + wall * inward_r,
-        -height + wall * inward_z,
+    offset_inner = (
+        top_radius + wall * normal_r,
+        wall * normal_z,
     )
     points = [
         (inner_radius, 0.0),
-        (outer_radius, 0.0),
-        offset_top,
-        offset_bottom,
+        (outer_radius, -height),
+        offset_outer,
+        offset_inner,
         (inner_radius, -wall),
     ]
     for index, point in enumerate(points):
@@ -144,7 +148,7 @@ def build(doc, parameters=None, context=None):
     _set_string_property(body, "TopLandStatus",
                          "%.3f mm radial width is raster-derived provisional" % top_land)
     _set_string_property(body, "ModelBoundary",
-                         "Thin annular cap; underside is the bonded flange/horn mating interface; no cup wall or independent base")
+                         "Separate annular sloping cover; outward-falling upper meridian and parallel normal-offset underside; no cup wall or independent base")
     _set_string_property(body, "MatingPositionStatus",
                          "Underside bond face mates to the mounting-flange/bevel surface belonging to the separately built horn; assembly placement is external")
 
