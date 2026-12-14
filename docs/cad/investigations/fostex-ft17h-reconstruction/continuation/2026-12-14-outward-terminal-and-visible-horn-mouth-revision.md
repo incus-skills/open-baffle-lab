@@ -104,3 +104,24 @@ The diagnostic assertion in `f6622d71a3ea807a29b32d62c23bba56d4a652a1` inspected
 The run used Devuan Freia `freecad 1.1.3+dfsg-3`, FreeCAD 1.1.3 revision 20260725 and Python 3.14.10. Pure-Python tests, motor geometry smoke, top-level assembly smoke and save/reopen all passed. Artifact [#16746559415](https://github.com/incus-skills/open-baffle-lab/actions/runs/49280885015/artifacts/16746559415) contains assembled and exploded FCStd documents plus JSON reports. The report records the horn body bounds with mouth at global Z=-8.9 mm and cover rear face at Z=-7.9 mm, confirming the 1.0 mm separation; it also records PCB/case BRep clearance, two separate terminal solids and save/reopen passed.
 
 The report initially omitted some new terminal-orientation and horn-datum metrics despite the smoke test calculating them. Commit `3c3b4f30010168ebdfd8adc58f135aed498351a4` adds those values to the final JSON report. A new exact-head run is required for that reporting-only change and the current trace/index commits.
+
+
+## Reporting metrics and exact-code-head validation
+
+Commit `3c3b4f30010168ebdfd8adc58f135aed498351a4` adds the terminal orientation/type, carrier outline, annular-land area and axial discrepancy values to the final JSON report (not just to transient test variables).
+
+Exact-code-head Devuan Freia / FreeCAD 1.1.3 run [#49281386069](https://github.com/incus-skills/open-baffle-lab/actions/runs/49281386069) passed at `3c3b4f30010168ebdfd8adc58f135aed498351a4`. The pure-Python suite, motor smoke, top-level assembly smoke, and upload all succeeded. Artifact [#16748668310](https://github.com/incus-skills/open-baffle-lab/actions/runs/49281386069/artifacts/16748668310) was downloaded and its JSON report inspected.
+
+Observed report values:
+- FreeCAD package: `1.1.3+dfsg-3`; FreeCAD runtime 1.1.3 revision 20260725; Python 3.14.10.
+- PCB: 29.2 × 8.0 × 1.0 mm provisional outline; 1.0 mm provisional corner radius; 180° carrier rotation.
+- Terminals: two male flat spade quick-connect tab solids; 4.0 mm attachment width; 3.0 mm blade width; 45° side bend; 35° top splay; two rivets and one retaining-screw reference.
+- Horn mouth: actual planar annular BRep face area 110.08140658178641 mm², corresponding to 0.8 mm radial width; calculated cover-rear-face projection 0.9999999999999991 mm.
+- Axial conflict: assembled mouth-to-rear-case distance 50.4 mm against the drawing-stated 49.5 mm; difference 0.8999999999999986 mm.
+- Top-level assembly: 25 objects; validation passed; save/reopen passed.
+
+The branch subsequently received only continuation/index documentation commits. Live head at the latest check is `f9b0bba14062a4d8e77b5713846c66096ed4bf1f`; re-query before resuming. The latest trace/index workflow is pending or in progress and does not change the tested CAD source. PR #64 remains open, draft and unmerged.
+
+## Interactive evidence still outstanding
+
+The CI BRep and persistence checks do not replace the user's local GUI inspection. The next user-side observation should confirm the carrier is visibly reversed with the tabs facing out, the tab silhouette is recognisable, and the 0.8 mm annular mouth land plus 1.0 mm projection are visible in the assembled view. The low-resolution photo still does not calibrate the PCB perimeter or the exact manufactured spade-tab shoulder, sheet gauge, bend radius or mating fit.
