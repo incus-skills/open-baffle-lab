@@ -27,7 +27,7 @@ Each component has one independently callable builder. The intended builder set 
 | `motor` | Motor, pole piece and registration/relief geometry |
 | `carrier_surround` | Surround and locating/clamping interface |
 | `voice_coil` | Dome, former and winding-clearance envelope; constructed preliminary |
-| `terminal_pcb` | PCB carrier, two riveted bent/splayed spade terminals, rivets, retaining-screw reference and coil-lead/case-slot interface |
+| `terminal_pcb` | Rounded PCB carrier outline, outward-facing 180°-rotated male spade tabs, rivets, retaining-screw reference and coil-lead/case-slot interface |
 | `fasteners` | Screw solids and shared fastener specifications; host-part holes/counterbores remain owned by the corresponding host builder |
 
 A builder can be run independently for component inspection or called by the assembly macro. A thin standalone macro entry point may create a document for inspection, but the builder itself must operate on the supplied document and must not create or close documents as a side effect.
@@ -66,7 +66,7 @@ A preliminary parameter must not be confused with missing geometry. For example:
 - the front case is constructed although its wall thickness is provisional;
 - the phase plug is constructed as a free-standing approximation;
 - the motor/pole-piece representation and registration relief are constructed even though this is not a fully measured magnetic-circuit model;
-- the dome/former and winding-clearance envelope are constructed with preliminary dimensions; the terminal PCB is constructed with preliminary board dimensions and simplified, user-constrained terminal geometry.
+- the dome/former and winding-clearance envelope are constructed with preliminary dimensions; the terminal PCB uses a provisional rounded carrier outline and simplified male quick-connect spade tabs; the 180° outward-facing orientation and user-confirmed tab widths/bend/splay are explicit, while board outline radius, depth, thickness, sheet gauge and connector mating fit remain provisional.
 
 Geometry state and parameter evidence state are independent. Do not mark a constructed component as absent merely because one or more dimensions are uncertain.
 
