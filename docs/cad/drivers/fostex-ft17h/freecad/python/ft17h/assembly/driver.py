@@ -118,6 +118,37 @@ def build(doc, parameters=None, context=None):
         "terminal_pcb": pcb_handle,
         "fastener_references": fastener_handle,
     }
+    # Stable presentation identities map to existing builder-owned objects.
+    # This is an instance map only: it creates no geometry and does not alter
+    # component ownership or assembled placements.
+    front_case_objects = acoustic_handle["components"]["front_case"]["objects"]
+    phase_objects = acoustic_handle["components"]["phase_plug"]["objects"]
+    motor_objects = acoustic_handle["components"]["motor"]["objects"]
+    surround_objects = acoustic_handle["components"]["carrier_surround"]["objects"]
+    voice_objects = acoustic_handle["components"]["voice_coil"]["objects"]
+    presentation_objects = {
+        "mounting_flange": [flange_handle["body"]],
+        "aluminium_cover": [cover_handle["body"]],
+        "front_case": [front_case_objects["front_case"]],
+        "horn_passage": [front_case_objects["horn_passage"]],
+        "rear_housing": [rear_handle["object"]],
+        "phase_plug": list(phase_objects.values()),
+        "phase_plug_bullet": [phase_objects["phase_plug_bullet"]],
+        "phase_plug_supports": [phase_objects["phase_plug_supports"]],
+        "phase_plug_carrier": [phase_objects["phase_plug_carrier"]],
+        "motor": list(motor_objects.values()),
+        "motor_front": list(motor_objects.values()),
+        "carrier_surround": list(surround_objects.values()),
+        "voice_coil": list(voice_objects.values()),
+        "dome_voice_coil_former": [
+            voice_objects["former"], voice_objects["dome"],
+            voice_objects["winding_envelope"],
+        ],
+        "terminal_pcb": [pcb_handle["objects"]["terminal_pcb"]],
+        "terminal_carrier_pcb": [pcb_handle["objects"]["terminal_pcb"]],
+        "fasteners": [fastener_handle["object"]],
+        "hidden_screws": [fastener_handle["object"]],
+    }
     return {
         "component_id": "ft17h_driver_assembly",
         "parent": parent,
