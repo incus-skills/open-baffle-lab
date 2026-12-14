@@ -152,6 +152,44 @@ if abs(float(winding_gap_common.Volume) - winding_volume) > max(1e-6, winding_vo
         "Voice-coil winding envelope is not fully contained by the motor-owned gap void"
     )
 
+# The phase plug, three radial supports and carrier ring must remain on
+# the horn-facing side of the dome. These builders use identity rotations and
+# translation-only placements, so combine each local BRep Z bound with its
+# owning object's placement to obtain the assembled axial interval.
+phase_objects = handle["components"]["front_acoustic_stack"]["components"]["phase_plug"]["objects"]
+dome_obj = handle["components"]["front_acoustic_stack"]["components"]["voice_coil"]["objects"]["dome"]
+phase_names = ("phase_plug_bullet", "phase_plug_supports", "phase_plug_carrier")
+phase_intervals = {}
+for name in phase_names:
+    obj = phase_objects[name]
+    bounds = obj.Shape.BoundBox
+    offset = float(obj.Placement.Base.z)
+    phase_intervals[name] = (
+        float(bounds.ZMin) + offset,
+        float(bounds.ZMax) + offset,
+    )
+dome_bounds = dome_obj.Shape.BoundBox
+dome_offset = float(dome_obj.Placement.Base.z)
+dome_interval = (
+    float(dome_bounds.ZMin) + dome_offset,
+    float(dome_bounds.ZMax) + dome_offset,
+)
+phase_rearmost_z = max(interval[1] for interval in phase_intervals.values())
+phase_dome_axial_clearance = dome_interval[0] - phase_rearmost_z
+if phase_dome_axial_clearance <= 0.0:
+    raise AssertionError(
+        "Phase-plug bullet/support/carrier assembly touches or overlaps the dome"
+    )
+if len(phase_objects["phase_plug_supports"].Shape.Solids) != 3:
+    raise AssertionError("Phase-plug support compound must retain three radial solids")
+if phase_intervals["phase_plug_bullet"][1] > phase_intervals["phase_plug_supports"][1]:
+    raise AssertionError("Bullet extends beyond its radial-support plane")
+if abs(
+    phase_intervals["phase_plug_carrier"][1]
+    - phase_intervals["phase_plug_supports"][1]
+) > 1e-7:
+    raise AssertionError("Carrier top face does not meet the radial-support terminal plane")
+
 # The motor-fixing references are intentionally non-solid reference geometry.
 fastener_obj = handle["components"]["fastener_references"]["object"]
 if fastener_obj.Shape.isNull() or not fastener_obj.Shape.isValid():
@@ -205,6 +243,9 @@ report = {
     "pcb_case_opening_brep_clearance": float(pcb_common.Volume) <= 1e-7,
     "voice_coil_former_pole_brep_clearance": float(former_pole_common.Volume) <= 1e-7,
     "voice_coil_winding_contained_in_gap_brep": abs(float(winding_gap_common.Volume) - winding_volume) <= max(1e-6, winding_volume * 1e-7),
+    "phase_plug_dome_axial_clearance_mm": phase_dome_axial_clearance,
+    "phase_plug_support_solid_count": len(phase_objects["phase_plug_supports"].Shape.Solids),
+    "phase_plug_bullet_support_carrier_axial_order": True,
     "unresolved_interfaces": list(handle["unresolved_interfaces"]),
     "save_reopen": "passed",
     "validation": "passed",
