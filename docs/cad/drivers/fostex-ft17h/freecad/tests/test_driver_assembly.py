@@ -169,6 +169,7 @@ class DriverAssemblyTests(unittest.TestCase):
         self.assertIs(cover_object.Placement, cover_reference)
         self.assertIs(rear_object.Placement, rear_reference)
         self.assertIs(pcb_object.Placement, case_placement)
+        self.assertIs(result["placements"]["terminal_contacts"], case_placement)
         self.assertEqual(
             [obj.Name for obj in result["presentation_objects"]["terminal_pcb"]],
             ["TerminalCarrierPCB", "TerminalMetalContacts"],
