@@ -153,9 +153,10 @@ if abs(float(winding_gap_common.Volume) - winding_volume) > max(1e-6, winding_vo
     )
 
 # The phase plug, three radial supports and carrier ring must remain on
-# the horn-facing side of the dome. These builders use identity rotations and
-# translation-only placements, so combine each local BRep Z bound with its
-# owning object's placement to obtain the assembled axial interval.
+# the horn-facing side of the dome. For document objects, obj.Shape returns
+# the located BRep: its BoundBox already reflects the object's Placement.
+# Do not add Placement.Base again or the assembled coordinates are double-
+# translated. The placement is recorded separately for diagnostics only.
 phase_objects = handle["components"]["front_acoustic_stack"]["components"]["phase_plug"]["objects"]
 dome_obj = handle["components"]["front_acoustic_stack"]["components"]["voice_coil"]["objects"]["dome"]
 phase_names = ("phase_plug_bullet", "phase_plug_supports", "phase_plug_carrier")
@@ -163,16 +164,14 @@ phase_intervals = {}
 for name in phase_names:
     obj = phase_objects[name]
     bounds = obj.Shape.BoundBox
-    offset = float(obj.Placement.Base.z)
     phase_intervals[name] = (
-        float(bounds.ZMin) + offset,
-        float(bounds.ZMax) + offset,
+        float(bounds.ZMin),
+        float(bounds.ZMax),
     )
 dome_bounds = dome_obj.Shape.BoundBox
-dome_offset = float(dome_obj.Placement.Base.z)
 dome_interval = (
-    float(dome_bounds.ZMin) + dome_offset,
-    float(dome_bounds.ZMax) + dome_offset,
+    float(dome_bounds.ZMin),
+    float(dome_bounds.ZMax),
 )
 phase_rearmost_z = max(interval[1] for interval in phase_intervals.values())
 phase_dome_axial_clearance = dome_interval[0] - phase_rearmost_z
@@ -190,13 +189,12 @@ if abs(carrier_top - support_top) > 1e-7:
     carrier_obj = phase_objects["phase_plug_carrier"]
     support_obj = phase_objects["phase_plug_supports"]
     raise AssertionError(
-        "Carrier/support terminal mismatch: carrier_top_global=%.6f "
-        "(shape_zmax=%.6f placement_z=%.6f); support_top_global=%.6f "
-        "(shape_zmax=%.6f placement_z=%.6f); delta=%.6f" %
-        (carrier_top, float(carrier_obj.Shape.BoundBox.ZMax),
-         float(carrier_obj.Placement.Base.z), support_top,
-         float(support_obj.Shape.BoundBox.ZMax),
-         float(support_obj.Placement.Base.z), carrier_top - support_top)
+        "Carrier/support terminal mismatch: carrier_shape_zmax=%.6f "
+        "(placement_z=%.6f); support_shape_zmax=%.6f "
+        "(placement_z=%.6f); delta=%.6f" %
+        (carrier_top, float(carrier_obj.Placement.Base.z),
+         support_top, float(support_obj.Placement.Base.z),
+         carrier_top - support_top)
     )
 
 # The motor-fixing references are intentionally non-solid reference geometry.
