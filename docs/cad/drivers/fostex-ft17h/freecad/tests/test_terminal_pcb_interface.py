@@ -28,6 +28,15 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["board_entry_edge_y"], -30.0)
         self.assertEqual(resolved["terminal_depth_offset"], 0.0)
         self.assertEqual(DEFAULT_PARAMETERS["terminal_depth_offset"]["status"], "preliminary")
+        self.assertEqual(resolved["terminal_attachment_width"], 4.0)
+        self.assertEqual(resolved["terminal_blade_width"], 3.0)
+        self.assertEqual(resolved["terminal_bend_angle"], 45.0)
+        self.assertEqual(resolved["terminal_top_splay_angle"], 35.0)
+        self.assertEqual(DEFAULT_PARAMETERS["terminal_attachment_width"]["status"], "user_confirmed")
+        self.assertEqual(DEFAULT_PARAMETERS["terminal_blade_width"]["status"], "user_confirmed")
+        self.assertEqual(DEFAULT_PARAMETERS["terminal_bend_angle"]["status"], "user_confirmed")
+        self.assertEqual(DEFAULT_PARAMETERS["terminal_top_splay_angle"]["status"], "user_confirmed")
+        self.assertIn("fostex_ft17h-terminals.jpg", DEFAULT_PARAMETERS["terminal_top_splay_angle"]["provenance"])
         self.assertEqual(DEFAULT_PARAMETERS["board_depth"]["status"],
                          "preliminary")
         self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"],
@@ -65,6 +74,24 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["terminal_depth_offset"], 1.0)
         with self.assertRaises(ValueError):
             resolve_parameters({"terminal_depth_offset": 4.0})
+
+    def test_terminal_angles_and_widths_are_editable_and_validated(self):
+        resolved = resolve_parameters({
+            "terminal_attachment_width": 4.2,
+            "terminal_blade_width": 3.1,
+            "terminal_bend_angle": 42.0,
+            "terminal_top_splay_angle": 33.0,
+        })
+        self.assertEqual(resolved["terminal_attachment_width"], 4.2)
+        self.assertEqual(resolved["terminal_blade_width"], 3.1)
+        self.assertEqual(resolved["terminal_bend_angle"], 42.0)
+        self.assertEqual(resolved["terminal_top_splay_angle"], 33.0)
+        with self.assertRaises(ValueError):
+            resolve_parameters({"terminal_attachment_width": 2.0})
+        with self.assertRaises(ValueError):
+            resolve_parameters({"terminal_bend_angle": 0.0})
+        with self.assertRaises(ValueError):
+            resolve_parameters({"terminal_top_splay_angle": 90.0})
 
     def test_case_opening_remains_case_owned(self):
         opening = terminal_cutout_interface()
