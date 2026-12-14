@@ -13,6 +13,12 @@ def asymmetric_pattern(radius=1.0, phase=0.0):
                   radius * (sine*x + cosine*y)) for x, y in base)
 
 
+
+def triangle():
+    """Return a centred three-point reference pattern for validation cases."""
+    return ((1.0, 0.0), (-0.5, math.sqrt(3.0) / 2.0),
+            (-0.5, -math.sqrt(3.0) / 2.0))
+
 def test_recovers_rotation_and_scale_without_physical_units():
     result = fit_circular_pattern(asymmetric_pattern(), asymmetric_pattern(37.0, 43.0))
     assert result["best_fit"]["normalized_rms_residual"] < 1e-9
