@@ -396,6 +396,15 @@ phase_plug_support_solid_count = len(
 )
 if phase_plug_support_solid_count != 3:
     raise AssertionError("Phase-plug support compound must retain three radial solids")
+phase_plug_unified = phase_objects["phase_plug_assembly"]
+if phase_plug_unified.Shape.isNull() or not phase_plug_unified.Shape.isValid():
+    raise AssertionError("Unified phase-plug part is null or invalid")
+phase_plug_unified_solid_count = len(phase_plug_unified.Shape.Solids)
+if phase_plug_unified_solid_count != 1:
+    raise AssertionError(
+        "Bullet, three radial arms and carrier must fuse into one solid; got %d" %
+        phase_plug_unified_solid_count
+    )
 if phase_intervals["phase_plug_bullet"][1] > phase_intervals["phase_plug_supports"][1]:
     raise AssertionError("Bullet extends beyond its radial-support plane")
 carrier_top = phase_intervals["phase_plug_carrier"][1]
@@ -654,6 +663,8 @@ report = {
     "voice_coil_winding_contained_in_gap_brep": validation_metrics["voice_coil_winding_contained_in_gap_brep"],
     "phase_plug_dome_axial_clearance_mm": phase_dome_axial_clearance,
     "phase_plug_support_solid_count": phase_plug_support_solid_count,
+    "phase_plug_unified_solid_count": phase_plug_unified_solid_count,
+    "phase_plug_unified_shape_valid": True,
     "phase_plug_bullet_support_carrier_axial_order": True,
     "exploded_view_id": "complete_driver",
     "exploded_moved_object_count": len(exploded_result["moved_object_names"]),
