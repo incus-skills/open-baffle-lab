@@ -2,12 +2,12 @@
 
 The front case owns the opening. The PCB is centred on that opening, with its
 face parallel to the motor-front XY plane and its laminate thickness along Z.
-Its width is constrained by the case-owned opening; its in-plane depth is an
-editable image-derived provisional value. Two separate metal-terminal blade
-envelopes are placed relative to the carrier from the side elevation in
-Library image fostex_FT17H.png; their exact thickness, bend profile and
-through-depth location remain provisional. Pads, solder joints and lead
-routing remain outside this model.
+Its width is constrained by the case-owned opening; its in-plane depth and
+laminate thickness remain editable provisional values. Two separate riveted
+spade terminals use the user-confirmed 4 mm attachment width, 3 mm blade width,
+45-degree side bend and 35-degree top splay. The rivets are separate solids and
+the PCB retaining screw is a separate centre reference. Rivet size, metal
+gauge, stamped radii, pads, solder joints and lead routing remain unresolved.
 """
 from . import front_case as front_case_builder
 
@@ -334,8 +334,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "BuilderSource": "ft17h.components.terminal_pcb",
         "EvidenceStatus": "Carrier-board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; two metal terminal positions are observed in the side elevation of Library image fostex_FT17H.png. Board depth, laminate thickness and terminal envelope dimensions retain explicit provisional status.",
         "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its X/Z centre aligns with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and the board extends inward along +Y. Its X width is derived from opening width. This PCB builder does not infer or change the motor's axial placement.",
-        "ElectricalRelationship": "Two metal terminal blade positions are shown as separate raster-derived envelopes; copper pads, solder joints, contact construction and voice-coil lead routing remain unresolved.",
-        "ModelBoundary": "This object is the carrier plate only. Two separate metal terminal envelope solids are returned alongside it; no copper pads, holes, solder joints, conductor routing or exact PCB laminate specification is inferred.",
+        "ElectricalRelationship": "Two bent/splayed 3 mm spade terminals are separate from the carrier and riveted through 4 mm attachment lands; a separate PCB retaining-screw centre reference is provided. Copper pads, solder joints, contact metallurgy and voice-coil lead routing remain unresolved.",
+        "ModelBoundary": "This object is the carrier plate only. Two bent terminal solids, two rivet solids and a retaining-screw centre reference are returned separately; no copper pads, solder joints, conductor routing or exact PCB laminate specification is inferred.",
         "BoardPlane": "XY (parallel to motor-front datum)",
         "BoardNormal": "+Z",
         "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
@@ -357,7 +357,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             opening["opening_width"], opening["opening_height"]),
         "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
         "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth and Z thickness are provisional construction placeholders, not image-measured dimensions.",
-        "TerminalPositionEvidence": "Two metal terminal blade locations are observed relative to the carrier in the side elevation of Library image fostex_FT17H.png; the separate envelope geometry carries its own raster-derived parameter records.",
+        "TerminalPositionEvidence": "Two terminal positions are observed in Library image fostex_FT17H.png; terminal/carrier topology and the retaining screw are additionally visible in Library image fostex_ft17h-terminals.jpg. User-confirmed width and angular constraints are parameterised separately from provisional rivet dimensions.",
         "CentreAlignmentStatus": "Board X/Z centre coincides with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and extends inward +Y. The opening geometry and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
