@@ -15,6 +15,7 @@ from ft17h.components import mounting_flange as flange_builder
 from ft17h.components import aluminium_cover as cover_builder
 from ft17h.components import rear_housing as rear_builder
 from ft17h.components import terminal_pcb as pcb_builder
+from ft17h.components import front_case as front_case_builder
 from ft17h.components import fasteners as fastener_builder
 from ft17h.assembly import front_acoustic_stack as acoustic_builder
 
@@ -67,6 +68,36 @@ def build(doc, parameters=None, context=None):
     acoustic_context.setdefault("motor_parameters", component_parameters("motor"))
     acoustic_context.setdefault("surround_parameters", component_parameters("carrier_surround"))
     acoustic_context.setdefault("voice_coil_parameters", component_parameters("voice_coil"))
+
+    # The horn-mouth top land is registered to the cover's actual rear face,
+    # not to the older drawing-only mouth station. This makes the user-confirmed
+    # 1 mm projection a physical assembled relationship. The resulting 49.5 mm
+    # drawing station conflict is retained in evidence; it is not hidden by
+    # moving the rear case or changing its builder-owned dimensions.
+    import FreeCAD as App
+    front_case_parameters = component_parameters("front_case")
+    front_case_placements = dict(acoustic_context.get("front_case_placements") or {})
+    flange_thickness = float(front_case_builder._value(
+        front_case_parameters, "flange_thickness"
+    ))
+    horn_protrusion = float(front_case_builder._value(
+        front_case_parameters, "horn_protrusion_from_cover"
+    ))
+    cover_height = float(cover_handle["parameters"]["cover_height"])
+    cover_rear_face = cover_placement.multVec(App.Vector(0, 0, -cover_height))
+    front_case_placements.setdefault(
+        "front_case",
+        App.Placement(App.Vector(0, 0, flange_thickness), App.Rotation())
+    )
+    front_case_placements.setdefault(
+        "horn_passage",
+        App.Placement(
+            App.Vector(0, 0, cover_rear_face.z - horn_protrusion),
+            App.Rotation(),
+        )
+    )
+    acoustic_context["front_case_placements"] = front_case_placements
+
     acoustic_handle = acoustic_builder.build(
         doc,
         front_case_parameters=component_parameters("front_case"),
