@@ -105,3 +105,15 @@ Run [#311](https://github.com/incus-skills/open-baffle-lab/actions/runs/49245209
 The mapping had been constructed in `assembly/driver.py` but was not included in the returned assembly handle. This was a wiring omission, not a FreeCAD placement, geometry or persistence failure. Corrected by adding the existing map to the returned handle in commit `923caeb66375c0f54df8b97287b342e8397e2601`. No component builder, geometry, parameter, assembled placement or exploded offset changed.
 
 The corrected source needs a fresh pinned-runtime run. The earlier run #305 also failed in the assembly smoke stage, but run #311 provides the exact stage and missing-key diagnosis for the expanded test.
+
+
+## Follow-on: corrected handle wiring is under pinned-runtime revalidation
+
+The corrected assembly-handle source commit is `923caeb66375c0f54df8b97287b342e8397e2601`. Its exact-source workflow is [run #317](https://github.com/incus-skills/open-baffle-lab/actions/runs/49245517890).
+
+At last poll:
+- container setup and checkout had passed;
+- installation of pinned FreeCAD and test dependencies was in progress;
+- pure-Python tests, motor geometry smoke test and expanded top-level assembly/exploded-presentation smoke test had not yet run.
+
+The current PR branch head after the continuation updates is `49b5f81f7df91de172c0c6f343578d8e50f82824`; PR #64 remains open, draft and unmerged. Do not infer the expanded presentation test has passed from the earlier assembled-only baseline.
