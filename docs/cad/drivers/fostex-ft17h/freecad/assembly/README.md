@@ -254,3 +254,8 @@ The detail view's axial offsets are provisional display translations in assembly
 ## FreeCAD CI execution efficiency
 
 The pinned Devuan Freia / FreeCAD 1.1.3 job remains one container. The pure-Python contract suite runs first under system Python; the motor and full-assembly document smoke tests then run as separate `FreeCADCmd` invocations inside that same installed container. An experiment to run both scripts sequentially inside one FreeCAD process failed during document teardown with `Cannot access attribute 'Name' of deleted object`; the combined runner was removed rather than weakening or working around FreeCAD's document-lifecycle behavior. This retains one container setup and one dependency installation while isolating the two document-level smoke tests. The workflow is limited to PR events for feature branches and push events on `main` / the stacked base branch, avoiding duplicate push-plus-PR validation for the same feature-branch commit. A concurrency group cancels superseded runs for the same PR/ref. Test assertions are unchanged; efficiency changes do not relax validation.
+
+
+## Focused horn and unified phase-plug validation
+
+`tests/headless_horn_phase_plug_smoke.py` isolates the front-case horn and connected phase-plug builders from the full-driver assembly. It checks the raster-derived 40 mm internal mouth, separate 0.8 mm wall and 0.8 mm planar mouth land, BRep validity, 4 mm cylindrical phase-plug barrel, bullet/support/carrier positive intersections, one-solid Boolean fusion and save/reopen persistence. The full-driver smoke still runs separately; its existing PCB terminal-facing relief common-volume failure is not bypassed or weakened by the focused test.
