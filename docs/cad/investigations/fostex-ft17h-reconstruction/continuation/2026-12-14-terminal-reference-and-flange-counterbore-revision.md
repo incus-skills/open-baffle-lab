@@ -116,3 +116,12 @@ This follow-on is commit `b624edf079c5e4ceefa329268974d88293350f92`. Exact-sourc
 - [Run #343](https://github.com/incus-skills/open-baffle-lab/actions/runs/49250452813) (push)
 
 Both were in progress at the time of this update. The earlier [run #342](https://github.com/incus-skills/open-baffle-lab/actions/runs/49250278235) tests source `47ae5feaa107e61da150af29231e04f4d947a824`, which contains the flange/terminal builder and smoke-test changes but predates this paired-helper follow-on. Treat #343/#344 as the exact-current-source validation gate.
+
+
+## CI failure diagnosis and provenance correction
+
+The first workflow runs for the flange/terminal revision (#339–#342) failed before FreeCAD geometry execution, in the pure-Python architecture test. The exact assertion expected the `terminal_pair_half_spacing` provenance string to name `fostex_FT17H.png`; the value and status were present, but that particular provenance string only named the Ø87 mm drawing callout and omitted the image filename. The remaining 36 tests passed. The motor-geometry and top-level assembly smoke stages were skipped because the earlier pytest step failed.
+
+This was a provenance-record/test-contract mismatch, not a FreeCAD API or BRep failure. Corrected the source provenance to explicitly identify Library image `fostex_FT17H.png` in commit `21fbdea5618b4b0f17bd9e00ad54e158eba5d731`. No geometry or parameter value changed.
+
+At the time of this note, the new exact-head workflow for `21fbdea5618b4b0f17bd9e00ad54e158eba5d731` had not yet appeared in the Actions run list. The existing runs #343–#347 are on earlier source heads and cannot validate this correction. Re-check the live Actions list for the new head before claiming the tests have rerun.
