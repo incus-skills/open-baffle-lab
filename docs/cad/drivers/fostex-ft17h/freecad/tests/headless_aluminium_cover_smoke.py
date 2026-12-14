@@ -1,10 +1,11 @@
 """Focused BRep smoke test for the provisional thin aluminium cover.
 
 Validates the cover section, its 0.5 mm normal offset, valid positive-volume
-BRep topology and FCStd persistence. The cover is not required to be one
-continuous solid: disconnected solid regions are permitted by the established
-construction. It does not claim physical material validation or prove bond
-contact with the flange/horn until their shared datum is explicitly registered.
+BRep topology and FCStd persistence. The cover remains a separate thin component from the horn/flange structural
+shape. This test deliberately imposes no single-solid count requirement on
+the provisional cover BRep; the observed count is diagnostic only. It does
+not claim physical material validation or prove bond contact until the
+assembly's shared mating datum is explicitly registered.
 """
 import json
 import math
@@ -85,7 +86,7 @@ report = {
     "profile_station_count": len(profile),
     "solid_count": len(persisted.Shape.Solids),
     "solid_count_preserved_after_reopen": len(persisted.Shape.Solids) == initial_solid_count,
-    "topology_policy": "multiple disconnected solids permitted; each must be valid",
+    "topology_policy": "no single-solid count contract; observed count is diagnostic; every returned solid must be valid",
     "volume_mm3": float(persisted.Shape.Volume),
     "brep_valid": True,
     "save_reopen": "passed",
