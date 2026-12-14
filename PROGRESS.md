@@ -2,6 +2,8 @@
 
 ## 2026-12-14 — Aluminium-cover topology test correction
 
+- Corrected FreeCAD CI rerun #565: pure-Python interfaces, motor geometry, aluminium-cover smoke and horn/phase-plug smoke all passed. Top-level assembly smoke now fails at the PCB terminal-edge relief probe (probe volume 4.368 mm³ intersects the carrier at bounds X ±14.6, Y −30 to −22, Z 19–20). Investigate generated PCB outline/rotation and test probe placement before changing geometry; keep exploded-view validation deferred.
+
 - User clarified that the 0.5 mm aluminium cover remains a distinct assembly component specifically so exploded view can displace it and expose the three motor-mounting screws; the assembled position remains registered against the joined horn/flange/bevel structure. Preserve separate cover and screw component identities; do not fuse them into the structure. See `2026-12-14-aluminium-cover-topology-test-correction.md`.
 
 - Replaced the obsolete interpretation of the aluminium cover as the horn/flange structural body with the explicit distinction: joined horn-profile/flange/bevel structure, plus a separate provisional 0.5 mm aluminium cover bonded to it.
