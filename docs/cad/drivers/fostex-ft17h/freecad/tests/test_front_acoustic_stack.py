@@ -110,6 +110,13 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(result["throat_global_z"], 4.0)
         self.assertEqual(result["motor_front_global_z"], 10.8)
         self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
+        self.assertEqual(
+            result["stack_parameters"]["phase_plug_dome_clearance"]["value"], 0.5
+        )
+        self.assertEqual(
+            result["stack_parameters"]["phase_plug_dome_clearance"]["status"],
+            "provisional_placeholder",
+        )
         self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
         self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
         self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
