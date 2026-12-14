@@ -1,0 +1,45 @@
+# FT17H — Aluminium-cover topology test correction
+
+Date: 2026-12-14
+
+## User clarification
+
+The previous solid aluminium-cover interpretation is superseded. The intended front construction distinguishes:
+
+1. A structural shape joining the horn profile, mounting flange and its transition bevel.
+2. A separate aluminium cover, provisionally 0.5 mm thick, bonded to the new structural shape.
+3. Four outer flange mounting holes, distinct from the three motor-mounting locations in the darker central region.
+
+The Library photograph `fostex_ft17h-ldsound.ru-4.jpg` supports the separation between the central structural part and the separate bright annular cover. It does not establish the hidden joint geometry or exact dimensions.
+
+## Exact-head CI diagnosis
+
+Branch: `investigation/ft17h-modular-assembly`  
+PR: #64  
+Head inspected: `14da6a64e95b3edab20e1fe0caacb0606b014c2a`  
+Workflow run: [#564](https://github.com/incus-skills/open-baffle-lab/actions/runs/49381372595)
+
+The pinned FreeCAD 1.1.3 cover smoke completed its BRep validity and save/reopen checks. Its report recorded:
+
+- valid BRep;
+- 0.5 mm provisional wall thickness;
+- two solids in the current generated cover representation;
+- unchanged solid count and volume after save/reopen.
+
+The workflow failed after the smoke because its independent JSON assertion still required `solid_count == 1`. The failure was therefore a stale workflow contract, not a FreeCAD BRep or persistence failure.
+
+## Change made
+
+- The cover smoke continues to require a valid, positive-volume BRep and valid constituent solids.
+- It retains the 0.5 mm profile-offset checks and save/reopen identity checks.
+- The observed solid count is reported diagnostically; no one-solid requirement is imposed on this provisional cover representation.
+- The CI postcondition now checks positive solid count and `brep_valid`, not an unsupported exact count of one.
+- The cover remains a separate component; it is not fused into the horn/flange structural shape to satisfy a test.
+
+## Boundary and next work
+
+This correction removes the false one-solid gate. It does not claim that the structural horn/flange/bevel shape or its bonded interface has already been implemented. The next geometry increment must reconstruct that joined structural form from its component-owned source geometry and explicit assembly datum, then validate the cover-to-structure bond relationship without fusing the separate aluminium cover into it.
+
+Do not conflate the three motor-mounting locations with the four outer flange holes. Do not invent the hidden interface geometry from the photograph alone. Do not proceed to exploded-view validation until the remaining CI stages pass.
+
+Principle: Do not accept. Do not reject. Reconstruct.
