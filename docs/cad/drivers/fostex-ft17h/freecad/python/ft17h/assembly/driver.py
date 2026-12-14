@@ -152,10 +152,14 @@ def build(doc, parameters=None, context=None):
         "terminal_pcb": [
             pcb_handle["objects"]["terminal_pcb"],
             pcb_handle["objects"]["terminal_contacts"],
+            pcb_handle["objects"].get("terminal_rivets"),
+            pcb_handle["objects"].get("retaining_screw_reference"),
         ],
         "terminal_carrier_pcb": [
             pcb_handle["objects"]["terminal_pcb"],
             pcb_handle["objects"]["terminal_contacts"],
+            pcb_handle["objects"].get("terminal_rivets"),
+            pcb_handle["objects"].get("retaining_screw_reference"),
         ],
         "fasteners": [fastener_handle["object"]],
         "hidden_screws": [fastener_handle["object"]],
@@ -198,7 +202,7 @@ def build(doc, parameters=None, context=None):
         },
         "unresolved_interfaces": (
             "rear_motor_magnet_backplate_and_magnetic_circuit",
-            "terminal_blade_gauge_bend_profile_pads_solder_joints_and_lead_routing",
+            "terminal_exact_stamped_profile_gauge_pads_solder_joints_and_lead_routing",
             "motor_fixing_fastener_identity_and_host_hole_geometry",
             "flange_counterbore_head_clearance_and_fastener_identity",
             "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
