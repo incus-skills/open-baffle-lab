@@ -179,6 +179,7 @@ def build(doc, parameters=None, context=None):
             "rear_housing": rear_placement,
             "motor": motor_placement,
             "terminal_pcb": pcb_handle["objects"]["terminal_pcb"].Placement,
+            "terminal_contacts": pcb_handle["objects"]["terminal_contacts"].Placement,
         },
         "unresolved_interfaces": (
             "rear_motor_magnet_backplate_and_magnetic_circuit",
