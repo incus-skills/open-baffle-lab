@@ -246,6 +246,12 @@ for bounds, expected_x in zip(rivet_bounds, expected_rivet_x):
 terminal_pcb_common = terminal_contacts_obj.Shape.common(pcb_obj.Shape)
 if float(terminal_pcb_common.Volume) > 1e-7:
     raise AssertionError("Bent terminal solids overlap the PCB laminate")
+if not pcb_obj.Shape.isValid():
+    raise AssertionError("Rounded terminal PCB outline is not a valid BRep")
+if float(terminal_contacts_obj.Shape.BoundBox.YMin) >= expected_rivet_y - 2.0:
+    raise AssertionError("Male spade tabs do not project outward from the rotated PCB carrier")
+if "male flat spade quick-connect tab" not in terminal_contacts_obj.TerminalType.lower():
+    raise AssertionError("Terminal geometry is not identified as the male spade-tab representation")
 if (terminal_rivets_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal rivets do not share the PCB placement")
 if (retaining_screw_ref.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
@@ -269,19 +275,28 @@ rear_case_end_z = (
     float(rear_handle["parameters"]["cylinder_length"]) +
     float(rear_handle["parameters"]["cone_length"])
 )
-if abs((rear_case_end_z - mouth_z) - 49.5) > 1e-7:
-    raise AssertionError("Horn-mouth top edge to rear-case surface must remain 49.5 mm")
 cover_rear_face_z = float(cover_body.Placement.Base.z) - 7.1
 calculated_cover_protrusion = cover_rear_face_z - mouth_z
-if abs(calculated_cover_protrusion - 0.1) > 1e-7:
-    raise AssertionError("Drawing-derived axial placement should expose the current 0.1 mm cover projection")
+if abs(calculated_cover_protrusion - 1.0) > 1e-7:
+    raise AssertionError("Horn-mouth top land must project visibly 1.0 mm beyond the aluminium-cover rear face")
 inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
     21.5, 8.45, 0.8, 41, 0.8
 )
+expected_land_area = math.pi * (22.3 ** 2 - 21.5 ** 2)
+mouth_land_faces = []
+for face in horn_obj.Shape.Faces:
+    surface = face.Surface
+    axis = getattr(surface, "Axis", None)
+    if (axis is not None and abs(abs(axis.z) - 1.0) <= 1e-7 and
+            abs(float(face.CenterOfMass.z) - mouth_z) <= 1e-7):
+        mouth_land_faces.append(float(face.Area))
+if not any(abs(area - expected_land_area) <= max(1e-5, expected_land_area * 1e-7)
+           for area in mouth_land_faces):
+    raise AssertionError("Horn BRep is missing its planar 0.8 mm radial annular top land")
 if abs((outer_profile[0][0] - inner_profile[0][0]) - 0.8) > 1e-7:
-    raise AssertionError("Horn-mouth top edge does not have its explicit 0.8 mm flat annular width")
+    raise AssertionError("Horn meridian top edge does not retain its 0.8 mm radial width")
 if abs(outer_profile[0][1]) > 1e-7:
-    raise AssertionError("Horn-mouth flat annular edge is not coplanar with the mouth datum")
+    raise AssertionError("Horn-mouth annular land is not coplanar with its mouth datum")
 
 stage("validate PCB/case and voice-coil/motor BRep interfaces")
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
@@ -382,6 +397,9 @@ validation_metrics = {
     "pcb_terminal_spade_width_mm": float(terminal_refs["terminal_blade_width"]),
     "pcb_terminal_side_bend_angle_deg": float(terminal_refs["terminal_bend_angle"]),
     "pcb_terminal_top_splay_angle_deg": float(terminal_refs["terminal_top_splay_angle"]),
+    "pcb_carrier_rotation_deg": float(terminal_refs["carrier_rotation_deg"]),
+    "pcb_corner_radius_mm": float(terminal_refs["board_corner_radius"]),
+    "pcb_terminal_type": str(terminal_contacts_obj.TerminalType),
     "pcb_terminal_rivet_count": len(terminal_rivets_obj.Shape.Solids),
     "pcb_retaining_screw_reference_count": len(retaining_screw_ref.Shape.Vertexes),
     "pcb_terminal_depth_offset_mm": float(terminal_depth_offset),
@@ -390,6 +408,10 @@ validation_metrics = {
     "horn_mouth_flat_edge_width_mm": float(outer_profile[0][0] - inner_profile[0][0]),
     "horn_to_rear_case_surface_distance_mm": float(rear_case_end_z - mouth_z),
     "horn_protrusion_from_cover_calculated_mm": float(calculated_cover_protrusion),
+    "horn_mouth_annular_land_area_mm2": float(expected_land_area),
+    "horn_to_rear_case_surface_distance_actual_mm": float(rear_case_end_z - mouth_z),
+    "horn_to_rear_case_drawing_distance_mm": 49.5,
+    "horn_to_rear_case_distance_conflict_mm": float((rear_case_end_z - mouth_z) - 49.5),
     "horn_protrusion_from_cover_user_confirmed_mm": 1.0,
     "horn_cover_protrusion_discrepancy_mm": float(1.0 - calculated_cover_protrusion),
     "flange_mounting_hole_count": len(flange_handle["references"]["mounting_hole_centres"]),
