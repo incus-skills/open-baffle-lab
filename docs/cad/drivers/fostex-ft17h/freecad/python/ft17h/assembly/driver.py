@@ -144,8 +144,14 @@ def build(doc, parameters=None, context=None):
             voice_objects["former"], voice_objects["dome"],
             voice_objects["winding_envelope"],
         ],
-        "terminal_pcb": [pcb_handle["objects"]["terminal_pcb"]],
-        "terminal_carrier_pcb": [pcb_handle["objects"]["terminal_pcb"]],
+        "terminal_pcb": [
+            pcb_handle["objects"]["terminal_pcb"],
+            pcb_handle["objects"]["terminal_contacts"],
+        ],
+        "terminal_carrier_pcb": [
+            pcb_handle["objects"]["terminal_pcb"],
+            pcb_handle["objects"]["terminal_contacts"],
+        ],
         "fasteners": [fastener_handle["object"]],
         "hidden_screws": [fastener_handle["object"]],
     }
