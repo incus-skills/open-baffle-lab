@@ -302,10 +302,18 @@ cover_rear_face_z = float(cover_body.Placement.Base.z) - float(handle["component
 calculated_cover_protrusion = cover_rear_face_z - mouth_z
 if abs(calculated_cover_protrusion - 1.0) > 1e-7:
     raise AssertionError("Horn-mouth top land must project visibly 1.0 mm beyond the aluminium-cover rear face")
+front_case_parameters = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["parameters"]
+horn_mouth_radius = float(front_case_parameters["horn_mouth_id"]) / 2.0
+horn_throat_radius = float(front_case_parameters["horn_throat_id"]) / 2.0
+horn_wall_thickness = float(front_case_parameters["horn_wall_thickness"])
+horn_flat_width = float(front_case_parameters["horn_mouth_flat_width"])
 inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
-    21.5, 8.45, 0.8, 41, 0.8
+    horn_mouth_radius, horn_throat_radius, horn_wall_thickness,
+    int(front_case_parameters["horn_sample_count"]), horn_flat_width
 )
-expected_land_area = math.pi * (22.3 ** 2 - 21.5 ** 2)
+land_inner_radius = horn_mouth_radius + horn_wall_thickness
+land_outer_radius = land_inner_radius + horn_flat_width
+expected_land_area = math.pi * (land_outer_radius ** 2 - land_inner_radius ** 2)
 mouth_land_faces = []
 mouth_face_diagnostics = []
 for face in horn_obj.Shape.Faces:
@@ -330,8 +338,9 @@ if not any(abs(area - expected_land_area) <= max(1e-5, expected_land_area * 1e-7
         "face diagnostics=%s; shape bounds=%s" %
         (mouth_face_diagnostics, horn_obj.Shape.BoundBox)
     )
-if abs((outer_profile[0][0] - inner_profile[0][0]) - 0.8) > 1e-7:
-    raise AssertionError("Horn meridian top edge does not retain its 0.8 mm radial width")
+actual_flat_width = outer_profile[0][0] - (inner_profile[0][0] + horn_wall_thickness)
+if abs(actual_flat_width - horn_flat_width) > 1e-7:
+    raise AssertionError("Horn meridian top edge does not retain its separate 0.8 mm radial land")
 if abs(outer_profile[0][1]) > 1e-7:
     raise AssertionError("Horn-mouth annular land is not coplanar with its mouth datum")
 
@@ -458,7 +467,7 @@ validation_metrics = {
     "pcb_terminal_depth_offset_mm": float(terminal_depth_offset),
     "rear_concentric_feature_diameter_mm": float(rear_feature_obj.Shape.BoundBox.XLength),
     "rear_concentric_feature_projection_mm": float(rear_feature_obj.Shape.BoundBox.ZLength),
-    "horn_mouth_flat_edge_width_mm": float(outer_profile[0][0] - inner_profile[0][0]),
+    "horn_mouth_flat_edge_width_mm": float(actual_flat_width),
     "horn_to_rear_case_surface_distance_mm": float(rear_case_end_z - mouth_z),
     "horn_protrusion_from_cover_calculated_mm": float(calculated_cover_protrusion),
     "horn_mouth_annular_land_area_mm2": float(expected_land_area),
