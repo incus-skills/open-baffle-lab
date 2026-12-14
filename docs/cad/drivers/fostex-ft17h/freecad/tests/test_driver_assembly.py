@@ -91,6 +91,7 @@ class DriverAssemblyTests(unittest.TestCase):
                     ("phase_plug_bullet", "PhasePlugBullet"),
                     ("phase_plug_supports", "PhasePlugSupports"),
                     ("phase_plug_carrier", "PhasePlugCarrier"),
+                    ("phase_plug_assembly", "PhasePlugUnified"),
                 )
             }
             motor_objects = {
