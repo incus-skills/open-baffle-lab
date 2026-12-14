@@ -9,7 +9,8 @@ sys.path.insert(0, str(PACKAGE_ROOT))
 
 from ft17h.components.front_case import terminal_cutout_interface
 from ft17h.components.terminal_pcb import (
-    COMPONENT_ID, DEFAULT_PARAMETERS, resolve_parameters, terminal_plan_angle,
+    COMPONENT_ID, DEFAULT_PARAMETERS, board_outline_points, resolve_parameters,
+    terminal_plan_angle,
 )
 
 
@@ -26,6 +27,9 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertAlmostEqual(resolved["board_depth"], 8.0)
         self.assertEqual(resolved["board_thickness"], 1.0)
         self.assertEqual(resolved["board_corner_radius"], 1.0)
+        self.assertEqual(resolved["board_edge_notch_width"], 8.5)
+        self.assertEqual(resolved["board_edge_notch_depth"], 1.4)
+        self.assertEqual(resolved["board_notch_corner_radius"], 0.35)
         self.assertEqual(resolved["carrier_rotation_deg"], 180.0)
         self.assertEqual(resolved["board_centre"], (0.0, -26.0, 16.5))
         self.assertEqual(resolved["board_entry_edge_y"], -30.0)
@@ -44,6 +48,25 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
                          "preliminary")
         self.assertEqual(DEFAULT_PARAMETERS["board_thickness"]["status"],
                          "preliminary")
+
+    def test_carrier_outline_has_a_central_terminal_edge_relief(self):
+        points = board_outline_points(29.2, 8.0, 8.5, 1.4)
+        self.assertEqual(len(points), 8)
+        self.assertEqual(points[3], (4.25, 4.0))
+        self.assertEqual(points[4], (4.25, 2.6))
+        self.assertEqual(points[5], (-4.25, 2.6))
+        self.assertEqual(points[6], (-4.25, 4.0))
+        # A 180-degree carrier turn moves the relief to the case-entry edge.
+        rotated = tuple((-x, -y) for x, y in points)
+        self.assertEqual(rotated[3], (-4.25, -4.0))
+        self.assertEqual(rotated[4], (-4.25, -2.6))
+        self.assertEqual(rotated[5], (4.25, -2.6))
+
+    def test_board_outline_rejects_notch_outside_carrier(self):
+        with self.assertRaises(ValueError):
+            board_outline_points(29.2, 8.0, 30.0, 1.4)
+        with self.assertRaises(ValueError):
+            board_outline_points(29.2, 8.0, 8.5, 8.0)
 
     def test_board_depth_is_independent_of_opening_height(self):
         resolved = resolve_parameters(case_parameters={
