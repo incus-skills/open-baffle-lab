@@ -9,6 +9,8 @@ spade terminals use the user-confirmed 4 mm attachment width, 3 mm blade width,
 the PCB retaining screw is a separate centre reference. Rivet size, metal
 gauge, stamped radii, pads, solder joints and lead routing remain unresolved.
 """
+import math
+
 from . import front_case as front_case_builder
 
 COMPONENT_ID = "terminal_pcb"
@@ -224,6 +226,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_depth_offset = resolved["terminal_depth_offset"]
     terminal_y = centre_y + terminal_depth_offset
     terminal_bottom_z = centre_z - thickness / 2.0 - terminal_blade_projection
+    blade_length = terminal_blade_projection / math.cos(math.radians(bend_angle))
     terminal_shapes = []
     rivet_shapes = []
     attachment_width = resolved["terminal_attachment_width"]
@@ -251,7 +254,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         attachment.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
         blade = Part.makeBox(
             terminal_blade_width, terminal_blade_thickness,
-            terminal_blade_projection,
+            blade_length,
             App.Vector(
                 rivet_centre.x - terminal_blade_width / 2.0,
                 rivet_centre.y - terminal_blade_thickness / 2.0,
@@ -320,7 +323,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_properties = {
         "ComponentID": "terminal_contacts",
         "EvidenceStatus": "Terminal topology informed by Library image fostex_ft17h-terminals.jpg; terminal positions also observed in the side elevation of Library image fostex_FT17H.png. User-confirmed 3 mm spade width, 4 mm PCB attachment width, 45 degree side bend and 35 degree top splay.",
-        "CarrierRelationship": "Each 4 mm attachment land is riveted at X = +/- %.3f mm relative to the carrier centre; blade width %.3f mm and projection %.3f mm." % (terminal_half_spacing, terminal_blade_width, terminal_blade_projection),
+        "CarrierRelationship": "Each 4 mm attachment land is riveted at X = +/- %.3f mm relative to the carrier centre; blade width %.3f mm and vertical projection %.3f mm." % (terminal_half_spacing, terminal_blade_width, terminal_blade_projection),
         "Orientation": "Side bend %.3f degrees; top splay %.3f degrees from the radial line through each rivet centre, applied symmetrically outward." % (bend_angle, splay_angle),
         "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth remains a projection-only assumption because the side elevation does not resolve terminal depth." % terminal_depth_offset,
         "GeometryBoundary": "Two simplified bent terminal solids and two separate rivet solids; exact stamped radii, metal gauge, rivet head profile and electrical joints remain unresolved.",
