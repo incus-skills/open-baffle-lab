@@ -336,6 +336,9 @@ restored_parent = exploded_reopened.getObject("FT17H_DriverAssembly")
 if restored_parent.FT17H_ExplodedViewID:
     raise AssertionError("Reopened exploded document retains an active presentation ID")
 App.closeDocument(exploded_reopened.Name)
+# Retain plain report data only; the reopened FreeCAD document proxies above
+# are no longer valid after close.
+persisted_parent_name = "FT17H_DriverAssembly"
 
 stage("write successful assembly validation report")
 report = {
@@ -345,7 +348,7 @@ report = {
     "object_count": len(records),
     "objects": records,
     "solid_object_count": len(solid_objects),
-    "assembly_parent": persisted_parent.Name,
+    "assembly_parent": persisted_parent_name,
     "persisted_member_count": len(persisted_members),
     "persisted_object_count": len(persisted_records),
     "pcb_case_placement_match": True,
@@ -380,5 +383,4 @@ with open(
 ) as stream:
     json.dump(report, stream, indent=2, sort_keys=True)
 
-App.closeDocument(reopened.Name)
 print("FT17H top-level modular driver assembly smoke test: PASS")
