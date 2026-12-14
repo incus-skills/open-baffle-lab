@@ -211,3 +211,14 @@ Corrected these at the live branch tip:
 - The test placement correction `62b821bbf32a1bedba33514c8f9c2c9bab8e9944` and source doc correction `e8907791540b13fbfea936644701b40ba243461c` remain in the branch history.
 
 A new workflow is required for the resulting head; do not treat run 49188535097 as validation of the corrected tip.
+
+
+### Persistent exact-head CI failure — diagnostic instrumentation — 2026-12-14
+
+Workflow `49203939652` on head `849e1eae003ce8e7935a06cf08acd72a778e3d7f` still fails the top-level FreeCAD 1.1.3 assembly smoke test at the carrier/support terminal-face comparison. The pure-Python suite and motor geometry smoke test pass. Thus the earlier carrier placement correction has not yet been validated and must not be described as fixing the failure.
+
+Added a diagnostic failure message to `headless_driver_assembly_smoke.py` that reports, for both carrier and support, the Shape.BoundBox.ZMax, object Placement.Base.z, computed global upper coordinate, and their delta. This will distinguish a true 0.3 mm geometry-placement mismatch from a double-counted or otherwise inconsistent Body-vs-Part::Feature bound convention.
+
+- `77405d71a78f9d4ec6088206e859197069770c93` — instrument failing BRep terminal comparison with raw and placed coordinates.
+
+No geometry or component-builder changes are made in this diagnostic increment. Await exact-head CI output before choosing a correction. In particular, do not alter the support overlap or carrier height merely to silence the assertion. Local FreeCAD/Neko access remains unavailable.
