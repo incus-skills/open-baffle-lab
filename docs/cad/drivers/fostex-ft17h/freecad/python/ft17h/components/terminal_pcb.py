@@ -33,6 +33,18 @@ DEFAULT_PARAMETERS = {
         "value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Editable outline seed for the softened PCB carrier perimeter visible in Library image fostex_ft17h-terminals.jpg; the low-resolution image does not calibrate the corner radius.",
     },
+    "board_edge_notch_width": {
+        "value": 8.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Image-derived construction placeholder for the central relief visible on the terminal-facing PCB edge in Library image fostex_ft17h-terminals.jpg; not dimensionally calibrated.",
+    },
+    "board_edge_notch_depth": {
+        "value": 1.4, "unit": "mm", "status": "preliminary",
+        "provenance": "Image-derived construction placeholder for the central relief visible on the terminal-facing PCB edge in Library image fostex_ft17h-terminals.jpg; not dimensionally calibrated.",
+    },
+    "board_notch_corner_radius": {
+        "value": 0.35, "unit": "mm", "status": "preliminary",
+        "provenance": "Editable corner softening seed for the image-observed central PCB edge relief; not dimensionally calibrated.",
+    },
     "carrier_rotation_deg": {
         "value": 180.0, "unit": "deg", "status": "user_confirmed",
         "provenance": "User-directed 180-degree in-plane rotation so the metal terminal tabs point outward from the driver case.",
@@ -97,6 +109,48 @@ def terminal_plan_angle(terminal_x, splay_angle=35.0):
     return radial_angle + signed_splay
 
 
+def board_outline_points(width, depth, notch_width, notch_depth):
+    """Return the carrier perimeter with a central terminal-edge relief.
+
+    The notch is authored on the +Y edge in component-local coordinates.
+    The user-confirmed 180-degree carrier rotation brings it to the terminal-
+    facing -Y edge in the assembled orientation.
+    """
+    width, depth = float(width), float(depth)
+    notch_width, notch_depth = float(notch_width), float(notch_depth)
+    if min(width, depth, notch_width, notch_depth) <= 0.0:
+        raise ValueError("PCB outline and notch dimensions must be positive")
+    if notch_width >= width or notch_depth >= depth:
+        raise ValueError("PCB edge relief must remain inside the carrier outline")
+    half_width, half_depth, half_notch = width / 2.0, depth / 2.0, notch_width / 2.0
+    notch_floor = half_depth - notch_depth
+    return (
+        (-half_width, -half_depth),
+        (half_width, -half_depth),
+        (half_width, half_depth),
+        (half_notch, half_depth),
+        (half_notch, notch_floor),
+        (-half_notch, notch_floor),
+        (-half_notch, half_depth),
+        (-half_width, half_depth),
+    )
+
+
+def _vertical_edges(shape, thickness, predicate):
+    selected = []
+    for edge in shape.Edges:
+        vertices = edge.Vertexes
+        if len(vertices) != 2:
+            continue
+        start, end = vertices[0].Point, vertices[1].Point
+        if (abs(start.x - end.x) <= 1e-7 and
+                abs(start.y - end.y) <= 1e-7 and
+                abs(abs(start.z - end.z) - thickness) <= 1e-7 and
+                predicate(start.x, start.y)):
+            selected.append(edge)
+    return selected
+
+
 def _record(parameters, key):
     record = dict(DEFAULT_PARAMETERS[key])
     supplied = (parameters or {}).get(key)
@@ -135,9 +189,16 @@ def resolve_parameters(parameters=None, case_parameters=None):
     if width <= 0:
         raise ValueError("PCB edge clearance consumes the case opening width")
     corner_radius = float(_record(parameters, "board_corner_radius")["value"])
+    notch_width = float(_record(parameters, "board_edge_notch_width")["value"])
+    notch_depth = float(_record(parameters, "board_edge_notch_depth")["value"])
+    notch_radius = float(_record(parameters, "board_notch_corner_radius")["value"])
     carrier_rotation = float(_record(parameters, "carrier_rotation_deg")["value"])
     if corner_radius <= 0 or corner_radius >= min(depth, width) / 2.0:
         raise ValueError("PCB corner radius must be positive and smaller than half its outline")
+    if (notch_width <= 0 or notch_width >= width or
+            notch_depth <= 0 or notch_depth >= depth or
+            notch_radius <= 0 or notch_radius >= min(notch_width / 2.0, notch_depth)):
+        raise ValueError("PCB edge-relief dimensions are invalid")
     if not math.isfinite(carrier_rotation):
         raise ValueError("PCB carrier rotation must be finite")
     if thickness >= opening["opening_height"]:
@@ -163,6 +224,10 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "board_depth": depth,
         "board_thickness": thickness,
         "board_corner_radius": corner_radius,
+        "board_edge_notch_width": notch_width,
+        "board_edge_notch_depth": notch_depth,
+        "board_notch_corner_radius": notch_radius,
+        "board_outline_points": board_outline_points(width, depth, notch_width, notch_depth),
         "carrier_rotation_deg": carrier_rotation,
         "board_entry_edge_y": opening["centre_y"],
         "board_centre": (
@@ -212,27 +277,35 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     # The board face is parallel to the motor front plate (XY); Z is laminate
     # thickness. Its centre is registered to the case opening's measured
     # rear-datum-derived centre, so the board passes through the opening edge-on.
-    shape = Part.makeBox(
-        width, depth, thickness,
-        App.Vector(
-            centre_x - width / 2.0,
-            entry_edge_y,
-            centre_z - thickness / 2.0,
-        ),
+    board_bottom_z = centre_z - thickness / 2.0
+    local_outline = resolved["board_outline_points"]
+    outline_vertices = [
+        App.Vector(centre_x + x, centre_y + y, board_bottom_z)
+        for x, y in local_outline
+    ]
+    outline_wire = Part.Wire(
+        Part.makePolygon(outline_vertices + [outline_vertices[0]]).Edges
     )
-    vertical_corner_edges = []
-    for edge in shape.Edges:
-        vertices = edge.Vertexes
-        if len(vertices) != 2:
-            continue
-        start, end = vertices[0].Point, vertices[1].Point
-        if (abs(start.x - end.x) <= 1e-7 and
-                abs(start.y - end.y) <= 1e-7 and
-                abs(abs(start.z - end.z) - thickness) <= 1e-7):
-            vertical_corner_edges.append(edge)
-    if len(vertical_corner_edges) != 4:
-        raise RuntimeError("PCB outline must expose four vertical corner edges")
-    shape = shape.makeFillet(resolved["board_corner_radius"], vertical_corner_edges)
+    shape = Part.Face(outline_wire).extrude(App.Vector(0, 0, thickness))
+    half_width, half_depth = width / 2.0, depth / 2.0
+    outer_edges = _vertical_edges(
+        shape, thickness,
+        lambda x, y: abs(abs(x - centre_x) - half_width) <= 1e-7 and
+                     abs(abs(y - centre_y) - half_depth) <= 1e-7,
+    )
+    if len(outer_edges) != 4:
+        raise RuntimeError("PCB outline must expose four external corner edges")
+    shape = shape.makeFillet(resolved["board_corner_radius"], outer_edges)
+    notch_half = resolved["board_edge_notch_width"] / 2.0
+    notch_floor_y = centre_y + half_depth - resolved["board_edge_notch_depth"]
+    notch_edges = _vertical_edges(
+        shape, thickness,
+        lambda x, y: abs(abs(x - centre_x) - notch_half) <= 1e-7 and
+                     abs(y - notch_floor_y) <= 1e-7,
+    )
+    if len(notch_edges) != 2:
+        raise RuntimeError("PCB terminal-edge relief must expose two internal corners")
+    shape = shape.makeFillet(resolved["board_notch_corner_radius"], notch_edges)
     if shape.isNull() or not shape.isValid():
         raise RuntimeError("Rounded PCB carrier outline is not a valid BRep")
     carrier_centre = App.Vector(centre_x, centre_y, centre_z)
@@ -343,7 +416,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         contacts_obj = doc.addObject("Part::Feature", "TerminalMetalContacts")
     elif contacts_obj.TypeId != "Part::Feature":
         raise TypeError("TerminalMetalContacts exists but is not a Part::Feature")
-    contacts_obj.Label = "Two bent and splayed 3 mm spade terminals — riveted"
+    contacts_obj.Label = "Two male quick-connect flat spade tabs — 3 mm blade, riveted"
     contacts_obj.Shape = Part.makeCompound(terminal_shapes)
     if parent is not None and contacts_obj not in parent.Group:
         parent.addObject(contacts_obj)
