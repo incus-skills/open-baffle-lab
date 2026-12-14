@@ -182,17 +182,19 @@ def build(doc, parameters=None, context=None):
         },
         "unresolved_interfaces": (
             "rear_motor_magnet_backplate_and_magnetic_circuit",
-            "terminal_blocks_contacts_solder_joints_and_lead_routing",
+            "terminal_blade_gauge_bend_profile_pads_solder_joints_and_lead_routing",
             "motor_fixing_fastener_identity_and_host_hole_geometry",
-            "flange_counterbore_seat_vs_flange_thickness",
+            "flange_counterbore_head_clearance_and_fastener_identity",
             "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
         ),
         "evidence_boundary": (
             "Composition only: builders retain their own parameter records, "
             "evidence status and geometry. Provisional values remain valid "
             "construction inputs and are not claims of dimensional precision. "
-            "The PCB is a preliminary carrier plate; fasteners are reference "
-            "locations only. No full-driver physical fit or collision validation "
+            "The PCB is a preliminary carrier with side-elevation terminal "
+            "position envelopes; terminal gauge, bends and electrical joints "
+            "remain unresolved. Fasteners are reference locations only. No "
+            "full-driver physical fit or collision validation "
             "is implied by successful composition."
         ),
     }
