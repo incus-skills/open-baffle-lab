@@ -153,3 +153,47 @@ This interpretation is consistent with the FreeCAD Placement documentation's dis
 ### Updated next action
 
 Obtain the conclusion and diagnostics for workflow run #49241695846. If the top-level assembly smoke test passes, treat the former 1.7 mm failure as a test-coordinate defect now corrected, then proceed to the separate exploded-presentation adapter design and test plan. If it fails elsewhere, investigate that failure without changing component builders unless the BRep evidence demonstrates a construction defect.
+
+
+---
+
+## Follow-on: run #275 reveals a deleted-document-object failure
+
+### Result
+
+Workflow run [#49241695846](https://github.com/incus-skills/open-baffle-lab/actions/runs/49241695846), run number 275, has completed with failure on source commit `c329924a7c4debd937a4e3198ff36ac9e30e6291`.
+
+- Pure-Python motor / voice-coil interface tests: passed.
+- FT17H motor geometry smoke test: passed.
+- FT17H top-level driver assembly smoke test: failed.
+- The former carrier/support terminal-plane assertion did not recur.
+- FreeCAD reported: `Cannot access attribute 'Shape' of deleted object` while processing `headless_driver_assembly_smoke.py`.
+- The workflow uploaded artifact `16730256155` (`freecad-1.1.3-motor-validation`).
+
+### Artifact inspection
+
+The artifact contains:
+- `FT17H_modular_driver_assembly.FCStd`
+- a timestamped FCStd backup
+- `FT17H_motor_surround_smoke.FCStd`
+- `motor-validation-report.json`
+- the OpenCascade library record.
+
+The motor validation report records `validation: passed` and `save_reopen: passed`. No `driver-assembly-validation-report.json` was emitted. The presence of the assembly FCStd confirms the assembly document reached the save stage, but does not establish that its reopen/persistence checks completed.
+
+### Interpretation and limits
+
+The BRep-bounds correction removed the previous false 1.7 mm terminal-plane mismatch. The new failure is a distinct FreeCAD document-object lifecycle/access problem in the top-level smoke-test execution. The current log does not include a Python traceback or source line, so the exact failing expression and object identity are not yet established.
+
+Do not infer that the component builders or geometry are defective from this exception. Do not suppress the exception or skip shape validation. Next isolate the lifecycle boundary with narrowly placed stage diagnostics and object-name checks in the smoke test, then correct only the demonstrated test/document-reference defect. Keep component builders, dimensions and placements unchanged unless independent evidence requires otherwise.
+
+### Current repository state
+
+- Source correction commit: `c329924a7c4debd937a4e3198ff36ac9e30e6291`.
+- Continuation record prior head: `41763f46a9cf860934e47cbf4c39c26c4c2e0f5a`.
+- PR #64 remains open and draft; no merge.
+- No local FreeCAD execution or Neko RPC session was available in this session. Remote CI is not a substitute for the user's GUI/repeat-run/save-reopen evidence.
+
+### Next bounded action
+
+Add stage-specific diagnostics to the top-level smoke test around the post-build checks, document save, close, reopen, and persisted-object inspection. Include the object name and stage when a deleted or unavailable document object is encountered. Re-run the pinned Devuan Freia / FreeCAD 1.1.3 CI job. Do not begin exploded-view presentation implementation until the assembled baseline completes its smoke test and persistence checks.
