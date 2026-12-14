@@ -149,7 +149,7 @@ class FrontAcousticStackTests(unittest.TestCase):
         explicit = {
             "phase_plug_bullet": FakePlacement(FakeVector(0, 0, 99), None),
             "phase_plug_supports": FakePlacement(FakeVector(0, 0, 103), None),
-            "phase_plug_carrier": FakePlacement(FakeVector(0, 0, 103), None),
+            "phase_plug_carrier": FakePlacement(FakeVector(0, 0, 101), None),
         }
         captured = {}
         with patch.dict(sys.modules, {"FreeCAD": types.SimpleNamespace(
