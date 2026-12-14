@@ -68,17 +68,27 @@ jobs:
             "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_front_case_terminal_assembly.py" \
             "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/test_front_acoustic_stack.py"
 
-      - name: Run FT17H geometry smoke suite in one FreeCAD process
+      - name: Run FT17H motor geometry smoke test
         shell: bash
         env:
           FREECAD_BUILD_DIR: ${{ github.workspace }}/build
         run: |
           set -euo pipefail
           executable="$(command -v freecadcmd || command -v FreeCADCmd)"
-          "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_freecad_suite.py"
+          "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_motor_smoke.py"
           test -s build/motor-validation-report.json
+          python3 -c "import json; p=json.load(open('build/motor-validation-report.json')); assert p.get('validation') == 'passed'; assert p.get('save_reopen') == 'passed'"
+
+      - name: Run FT17H top-level driver assembly smoke test
+        shell: bash
+        env:
+          FREECAD_BUILD_DIR: ${{ github.workspace }}/build
+        run: |
+          set -euo pipefail
+          executable="$(command -v freecadcmd || command -v FreeCADCmd)"
+          "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_driver_assembly_smoke.py"
           test -s build/driver-assembly-validation-report.json
-          python3 -c "import json; m=json.load(open('build/motor-validation-report.json')); a=json.load(open('build/driver-assembly-validation-report.json')); assert m.get('validation') == 'passed' and m.get('save_reopen') == 'passed'; assert a.get('validation') == 'passed' and a.get('save_reopen') == 'passed' and a.get('object_count', 0) > 0"
+          python3 -c "import json; p=json.load(open('build/driver-assembly-validation-report.json')); assert p.get('validation') == 'passed'; assert p.get('save_reopen') == 'passed'; assert p.get('object_count', 0) > 0"
 
       - name: Upload validation report
         if: always()
