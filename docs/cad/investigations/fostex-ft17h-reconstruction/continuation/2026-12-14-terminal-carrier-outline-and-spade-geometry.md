@@ -72,3 +72,14 @@ The horn-mouth land was already verified by the previous exact-head BRep test as
 Exact-source push workflow [#49285327422](https://github.com/incus-skills/open-baffle-lab/actions/runs/49285327422) was in progress against `d5f8514dabfbcfb8fb48854433c679b025305c57` at the last poll. The preceding PR/push runs for `d447fbcdb0adfcf1ca119d2e7f93b57399128072` were also in progress. No pass is claimed for the latest source.
 
 The 1 mm axial relationship remains referenced to the cover rear/underside face in source. The user's statement that the 1 mm difference at the horn/cover top is not visible is not silently reinterpreted; a different face reference may be intended. The 49.5 mm drawing datum and the 0.9 mm conflict with the current 50.4 mm assembled distance remain open.
+
+
+## Rotation defect found in pinned FreeCAD BRep test
+
+The BRep probe at head `d447fbcdb0adfcf1ca119d2e7f93b57399128072` found the central relief still on the wrong edge: its probe volume was 4.368 mm³ at the terminal-facing edge. This was not a bad notch dimension. The builder called `TopoShape.rotate()` without using its return value. The 180° rotation therefore did not reach the PCB shape in the tested FreeCAD runtime; the same unchecked pattern affected terminal attachment, blade, rivet and final terminal rotations.
+
+Added `_rotate_shape()`, which uses a returned transformed shape when the API returns one and retains the original shape when the API mutates in place and returns `None`. Applied it consistently to the PCB, attachment lands, blades, fused terminals and rivets. This is commit `4146a9be9cd008d1cc889b31d051536ed422798d`.
+
+The existing BRep notch probe now provides a direct check that the 180° rotation has moved the central relief to the terminal-facing edge. The terminal assembly smoke check also retains the outward tab projection requirement. Exact-head push workflow [#49285601914](https://github.com/incus-skills/open-baffle-lab/actions/runs/49285601914) was in progress at the last poll; no pass is claimed yet.
+
+This is the first implementation change that addresses the underlying reason the 180° carrier rotation was not visible in the generated BRep. It also applies the same corrected transformation handling to the tab geometry rather than relying only on the parameter record.
