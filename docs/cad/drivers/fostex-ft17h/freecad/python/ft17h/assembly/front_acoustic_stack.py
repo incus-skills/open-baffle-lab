@@ -67,23 +67,32 @@ def _stack_values(parameters, phase_plug_parameters=None,
     motor_front = values["motor_front_behind_throat"]["value"]
     dome_apex = motor_front - dome_height
     support_plane = dome_apex - values["phase_plug_dome_clearance"]["value"] - support_overlap
-    values["supports_behind_throat"]["value"] = support_plane
-    values["supports_behind_throat"]["provenance"] = (
-        "Derived: motor_front_behind_throat %.4f - dome_cap_height %.4f "
-        "- phase_plug_dome_clearance %.4f - support_carrier_overlap %.4f mm" %
-        (motor_front, dome_height,
-         values["phase_plug_dome_clearance"]["value"], support_overlap)
-    )
-    values["bullet_behind_throat"]["value"] = support_plane - bullet_length
-    values["bullet_behind_throat"]["provenance"] = (
-        "Derived from supports_behind_throat %.4f mm minus bullet_length %.4f mm; "
-        "bullet base meets radial-support datum" % (support_plane, bullet_length)
-    )
-    values["carrier_behind_throat"]["value"] = support_plane - carrier_height
-    values["carrier_behind_throat"]["provenance"] = (
-        "Derived from supports_behind_throat %.4f mm minus carrier_height %.4f mm; "
-        "carrier top face meets support terminal plane" % (support_plane, carrier_height)
-    )
+    if "supports_behind_throat" not in parameters:
+        values["supports_behind_throat"]["value"] = support_plane
+        values["supports_behind_throat"]["provenance"] = (
+            "Derived: motor_front_behind_throat %.4f - dome_cap_height %.4f "
+            "- phase_plug_dome_clearance %.4f - support_carrier_overlap %.4f mm" %
+            (motor_front, dome_height,
+             values["phase_plug_dome_clearance"]["value"], support_overlap)
+        )
+    if "bullet_behind_throat" not in parameters:
+        values["bullet_behind_throat"]["value"] = (
+            values["supports_behind_throat"]["value"] - bullet_length
+        )
+        values["bullet_behind_throat"]["provenance"] = (
+            "Derived from supports_behind_throat %.4f mm minus bullet_length %.4f mm; "
+            "bullet base meets radial-support datum" %
+            (values["supports_behind_throat"]["value"], bullet_length)
+        )
+    if "carrier_behind_throat" not in parameters:
+        values["carrier_behind_throat"]["value"] = (
+            values["supports_behind_throat"]["value"] - carrier_height
+        )
+        values["carrier_behind_throat"]["provenance"] = (
+            "Derived from supports_behind_throat %.4f mm minus carrier_height %.4f mm; "
+            "carrier top face meets support terminal plane" %
+            (values["supports_behind_throat"]["value"], carrier_height)
+        )
     return values
 
 
