@@ -17,6 +17,10 @@ if PACKAGE_ROOT not in sys.path:
 import FreeCAD as App
 from ft17h.assembly.driver import build
 from ft17h.components.front_case import terminal_cutout_interface
+from ft17h.exploded_views import (
+    capture_assembled_placements, apply_exploded_view,
+    restore_assembled_placements, restore_document_presentation,
+)
 
 
 def stage(name):
@@ -238,7 +242,58 @@ output_dir = os.environ.get(
 )
 os.makedirs(output_dir, exist_ok=True)
 document_path = os.path.join(output_dir, "FT17H_modular_driver_assembly.FCStd")
-stage("final recompute and save assembly FCStd")
+exploded_path = os.path.join(
+    output_dir, "FT17H_modular_driver_assembly_exploded.FCStd"
+)
+
+stage("capture assembled placements and apply complete-driver presentation")
+presentation_members = {}
+for component_id, members in handle["presentation_objects"].items():
+    for member in members:
+        presentation_members[member.Name] = member
+baseline_placements = {
+    name: App.Placement(obj.Placement)
+    for name, obj in presentation_members.items()
+}
+baseline_volumes = {
+    name: float(obj.Shape.Volume)
+    for name, obj in objects.items()
+}
+baseline_document_names = {obj.Name for obj in doc.Objects}
+capture_assembled_placements(handle)
+exploded_result = apply_exploded_view(doc, handle, "complete_driver")
+if handle["parent"].FT17H_ExplodedViewID != "complete_driver":
+    raise AssertionError("Exploded presentation ID was not recorded on the assembly")
+if {obj.Name for obj in doc.Objects} != baseline_document_names:
+    raise AssertionError("Exploded presentation changed the document object inventory")
+for component_id, offset in exploded_result["component_offsets"].items():
+    dx, dy, dz = offset
+    for obj in handle["presentation_objects"][component_id]:
+        baseline = baseline_placements[obj.Name]
+        expected = baseline.Base + App.Vector(dx, dy, dz)
+        actual = obj.Placement.Base
+        if (actual - expected).Length > 1e-7:
+            raise AssertionError(
+                "Exploded placement mismatch for {} ({})".format(
+                    obj.Name, component_id
+                )
+            )
+for name, expected_volume in baseline_volumes.items():
+    actual_volume = float(doc.getObject(name).Shape.Volume)
+    if abs(actual_volume - expected_volume) > max(1e-7, abs(expected_volume) * 1e-9):
+        raise AssertionError("Exploded presentation changed geometry volume for {}".format(name))
+stage("save exploded presentation FCStd")
+doc.recompute()
+doc.saveAs(exploded_path)
+
+stage("restore assembled placements and save canonical assembly FCStd")
+restore_assembled_placements(handle)
+for name, baseline in baseline_placements.items():
+    actual = doc.getObject(name).Placement
+    if (actual.Base - baseline.Base).Length > 1e-7:
+        raise AssertionError("Assembled placement was not restored for {}".format(name))
+if handle["parent"].FT17H_ExplodedViewID:
+    raise AssertionError("Assembly presentation state did not return to assembled")
 doc.recompute()
 doc.saveAs(document_path)
 source_names = set(objects)
@@ -264,6 +319,23 @@ for name in sorted(source_names):
     persisted_records.append(
         shape_record(obj, "reopened assembly persistence inspection")
     )
+
+stage("reopen exploded FCStd and restore assembled placements")
+App.closeDocument(reopened.Name)
+exploded_reopened = App.openDocument(exploded_path)
+restored_names = restore_document_presentation(exploded_reopened)
+if not set(baseline_placements).issubset(set(restored_names)):
+    raise AssertionError("Exploded FCStd did not persist all assembled-placement restore properties")
+for name, baseline in baseline_placements.items():
+    obj = exploded_reopened.getObject(name)
+    if obj is None:
+        raise AssertionError("Exploded FCStd lost object {}".format(name))
+    if (obj.Placement.Base - baseline.Base).Length > 1e-7:
+        raise AssertionError("Reopened exploded document did not restore {}".format(name))
+restored_parent = exploded_reopened.getObject("FT17H_DriverAssembly")
+if restored_parent.FT17H_ExplodedViewID:
+    raise AssertionError("Reopened exploded document retains an active presentation ID")
+App.closeDocument(exploded_reopened.Name)
 
 stage("write successful assembly validation report")
 report = {
@@ -291,6 +363,9 @@ report = {
     "phase_plug_dome_axial_clearance_mm": phase_dome_axial_clearance,
     "phase_plug_support_solid_count": phase_plug_support_solid_count,
     "phase_plug_bullet_support_carrier_axial_order": True,
+    "exploded_view_id": "complete_driver",
+    "exploded_moved_object_count": len(exploded_result["moved_object_names"]),
+    "exploded_restore_save_reopen": "passed",
     "unresolved_interfaces": list(handle["unresolved_interfaces"]),
     "save_reopen": "passed",
     "validation": "passed",
