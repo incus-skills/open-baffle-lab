@@ -115,3 +115,41 @@ No Neko/FreeCAD RPC tool or connected local FreeCAD instance is exposed in this 
 Resolve the current FreeCAD 1.1.3 carrier/support terminal-plane smoke-test discrepancy by inspecting the actual BRep bounds and object placements in the pinned runtime. Do not alter component geometry until the coordinate semantics are established. Once the assembled state is passing and its object mapping is stable, implement a separate presentation adapter with reversible offsets and tests for placement restoration, identity/count invariance, no duplicate geometry and persistence. Then request GUI execution against the synchronized live PR head; do not claim local validation without it.
 
 PR #64 remains draft and must not be merged on the basis of this increment.
+
+
+---
+
+## Follow-on: FreeCAD BRep bounds correction
+
+### Diagnosis
+
+The earlier smoke-test failure was caused by double-applying object placement to `obj.Shape.BoundBox` values.
+
+The current source's phase-plug builder creates component-local geometry and assigns assembly placements to the returned document objects. The observed pinned-runtime diagnostic values establish that the returned shape bounds already include the placement:
+
+- Carrier: local pad extent 0–2 mm, object placement Z=6.128408 mm, returned shape ZMax=8.128408 mm.
+- Supports: local box extent -1–0.3 mm, object placement Z=7.828408 mm, returned shape ZMax=8.128408 mm.
+
+Both located BReps therefore terminate at the same assembled Z plane, 8.128408 mm. The former smoke test added each object's placement to those already-located shape bounds, producing the artificial 1.7 mm discrepancy.
+
+This interpretation is consistent with the FreeCAD Placement documentation's distinction between shape vertex coordinates and object Placement, and with the TopoShape API's transform/bounding-box model. The source builders also provide an independent arithmetic contract: carrier top = support origin + support/carrier overlap; the generated carrier and support local terminal extents both resolve to that same plane after their respective placements.
+
+### Source correction
+
+- Source file: `docs/cad/drivers/fostex-ft17h/freecad/tests/headless_driver_assembly_smoke.py`
+- Commit: `c329924a7c4debd937a4e3198ff36ac9e30e6291`
+- Change: phase-plug and dome axial intervals now use the returned BRep `BoundBox` coordinates directly. Placement is retained in failure diagnostics but is no longer added a second time.
+- The existing dome-clearance, bullet/support ordering, three-support-solid count and carrier/support terminal-plane assertions remain.
+- No component builder, construction parameter, geometry, or assembled placement was changed.
+
+### CI status at this record update
+
+- Workflow run: [#49241695846](https://github.com/incus-skills/open-baffle-lab/actions/runs/49241695846), run number 275.
+- Triggered by push of source commit `c329924a7c4debd937a4e3198ff36ac9e30e6291`.
+- Devuan Freia / FreeCAD `1.1.3+dfsg-3` job had completed container initialization and checkout.
+- The pinned FreeCAD installation step was still in progress; pure-Python tests, motor smoke test and top-level assembly smoke test had not yet run.
+- No pass is claimed at this point. The local container available in this session does not have FreeCAD installed, and no Neko RPC connection is exposed.
+
+### Updated next action
+
+Obtain the conclusion and diagnostics for workflow run #49241695846. If the top-level assembly smoke test passes, treat the former 1.7 mm failure as a test-coordinate defect now corrected, then proceed to the separate exploded-presentation adapter design and test plan. If it fails elsewhere, investigate that failure without changing component builders unless the BRep evidence demonstrates a construction defect.
