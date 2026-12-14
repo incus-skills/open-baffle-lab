@@ -298,7 +298,7 @@ def build(doc, parameters=None, context=None):
         "ThroatIDStatus": "Ø%.3f mm: user-identified concentric boundary; approximate/raster-derived" % (2 * throat_radius),
         "WallThicknessStatus": "%.3f mm: user-specified first-pass normal-offset assumption" % horn_wall,
         "MouthFlatEdgeStatus": "%.3f mm radial flat annular top edge, user-confirmed from top elevation" % mouth_flat_width,
-        "CoverProtrusionStatus": "%.3f mm user-confirmed; the 49.5 mm overall and 38.5 mm rear-depth drawing datums currently imply a different axial station, so the placement discrepancy is preserved rather than silently resolved" % horn_protrusion,
+        "CoverProtrusionStatus": "%.3f mm user-confirmed; the top-level assembly registers the horn-mouth land to the aluminium-cover rear face to make this projection physically visible. The resulting mouth-to-rear-case distance is reported separately against the 49.5 mm drawing datum." % horn_protrusion,
         "ExpansionStatus": "Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry",
         "ThroatToMouthAreaCheck": "PASS: sampled radius and circular area increase throat-to-mouth",
         "MeridianConvexityCheck": "PASS: sampled dr/ds secant slopes increase throat-to-mouth",
