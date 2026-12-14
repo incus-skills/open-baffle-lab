@@ -1,0 +1,720 @@
+# -*- coding: utf-8 -*-
+# Entry diagnostic: this message must appear as soon as the macro body starts.
+print("FT17H_COMPONENT_ASSEMBLY_MACRO_ENTERED")
+try:
+    App.Console.PrintMessage("FT17H_COMPONENT_ASSEMBLY_MACRO_ENTERED\\n")
+except Exception:
+    pass
+# FT17H component-oriented assembly reconstruction — FreeCAD 1.1.3
+# Z=0 flange front face; +Z rearwards; horn/cover projects into -Z.
+#
+# Solid components: mounting flange, aluminium cover, tractrix horn wall, hollow front/rear cases,
+# phase-plug bullet/supports/carrier, cardboard carrier surround and initial motor representation.
+# Explicit placeholders: phase-plug dimensions, motor envelope/interface dimensions, motor-hole bore size,
+# thread specification, lead-relief geometry and raster-derived stations.
+# Horn profile is a geometric first approximation, not a claim about the manufactured flare.
+
+import math
+import FreeCAD as App
+import Part
+import Sketcher
+
+# Drawing-stated / user-scaled inputs (mm)
+FLANGE_OD, OUTER_PCD, OUTER_HOLE_DIA = 87.0, 76.0, 4.5
+OUTER_HOLE_COUNT, OUTER_HOLE_PHASE = 4, 45.0
+COVER_OD, COVER_ID, COVER_HEIGHT = 65.0, 41.5, 7.1
+FLANGE_COVER_BEVEL_HEIGHT = 0.8  # user-confirmed axial height of flange-to-cover bevel
+
+# Raster-derived provisional inputs (mm)
+FLANGE_THICKNESS = 3.0
+TOP_LAND_RADIAL_WIDTH = 1.3
+# Visible hollow case placeholders. 1.0 mm is the established parameter seed,
+# not a measured wall thickness.
+CASE_WALL_THICKNESS = 1.0
+FRONT_CASE_RADIUS, FRONT_CASE_Z0, FRONT_CASE_Z1 = 30.0, 3.0, 23.5
+REAR_RADIUS, REAR_Z0, REAR_Z1, REAR_CAP_RADIUS = 31.25, 23.5, 40.5, 25.5
+REAR_FACE_Z = FLANGE_THICKNESS + 38.5
+TERMINAL_CUTOUT_WIDTH, TERMINAL_CUTOUT_HEIGHT = 29.6, 5.3
+TERMINAL_CUTOUT_CENTRE_FROM_REAR = 22.0
+TERMINAL_CUTOUT_CENTRE_Z = REAR_FACE_Z - TERMINAL_CUTOUT_CENTRE_FROM_REAR
+TERMINAL_CUTOUT_ANGLE = -90.0  # lower-side photo-based orientation placeholder
+TERMINAL_BOARD_THICKNESS = 1.0  # visual placeholder, not measured
+HORN_MOUTH_ID, HORN_THROAT_ID, HORN_WALL = 43.0, 16.9, 0.8
+HORN_MOUTH_RADIUS, HORN_THROAT_RADIUS = HORN_MOUTH_ID/2.0, HORN_THROAT_ID/2.0
+OVERALL_DEPTH_DRAWING = 49.5
+# Side-view axial dimensions locate the mouth top from the rear datum.
+HORN_RIM_Z = FLANGE_THICKNESS + 38.5 - OVERALL_DEPTH_DRAWING
+HORN_RIM_RADIUS = HORN_MOUTH_RADIUS
+AXIAL_DEPTH_MODEL = REAR_FACE_Z - HORN_RIM_Z
+AXIAL_CLOSURE_RESIDUAL = AXIAL_DEPTH_MODEL - OVERALL_DEPTH_DRAWING
+SCREW_PATTERN_RADIUS, SCREW_PHASE = 24.7, 281.0
+INNER_FEATURE_COUNT, INNER_FEATURE_RADIUS, INNER_FEATURE_PHASE = 3, 7.1, 90.0
+
+# Accepted voice-coil nominal and user-specified terminal-board interface.
+# The coil diameter is accepted; radial clearance remains an explicit unknown.
+VOICE_COIL_NOMINAL_DIA = 16.0
+VOICE_COIL_RADIAL_CLEARANCE = None
+TERMINAL_CUTOUT_WIDTH, TERMINAL_CUTOUT_HEIGHT = 29.6, 5.3
+TERMINAL_CUTOUT_CENTRE_FROM_REAR = 22.0
+TERMINAL_CUTOUT_CENTRE_Z = REAR_FACE_Z - TERMINAL_CUTOUT_CENTRE_FROM_REAR
+# Cutout orientation/face and terminal-board thickness are not yet dimensioned.
+
+# Photo-observed phase-plug topology; numeric geometry remains generic scaffold.
+BULLET_LENGTH, BULLET_MAX_RADIUS, BULLET_BEHIND_THROAT = 12.0, 4.2, 0.8
+BULLET_STATIONS = [(0.35,0.35),(1.2,1.0),(2.4,2.2),(3.5,4.0),
+                   (4.2,6.0),(4.0,8.5),(3.5,10.8),(2.4,11.7),(0.0,12.0)]
+SUPPORT_COUNT, SUPPORT_R_IN, SUPPORT_R_OUT = 3, 3.2, 9.0
+SUPPORT_WIDTH, SUPPORT_THICKNESS, SUPPORT_BEHIND_THROAT = 1.0, 1.2, 0.8
+CARRIER_R_IN, CARRIER_R_OUT, CARRIER_HEIGHT, CARRIER_BEHIND_THROAT = 9.0, 11.5, 2.0, 0.4
+
+
+def prop(obj, name, value):
+    if not hasattr(obj, name):
+        obj.addProperty("App::PropertyString", name, "Evidence")
+    setattr(obj, name, str(value))
+
+
+def xz_sketch(body, name, label):
+    s = body.newObject("Sketcher::SketchObject", name)
+    s.Label = label
+    s.Placement = App.Placement(App.Vector(0,0,0), App.Rotation(App.Vector(1,0,0),90))
+    return s
+
+
+def profile(sketch, points):
+    for i, p in enumerate(points):
+        q = points[(i+1) % len(points)]
+        sketch.addGeometry(Part.LineSegment(App.Vector(p[0],p[1],0), App.Vector(q[0],q[1],0)), False)
+
+
+def lateral_face(shape, token):
+    for face in shape.Faces:
+        if token.lower() in type(face.Surface).__name__.lower():
+            return face
+    candidates=[f for f in shape.Faces if len(f.Edges) >= 2]
+    if candidates:
+        return max(candidates, key=lambda f: f.Area)
+    if token.lower() == "cylinder":
+        return max(shape.Faces, key=lambda f: f.Area)
+    raise RuntimeError("Cannot find %s surface" % token)
+
+
+def colour(obj, rgb, transparency=0):
+    try:
+        obj.ViewObject.ShapeColor = rgb
+        obj.ViewObject.LineColor = (0.12,0.12,0.12)
+        obj.ViewObject.Transparency = transparency
+    except Exception:
+        pass
+
+
+def add_reference(doc, group, name, label, z, circles):
+    s = doc.addObject("Sketcher::SketchObject", name)
+    s.Label = label
+    s.Placement.Base = App.Vector(0,0,z)
+    group.addObject(s)
+    for x,y,r in circles:
+        i = s.addGeometry(Part.Circle(App.Vector(x,y,0),App.Vector(0,0,1),r),False)
+        s.toggleConstruction(i)
+    return s
+
+
+doc_name = "FT17H_Component_Assembly"
+if doc_name in App.listDocuments():
+    App.closeDocument(doc_name)
+doc = App.newDocument(doc_name)
+assembly = doc.addObject("App::Part", "FT17HAssembly")
+assembly.Label = "Fostex FT17H — component-oriented reconstruction"
+prop(assembly,"AxialClosureStatus","49.5 mm overall depth is used to locate horn-mouth top; 38.5 mm rear depth and provisional 3.0 mm flange thickness give Z=%.2f mm" % HORN_RIM_Z)
+prop(assembly,"MotorCarrierClampStackStatus","User-confirmed load path: circular phase-plug support bears on cardboard dome/voice-coil carrier surround; three screws clamp the surround into the motor-front locating recess. Motor recess dimensions and clamp-stack axial thickness remain unresolved.")
+prop(assembly,"VoiceCoilLeadBreakoutStatus","Motor-front recess includes non-annular local reliefs for coil leads to reach the separate PCB/terminal board; relief count, angular positions and section dimensions remain unresolved.")
+prop(assembly,"TerminalBoardCutoutStatus","User-specified 29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; cutout face/orientation and board thickness unresolved.")
+
+# 1. Mounting flange: full-OD plate with an annular sloping shoulder on its front face.
+flange = doc.addObject("PartDesign::Body", "MountingFlange")
+flange.Label = "Mounting flange — Ø87 full OD with Ø65 cover-mating shoulder"
+assembly.addObject(flange)
+fs = xz_sketch(flange, "FlangeSection", "Flange section — full Ø87 plate and front-face bevel")
+ri, ro = COVER_ID/2.0, FLANGE_OD/2.0
+r_cover = COVER_OD/2.0
+# The flange plate retains Ø87 OD throughout its 3.0 mm provisional thickness.
+# On the front face, an annular sloping shoulder rises from the Ø87 perimeter
+# to the Ø65 cover OD over the user-confirmed 0.8 mm axial height.
+FLANGE_COVER_BEVEL_RADIAL_RUN = ro - r_cover
+flange_points = [(ri,0.0),(r_cover,0.0),(r_cover,-FLANGE_COVER_BEVEL_HEIGHT),
+                 (ro,0.0),(ro,FLANGE_THICKNESS),(ri,FLANGE_THICKNESS)]
+profile(fs, flange_points)
+doc.recompute()
+flange_rev = flange.newObject("PartDesign::Revolution", "FlangeRevolution")
+flange_rev.Profile = fs
+flange_rev.ReferenceAxis = (fs, ["V_Axis"])
+flange_rev.Angle = 360.0
+doc.recompute()
+fs.Visibility = False
+# Four mounting holes: drawing-defined Ø4.5 through-holes with ISO 4762
+# M4 socket-head-cap-screw counterbores entered from the sloping bevel face.
+# All four centres lie at radius 38 mm, where the annular bevel surface is Z=-0.4 mm.
+# The PartDesign Hole feature reads its counterbore dimensions from the selected
+# ISO metric / M4 / Counterbore (ISO 4762) screw-cut definition. The M4 screw
+# remains a provisional candidate, not an identified original FT17H fastener.
+fh = flange.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
+fh.Label = "4 × Ø4.5 mounting-hole centres on Ø76 PCD — bevel-side entry; cut direction into flange (+Z)"
+rp, rh = OUTER_PCD/2.0, OUTER_HOLE_DIA/2.0
+bevel_surface_z = -FLANGE_COVER_BEVEL_HEIGHT * (rp-r_cover) / (ro-r_cover)
+fh.Placement.Base = App.Vector(0,0,bevel_surface_z)
+for k in range(OUTER_HOLE_COUNT):
+    a = math.radians(OUTER_HOLE_PHASE + k*360.0/OUTER_HOLE_COUNT)
+    fh.addGeometry(Part.Circle(App.Vector(rp*math.cos(a),rp*math.sin(a),0),
+                               App.Vector(0,0,1),rh),False)
+doc.recompute()
+flange_holes = flange.newObject("PartDesign::Hole", "FlangeMountingHole")
+flange_holes.Label = "4 × Ø4.5 through — ISO 4762 M4 counterbore from bevel side"
+flange_holes.Profile = fh
+flange_holes.Threaded = False
+flange_holes.ThreadType = "ISOMetricProfile"
+flange_holes.ThreadSize = "M4"
+flange_holes.Diameter = OUTER_HOLE_DIA
+flange_holes.HoleCutType = "Counterbore"
+flange_holes.DepthType = "ThroughAll"
+flange_holes.Reversed = True
+doc.recompute()
+fh.Visibility = False
+flange_rev.Visibility = False
+fp = flange_holes
+prop(flange,"PlanEvidence","Ø87 OD; 4 × Ø4.5 through-holes on Ø76 PCD: drawing-stated")
+prop(flange,"FastenerDefinitionStatus","Provisional M4 socket-head cap screw; ISO 4762 counterbore definition selected in PartDesign Hole; not confirmed as original FT17H hardware")
+prop(flange,"HoleDefinitionPolicy","PartDesign Hole feature uses ISO metric M4 screw cut definition for the counterbore; drawing-defined Ø4.5 through-hole diameter is retained")
+prop(flange,"CounterboreEntrySide","Bevel/front side; hole axes remain parallel to global Z; sketch plane is placed on the bevel at the Ø76 PCD radius")
+prop(flange,"CounterboreSeatStatus","ISO 4762 M4 counterbore depth is approximately 4.0 mm versus provisional 3.0 mm flange thickness; expected to break through the rear face and leave no seating floor. Geometry conflict remains unresolved; do not silently shorten the standard counterbore or increase flange thickness.")
+prop(flange,"ThicknessStatus","3.0 mm raster-derived placeholder; base plate retains full Ø87 OD")
+prop(flange,"CentralApertureStatus","Ø41.5 derived from cover ID as provisional mating interface; not separately dimensioned")
+prop(flange,"CoverMatingBevelStatus","0.8 mm axial height: user-confirmed; annular shoulder runs from flange OD Ø87 to cover OD Ø65 on front face")
+prop(flange,"CoverMatingBevelRadialRun","11.0 mm derived directly from (87 - 65) / 2")
+prop(flange,"ModelBoundary","Full-OD flange plate plus integral front-face shoulder; Ø87 outside edge is not tapered or reduced")
+colour(fp,(0.28,0.30,0.33))
+
+# 2. Aluminium cover: separate annular revolution with its main external bevel.
+# The short 0.8 mm bevel belongs to the flange-to-cover transition, not this part.
+cover=doc.addObject("PartDesign::Body","AluminiumCover")
+cover.Label="Aluminium cover — Ø65 / Ø41.5, 7.1 mm axial section; seated at flange shoulder"
+assembly.addObject(cover)
+cs=xz_sketch(cover,"CoverSection","Cover section — main external bevel and top land")
+r_inner,r_outer=COVER_ID/2.0,COVER_OD/2.0
+r_top=r_inner+TOP_LAND_RADIAL_WIDTH
+cover_points=[(r_inner,0.0),(r_outer,0.0),
+              (r_top,-COVER_HEIGHT),(r_inner,-COVER_HEIGHT)]
+profile(cs,cover_points)
+doc.recompute()
+cr=cover.newObject("PartDesign::Revolution","CoverRevolution")
+cr.Profile=cs
+cr.ReferenceAxis=(cs,["V_Axis"])
+cr.Angle=360.0
+doc.recompute()
+# Align the cover OD with the inner end of the flange shoulder.
+cover.Placement.Base = App.Vector(0,0,-FLANGE_COVER_BEVEL_HEIGHT)
+doc.recompute()
+cs.Visibility=False
+prop(cover,"DimensionStatus","Ø65 OD, Ø41.5 ID, 7.1 mm axial height: user-scaled drawing measurements; OD seated at flange shoulder")
+prop(cover,"ExternalBevelStatus","Main cover contour retained as a separate raster-derived profile; detailed radial station remains provisional")
+prop(cover,"TopLandStatus","1.3 mm radial width is raster-derived provisional")
+prop(cover,"MatingPositionStatus","Cover shifted 0.8 mm toward the front so its Ø65 OD meets the inner end of the flange shoulder")
+prop(cover,"ModelBoundary","Separate cover solid; no adhesive, screw seats or hidden underside detail inferred")
+colour(cr,(0.78,0.80,0.82))
+
+# 3. Internal horn: first-pass tractrix passage with normal-offset 0.8 mm wall.
+# Mouth ID and throat ID are raster-derived from the orthogonal plan view.
+# Wall thickness is a user-specified modelling assumption, not a drawing callout.
+def tractrix_axial_from_mouth(mouth_radius, radius):
+    if radius <= 0.0 or radius > mouth_radius:
+        raise ValueError("Tractrix radius must be in (0, mouth radius]")
+    q = math.sqrt(max(0.0, mouth_radius*mouth_radius-radius*radius))
+    return mouth_radius*math.log((mouth_radius+q)/radius)-q
+
+# Establish the throat plane once, then register all phase-plug components behind it.
+HORN_THROAT_DEPTH = tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,HORN_THROAT_RADIUS)
+HORN_THROAT_Z = HORN_RIM_Z + HORN_THROAT_DEPTH
+BULLET_BASE_Z = HORN_THROAT_Z + BULLET_BEHIND_THROAT
+SUPPORT_Z = HORN_THROAT_Z + SUPPORT_BEHIND_THROAT
+CARRIER_Z = HORN_THROAT_Z + CARRIER_BEHIND_THROAT
+
+theta_throat = math.asin(HORN_THROAT_RADIUS/HORN_MOUTH_RADIUS)
+horn_inner=[]
+for i in range(41):
+    theta = math.pi/2.0 + (theta_throat-math.pi/2.0)*i/40.0
+    radius = HORN_MOUTH_RADIUS*math.sin(theta)
+    axial = tractrix_axial_from_mouth(HORN_MOUTH_RADIUS,radius)
+    horn_inner.append((radius,HORN_RIM_Z+axial))
+
+# Regression checks for the intended throat-to-mouth tractrix geometry.
+# Measure axial distance forward from the throat (s=0) toward the mouth.
+# For this axisymmetric passage, A(s)=pi*r(s)^2 must increase monotonically.
+# The selected circular-tractrix branch must also be convex in this
+# throat-to-mouth coordinate: successive secant slopes dr/ds increase.
+horn_throat_to_mouth = list(reversed(horn_inner))
+horn_axial_from_throat = [HORN_THROAT_Z-z for radius,z in horn_throat_to_mouth]
+horn_radii_throat_to_mouth = [radius for radius,z in horn_throat_to_mouth]
+horn_areas_throat_to_mouth = [math.pi*radius*radius for radius in horn_radii_throat_to_mouth]
+if len(horn_throat_to_mouth) < 3:
+    raise RuntimeError("Tractrix expansion check requires at least three meridian samples")
+for i in range(len(horn_throat_to_mouth)-1):
+    ds = horn_axial_from_throat[i+1]-horn_axial_from_throat[i]
+    dr = horn_radii_throat_to_mouth[i+1]-horn_radii_throat_to_mouth[i]
+    darea = horn_areas_throat_to_mouth[i+1]-horn_areas_throat_to_mouth[i]
+    if ds <= 0.0:
+        raise RuntimeError("Tractrix axial stations do not progress throat-to-mouth")
+    if dr <= 0.0 or darea <= 0.0:
+        raise RuntimeError("Tractrix passage does not expand monotonically throat-to-mouth at sample %d"%i)
+horn_radial_slopes = []
+for i in range(len(horn_throat_to_mouth)-1):
+    ds = horn_axial_from_throat[i+1]-horn_axial_from_throat[i]
+    dr = horn_radii_throat_to_mouth[i+1]-horn_radii_throat_to_mouth[i]
+    horn_radial_slopes.append(dr/ds)
+for i in range(len(horn_radial_slopes)-1):
+    if horn_radial_slopes[i+1] <= horn_radial_slopes[i] + 1e-9:
+        raise RuntimeError("Tractrix meridian is not convex throat-to-mouth at sample interval %d"%i)
+
+# A defining tractrix construction property is that the tangent from each
+# meridian point to the axis has constant length equal to the mouth radius.
+# Estimate dr/dx numerically from neighboring samples (x is depth rearwards
+# from the mouth), then measure the tangent segment to r=0.
+horn_tangent_lengths = []
+for i in range(1,len(horn_inner)-1):
+    x0 = horn_inner[i-1][1]-HORN_RIM_Z
+    x1 = horn_inner[i+1][1]-HORN_RIM_Z
+    r0 = horn_inner[i-1][0]
+    r1 = horn_inner[i+1][0]
+    dr_dx = (r1-r0)/(x1-x0)
+    if dr_dx >= 0.0:
+        raise RuntimeError("Tractrix tangent orientation is reversed at sample %d"%i)
+    tangent_axial_run = -horn_inner[i][0]/dr_dx
+    horn_tangent_lengths.append(math.hypot(tangent_axial_run,horn_inner[i][0]))
+HORN_TANGENT_LENGTH_MAX_ERROR = max(abs(value-HORN_MOUTH_RADIUS) for value in horn_tangent_lengths)
+HORN_TANGENT_LENGTH_TOLERANCE = max(0.05,HORN_MOUTH_RADIUS*0.005)
+if HORN_TANGENT_LENGTH_MAX_ERROR > HORN_TANGENT_LENGTH_TOLERANCE:
+    raise RuntimeError("Tractrix tangent length deviates from mouth radius by %.4f mm (tolerance %.4f mm)"%
+                       (HORN_TANGENT_LENGTH_MAX_ERROR,HORN_TANGENT_LENGTH_TOLERANCE))
+
+HORN_AREA_EXPANSION_RATIO = horn_areas_throat_to_mouth[-1]/horn_areas_throat_to_mouth[0]
+HORN_EXPANSION_CHECK = "PASS: radius and circular area increase at every throat-to-mouth sample"
+HORN_CONVEXITY_CHECK = "PASS: dr/ds secant slope increases at every sampled interval"
+HORN_TANGENT_CHECK = "PASS: sampled tangent length remains %.3f mm from %.3f mm mouth radius (max error %.4f mm)"%(
+    HORN_MOUTH_RADIUS,HORN_MOUTH_RADIUS,HORN_TANGENT_LENGTH_MAX_ERROR)
+
+# Offset the sampled inner meridian along its local outward normal.
+horn_outer=[]
+for i,(radius,z) in enumerate(horn_inner):
+    p0=horn_inner[max(0,i-1)]
+    p1=horn_inner[min(len(horn_inner)-1,i+1)]
+    dr=p1[0]-p0[0]
+    dz=p1[1]-p0[1]
+    length=math.hypot(dr,dz)
+    if length <= 1e-9:
+        raise RuntimeError("Degenerate tractrix sample tangent")
+    nr,nz=dz/length,-dr/length
+    horn_outer.append((radius+HORN_WALL*nr,z+HORN_WALL*nz))
+
+horn=doc.addObject("PartDesign::Body","TractrixHorn")
+horn.Label="Horn passage — tractrix first approximation, 0.8 mm wall"
+assembly.addObject(horn)
+hs=xz_sketch(horn,"TractrixHornSection","Horn meridian — tractrix ID and normal-offset wall")
+profile(hs,horn_inner+list(reversed(horn_outer)))
+doc.recompute()
+hr=horn.newObject("PartDesign::Revolution","TractrixHornRevolution")
+hr.Profile=hs
+hr.ReferenceAxis=(hs,["V_Axis"])
+hr.Angle=360.0
+doc.recompute()
+hs.Visibility=False
+prop(horn,"MouthIDStatus","Ø43.0 mm: raster-derived from plan-view concentric boundary; provisional")
+prop(horn,"ThroatIDStatus","Ø16.9 mm: user-identified first concentric circle outside phase plug in plan view; approximate/raster-derived")
+prop(horn,"WallThicknessStatus","0.8 mm: user-specified first-pass assumption; normal offset from internal tractrix")
+prop(horn,"ExpansionStatus","Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry")
+prop(horn,"ThroatToMouthAreaCheck",HORN_EXPANSION_CHECK)
+prop(horn,"MeridianConvexityCheck",HORN_CONVEXITY_CHECK)
+prop(horn,"ConstantTangentLengthCheck",HORN_TANGENT_CHECK)
+prop(horn,"TangentLengthMaxError","%.4f mm (tolerance %.4f mm)"%(HORN_TANGENT_LENGTH_MAX_ERROR,HORN_TANGENT_LENGTH_TOLERANCE))
+prop(horn,"AreaExpansionRatio","%.3f:1 mouth-to-throat cross-sectional area ratio"%HORN_AREA_EXPANSION_RATIO)
+prop(horn,"ConvexityCoordinate","Radius as a function of axial distance measured forward from throat toward mouth; successive sampled dr/ds secant slopes must increase")
+prop(horn,"AxialDatumStatus","Mouth top Z=%.2f mm derived from 49.5 mm overall and 38.5 mm rear-depth dimensions plus provisional 3.0 mm flange thickness"%HORN_RIM_Z)
+prop(horn,"CalculatedHornDepth","%.2f mm from mouth plane to throat plane"%HORN_THROAT_DEPTH)
+prop(horn,"ModelBoundary","Separate revolved horn-wall solid; phase-plug support ring is a distinct structure below/behind throat, not the throat boundary; exact interface remains unresolved")
+colour(hr,(0.34,0.37,0.42))
+
+# 4. Front case: hollow visual shell with a parameterised 1.0 mm wall.
+front_outer=Part.makeCylinder(FRONT_CASE_RADIUS,FRONT_CASE_Z1-FRONT_CASE_Z0,
+                              App.Vector(0,0,FRONT_CASE_Z0),App.Vector(0,0,1))
+front_inner=Part.makeCylinder(FRONT_CASE_RADIUS-CASE_WALL_THICKNESS,
+                              FRONT_CASE_Z1-FRONT_CASE_Z0+0.2,
+                              App.Vector(0,0,FRONT_CASE_Z0-0.1),App.Vector(0,0,1))
+front_shell=front_outer.cut(front_inner)
+# Opening is centred horizontally and located from the rear datum. The -Y
+# orientation follows the terminal-board position in the photographs.
+terminal_cut=Part.makeBox(TERMINAL_CUTOUT_WIDTH,CASE_WALL_THICKNESS+2.0,
+                          TERMINAL_CUTOUT_HEIGHT,
+                          App.Vector(-TERMINAL_CUTOUT_WIDTH/2.0,
+                                     -FRONT_CASE_RADIUS-1.0,
+                                     TERMINAL_CUTOUT_CENTRE_Z-TERMINAL_CUTOUT_HEIGHT/2.0))
+front_shell=front_shell.cut(terminal_cut)
+front=doc.addObject("Part::Feature","FrontCaseOuterEnvelope")
+front.Label="Horn-incorporating front case — hollow 1.0 mm wall placeholder"
+front.Shape=front_shell
+assembly.addObject(front)
+prop(front,"EvidenceStatus","Outer radius and axial stations raster-derived; 1.0 mm wall is an established parameter placeholder")
+prop(front,"WallThicknessStatus","1.0 mm parameterised placeholder; not a measured manufactured thickness")
+prop(front,"TerminalCutoutStatus","29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; lower (-Y) orientation is photo-based placeholder")
+prop(front,"ModelBoundary","Visible hollow shell with terminal opening; inner features remain visual approximations")
+colour(front,(0.48,0.52,0.56),8)
+
+# 5. Rear housing: hollow cylindrical/tapered shell; Ø62.5 / 38.5 mm are
+# drawing references, while the intermediate profile remains raster-derived.
+rear_cyl=Part.makeCylinder(REAR_RADIUS,REAR_Z1-REAR_Z0,
+                           App.Vector(0,0,REAR_Z0),App.Vector(0,0,1))
+rear_cone=Part.makeCone(REAR_RADIUS,REAR_CAP_RADIUS,REAR_FACE_Z-REAR_Z1,
+                        App.Vector(0,0,REAR_Z1),App.Vector(0,0,1))
+rear_outer=rear_cyl.fuse(rear_cone)
+rear_inner_cyl=Part.makeCylinder(REAR_RADIUS-CASE_WALL_THICKNESS,
+                                 REAR_Z1-REAR_Z0+0.2,
+                                 App.Vector(0,0,REAR_Z0-0.1),App.Vector(0,0,1))
+rear_inner_cone=Part.makeCone(REAR_RADIUS-CASE_WALL_THICKNESS,
+                              REAR_CAP_RADIUS-CASE_WALL_THICKNESS,
+                              REAR_FACE_Z-REAR_Z1+0.2,
+                              App.Vector(0,0,REAR_Z1),App.Vector(0,0,1))
+rear_inner=rear_inner_cyl.fuse(rear_inner_cone)
+rear_shell=rear_outer.cut(rear_inner)
+rear=doc.addObject("Part::Feature","RearHousingOuterEnvelope")
+rear.Label="Rear motor housing — hollow tapered shell, 1.0 mm wall placeholder"
+rear.Shape=rear_shell
+assembly.addObject(rear)
+prop(rear,"EvidenceStatus","Ø62.5 and 38.5 mm rear depth drawing-stated; rear cap station/radius raster-derived")
+prop(rear,"WallThicknessStatus","1.0 mm parameterised placeholder; not a measured manufactured thickness")
+prop(rear,"ModelBoundary","Visible hollow rear housing shell; motor internals and rear closure details remain approximate")
+prop(rear,"VoiceCoilNominalStatus","Ø16.0 mm nominal voice coil accepted by user; radial clearance is a separate unresolved parameter; 25 mm retailer claim rejected for this reconstruction")
+prop(rear,"TerminalBoardInterfaceStatus","Cutout 29.6 × 5.3 mm, horizontally centred, centreline 22 mm from rear datum; lower (-Y) orientation is a visual placeholder")
+colour(rear,(0.42,0.45,0.49),8)
+
+# 5a. Terminal board: separate visual placeholder seated in the case opening.
+board=doc.addObject("Part::Feature","TerminalBoardPlaceholder")
+board.Label="Terminal board — 29.6 × 5.3 mm visual placeholder"
+board.Shape=Part.makeBox(TERMINAL_CUTOUT_WIDTH,TERMINAL_BOARD_THICKNESS,
+                         TERMINAL_CUTOUT_HEIGHT,
+                         App.Vector(-TERMINAL_CUTOUT_WIDTH/2.0,
+                                    -FRONT_CASE_RADIUS+0.2,
+                                    TERMINAL_CUTOUT_CENTRE_Z-TERMINAL_CUTOUT_HEIGHT/2.0))
+assembly.addObject(board)
+prop(board,"DimensionStatus","29.6 × 5.3 mm follows user-specified case cutout; 1.0 mm board thickness is a visual placeholder")
+prop(board,"PlacementStatus","Lower (-Y) case wall; exact seating depth/orientation remains photo-based")
+prop(board,"ModelBoundary","Separate board placeholder; terminals, solder pads and lead attachments not yet modelled")
+colour(board,(0.78,0.62,0.32),0)
+
+# 6. Phase-plug bullet: separate provisional revolved body.
+bullet=doc.addObject("PartDesign::Body","PhasePlugBullet")
+bullet.Label="Phase plug — bullet (model scaffold)"
+assembly.addObject(bullet)
+bs=xz_sketch(bullet,"BulletProfile","Bullet meridian — generic placeholder stations")
+bpts=[(0.0,0.0)]+BULLET_STATIONS
+profile(bs,bpts)
+doc.recompute()
+bullet.Placement.Base=App.Vector(0,0,BULLET_BASE_Z)
+br=bullet.newObject("PartDesign::Revolution","BulletRevolution")
+br.Profile=bs
+br.ReferenceAxis=(bs,["V_Axis"])
+br.Angle=360.0
+doc.recompute()
+bs.Visibility=False
+prop(bullet,"EvidenceStatus","Bullet topology photograph-observed; numeric profile stations are generic scaffold only")
+prop(bullet,"AxialPlacementStatus","Bullet base placed %.2f mm behind the Ø16.9 mm throat plane at Z=%.2f mm; placeholder profile extends rearwards (+Z)"%(BULLET_BEHIND_THROAT,BULLET_BASE_Z))
+prop(bullet,"ModelBoundary","Separate bullet placeholder below/behind the throat; not a measured or manufacturer-defined profile")
+colour(br,(0.60,0.62,0.65))
+
+# 7. Three radial supports: separate solids grouped as a component set.
+support_shapes=[]
+for k in range(SUPPORT_COUNT):
+    sh=Part.makeBox(SUPPORT_R_OUT-SUPPORT_R_IN,SUPPORT_WIDTH,SUPPORT_THICKNESS,
+                    App.Vector(SUPPORT_R_IN,-SUPPORT_WIDTH/2.0,SUPPORT_Z))
+    sh.rotate(App.Vector(0,0,0),App.Vector(0,0,1),k*360.0/SUPPORT_COUNT)
+    support_shapes.append(sh)
+supports=doc.addObject("Part::Feature","PhasePlugSupports")
+supports.Label="Phase plug — three radial supports (model scaffold)"
+supports.Shape=Part.Compound(support_shapes)
+assembly.addObject(supports)
+prop(supports,"EvidenceStatus","Three supports photograph-observed; dimensions, thickness and angular phase are scaffold placeholders")
+prop(supports,"AxialPlacementStatus","Support solids positioned %.2f mm behind the throat plane; axial offset is a scaffold placeholder"%SUPPORT_BEHIND_THROAT)
+prop(supports,"ModelBoundary","Three rectangular support solids below/behind the throat; no fillets or attachment details inferred")
+colour(supports,(0.58,0.60,0.63))
+
+# 8. Carrier: separate provisional annular pad.
+carrier=doc.addObject("PartDesign::Body","PhasePlugCarrier")
+carrier.Label="Phase plug — carrier ring (model scaffold)"
+assembly.addObject(carrier)
+cas=carrier.newObject("Sketcher::SketchObject","CarrierAnnulus")
+cas.Label="Carrier annulus — placeholder radii"
+cas.Placement.Base=App.Vector(0,0,CARRIER_Z)
+cas.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),CARRIER_R_OUT),False)
+cas.addGeometry(Part.Circle(App.Vector(0,0,0),App.Vector(0,0,1),CARRIER_R_IN),False)
+doc.recompute()
+cap=carrier.newObject("PartDesign::Pad","CarrierPad")
+cap.Profile=cas
+cap.Length=CARRIER_HEIGHT
+doc.recompute()
+cas.Visibility=False
+prop(carrier,"EvidenceStatus","Carrier topology photograph-observed; radii, height and axial position are generic scaffold values")
+prop(carrier,"AxialPlacementStatus","Carrier positioned %.2f mm behind the throat plane; axial offset is a scaffold placeholder"%CARRIER_BEHIND_THROAT)
+prop(carrier,"ModelBoundary","Separate carrier placeholder below/behind the throat; no material or fastening detail inferred")
+colour(cap,(0.66,0.68,0.70))
+
+# 9. Initial motor representation and the carrier-surround clamp interface.
+# The motor is deliberately an envelope/interface model, not a reconstruction of
+# the magnetic circuit. The 28.5 mm radius is a fit-constrained visual placeholder
+# inside the 29.0 mm front-case internal radius; axial extent is likewise provisional.
+MOTOR_ENVELOPE_RADIUS = FRONT_CASE_RADIUS - CASE_WALL_THICKNESS - 0.5
+MOTOR_FRONT_FACE_Z = CARRIER_Z + CARRIER_HEIGHT
+MOTOR_FRONT_PLATE_DEPTH = 3.0       # visual placeholder
+MOTOR_REAR_CLEARANCE = 1.0          # visual placeholder
+MOTOR_HOLE_VISUAL_DIA = 2.5         # display/cut placeholder only; NOT a tap-drill specification
+MOTOR_HOLE_VISUAL_DEPTH = 2.5       # visual placeholder; thread engagement unresolved
+MOTOR_RECESS_INNER_RADIUS = CARRIER_R_OUT
+MOTOR_RECESS_OUTER_RADIUS = 12.5    # visual placeholder for cardboard carrier surround
+MOTOR_RECESS_DEPTH = 1.0            # visual placeholder
+SURROUND_RADIAL_WIDTH = 1.0         # visual placeholder
+SURROUND_AXIAL_THICKNESS = 0.8      # visual placeholder
+LEAD_RELIEF_COUNT = 3               # topology placeholder; count and routing unverified
+LEAD_RELIEF_START_RADIUS = VOICE_COIL_NOMINAL_DIA/2.0
+LEAD_RELIEF_END_RADIUS = 15.0       # visual placeholder
+LEAD_RELIEF_WIDTH = 1.0             # visual placeholder
+LEAD_RELIEF_DEPTH = MOTOR_RECESS_DEPTH  # visual placeholder; cuts through the recess floor
+
+motor_plate = Part.makeCylinder(MOTOR_ENVELOPE_RADIUS, MOTOR_FRONT_PLATE_DEPTH,
+                                App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+motor_core_z = MOTOR_FRONT_FACE_Z + MOTOR_FRONT_PLATE_DEPTH
+motor_core_height = REAR_FACE_Z - MOTOR_REAR_CLEARANCE - motor_core_z
+if motor_core_height <= 0:
+    raise RuntimeError('Motor envelope axial extent is non-positive')
+motor_core = Part.makeCylinder(MOTOR_ENVELOPE_RADIUS, motor_core_height,
+                               App.Vector(0,0,motor_core_z), App.Vector(0,0,1))
+motor_shape = motor_plate.fuse(motor_core)
+
+# Annular locating recess for the separate cardboard carrier surround.
+recess_outer = Part.makeCylinder(MOTOR_RECESS_OUTER_RADIUS, MOTOR_RECESS_DEPTH,
+                                 App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+recess_inner = Part.makeCylinder(MOTOR_RECESS_INNER_RADIUS, MOTOR_RECESS_DEPTH,
+                                 App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+motor_shape = motor_shape.cut(recess_outer.cut(recess_inner))
+
+# Three registered motor fixing locations are now real blind bore placeholders
+# in the motor-front solid. Their angular phase follows the adopted front-view
+# frame (~281 degrees CCW from +X), not the former 90-degree macro placeholder.
+# The 2.5 mm diameter is solely a visible provisional cut size; thread, tap-drill
+# diameter, axis detail and engagement remain unresolved.
+motor_hole_centres = []
+for k in range(3):
+    a = math.radians(SCREW_PHASE + k*120.0)
+    x = SCREW_PATTERN_RADIUS*math.cos(a)
+    y = SCREW_PATTERN_RADIUS*math.sin(a)
+    motor_hole_centres.append((x,y))
+    bore = Part.makeCylinder(MOTOR_HOLE_VISUAL_DIA/2.0, MOTOR_HOLE_VISUAL_DEPTH,
+                             App.Vector(x,y,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1))
+    motor_shape = motor_shape.cut(bore)
+
+# Three non-annular lead-wire reliefs interrupt the locating recess. Their
+# count, angular positions and dimensions are editable visual placeholders.
+for k in range(LEAD_RELIEF_COUNT):
+    a = math.radians(SCREW_PHASE + k*120.0)
+    slot = Part.makeBox(LEAD_RELIEF_END_RADIUS-LEAD_RELIEF_START_RADIUS,
+                        LEAD_RELIEF_WIDTH, LEAD_RELIEF_DEPTH,
+                        App.Vector(LEAD_RELIEF_START_RADIUS, -LEAD_RELIEF_WIDTH/2.0,
+                                   MOTOR_FRONT_FACE_Z))
+    slot.rotate(App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1), math.degrees(a))
+    motor_shape = motor_shape.cut(slot)
+
+motor = doc.addObject('Part::Feature','InitialMotorRepresentation')
+motor.Label = 'Initial motor representation — front interface and provisional rear envelope'
+motor.Shape = motor_shape
+assembly.addObject(motor)
+prop(motor,'EvidenceStatus','Initial envelope/interface representation only; motor external diameter and axial extent are not dimensionally established')
+prop(motor,'EnvelopeStatus','Radius %.2f mm fit-constrained visual placeholder; front plate depth %.2f mm and rear clearance %.2f mm are visual placeholders'%(MOTOR_ENVELOPE_RADIUS,MOTOR_FRONT_PLATE_DEPTH,MOTOR_REAR_CLEARANCE))
+prop(motor,'FixingPatternStatus','Three photo-identified fixing locations at provisional radius %.2f mm and approximate front-view phase %.1f degrees; 120-degree spacing'%(SCREW_PATTERN_RADIUS,SCREW_PHASE))
+prop(motor,'HoleGeometryStatus','Three blind bore placeholders Ø%.1f × %.1f mm; display/cut dimensions only, NOT a tap-drill or thread specification'%(MOTOR_HOLE_VISUAL_DIA,MOTOR_HOLE_VISUAL_DEPTH))
+prop(motor,'ThreadStatus','Thread form, nominal size, tap-drill diameter, engagement length and original fastener remain unresolved; no thread is modelled')
+prop(motor,'LocatingRecessStatus','Annular recess receives separate cardboard carrier-surround placeholder; radii and depth are provisional')
+prop(motor,'LeadReliefStatus','Non-annular lead-wire reliefs are represented as editable cutouts; count, phase, width, depth and routing are provisional')
+prop(motor,'ModelBoundary','No pole-piece, winding, magnet stack, voice-coil gap, ferrofluid or detailed motor internals inferred')
+colour(motor,(0.38,0.40,0.44),0)
+
+# Separate cardboard carrier surround seated in the annular motor-front recess.
+surround = doc.addObject('Part::Feature','CardboardCarrierSurround')
+surround.Label = 'Cardboard carrier surround — annular placeholder'
+surround_shape = Part.makeCylinder(MOTOR_RECESS_OUTER_RADIUS, SURROUND_AXIAL_THICKNESS,
+                                     App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)).cut(
+    Part.makeCylinder(MOTOR_RECESS_INNER_RADIUS, SURROUND_AXIAL_THICKNESS,
+                      App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1)))
+for k in range(LEAD_RELIEF_COUNT):
+    a = math.radians(SCREW_PHASE + k*120.0)
+    relief = Part.makeBox(LEAD_RELIEF_END_RADIUS-LEAD_RELIEF_START_RADIUS,
+                          LEAD_RELIEF_WIDTH, SURROUND_AXIAL_THICKNESS,
+                          App.Vector(LEAD_RELIEF_START_RADIUS, -LEAD_RELIEF_WIDTH/2.0,
+                                     MOTOR_FRONT_FACE_Z))
+    relief.rotate(App.Vector(0,0,MOTOR_FRONT_FACE_Z), App.Vector(0,0,1), math.degrees(a))
+    surround_shape = surround_shape.cut(relief)
+surround.Shape = surround_shape
+assembly.addObject(surround)
+prop(surround,'EvidenceStatus','Cardboard carrier surround and its clamping role are user-identified; annular dimensions and material thickness are provisional')
+prop(surround,'MechanicalRelationship','Occupies the annular motor-front locating recess; phase-plug support/carrier ring bears on the surround; three motor fixing screws clamp the stack')
+prop(surround,'ModelBoundary','Separate annular placeholder; no material properties, tabs or exact edge profile inferred')
+colour(surround,(0.58,0.43,0.29),0)
+
+# 9. Separate reference patterns: screw locations and raised horn-mouth rim.
+refs=doc.addObject("App::DocumentObjectGroup","MechanicalReferences")
+refs.Label="Mechanical references — construction geometry only"
+assembly.addObject(refs)
+screw_centres=[]
+for k in range(3):
+    a=math.radians(SCREW_PHASE+k*120.0)
+    screw_centres.append((SCREW_PATTERN_RADIUS*math.cos(a),SCREW_PATTERN_RADIUS*math.sin(a),0.45))
+screw_ref=add_reference(doc,refs,"DriverToHornScrewCentres",
+                        "Three driver-to-horn screw centres — photo registration",-0.15,screw_centres)
+prop(screw_ref,"EvidenceStatus","Three fixing locations cross-identified in photographs; pattern radius 24.7 mm is image-registration provisional")
+prop(screw_ref,"ModelBoundary","Construction markers only; not the four Ø4.5 flange holes and not screw geometry")
+coil_ref=add_reference(doc,refs,"VoiceCoilNominalReference",
+                       "Accepted Ø16 mm voice-coil nominal — construction reference only",0.0,
+                       [(0.0,0.0,VOICE_COIL_NOMINAL_DIA/2.0)])
+prop(coil_ref,"EvidenceStatus","User-confirmed accepted nominal Ø16 mm voice coil with clearance; 25 mm claim rejected for this reconstruction")
+prop(coil_ref,"ClearanceStatus","Radial clearance is required but its numeric value is not yet established; do not enlarge or treat this nominal circle as the gap boundary")
+prop(coil_ref,"ModelBoundary","Construction reference only; not a pole-piece diameter, winding envelope, or motor solid")
+
+inner_feature_centres=[]
+for k in range(INNER_FEATURE_COUNT):
+    a=math.radians(INNER_FEATURE_PHASE+k*360.0/INNER_FEATURE_COUNT)
+    inner_feature_centres.append((INNER_FEATURE_RADIUS*math.cos(a),INNER_FEATURE_RADIUS*math.sin(a),0.45))
+inner_ref=add_reference(doc,refs,"CentralThreeFeatureReferences",
+                        "Three central front-view features — drawing references only",0.0,inner_feature_centres)
+prop(inner_ref,"EvidenceStatus","Three central features and 120-degree spacing are drawing-visible; radius about 7.1 mm is raster-derived")
+prop(inner_ref,"ModelBoundary","Construction markers only; exact slot/hole geometry and diameter unresolved; distinct from the 24.7 mm driver-to-horn screw pattern")
+rim_ref=add_reference(doc,refs,"HornMouthRimReference",
+                      "Raised horn-mouth rim — separate raster-derived reference",HORN_RIM_Z,
+                      [(0.0,0.0,HORN_RIM_RADIUS)])
+prop(rim_ref,"EvidenceStatus","Mouth radius follows provisional Ø43.0 mm plan-view estimate; Z follows overall/rear depth relation and provisional flange thickness")
+prop(rim_ref,"ModelBoundary","Reference circle only; distinct from aluminium cover and internal horn passage")
+
+# 10. Evidence ledger.
+sheet=doc.addObject("Spreadsheet::Sheet","AssemblyEvidence")
+sheet.Label="FT17H component dimensions and evidence"
+rows=[
+ ("Component / parameter","Value","Evidence / status"),
+ ("Flange OD",FLANGE_OD,"Drawing-stated"),
+ ("Outer PCD",OUTER_PCD,"Drawing-stated"),
+ ("Outer holes","4 × Ø4.5 through; ISO 4762 M4 counterbore from bevel side","Through-hole drawing-stated; M4 screw/counterbore definition provisional"),
+ ("Flange thickness",FLANGE_THICKNESS,"Raster-derived placeholder; verify counterbore seat depth against this thickness"),
+ ("Flange aperture",COVER_ID,"Provisional interface derived from cover ID; not separately dimensioned"),
+ ("Cover OD / ID","Ø65 / Ø41.5","User-scaled drawing measurements"),
+ ("Cover axial height",COVER_HEIGHT,"User-scaled measurement interpreted axially from side elevation"),
+ ("Flange-to-cover bevel height",FLANGE_COVER_BEVEL_HEIGHT,"User-confirmed axial height; feature on flange"),
+ ("Flange-to-cover bevel radial run","%.1f mm"%FLANGE_COVER_BEVEL_RADIAL_RUN,"Derived from flange OD 87 and cover OD 65"),
+ ("Mounting-hole counterbore","ISO 4762 / M4 / counterbore","PartDesign Hole screw-cut definition; M4 candidate provisional; entered from bevel side; verify seat remains within flange"),
+ ("Cover top-land radial width",TOP_LAND_RADIAL_WIDTH,"Raster-derived provisional value"),
+ ("Front-case outer radius",FRONT_CASE_RADIUS,"Raster-derived external envelope"),
+  ("Case wall thickness",CASE_WALL_THICKNESS,"Established 1.0 mm modelling placeholder; parameterised, not measured"),
+ ("Rear housing OD",2*REAR_RADIUS,"Ø62.5 drawing-stated"),
+ ("Voice-coil nominal diameter",VOICE_COIL_NOMINAL_DIA,"User-confirmed accepted nominal; 25 mm retailer claim rejected; radial clearance remains unresolved"),
+ ("Motor/carrier clamp stack","Support ring → cardboard carrier surround → motor-front locating recess","User-confirmed load path; axial stack dimensions unresolved"),
+ ("Voice-coil lead breakout","Non-annular motor-front reliefs to separate PCB/terminal board","User-confirmed topology; relief geometry and routing positions unresolved"),
+ ("Voice-coil radial clearance","UNRESOLVED","Keep separate from Ø16 mm nominal; do not infer from annular image edges"),
+ ("Terminal cutout", "%.1f × %.1f mm"%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT),"User-specified; horizontally centred; centreline %.1f mm from rear datum"%TERMINAL_CUTOUT_CENTRE_FROM_REAR),
+ ("Terminal cutout centre Z","%.1f mm"%TERMINAL_CUTOUT_CENTRE_Z,"Derived from rear-face datum Z=%.1f mm; cutout face/orientation not yet established"%REAR_FACE_Z),
+ ("Terminal board thickness",TERMINAL_BOARD_THICKNESS,"1.0 mm visual placeholder; not measured"),
+ ("Rear depth from flange rear",38.5,"Drawing-stated endpoint relation"),
+ ("Overall depth from horn-top datum",OVERALL_DEPTH_DRAWING,"Drawing-stated; current provisional stations imply %.1f mm, residual %.1f mm"%(AXIAL_DEPTH_MODEL,AXIAL_CLOSURE_RESIDUAL)),
+ ("Driver-to-horn screw radius",SCREW_PATTERN_RADIUS,"Image-registration provisional; separate from flange PCD"),
+ ("Central front-view features","3 at 120°, r≈7.1 mm","Drawing-visible; radius raster-derived; shape/diameter unresolved"),
+ ("Phase plug components","Bullet / 3 supports / carrier","Photo-observed topology; bullet base at throat plane; supports/carrier positioned behind throat; offsets provisional"),
+ ("Horn mouth ID / throat ID","Ø%.1f / Ø%.1f mm"%(HORN_MOUTH_ID,HORN_THROAT_ID),"Raster-derived from plan view; provisional"),
+ ("Horn wall thickness",HORN_WALL,"User-specified first-pass normal offset; assumed constant"),
+ ("Tractrix horn depth","%.2f mm"%HORN_THROAT_DEPTH,"Calculated from circular tractrix using provisional IDs"),
+ ("Throat-to-mouth expansion",HORN_EXPANSION_CHECK,"Every sampled radius and circular cross-sectional area must increase"),
+ ("Tractrix meridian convexity",HORN_CONVEXITY_CHECK,"Radius-versus-axial-distance secant slopes increase from throat toward mouth"),
+ ("Tractrix tangent length",HORN_TANGENT_CHECK,"Numerical tangent length to axis should equal the tractrix mouth radius"),
+ ("Mouth/throat area ratio","%.3f:1"%HORN_AREA_EXPANSION_RATIO,"Calculated from provisional circular IDs; not a measured acoustic performance ratio"),
+ ("Throat plane Z","%.2f mm"%HORN_THROAT_Z,"Mouth Z plus calculated tractrix depth; inherits provisional axial datum"),
+ ("Phase plug axial relation","Bullet, supports and carrier behind throat","Bullet offset %.1f mm; support %.1f mm; carrier %.1f mm; all provisional"%(BULLET_BEHIND_THROAT,SUPPORT_BEHIND_THROAT,CARRIER_BEHIND_THROAT)), 
+ ("Horn mouth top Z",HORN_RIM_Z,"Derived from 49.5 overall, 38.5 rear depth and 3.0 mm provisional flange thickness"),
+ ("Initial motor representation","Front interface, three fixing bores, annular locating recess, lead reliefs and provisional rear envelope","Envelope and all non-drawing dimensions are editable placeholders; no motor internals or thread specification inferred"),
+ ("Motor fixing holes","3 × blind visual bores at r≈24.7 mm, phase≈281°","Locations photo-registered; Ø2.5 × 2.5 mm is a visual placeholder only; thread/tap-drill/engagement unresolved"),
+ ("Cardboard carrier surround","Separate annular placeholder in motor-front locating recess","Topology and clamping role user-identified; dimensions/material thickness provisional"),
+]
+for r,row in enumerate(rows,1):
+    for c,v in enumerate(row): sheet.set(chr(65+c)+str(r),str(v))
+for col,width in [("A",280),("B",180),("C",540)]:
+    try: sheet.setColumnWidth(col,width)
+    except Exception: pass
+
+# 11. CAD checks: major components including hollow case shells.
+doc.recompute()
+for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Front case",front),("Rear housing",rear),
+                   ("Terminal board",board),("Bullet",br),("Carrier",cap),("Initial motor",motor),("Carrier surround",surround)]:
+    sh=feat.Shape
+    if sh.isNull() or not sh.isValid() or len(sh.Solids)!=1:
+        raise RuntimeError("%s failed non-null/valid/one-solid checks"%label)
+if abs(fp.Shape.BoundBox.XLength-FLANGE_OD)>0.02 or abs(fp.Shape.BoundBox.YLength-FLANGE_OD)>0.02:
+    raise RuntimeError("Flange plan extents do not match Ø87")
+if abs(cr.Shape.BoundBox.XLength-COVER_OD)>0.02 or abs(cr.Shape.BoundBox.YLength-COVER_OD)>0.02:
+    raise RuntimeError("Cover OD does not match Ø65")
+if abs(cr.Shape.BoundBox.ZLength-COVER_HEIGHT)>0.02:
+    raise RuntimeError("Cover axial height does not match 7.1 mm")
+if CASE_WALL_THICKNESS <= 0 or CASE_WALL_THICKNESS >= min(FRONT_CASE_RADIUS,REAR_RADIUS):
+    raise RuntimeError("Case wall thickness placeholder is outside valid range")
+if supports.Shape.isNull() or not supports.Shape.isValid() or len(supports.Shape.Solids) != SUPPORT_COUNT:
+    raise RuntimeError("Phase-plug supports failed valid three-solid compound check")
+if len(motor_hole_centres) != 3:
+    raise RuntimeError("Motor-front fixing pattern does not contain three locations")
+
+print("FT17H component assembly created.")
+for label,feat in [("Flange",fp),("Cover",cr),("Horn",hr),("Front case",front),("Rear housing",rear),
+                   ("Terminal board",board),("Bullet",br),("Supports",supports),("Carrier",cap),("Initial motor",motor),("Carrier surround",surround)]:
+    print("%s: valid=%s solids=%d volume=%.3f mm^3"%(label,feat.Shape.isValid(),len(feat.Shape.Solids),feat.Shape.Volume))
+print("Front and rear cases are hollow solids with %.1f mm parameterised wall placeholders."%CASE_WALL_THICKNESS)
+print("Central three-feature reference (r≈7.1 mm) remains separate from driver-to-horn screw pattern (r≈24.7 mm).")
+print("Flange-to-cover bevel: 0.8 mm axial height, from Ø87 flange OD to Ø65 cover OD; radial run 11.0 mm derived.")
+print("Four Ø4.5 mounting holes use ISO metric M4 / ISO 4762 counterbores entered from the bevel side; M4 remains provisional.")
+print("Inspect computed counterbore depth against the provisional 3.0 mm flange thickness; a through-breakthrough would leave no seating floor.")
+print("Aluminium cover retains its own main external bevel; the additional 0.8 mm bevel is no longer applied to the cover.")
+print("Horn mouth top Z=%.2f mm; Ø%.1f throat plane Z=%.2f mm (depth %.2f mm)."%(HORN_RIM_Z,HORN_THROAT_ID,HORN_THROAT_Z,HORN_THROAT_DEPTH))
+print("Phase plug bullet base is %.2f mm behind the throat; supports/carrier are also behind the throat."%BULLET_BEHIND_THROAT)
+print("Horn throat-to-mouth expansion check: %s."%HORN_EXPANSION_CHECK)
+print("Horn meridian convexity check: %s."%HORN_CONVEXITY_CHECK)
+print("Horn constant-tangent-length check: %s."%HORN_TANGENT_CHECK)
+print("Circular mouth/throat area ratio: %.3f:1 (provisional IDs)."%HORN_AREA_EXPANSION_RATIO)
+print("Horn is a first-pass circular tractrix with raster-derived IDs and assumed 0.8 mm normal wall offset; verify against drawing/photos.")
+print("Accepted voice-coil nominal: Ø%.1f mm; radial clearance remains unresolved; 25 mm claim rejected."%VOICE_COIL_NOMINAL_DIA)
+print("Terminal cutout: %.1f × %.1f mm, centred, centreline %.1f mm from rear datum (reference only; face/orientation unresolved)."%(TERMINAL_CUTOUT_WIDTH,TERMINAL_CUTOUT_HEIGHT,TERMINAL_CUTOUT_CENTRE_FROM_REAR))
+print("Case walls use a %.1f mm parameterised placeholder; terminal board is a separate visual placeholder."%CASE_WALL_THICKNESS)
+print("Initial motor front interface and rear envelope are generated with explicit provisional dimensions; detailed motor internals remain outside this first representation.")
+print("Three motor fixing locations are cut as Ø%.1f × %.1f mm visual bores at r=%.1f mm, phase=%.1f degrees; thread specification remains unresolved."%(MOTOR_HOLE_VISUAL_DIA,MOTOR_HOLE_VISUAL_DEPTH,SCREW_PATTERN_RADIUS,SCREW_PHASE))
+print("Separate cardboard carrier surround, annular locating recess and non-annular lead relief placeholders are included.")
+print("CAD validity does not establish drawing or physical conformance.")
+
+# 12. Display and Save As.
+sheet.Visibility=True
+if App.GuiUp:
+    import FreeCADGui as Gui
+    try:
+        Gui.activeDocument().activeView().viewAxonometric()
+        Gui.activeDocument().activeView().fitAll()
+    except Exception: pass
+    QtWidgets=None
+    for module_name in ("PySide6","PySide","PySide2"):
+        try:
+            module=__import__(module_name,fromlist=["QtWidgets"])
+            QtWidgets=module.QtWidgets
+            break
+        except Exception: pass
+    if QtWidgets is not None:
+        result=QtWidgets.QFileDialog.getSaveFileName(None,"Save FT17H component assembly",
+            "FT17H_Component_Assembly.FCStd","FreeCAD document (*.FCStd)")
+        path=result[0] if isinstance(result,tuple) else result
+        if path:
+            if not path.lower().endswith(".fcstd"): path+=".FCStd"
+            doc.recompute(); doc.saveAs(path)
+            print("Saved: "+path)
+        else: print("Save cancelled; document remains open and unsaved.")
+    else: print("Qt file dialog unavailable; use File > Save As.")
+else:
+    print("GUI unavailable; document created but not saved by this macro.")

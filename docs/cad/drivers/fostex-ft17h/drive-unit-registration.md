@@ -1,6 +1,6 @@
 # FT17H drive-unit registration and internal-diameter scaffold
 
-_Status: common nominal mechanical datum established; first-order three-screw cross-image registration performed; annular edge correspondence and voice-coil diameter remain unresolved._
+_Status: common nominal mechanical datum established; first-order three-screw cross-image registration performed; user-confirmed Ø16 mm nominal voice-coil diameter accepted for modelling, with radial clearance still unresolved._
 
 ## Purpose
 
@@ -155,3 +155,18 @@ Keep the drawing-derived common acoustic/flange centreline as the nominal CAD da
 ## Cross-view centre check — 2026-12-11
 
 A direct affine comparison of the with-phase-plug and without-phase-plug photographs was made from the three corresponding screw centres. The current manual pairs are (185,29)→(220,30), (73,232)→(82,295), and (312,226)→(397,278) px. The affine linear part has principal scale magnitudes ~1.32 and ~1.28. Applying it maps a visually selected phase-plug/bullet axis near (195,163) px to ~ (239.6,201.7) px, compared with the without-phase-plug annular centre ~ (233.6,201.2) px. The ~6 px (~0.8 mm) rightward mismatch is only a registration residual: the affine transform is exactly determined by three pairs, with no independent residual degrees of freedom, and the phase-plug axis pick is visually uncertain. A SIFT/RANSAC homography was rejected because its inliers did not adequately cover the central assembly. Do not interpret this as physical eccentricity or alter the nominal CAD datum. Additional independently verified landmarks or a controlled near-normal calibrated photograph are needed.
+
+
+## User confirmation — accepted voice-coil nominal and rejection of 25 mm
+
+The user has now explicitly confirmed that **Ø16 mm is the nearer and accepted nominal voice-coil diameter, with clearance**. The 25 mm Solen retailer value is incorrect for this reconstruction and is rejected as a dimensional input. This supersedes the earlier provisional wording that treated 16 mm and 25 mm as unresolved competing candidates.
+
+The distinction between nominal coil diameter and the required surrounding clearance remains important:
+
+- Accepted nominal voice-coil diameter: **Ø16.0 mm**.
+- Radial clearance: required, but no numeric value is yet established in the available evidence.
+- The Ø16 mm nominal is not automatically the pole-piece OD, magnetic-gap OD, former OD, or winding envelope. Those remain separate physical boundaries unless a drawing or direct measurement establishes correspondence.
+- The ~13.3 mm inner and ~16.2 mm outer image-derived annular transitions remain observations. They must not be used to override the user's confirmed nominal, nor should either be silently equated to the pole piece.
+- The 25 mm retailer claim is retained only as provenance for the rejected source assertion; it is not a live candidate.
+
+The CAD reference layer now records an Ø16 mm construction circle, explicitly labelled as a nominal voice-coil reference and not a physical gap boundary. The clearance remains a separate unresolved parameter. No internal motor solid or pole-piece diameter is inferred from this decision.
