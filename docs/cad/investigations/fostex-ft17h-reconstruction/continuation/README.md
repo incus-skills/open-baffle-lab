@@ -1,5 +1,7 @@
 - [2026-12-14 — Bonded aluminium cover thin-cap construction](2026-12-14-horn-mouth-and-unified-phase-plug.md): adds a provisional 0.5 mm thin annular cap with offset outer wall and underside bond face; explicitly excludes cup wall/base and horn-mouth outer bevel. Adds focused BRep/save-reopen smoke and CI stage. Exact-head validation pending; motor smoke double-close corrected, but complete assembly PCB terminal-edge relief probe remains failing at 4.368 mm³ and bond-face coincidence remains untested.
 
+- [2026-12-14 — Aluminium-cover topology test correction](2026-12-14-aluminium-cover-topology-test-correction.md): records the revised construction distinction between the joined horn/flange/bevel structure and the separate 0.5 mm bonded aluminium cover; diagnoses workflow run #564 as a stale `solid_count == 1` postcondition after a valid two-solid BRep passed save/reopen; removes that unsupported exact-count gate. Structural fusion and explicit bond-interface validation remain outstanding.
+
 
 
 - [2026-12-14 — Ordered exploded stack and FreeCAD CI efficiency](2026-12-14-ordered-exploded-stack-and-ci-efficiency.md): separates dome, cardboard carrier-surround, coil former and motor front plate into the user-specified horn-to-motor order; keeps the phase-plug carrier distinct; adds object identity/order smoke assertions; runs both FreeCAD geometry smoke suites in one FreeCADCmd process and avoids duplicate push/PR feature-branch runs. Exact-head CI result pending; the prior PCB terminal-facing relief probe remains a blocker.
