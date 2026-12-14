@@ -320,6 +320,7 @@ for name in sorted(source_names):
         shape_record(obj, "reopened assembly persistence inspection")
     )
 
+persisted_parent_name = persisted_parent.Name
 stage("reopen exploded FCStd and restore assembled placements")
 App.closeDocument(reopened.Name)
 exploded_reopened = App.openDocument(exploded_path)
@@ -338,8 +339,6 @@ if restored_parent.FT17H_ExplodedViewID:
 App.closeDocument(exploded_reopened.Name)
 # Retain plain report data only; the reopened FreeCAD document proxies above
 # are no longer valid after close.
-persisted_parent_name = "FT17H_DriverAssembly"
-
 stage("write successful assembly validation report")
 report = {
     "freecad_version": getattr(App, "Version", lambda: ["unknown"])(),
