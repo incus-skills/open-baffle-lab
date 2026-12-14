@@ -41,6 +41,15 @@ The workflow failed after the smoke because its independent JSON assertion still
 - The CI postcondition now checks positive solid count and `brep_valid`, not an unsupported exact count of one.
 - The cover remains a separate component; it is not fused into the horn/flange structural shape to satisfy a test.
 
+
+## Subsequent CI result
+
+Corrected workflow rerun: [#565](https://github.com/incus-skills/open-baffle-lab/actions/runs/49385589107), attempt 2. The following stages passed: pure-Python motor/voice-coil interface tests, motor geometry smoke, aluminium-cover smoke, and horn/unified-phase-plug smoke. The top-level driver assembly smoke then failed at its PCB terminal-edge relief probe:
+
+`PCB central edge relief is not present on the terminal-facing edge; probe volume=4.368; bounds=(-14.6,-30,19)- (14.6,-22,20)`.
+
+This is the next outstanding validation issue. The error is a BRep probe/test mismatch at the carrier's terminal-facing edge; do not alter the PCB orientation or move the notch without checking the actual generated shape and the photograph-derived outline first. Exploded-view validation remains deferred.
+
 ## Boundary and next work
 
 This correction removes the false one-solid gate. It does not claim that the structural horn/flange/bevel shape or its bonded interface has already been implemented. The next geometry increment must reconstruct that joined structural form from its component-owned source geometry and explicit assembly datum, then validate the cover-to-structure bond relationship without fusing the separate aluminium cover into it.
