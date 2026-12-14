@@ -14,53 +14,76 @@ from ft17h.components import voice_coil as voice_coil_builder
 
 DEFAULT_STACK_PARAMETERS = {
     "bullet_behind_throat": {
-        "value": 0.8, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro BULLET_BEHIND_THROAT; scaffold axial offset",
+        "value": -2.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Derived from motor-front datum, provisional dome cap height, dome clearance, support rear overlap and bullet length; positions bullet hornward of dome",
     },
     "supports_behind_throat": {
-        "value": 4.8, "unit": "mm", "status": "preliminary",
-        "provenance": "Derived from bullet offset plus provisional bullet length; places support terminal face at the bullet end / carrier-ring plane",
+        "value": 1.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Derived from dome apex minus provisional positive dome clearance and support carrier-overlap extension",
     },
     "carrier_behind_throat": {
-        "value": 4.8, "unit": "mm", "status": "preliminary",
-        "provenance": "Aligned with bullet end plane; support terminal face and carrier start share this provisional joint plane",
+        "value": -0.5, "unit": "mm", "status": "preliminary",
+        "provenance": "Derived so carrier annulus top face meets support terminal plane; carrier pad extends hornward, away from dome",
+    },
+    "motor_front_behind_throat": {
+        "value": 6.8, "unit": "mm", "status": "preliminary",
+        "provenance": "Retains the current motor-front datum relative to horn throat independently of the phase-plug carrier; scaffold value, not measured",
+    },
+    "phase_plug_dome_clearance": {
+        "value": 0.5, "unit": "mm", "status": "provisional_placeholder",
+        "provenance": "Positive axial clearance seed between the rearmost phase-plug support extent and dome apex; selected to prevent contact while topology is reconstructed, not image-scaled or measured",
     },
 }
 
 
-def _stack_values(parameters, phase_plug_parameters=None):
+def _stack_values(parameters, phase_plug_parameters=None,
+                  voice_coil_parameters=None):
     parameters = parameters or {}
     phase_plug_parameters = phase_plug_parameters or {}
+    voice_coil_parameters = voice_coil_parameters or {}
     values = {}
     for key, record in DEFAULT_STACK_PARAMETERS.items():
         supplied = parameters.get(key, record)
+        merged = dict(record)
         if isinstance(supplied, dict):
-            merged = dict(record)
             merged.update(supplied)
-        else:
-            merged = dict(record)
+        elif supplied is not None:
             merged["value"] = supplied
         merged["value"] = float(merged["value"])
         values[key] = merged
+
     bullet_length = float(phase_plug_builder._value(
         phase_plug_parameters, "bullet_length"
     ))
-    if "supports_behind_throat" not in parameters:
-        values["supports_behind_throat"]["value"] = (
-            values["bullet_behind_throat"]["value"] + bullet_length
-        )
-        values["supports_behind_throat"]["provenance"] = (
-            "Derived from bullet_behind_throat %.4f mm plus bullet_length "
-            "%.4f mm; support terminal face meets the bullet end / carrier-ring plane" % (
-                values["bullet_behind_throat"]["value"], bullet_length
-            )
-        )
-    if "carrier_behind_throat" not in parameters:
-        values["carrier_behind_throat"]["value"] = values["supports_behind_throat"]["value"]
-        values["carrier_behind_throat"]["provenance"] = (
-            "Derived from supports_behind_throat; keeps the support and carrier "
-            "on a shared provisional axial joint plane"
-        )
+    carrier_height = float(phase_plug_builder._value(
+        phase_plug_parameters, "carrier_height"
+    ))
+    support_overlap = float(phase_plug_builder._value(
+        phase_plug_parameters, "support_carrier_overlap"
+    ))
+    dome_height = float(voice_coil_builder._value(
+        voice_coil_parameters, "dome_cap_height"
+    ))
+    motor_front = values["motor_front_behind_throat"]["value"]
+    dome_apex = motor_front - dome_height
+    support_plane = dome_apex - values["phase_plug_dome_clearance"]["value"] - support_overlap
+    values["supports_behind_throat"]["value"] = support_plane
+    values["supports_behind_throat"]["provenance"] = (
+        "Derived: motor_front_behind_throat %.4f - dome_cap_height %.4f "
+        "- phase_plug_dome_clearance %.4f - support_carrier_overlap %.4f mm" %
+        (motor_front, dome_height,
+         values["phase_plug_dome_clearance"]["value"], support_overlap)
+    )
+    values["bullet_behind_throat"]["value"] = support_plane - bullet_length
+    values["bullet_behind_throat"]["provenance"] = (
+        "Derived from supports_behind_throat %.4f mm minus bullet_length %.4f mm; "
+        "bullet base meets radial-support datum" % (support_plane, bullet_length)
+    )
+    values["carrier_behind_throat"]["value"] = support_plane - carrier_height
+    values["carrier_behind_throat"]["provenance"] = (
+        "Derived from supports_behind_throat %.4f mm minus carrier_height %.4f mm; "
+        "carrier top face meets support terminal plane" % (support_plane, carrier_height)
+    )
     return values
 
 
@@ -94,7 +117,10 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         if obj is not None:
             obj.Placement = placement
 
-    stack = _stack_values(stack_parameters, phase_plug_parameters)
+    stack = _stack_values(
+        stack_parameters, phase_plug_parameters,
+        context.get("voice_coil_parameters") or {},
+    )
     horn_placement = case_placements["horn_passage"]
     throat_depth = float(case_handle["references"]["horn_throat_depth"])
     throat_z = float(horn_placement.Base.z) + throat_depth
@@ -126,8 +152,11 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     ))
     if abs((supports_z - bullet_z) - bullet_length) > 1e-7:
         raise ValueError("Phase-plug support terminal plane must meet the bullet end / carrier-ring plane")
-    if abs(supports_z - carrier_z) > 1e-7:
-        raise ValueError("Phase-plug supports and carrier must share an axial joint plane")
+    carrier_height = float(phase_plug_builder._value(
+        phase_plug_parameters or {}, "carrier_height"
+    ))
+    if abs((carrier_z + carrier_height) - supports_z) > 1e-7:
+        raise ValueError("Phase-plug carrier top face must meet the support terminal plane")
 
     phase_handle = phase_plug_builder.build(
         doc,
@@ -135,17 +164,18 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         context={"parent": parent, "placements": phase_placements},
     )
 
-    # The phase-plug support/carrier stack bears on the cardboard surround,
-    # which is seated in the motor-front locating recess. Preserve this
-    # provisional clamp-stack relationship rather than independently moving
-    # the motor to match the PCB's case-opening datum.
-    phase_values = phase_handle["parameters"]
+    # The phase-plug carrier is a forward acoustic support ring, not the
+    # cardboard carrier-surround clamp datum. Keep the motor/surround datum
+    # independent so the bullet, arms and ring can sit ahead of the dome.
     carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
-    carrier_top_z = carrier_z + float(phase_values["carrier_height"])
+    carrier_top_z = carrier_z + float(phase_plug_builder._value(
+        phase_plug_parameters or {}, "carrier_height"
+    ))
     motor_placement = context.get("motor_placement")
     if motor_placement is None:
         motor_placement = App.Placement(
-            App.Vector(0, 0, carrier_top_z), App.Rotation()
+            App.Vector(0, 0, throat_z + stack["motor_front_behind_throat"]["value"]),
+            App.Rotation(),
         )
     motor_front_z = float(motor_placement.Base.z)
 
@@ -187,7 +217,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "interfaces": (
             "horn_throat_phase_plug_relationship",
             "phase_plug_support_carrier_stack",
-            "phase_plug_carrier_motor_surround_joint",
+            "phase_plug_carrier_support_joint",
             "motor_carrier_surround_locating_recess",
             "voice_coil_former_magnetic_gap_fit",
         ),
@@ -203,6 +233,6 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             else "derived_connected_joint_placements"
         ),
         "evidence_boundary": (
-            "Voice-coil former and winding envelopes are fitted against the motor-owned A-gap parameters; dome/carrier axial seating remains preliminary. Phase-plug offsets are preliminary legacy scaffold values, not measured seating dimensions or confirmed clearances. Motor-front placement is scaffolded from the phase-plug carrier top to preserve the provisional cardboard-surround clamp stack; the recess and surround share one parameter set."
+            "The phase-plug bullet, radial supports and carrier ring form a forward assembly located from the dome apex with a positive provisional axial clearance. The phase-plug carrier is separate from the cardboard carrier-surround/motor clamp datum. Motor-front and dome dimensions remain preliminary; the calculated clearance is a construction placeholder, not measured physical fit."
         ),
     }
