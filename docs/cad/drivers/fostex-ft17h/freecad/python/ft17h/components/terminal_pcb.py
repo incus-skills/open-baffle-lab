@@ -227,6 +227,9 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         # Flat 4 mm PCB attachment land and 3 mm spade blade are separate
         # portions of one stamped terminal. The blade is rotated 45 degrees
         # in side elevation, then splayed 35 degrees about the rivet centre.
+        radial_angle = 0.0 if terminal_x > 0.0 else 180.0
+        blade_plan_angle = radial_angle + splay_sign * splay_angle
+        plan_rotation = blade_plan_angle - 90.0
         attachment = Part.makeBox(
             attachment_width, attachment_length, terminal_blade_thickness,
             App.Vector(
@@ -235,6 +238,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
                 lower_board_face_z - terminal_blade_thickness,
             ),
         )
+        attachment.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
         blade = Part.makeBox(
             terminal_blade_width, terminal_blade_thickness,
             terminal_blade_projection,
@@ -245,8 +249,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             ),
         )
         blade.rotate(rivet_centre, App.Vector(1, 0, 0), bend_angle)
-        blade.rotate(rivet_centre, App.Vector(0, 0, 1),
-                     splay_sign * splay_angle)
+        blade.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
         terminal = attachment.fuse(blade)
         if len(terminal.Solids) != 1 or not terminal.isValid():
             raise RuntimeError("Bent terminal must resolve to one valid solid")
@@ -308,7 +311,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "ComponentID": "terminal_contacts",
         "EvidenceStatus": "Terminal topology informed by Library image fostex_ft17h-terminals.jpg; terminal positions also observed in the side elevation of Library image fostex_FT17H.png. User-confirmed 3 mm spade width, 4 mm PCB attachment width, 45 degree side bend and 35 degree top splay.",
         "CarrierRelationship": "Each 4 mm attachment land is riveted at X = +/- %.3f mm relative to the carrier centre; blade width %.3f mm and projection %.3f mm." % (terminal_half_spacing, terminal_blade_width, terminal_blade_projection),
-        "Orientation": "Side bend %.3f degrees; top splay %.3f degrees from the radial line through each rivet centre." % (bend_angle, splay_angle),
+        "Orientation": "Side bend %.3f degrees; top splay %.3f degrees from the radial line through each rivet centre, applied symmetrically outward." % (bend_angle, splay_angle),
         "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth remains a projection-only assumption because the side elevation does not resolve terminal depth." % terminal_depth_offset,
         "GeometryBoundary": "Two simplified bent terminal solids and two separate rivet solids; exact stamped radii, metal gauge, rivet head profile and electrical joints remain unresolved.",
     }
