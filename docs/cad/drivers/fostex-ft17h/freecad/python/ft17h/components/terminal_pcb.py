@@ -2,12 +2,14 @@
 
 The front case owns the opening. The PCB is centred on that opening, with its
 face parallel to the motor-front XY plane and its laminate thickness along Z.
-Its width is constrained by the case-owned opening; its in-plane depth and
-laminate thickness remain editable provisional values. Two separate riveted
-spade terminals use the user-confirmed 4 mm attachment width, 3 mm blade width,
-45-degree side bend and 35-degree top splay. The rivets are separate solids and
-the PCB retaining screw is a separate centre reference. Rivet size, metal
-gauge, stamped radii, pads, solder joints and lead routing remain unresolved.
+Its width is constrained by the case-owned opening; its rounded outline,
+in-plane depth and laminate thickness retain provisional values. The carrier
+and all attached references are rotated 180 degrees in-plane so two male
+quick-connect spade tabs point outward. The user-confirmed tab constraints are
+4 mm riveted attachment width, 3 mm blade width, 45-degree side bend and
+35-degree top splay. Rivets are separate solids and the PCB retaining screw is
+a separate centre reference. Rivet size, metal gauge, exact stamped profile,
+pads, solder joints and mating receptacle fit remain unresolved.
 """
 import math
 
@@ -426,6 +428,14 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
         "BoardEntryEdgeLocalY": "%.3f mm" % entry_edge_y,
         "BoardOutlineLocal": "%.3f x %.3f mm (X width x Y depth), %.3f mm rounded corners" % (width, depth, resolved["board_corner_radius"]),
+        "Parameter_board_corner_radius_Value": resolved["board_corner_radius"],
+        "Parameter_board_corner_radius_Unit": "mm",
+        "Parameter_board_corner_radius_Status": "preliminary",
+        "Parameter_board_corner_radius_Provenance": DEFAULT_PARAMETERS["board_corner_radius"]["provenance"],
+        "Parameter_carrier_rotation_deg_Value": resolved["carrier_rotation_deg"],
+        "Parameter_carrier_rotation_deg_Unit": "deg",
+        "Parameter_carrier_rotation_deg_Status": "user_confirmed",
+        "Parameter_carrier_rotation_deg_Provenance": DEFAULT_PARAMETERS["carrier_rotation_deg"]["provenance"],
         "BoardOutlineStatus": "Rounded carrier perimeter is a provisional visual reconstruction from the low-resolution terminal photograph; outline radius and depth are not dimensionally calibrated.",
         "CarrierOrientation": "%.3f degree in-plane rotation about the carrier centre; user-directed so the tabs point outward." % resolved["carrier_rotation_deg"],
         "Parameter_edge_clearance_Value": resolved["edge_clearance"],
@@ -443,7 +453,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "PairedCaseOpening": "%.3f x %.3f mm" % (
             opening["opening_width"], opening["opening_height"]),
         "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
-        "BoardOutlineStatus": "X width derived from opening width minus twice the preliminary edge allowance; Y depth and Z thickness are provisional construction placeholders, not image-measured dimensions.",
+        "BoardOutlineStatus": "Rounded perimeter is a provisional visual reconstruction from the low-resolution terminal photograph; X width is derived from the case opening while Y depth, Z thickness and corner radius are not dimensionally calibrated.",
         "TerminalPositionEvidence": "Two terminal positions are observed in Library image fostex_FT17H.png; terminal/carrier topology and the retaining screw are additionally visible in Library image fostex_ft17h-terminals.jpg. User-confirmed width and angular constraints are parameterised separately from provisional rivet dimensions.",
         "CentreAlignmentStatus": "Board X/Z centre coincides with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and extends inward +Y. The opening geometry and rear-datum measurement are unchanged.",
     }
