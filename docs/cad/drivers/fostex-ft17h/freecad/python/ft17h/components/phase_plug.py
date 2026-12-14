@@ -10,14 +10,19 @@ import math
 
 COMPONENT_ID = "phase_plug"
 DEFAULT_PARAMETERS = {
-    "bullet_length": {"value": 4.0, "unit": "mm", "status": "preliminary",
-                      "provenance": "Generic scaffold profile in integrated and standalone phase-plug macros"},
+    "bullet_tip_length": {"value": 2.0, "unit": "mm", "status": "preliminary",
+                          "provenance": "Provisional rounded-tip transition length, qualitatively shaped to fostex_ft17h-phase-plug.jpg; not image-calibrated"},
+    "bullet_barrel_height": {"value": 4.0, "unit": "mm", "status": "preliminary",
+                             "provenance": "User-requested provisional cylindrical barrel height; not a measured physical dimension"},
+    "bullet_length": {"value": 6.0, "unit": "mm", "status": "preliminary",
+                      "provenance": "Derived provisional total from 2.0 mm tip transition plus 4.0 mm cylindrical barrel"},
     "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
-                          "provenance": "Generic scaffold profile; not a physical estimate"},
-    "bullet_stations": {"value": ((0.35, 0.35), (1.2, 1.0), (2.4, 2.2),
-                                  (4.2, 3.0), (4.2, 4.0)),
+                          "provenance": "Generic scaffold maximum radius; not a physical estimate"},
+    "bullet_stations": {"value": ((0.35, 0.0), (0.5, 0.15), (1.0, 0.5),
+                                  (2.0, 1.0), (3.2, 1.5), (4.2, 2.0),
+                                  (4.2, 6.0)),
                         "unit": "mm (radius, axial station)", "status": "preliminary",
-                        "provenance": "Integrated macro BULLET_STATIONS; scaffold only"},
+                        "provenance": "Provisional rounded tip transition followed by a 4.0 mm constant-diameter barrel; qualitative form guided by fostex_ft17h-phase-plug.jpg, not calibrated"},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
     "support_phase": {"value": 0.0, "unit": "deg", "status": "preliminary",
@@ -26,8 +31,8 @@ DEFAULT_PARAMETERS = {
                              "provenance": "Generic scaffold only"},
     "support_outer_radius": {"value": 9.3, "unit": "mm", "status": "preliminary",
                              "provenance": "Provisional 0.3 mm positive overlap into the carrier annulus"},
-    "support_contact_station": {"value": 3.0, "unit": "mm", "status": "preliminary",
-                                "provenance": "Provisional contact datum placed at the start of the constant-radius cylindrical barrel section (station 3.0 mm); derived from the current scaffold stations, not a measured dimension"},
+    "support_contact_station": {"value": 5.0, "unit": "mm", "status": "preliminary",
+                                "provenance": "Provisional contact datum in the constant-radius 4.0 mm barrel section, one millimetre before its rear plane; not a measured dimension"},
     "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold only"},
     "support_thickness": {"value": 1.0, "unit": "mm", "status": "preliminary",
@@ -227,6 +232,28 @@ def build(doc, parameters=None, context=None):
     for component_id, obj in objects.items():
         if component_id in placements:
             obj.Placement = placements[component_id]
+
+    # The photograph shows the bullet, three radial arms and annular ring as
+    # one connected metal component. Preserve the builder-owned source features
+    # for editability, but expose one refined Boolean-fused Part feature as the
+    # physical/presentation part. Its operands are hidden construction sources.
+    doc.recompute()
+    unified = doc.getObject("PhasePlugUnified")
+    if unified is None:
+        unified = doc.addObject("Part::MultiFuse", "PhasePlugUnified")
+    elif unified.TypeId != "Part::MultiFuse":
+        raise TypeError("PhasePlugUnified exists but is not a Part::MultiFuse")
+    if parent is not None and unified not in parent.Group:
+        parent.addObject(unified)
+    unified.Label = "Phase plug — bullet, radial arms and carrier (one connected part)"
+    unified.Shapes = [bullet, supports, carrier]
+    if "Refine" in unified.PropertiesList:
+        unified.Refine = True
+    doc.recompute()
+    for source in (bullet, supports, carrier):
+        source.Visibility = False
+    unified.Visibility = True
+    objects["phase_plug_assembly"] = unified
 
     for component_id, obj, output in (
         ("phase_plug_bullet", bullet, bullet_revolution),
