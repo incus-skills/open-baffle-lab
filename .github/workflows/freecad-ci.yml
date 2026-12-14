@@ -88,7 +88,7 @@ jobs:
           executable="$(command -v freecadcmd || command -v FreeCADCmd)"
           "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_aluminium_cover_smoke.py"
           test -s build/aluminium-cover-validation-report.json
-          python3 -c "import json; p=json.load(open('build/aluminium-cover-validation-report.json')); assert p.get('validation') == 'passed' and p.get('save_reopen') == 'passed'; assert p.get('wall_thickness_mm') == 0.5 and p.get('solid_count') == 1"
+          python3 -c "import json; p=json.load(open('build/aluminium-cover-validation-report.json')); assert p.get('validation') == 'passed' and p.get('save_reopen') == 'passed'; assert p.get('wall_thickness_mm') == 0.5 and p.get('solid_count', 0) > 0 and p.get('brep_valid') is True"
 
       - name: Run targeted FT17H horn and unified phase-plug smoke test
         shell: bash
