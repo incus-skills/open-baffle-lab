@@ -27,6 +27,14 @@ DEFAULT_PARAMETERS = {
         "value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Initial laminate-thickness construction placeholder; actual PCB thickness is not established by the photograph.",
     },
+    "board_corner_radius": {
+        "value": 1.0, "unit": "mm", "status": "preliminary",
+        "provenance": "Editable outline seed for the softened PCB carrier perimeter visible in Library image fostex_ft17h-terminals.jpg; the low-resolution image does not calibrate the corner radius.",
+    },
+    "carrier_rotation_deg": {
+        "value": 180.0, "unit": "deg", "status": "user_confirmed",
+        "provenance": "User-directed 180-degree in-plane rotation so the metal terminal tabs point outward from the driver case.",
+    },
     "terminal_count": {
         "value": 2, "unit": "count", "status": "observed",
         "provenance": "Two separate metal terminal blades are visible below the PCB carrier in the side elevation of Library image fostex_FT17H.png.",
@@ -121,6 +129,12 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("PCB edge clearance cannot be negative")
     if depth <= 0 or thickness <= 0:
         raise ValueError("PCB depth and thickness must be positive")
+    corner_radius = float(_record(parameters, "board_corner_radius")["value"])
+    carrier_rotation = float(_record(parameters, "carrier_rotation_deg")["value"])
+    if corner_radius <= 0 or corner_radius >= min(depth, width) / 2.0:
+        raise ValueError("PCB corner radius must be positive and smaller than half its outline")
+    if not math.isfinite(carrier_rotation):
+        raise ValueError("PCB carrier rotation must be finite")
     width = opening["opening_width"] - 2.0 * clearance
     if width <= 0:
         raise ValueError("PCB edge clearance consumes the case opening width")
@@ -146,6 +160,8 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "board_width": width,
         "board_depth": depth,
         "board_thickness": thickness,
+        "board_corner_radius": corner_radius,
+        "carrier_rotation_deg": carrier_rotation,
         "board_entry_edge_y": opening["centre_y"],
         "board_centre": (
             opening["centre_x"],
@@ -202,6 +218,24 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             centre_z - thickness / 2.0,
         ),
     )
+    vertical_corner_edges = []
+    for edge in shape.Edges:
+        vertices = edge.Vertexes
+        if len(vertices) != 2:
+            continue
+        start, end = vertices[0].Point, vertices[1].Point
+        if (abs(start.x - end.x) <= 1e-7 and
+                abs(start.y - end.y) <= 1e-7 and
+                abs(abs(start.z - end.z) - thickness) <= 1e-7):
+            vertical_corner_edges.append(edge)
+    if len(vertical_corner_edges) != 4:
+        raise RuntimeError("PCB outline must expose four vertical corner edges")
+    shape = shape.makeFillet(resolved["board_corner_radius"], vertical_corner_edges)
+    if shape.isNull() or not shape.isValid():
+        raise RuntimeError("Rounded PCB carrier outline is not a valid BRep")
+    carrier_centre = App.Vector(centre_x, centre_y, centre_z)
+    shape.rotate(carrier_centre, App.Vector(0, 0, 1),
+                 resolved["carrier_rotation_deg"])
     obj = doc.getObject("TerminalCarrierPCB")
     if obj is None:
         obj = doc.addObject("Part::Feature", "TerminalCarrierPCB")
@@ -232,6 +266,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     bend_angle = resolved["terminal_bend_angle"]
     blade_length = terminal_blade_projection / math.cos(math.radians(bend_angle))
     splay_angle = resolved["terminal_top_splay_angle"]
+    shoulder_length = min(0.8, blade_length * 0.2)
+    tip_chamfer = min(0.5, terminal_blade_width * 0.2)
     rivet_diameter = resolved["terminal_rivet_diameter"]
     lower_board_face_z = centre_z - thickness / 2.0
     for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
@@ -251,27 +287,55 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             ),
         )
         attachment.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
-        blade = Part.makeBox(
-            terminal_blade_width, terminal_blade_thickness,
-            blade_length,
-            App.Vector(
-                rivet_centre.x - terminal_blade_width / 2.0,
-                rivet_centre.y - terminal_blade_thickness,
-                lower_board_face_z - blade_length,
-            ),
+        half_attachment = attachment_width / 2.0
+        half_blade = terminal_blade_width / 2.0
+        tab_outline = [
+            App.Vector(rivet_centre.x - half_attachment,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z),
+            App.Vector(rivet_centre.x + half_attachment,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z),
+            App.Vector(rivet_centre.x + half_blade,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z - shoulder_length),
+            App.Vector(rivet_centre.x + half_blade,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z - blade_length + tip_chamfer),
+            App.Vector(rivet_centre.x + half_blade - tip_chamfer,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z - blade_length),
+            App.Vector(rivet_centre.x - half_blade + tip_chamfer,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z - blade_length),
+            App.Vector(rivet_centre.x - half_blade,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z - blade_length + tip_chamfer),
+            App.Vector(rivet_centre.x - half_blade,
+                       rivet_centre.y - terminal_blade_thickness / 2.0,
+                       lower_board_face_z - shoulder_length),
+        ]
+        tab_wire = Part.Wire(Part.makePolygon(tab_outline + [tab_outline[0]]).Edges)
+        blade = Part.Face(tab_wire).extrude(
+            App.Vector(0, terminal_blade_thickness, 0)
         )
         blade.rotate(rivet_centre, App.Vector(1, 0, 0), bend_angle)
         blade.rotate(rivet_centre, App.Vector(0, 0, 1), plan_rotation)
         terminal = attachment.fuse(blade)
         if len(terminal.Solids) != 1 or not terminal.isValid():
-            raise RuntimeError("Bent terminal must resolve to one valid solid")
+            raise RuntimeError("Bent male spade tab must resolve to one valid solid")
+        terminal.rotate(carrier_centre, App.Vector(0, 0, 1),
+                        resolved["carrier_rotation_deg"])
         terminal_shapes.append(terminal)
-        rivet_shapes.append(Part.makeCylinder(
+        rivet = Part.makeCylinder(
             rivet_diameter / 2.0, thickness + terminal_blade_thickness,
             App.Vector(rivet_centre.x, rivet_centre.y,
                        lower_board_face_z - terminal_blade_thickness),
             App.Vector(0, 0, 1),
-        ))
+        )
+        rivet.rotate(carrier_centre, App.Vector(0, 0, 1),
+                     resolved["carrier_rotation_deg"])
+        rivet_shapes.append(rivet)
     contacts_obj = doc.getObject("TerminalMetalContacts")
     if contacts_obj is None:
         contacts_obj = doc.addObject("Part::Feature", "TerminalMetalContacts")
@@ -310,7 +374,11 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     elif screw_ref.TypeId != "Part::Feature":
         raise TypeError("TerminalCarrierRetainingScrewReference exists but is not a Part::Feature")
     screw_ref.Label = "PCB retaining screw centre — reference only"
-    screw_ref.Shape = Part.Vertex(App.Vector(centre_x, centre_y, centre_z + thickness / 2.0))
+    screw_position = App.Vector(centre_x, centre_y, centre_z + thickness / 2.0)
+    screw_position = App.Rotation(
+        App.Vector(0, 0, 1), resolved["carrier_rotation_deg"]
+    ).multVec(screw_position - carrier_centre) + carrier_centre
+    screw_ref.Shape = Part.Vertex(screw_position)
     if parent is not None and screw_ref not in parent.Group:
         parent.addObject(screw_ref)
     if "placement" in context:
@@ -325,7 +393,9 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "CarrierRelationship": "Each 4 mm attachment land is riveted at X = +/- %.3f mm relative to the carrier centre; blade width %.3f mm and vertical projection %.3f mm." % (terminal_half_spacing, terminal_blade_width, terminal_blade_projection),
         "Orientation": "Side bend %.3f degrees; top splay %.3f degrees from the radial line through each rivet centre, applied symmetrically outward." % (bend_angle, splay_angle),
         "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth remains a projection-only assumption because the side elevation does not resolve terminal depth." % terminal_depth_offset,
-        "GeometryBoundary": "Two simplified bent terminal solids and two separate rivet solids; exact stamped radii, metal gauge, rivet head profile and electrical joints remain unresolved.",
+        "GeometryBoundary": "Two simplified male quick-connect spade-tab solids with tapered shoulders and clipped tips, plus two separate rivet solids; exact stamped radii, metal gauge, rivet head profile and mating receptacle fit remain unresolved.",
+        "TerminalType": "Male flat spade quick-connect tab; 3 mm blade width is user-confirmed, while shoulder contour, 0.5 mm sheet gauge and tip treatment are provisional.",
+        "CarrierOrientation": "PCB, terminal tabs, rivets and retaining-screw reference rotated %.3f degrees in-plane so the tabs point outward." % resolved["carrier_rotation_deg"],
     }
     for key, value in terminal_properties.items():
         if key not in contacts_obj.PropertiesList:
@@ -355,7 +425,9 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "BoardNormal": "+Z",
         "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
         "BoardEntryEdgeLocalY": "%.3f mm" % entry_edge_y,
-        "BoardOutlineLocal": "%.3f x %.3f mm (X width x Y depth)" % (width, depth),
+        "BoardOutlineLocal": "%.3f x %.3f mm (X width x Y depth), %.3f mm rounded corners" % (width, depth, resolved["board_corner_radius"]),
+        "BoardOutlineStatus": "Rounded carrier perimeter is a provisional visual reconstruction from the low-resolution terminal photograph; outline radius and depth are not dimensionally calibrated.",
+        "CarrierOrientation": "%.3f degree in-plane rotation about the carrier centre; user-directed so the tabs point outward." % resolved["carrier_rotation_deg"],
         "Parameter_edge_clearance_Value": resolved["edge_clearance"],
         "Parameter_edge_clearance_Unit": resolved["clearance_record"].get("unit", "mm"),
         "Parameter_edge_clearance_Status": resolved["clearance_record"].get("status", ""),
