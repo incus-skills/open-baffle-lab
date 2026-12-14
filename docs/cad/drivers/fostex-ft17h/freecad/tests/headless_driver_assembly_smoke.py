@@ -19,8 +19,22 @@ from ft17h.assembly.driver import build
 from ft17h.components.front_case import terminal_cutout_interface
 
 
-def shape_record(obj):
-    shape = obj.Shape
+def stage(name):
+    # FreeCAD's macro runner can report a Python exception without a useful
+    # traceback. Emit explicit boundaries so CI identifies the failing phase.
+    print("FT17H assembly smoke stage: {}".format(name), flush=True)
+
+
+def shape_record(obj, stage_name="unspecified"):
+    try:
+        object_name = obj.Name
+        shape = obj.Shape
+    except Exception as exc:
+        raise RuntimeError(
+            "Shape access failed during {} for object {!r}: {}".format(
+                stage_name, getattr(obj, "Name", "<deleted-or-unavailable>"), exc
+            )
+        ) from exc
     if shape.isNull():
         raise AssertionError("{} has a null shape".format(obj.Name))
     if not shape.isValid():
@@ -45,8 +59,10 @@ def shape_record(obj):
     }
 
 
+stage("create document and build assembly")
 doc = App.newDocument("FT17H_ModularDriverAssembly_CI")
 handle = build(doc)
+stage("initial document recompute")
 doc.recompute()
 
 expected_component_ids = {
@@ -85,11 +101,16 @@ for obj in parent.Group:
 if not objects:
     raise AssertionError("Top-level assembly has no shape-bearing component members")
 
-records = [shape_record(obj) for obj in objects.values()]
+stage("record direct assembly member shapes")
+records = [
+    shape_record(obj, "initial assembly inventory")
+    for obj in objects.values()
+]
 solid_objects = [r for r in records if r["solid_count"] > 0]
 if not solid_objects:
     raise AssertionError("Assembly contains no solid component geometry")
 
+stage("validate PCB and front-case placement")
 # PCB and case share the same assembly placement because the cutout is the
 # host interface from which the carrier plate is derived.
 case_obj = handle["components"]["front_acoustic_stack"]["components"][
@@ -125,6 +146,7 @@ if abs(pcb_bounds.YLength - 8.0) > 1e-7:
 if abs(pcb_bounds.ZLength - 1.0) > 1e-7:
     raise AssertionError("Terminal PCB thickness is not oriented along assembly Z")
 
+stage("validate PCB/case and voice-coil/motor BRep interfaces")
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
 # These are BRep checks of the current parameterised construction only;
 # they do not establish that the provisional dimensions match the hardware.
@@ -152,6 +174,7 @@ if abs(float(winding_gap_common.Volume) - winding_volume) > max(1e-6, winding_vo
         "Voice-coil winding envelope is not fully contained by the motor-owned gap void"
     )
 
+stage("validate phase-plug stack and dome clearance")
 # The phase plug, three radial supports and carrier ring must remain on
 # the horn-facing side of the dome. For document objects, obj.Shape returns
 # the located BRep: its BoundBox already reflects the object's Placement.
@@ -197,6 +220,7 @@ if abs(carrier_top - support_top) > 1e-7:
          carrier_top - support_top)
     )
 
+stage("validate motor fixing references")
 # The motor-fixing references are intentionally non-solid reference geometry.
 fastener_obj = handle["components"]["fastener_references"]["object"]
 if fastener_obj.Shape.isNull() or not fastener_obj.Shape.isValid():
@@ -207,12 +231,16 @@ output_dir = os.environ.get(
 )
 os.makedirs(output_dir, exist_ok=True)
 document_path = os.path.join(output_dir, "FT17H_modular_driver_assembly.FCStd")
+stage("final recompute and save assembly FCStd")
 doc.recompute()
 doc.saveAs(document_path)
 source_names = set(objects)
+stage("close original document")
 App.closeDocument(doc.Name)
 
+stage("reopen saved assembly FCStd")
 reopened = App.openDocument(document_path)
+stage("recompute reopened assembly")
 reopened.recompute()
 persisted_parent = reopened.getObject("FT17H_DriverAssembly")
 if persisted_parent is None or persisted_parent.TypeId != "App::Part":
@@ -226,8 +254,11 @@ for name in sorted(source_names):
     obj = reopened.getObject(name)
     if obj is None:
         raise AssertionError("Saved assembly lost object {}".format(name))
-    persisted_records.append(shape_record(obj))
+    persisted_records.append(
+        shape_record(obj, "reopened assembly persistence inspection")
+    )
 
+stage("write successful assembly validation report")
 report = {
     "freecad_version": getattr(App, "Version", lambda: ["unknown"])(),
     "component_id": handle["component_id"],
