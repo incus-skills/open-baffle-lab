@@ -105,3 +105,14 @@ The previous exact-source run [#317](https://github.com/incus-skills/open-baffle
 - No local FreeCAD instance or Neko RPC session is available in this session; no interactive inspection is claimed.
 
 Next: obtain a fresh exact-head workflow run after the continuation/index commits. Inspect the first failing stage and report/artifact; do not weaken geometry assertions merely to obtain a green run. If green, review the resulting FCStd/report and ask the user to inspect the terminal orientation and flange counterbore presentation in FreeCAD 1.1.3. Keep PR #64 draft and unmerged pending that reconciliation.
+
+
+## Follow-on: paired front-case/terminal helper updated
+
+A subsequent source review found that the standalone `assembly/front_case_terminal.py` helper still described terminal geometry as unmodelled, even though its PCB builder now returns the two side-elevation envelope solids. Updated the helper's evidence boundary and return contract to expose the terminal-contact placement and the terminal-pair parameter references. The helper composes the same builder-owned objects; it does not create duplicate terminal geometry.
+
+This follow-on is commit `b624edf079c5e4ceefa329268974d88293350f92`. Exact-source pull-request and push workflows were both triggered:
+- [Run #344](https://github.com/incus-skills/open-baffle-lab/actions/runs/49250468051) (pull request)
+- [Run #343](https://github.com/incus-skills/open-baffle-lab/actions/runs/49250452813) (push)
+
+Both were in progress at the time of this update. The earlier [run #342](https://github.com/incus-skills/open-baffle-lab/actions/runs/49250278235) tests source `47ae5feaa107e61da150af29231e04f4d947a824`, which contains the flange/terminal builder and smoke-test changes but predates this paired-helper follow-on. Treat #343/#344 as the exact-current-source validation gate.
