@@ -15,6 +15,7 @@ if PACKAGE_ROOT not in sys.path:
     sys.path.insert(0, PACKAGE_ROOT)
 
 import FreeCAD as App
+import Part
 from ft17h.assembly.driver import build
 from ft17h.components.front_case import terminal_cutout_interface
 from ft17h.exploded_views import (
@@ -118,6 +119,55 @@ solid_objects = [r for r in records if r["solid_count"] > 0]
 if not solid_objects:
     raise AssertionError("Assembly contains no solid component geometry")
 
+stage("validate flange through-holes and shallow bevel counterbores")
+flange_handle = handle["components"]["mounting_flange"]
+flange_body = flange_handle["body"]
+flange_hole = doc.getObject("FlangeMountingHole")
+flange_counterbore = doc.getObject("FlangeCounterborePocket")
+flange_hole_sketch = flange_handle["references"]["mounting_hole_sketch"]
+flange_counterbore_sketch = flange_handle["references"]["counterbore_sketch"]
+if abs(float(flange_hole.Diameter) - 4.5) > 1e-7:
+    raise AssertionError("Flange through-hole diameter is not the drawing-defined 4.5 mm")
+if flange_hole.DepthType != "ThroughAll":
+    raise AssertionError("Flange mounting holes are not through-all")
+if abs(float(flange_counterbore.Length) - 0.8) > 1e-7:
+    raise AssertionError("Flange counterbore depth is not the user-confirmed 0.8 mm")
+if abs(float(flange_counterbore_sketch.Placement.Base.z) + 0.8) > 1e-7:
+    raise AssertionError("Counterbore entry datum is not at the bottom of the bevel envelope")
+if abs(float(flange_hole_sketch.Placement.Base.z) + 0.8) > 1e-7:
+    raise AssertionError("Through-hole start datum does not span the full bevel envelope")
+if len(flange_handle["references"]["mounting_hole_centres"]) != 4:
+    raise AssertionError("Flange must retain four drawing-defined mounting-hole centres")
+for angle_deg, x, y in flange_handle["references"]["mounting_hole_centres"]:
+    through_probe = Part.makeCylinder(
+        2.20, 3.82, App.Vector(x, y, -0.81), App.Vector(0, 0, 1)
+    )
+    through_common = flange_body.Shape.common(through_probe)
+    if float(through_common.Volume) > 1e-7:
+        raise AssertionError(
+            "Ø4.5 mounting-hole path is obstructed through the flange/bevel at {:.1f} degrees".format(angle_deg)
+        )
+    counterbore_probe = Part.makeCylinder(
+        3.45, 0.78, App.Vector(x, y, -0.79), App.Vector(0, 0, 1)
+    )
+    counterbore_common = flange_body.Shape.common(counterbore_probe)
+    if float(counterbore_common.Volume) > 1e-7:
+        raise AssertionError(
+            "Shallow counterbore envelope is obstructed within the bevel at {:.1f} degrees".format(angle_deg)
+        )
+    outer_probe = Part.makeCylinder(
+        4.0, 0.1, App.Vector(x, y, 0.1), App.Vector(0, 0, 1)
+    )
+    inner_probe = Part.makeCylinder(
+        3.6, 0.1, App.Vector(x, y, 0.1), App.Vector(0, 0, 1)
+    )
+    retained_flange_land = outer_probe.cut(inner_probe)
+    retained_common = flange_body.Shape.common(retained_flange_land)
+    if float(retained_common.Volume) <= 1e-7:
+        raise AssertionError(
+            "Counterbore has removed the flange plate beyond its 0.8 mm bevel-zone depth at {:.1f} degrees".format(angle_deg)
+        )
+
 stage("validate PCB and front-case placement")
 # PCB and case share the same assembly placement because the cutout is the
 # host interface from which the carrier plate is derived.
@@ -125,6 +175,7 @@ case_obj = handle["components"]["front_acoustic_stack"]["components"][
     "front_case"
 ]["objects"]["front_case"]
 pcb_obj = handle["components"]["terminal_pcb"]["objects"]["terminal_pcb"]
+terminal_contacts_obj = handle["components"]["terminal_pcb"]["objects"]["terminal_contacts"]
 if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
@@ -153,6 +204,29 @@ if abs(pcb_bounds.YLength - 8.0) > 1e-7:
     raise AssertionError("Terminal PCB Y depth differs from its provisional image-derived value")
 if abs(pcb_bounds.ZLength - 1.0) > 1e-7:
     raise AssertionError("Terminal PCB thickness is not oriented along assembly Z")
+if (terminal_contacts_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
+    raise AssertionError("Metal terminal reference geometry does not share the PCB carrier placement")
+terminal_solids = terminal_contacts_obj.Shape.Solids
+if len(terminal_solids) != 2:
+    raise AssertionError("Side-elevation terminal reference must contain exactly two metal blade envelopes")
+terminal_bounds = sorted(
+    (solid.BoundBox for solid in terminal_solids), key=lambda bounds: bounds.Center.x
+)
+expected_terminal_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
+for bounds, expected_x in zip(terminal_bounds, expected_terminal_x):
+    if abs(bounds.Center.x - expected_x) > 1e-7:
+        raise AssertionError("Metal terminal X position does not match the side-elevation carrier registration")
+    if abs(bounds.Center.y - pcb_bounds.Center.y) > 1e-7:
+        raise AssertionError("Metal terminal Y projection is not at the declared PCB mid-depth datum")
+    if abs(bounds.ZMax - pcb_bounds.ZMin) > 1e-7:
+        raise AssertionError("Metal terminal blade does not meet the PCB carrier lower face")
+    if abs(bounds.ZLength - 4.2) > 1e-7:
+        raise AssertionError("Metal terminal blade projection differs from its raster-derived placeholder")
+    if abs(bounds.XLength - 2.6) > 1e-7 or abs(bounds.YLength - 0.5) > 1e-7:
+        raise AssertionError("Metal terminal blade envelope dimensions differ from their placeholders")
+terminal_pcb_common = terminal_contacts_obj.Shape.common(pcb_obj.Shape)
+if float(terminal_pcb_common.Volume) > 1e-7:
+    raise AssertionError("Metal terminal envelopes overlap the PCB laminate instead of meeting its lower face")
 
 stage("validate PCB/case and voice-coil/motor BRep interfaces")
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
@@ -375,6 +449,13 @@ report = {
         "z_thickness": float(pcb_bounds.ZLength),
     },
     "pcb_case_opening_brep_clearance": float(pcb_common.Volume) <= 1e-7,
+    "pcb_terminal_blade_count": len(terminal_solids),
+    "pcb_terminal_pair_half_spacing_mm": 8.2,
+    "pcb_terminal_blade_projection_mm": 4.2,
+    "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation; raster-derived envelopes; Y mid-depth is projection-only",
+    "flange_through_holes_open_through_bevel_and_plate": True,
+    "flange_counterbore_depth_mm": float(flange_counterbore.Length),
+    "flange_counterbores_confined_to_bevel_zone": True,
     "voice_coil_former_pole_brep_clearance": float(former_pole_common.Volume) <= 1e-7,
     "voice_coil_winding_contained_in_gap_brep": abs(float(winding_gap_common.Volume) - winding_volume) <= max(1e-6, winding_volume * 1e-7),
     "phase_plug_dome_axial_clearance_mm": phase_dome_axial_clearance,
