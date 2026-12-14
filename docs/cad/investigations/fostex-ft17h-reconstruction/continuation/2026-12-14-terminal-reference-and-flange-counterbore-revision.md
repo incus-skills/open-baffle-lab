@@ -161,3 +161,16 @@ The editable terminal-depth offset is now exposed in both the paired front-case/
 Relevant follow-on commits: `471e27b112c245cf44e88ce5a46a352dfee76e53`, `58ef8752675ba9ab2a60b68dc70ab1d7eb20dad8`, `df718db5939549d934540117303a4eb1a3b076f1`, and `5748b0d59885ba60f2c492f7de8a3eb55567276c`.
 
 The latest code-bearing head is `5748b0d59885ba60f2c492f7de8a3eb55567276c`. Runs #373–#376 were still in progress or testing earlier source revisions at the last poll. Re-check the Actions list for a run on this exact head; do not treat an earlier green or failed run as validation of the latest provenance assertions.
+
+
+## FreeCAD smoke-test report failure and correction
+
+The exact-source runs #351/#352 for commit `9c3ff40c790cab03fd9221ae465f5384e8ffb10c` passed all pure-Python tests and the motor geometry smoke test, then reached the top-level assembly smoke test. Assembly construction, flange/terminal BRep checks, both exploded views, save/reopen and placement restoration all completed. The failure occurred only while constructing the final JSON report: the newly added report fields dereferenced `flange_hole.Diameter` and `flange_counterbore.Length` after the original FreeCAD document had been closed. This is the same class of stale document-proxy error previously corrected for the phase-plug support count.
+
+Corrected the smoke test to capture all flange, terminal, PCB and voice-coil report metrics as plain scalar/dictionary values while the original document is still live, then use only those values after close/reopen. No CAD geometry, placement, parameter or test acceptance condition was relaxed. The correction is in commits `327a59b707ab9d1bc4b7250429afc0a370a1cda2` and `dadb3dfb18b575023a17db4d21332204b812370f`; the latter replaces all post-close report dereferences with the captured metrics.
+
+Exact-head workflows for corrected source `dadb3dfb18b575023a17db4d21332204b812370f`:
+- [Run #386](https://github.com/incus-skills/open-baffle-lab/actions/runs/49251679471) (pull request)
+- [Run #385](https://github.com/incus-skills/open-baffle-lab/actions/runs/49251671481) (push)
+
+Both were in progress at the last poll. This is the current gate for the new flange and terminal checks.
