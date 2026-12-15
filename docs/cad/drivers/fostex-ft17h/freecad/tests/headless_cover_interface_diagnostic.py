@@ -137,6 +137,43 @@ def thin_wall_profile_candidate(doc, stations, wall, axial_offset):
     return feature, offset
 
 
+
+def full_cap_profile_candidate(doc, stations, wall, axial_offset,
+                               inner_radius, inner_underside_z):
+    """Build a complete annular-cap section candidate from drawing stations.
+
+    Retains the existing builder's top annulus and shallow inner return, while
+    replacing its single straight bevel underside with a normal-offset return
+    of the two-bevel drawing contour. No cup wall or independent base is added.
+    """
+    offset = right_normal_offset(stations, wall)
+    polygon = (
+        [(float(inner_radius), 0.0), (float(stations[0][0]), float(stations[0][1]))]
+        + [(float(r), float(z)) for r, z in stations[1:]]
+        + list(reversed(offset))
+        + [(float(inner_radius), float(inner_underside_z))]
+    )
+    vertices = [App.Vector(r, 0, z + axial_offset) for r, z in polygon]
+    wire = Part.makePolygon(vertices + [vertices[0]])
+    face = Part.Face(wire)
+    revolved = face.revolve(
+        App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0
+    )
+    feature = doc.addObject("Part::Feature", "TwoBevelFullCapCandidate")
+    feature.Label = "REPORT ONLY — complete two-bevel annular-cap candidate"
+    feature.Shape = revolved
+    feature.addProperty("App::PropertyString", "EvidenceStatus", "Evidence")
+    feature.EvidenceStatus = (
+        "Drawing-derived two-bevel stations; 0.5 mm normal offset provisional; "
+        "inner return retains current builder's shallow cap closure."
+    )
+    feature.addProperty("App::PropertyString", "UseRestriction", "Evidence")
+    feature.UseRestriction = (
+        "Diagnostic-only full cap candidate; not production geometry."
+    )
+    return feature, polygon, offset
+
+
 def drawing_envelope(doc, axial_offset):
     # Image/drawing-derived silhouette recorded in aluminium-cover-section.md.
     # This is deliberately a solid envelope for comparison only; it is not a
@@ -226,9 +263,23 @@ if wall_candidate_shape.isNull() or not wall_candidate_shape.isValid():
 if len(wall_candidate_shape.Solids) != 1:
     raise AssertionError("Two-bevel thin-wall profile candidate is not one solid")
 
+inner_radius = float(cover_params["cover_id"]) / 2.0 if "cover_params" in globals() else float(handle["components"]["aluminium_cover"]["parameters"]["cover_id"]) / 2.0
+inner_underside_z = -float(handle["components"]["aluminium_cover"]["parameters"]["cover_wall_thickness"])
+full_cap_obj, full_cap_profile, full_cap_offset = full_cap_profile_candidate(
+    doc, profile_stations, wall_thickness,
+    float(cover_obj.Placement.Base.z), inner_radius, inner_underside_z
+)
+doc.recompute()
+full_cap_shape = global_shape(full_cap_obj)
+if full_cap_shape.isNull() or not full_cap_shape.isValid():
+    raise AssertionError("Complete two-bevel annular-cap candidate is invalid")
+if len(full_cap_shape.Solids) != 1:
+    raise AssertionError("Complete two-bevel annular-cap candidate is not one solid")
+
 all_shapes = dict(global_shapes)
 all_shapes["drawing_envelope_candidate"] = candidate_shape
 all_shapes["two_bevel_thin_wall_candidate"] = wall_candidate_shape
+all_shapes["two_bevel_full_cap_candidate"] = full_cap_shape
 pairs = {}
 names = list(all_shapes)
 for i, first_name in enumerate(names):
@@ -281,6 +332,16 @@ report = {
         "evidence_status": wall_candidate_obj.EvidenceStatus,
         "model_scope": "profile strip only; no inner annular cap closure assumed",
     },
+    "two_bevel_full_cap_candidate": {
+        "object": full_cap_obj.Name,
+        "section_profile_rz_mm": [[float(r), float(z)] for r, z in full_cap_profile],
+        "normal_offset_stations_rz_mm": [[float(r), float(z)] for r, z in full_cap_offset],
+        "wall_thickness_mm": wall_thickness,
+        "wall_thickness_status": "provisional_placeholder",
+        "inner_return": "existing builder's shallow inner return at -wall; no cup wall or independent base",
+        "global_brep": shape_record(full_cap_shape),
+        "evidence_status": full_cap_obj.EvidenceStatus,
+    },
     "pairwise_brep_relationships": pairs,
     "axial_datums": {
         "cover_rear_face_reference_z_mm": cover_rear_reference_z,
@@ -306,7 +367,7 @@ App.closeDocument(doc_name)
 stage("reopen diagnostic document and verify candidate persistence")
 reopened = App.openDocument(fcstd)
 for name in ("AluminiumCover", "MountingFlange", "TractrixHorn",
-             "DrawingCoverEnvelopeCandidate", "TwoBevelThinWallCandidate"):
+             "DrawingCoverEnvelopeCandidate", "TwoBevelThinWallCandidate", "TwoBevelFullCapCandidate"):
     obj = reopened.getObject(name)
     if obj is None or obj.Shape.isNull() or not obj.Shape.isValid():
         raise AssertionError("Save/reopen lost or invalidated {}".format(name))
@@ -321,6 +382,12 @@ if abs(float(global_shape(persisted_wall).Volume) - wall_candidate_shape.Volume)
     raise AssertionError("Thin-wall candidate volume changed after save/reopen")
 report["save_reopen"] = "passed"
 report["persisted_two_bevel_candidate"] = shape_record(global_shape(persisted_wall))
+persisted_cap = reopened.getObject("TwoBevelFullCapCandidate")
+if persisted_cap is None or persisted_cap.Shape.isNull() or not persisted_cap.Shape.isValid():
+    raise AssertionError("Save/reopen lost or invalidated the full cap candidate")
+if abs(float(global_shape(persisted_cap).Volume) - full_cap_shape.Volume) > 1e-7:
+    raise AssertionError("Full cap candidate volume changed after save/reopen")
+report["persisted_two_bevel_full_cap_candidate"] = shape_record(global_shape(persisted_cap))
 report["persisted_candidate"] = shape_record(global_shape(persisted_candidate))
 with open(report_path, "w") as stream:
     json.dump(report, stream, indent=2, sort_keys=True)
