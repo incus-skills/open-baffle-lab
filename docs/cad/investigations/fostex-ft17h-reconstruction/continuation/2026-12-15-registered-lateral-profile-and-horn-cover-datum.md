@@ -620,3 +620,8 @@ A separate axial datum calculation now distinguishes the 1.0 mm user-confirmed h
 No production horn placement or rear-housing dimension has been changed. The assembly smoke report now records the drawing-implied mouth station and 0.1 mm projection alongside the user-confirmed 1.0 mm projection. This exposes the exact evidence conflict without silently overriding either source. It is a genuine operator decision whether the drawing-defined 49.5 mm overall dimension should supersede the earlier user-confirmed 1.0 mm projection, or whether the 1.0 mm projection should remain authoritative and the 0.9 mm drawing conflict be retained.
 
 All other bounded actions remain authorised and will continue. The axial datum itself cannot be reconciled without choosing between those two conflicting constraints.
+
+
+## Axial-datum report serialization guard — 2026-12-15
+
+The first CI execution after adding the drawing-implied axial calculations passed the assembly smoke test, but artifact inspection showed the three new values were present in the internal `validation_metrics` map and omitted from the final JSON report serialization. The report dictionary now explicitly exports the drawing-implied mouth Z, drawing-implied cover projection, and difference from the user-confirmed projection. The workflow asserts -8.0 mm, 0.1 mm and 0.9 mm respectively. This does not change geometry or the retained 1.0 mm assembled projection; it ensures the evidence conflict is visible in the artifact.
