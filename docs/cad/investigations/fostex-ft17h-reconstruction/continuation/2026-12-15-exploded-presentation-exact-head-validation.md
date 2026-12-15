@@ -136,3 +136,59 @@ No Neko MCP or FreeCAD RPC tool is exposed in the current connected tool set. No
 ## Bounded next action
 
 Register the two calibrated lateral profile contours against the actual cover and horn meridian BReps in a common radial/axial coordinate system. Identify which contour belongs to the cover and which to the horn before changing any construction source or axial placement. In parallel, the user can visually exercise the two existing exploded-view macros and restoration macro in the local FreeCAD GUI; no local result is assumed here.
+
+
+---
+
+## Follow-on: authoritative two-bevel section used for meridian diagnostic
+
+### Stale diagnostic identified
+
+The prior `cover_horn_meridian_boundary_minimum` report reconstructed a simplified one-bevel cover profile directly from dimensions. That profile no longer represented the promoted production builder's two-bevel, mitered cap. Its reported 1.3373 mm minimum was therefore not a valid measurement of the current production cover boundary.
+
+The smoke test now obtains `section_profile` from the aluminium-cover builder handle and applies the cover body's assembly Z placement once. No component builder, section parameter, BRep, assembly placement or acceptance assertion changed.
+
+Correction commit: `fa524d496bc06f1744b119a91a1323941ad1f974`.
+
+### Exact-head validation
+
+Run [#49585768959](https://github.com/incus-skills/open-baffle-lab/actions/runs/49585768959) passed on exact head `fa524d496bc06f1744b119a91a1323941ad1f974`, under Devuan Freia / FreeCAD `1.1.3+dfsg-3`.
+
+Artifact [#16901359128](https://github.com/incus-skills/open-baffle-lab/actions/runs/49585768959/artifacts/16901359128) was downloaded and inspected. It records:
+
+- ten cover meridian vertices from the builder's actual section profile;
+- 2-D meridian minimum distance: 0.5077651123118974 mm;
+- independent 3-D production-cover/horn-passage BRep minimum distance: 0.5077651123118953 mm;
+- production cover and independently constructed full-cap candidate coincide (zero minimum distance; common volume 1976.180977551377 mm³);
+- production cover remains one valid solid;
+- exploded-view validation remains passed: 26 assembly members, 26 persisted members, 23 solid-bearing objects, 19 moved objects, detail-view switch passed and exploded save/reopen restoration passed.
+
+The two-dimensional and three-dimensional distances now agree to numerical precision. The former 1.3373 mm result is withdrawn. The 0.507765 mm value is a geometric boundary separation, not a physical-fit acceptance or a confirmed mating clearance. The drawing must identify the intended mating surfaces before it is interpreted as a functional gap.
+
+## Follow-on: lateral-drawing endpoint registration
+
+The source image `fostex_FT17H.png` was inspected directly at 1385 × 626 pixels. The previously recorded independent calibrations remain:
+
+- vertical: 6.2266 px/mm;
+- horizontal/radial: 5.8786 px/mm, with approximately ±1.3% scale uncertainty.
+
+Additional registration observations:
+
+- The upper central horizontal profile line spans approximately 248 px, or 42.19 mm at the horizontal calibration. This is close to the horn-mouth outside diameter of 41.6 mm (40.0 mm bore plus 0.8 mm radial land on each side).
+- The lower inner annular line spans approximately 8 px radially, or 1.36 mm, close to the cover builder's 1.3 mm provisional top-land width.
+- The 49.5 mm dimension extension is aligned with the upper central line, not the lower annular line.
+- The upper line's radial extent and the separate lower annular land therefore support a provisional mapping in which the upper line is the horn-mouth land and the lower line is the cover's inner land. This is stronger geometric correspondence than the alternative cover-surface endpoint mapping, but the drawing does not label the two lines by component.
+
+Under that mapping, the labelled 49.5 mm dimension references the horn mouth. The drawing-implied mouth coordinate remains Z = -8.0 mm, while the current assembled mouth is Z = -8.9 mm. The model's mouth-to-rear-case distance is 50.4 mm, leaving the 0.9 mm conflict with the drawing. The corresponding drawing-implied projection from the cover reference is 0.1 mm, versus the user-confirmed 1.0 mm projection.
+
+The alternative interpretation (49.5 mm to the cover surface) would make the model's 49.4 mm cover-to-rear-case distance agree within 0.1 mm, but it does not fit the upper line's approximately 41.6 mm diameter correspondence as well. This remains an image-derived interpretation, not a new drawing-defined fact.
+
+No geometry or parameter has been changed. Preserve the user-confirmed 1.0 mm projection and drawing-defined 49.5 mm dimension as separate constraints until the user decides which is to govern. Do not silently move the horn mouth or change the rear-case datum.
+
+## Current live state and next action
+
+The branch head at this record update is `fa524d496bc06f1744b119a91a1323941ad1f974`. PR #64 remains open and draft, stacked on PR #62. Run #49585768959 is green on this source head.
+
+No Neko MCP or FreeCAD RPC connection is available in this session. The user's local GUI has not been inspected; visual spacing, occlusion and framing remain unverified.
+
+**The next action requires one genuine operator decision:** should the drawing's 49.5 mm horn-mouth-to-rear-case dimension govern (implying approximately 0.1 mm projection), or should the user-confirmed 1.0 mm horn projection govern with the 0.9 mm drawing discrepancy retained? Until that choice is made, no axial geometry change is justified. Afterward, run both existing exploded-view macros and the restoration macro in the local FreeCAD GUI when available, and record those observations separately from headless CI.
