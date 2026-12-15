@@ -425,3 +425,67 @@ Calculated:
 This polygon is a report-only mathematical construction. The endpoint at (r=32.219007, Z=-0.386426) lies radially inside the flange's Ø65 bevel start; it does not establish a finite mating surface with the flange. The outer cover perimeter and flange bevel meet at their common perimeter datum (r=32.5, Z=-0.8). The candidate's actual BRep intersection/contact and its relationship to the horn must be tested before any implementation decision. No production geometry or placement has changed.
 
 The previously documented opposite-signed candidate (plateau at local z=0, base at local z=-7.1) is superseded by this corrected signed construction. The earlier flange mismatch conclusion based on that opposite-signed section is likewise superseded; the remaining question is whether the corrected shell thickness and horn/flange interfaces form valid non-interfering BReps.
+
+
+## Isolated candidate-test preparation — source-of-truth discrepancies found
+
+Before generating another cover BRep candidate, the current implementation and its component reconstruction record were compared directly. They are not equivalent. This invalidates the assumption that the previously calculated three-station conical shell is already a faithful candidate for the documented cover.
+
+### 1. Current builder section versus documented drawing section
+
+The modular builder `freecad/python/ft17h/components/aluminium_cover.py` currently constructs these five local meridian points (mm), using defaults Ø65 OD, Ø41.5 ID, 7.1 mm height, 1.3 mm top-land width and 0.5 mm provisional wall:
+
+- (20.750000, 0.000000)
+- (32.500000, 0.000000)
+- (32.219007, +0.413574)
+- (21.769007, -6.686426)
+- (20.750000, -0.500000)
+
+The middle two points are a 0.5 mm normal offset of one straight segment from the outer radius to the top-land radius. The builder has no intermediate station at (23.35,-6.3), and its profile does not contain the documented upper bevel / plateau contour.
+
+The reconstruction record `docs/cad/drivers/fostex-ft17h/aluminium-cover-section.md` instead records this five-station outer silhouette (mm):
+
+- (20.750, -7.100) upper inner edge
+- (22.050, -7.100) upper land / bevel transition
+- (23.350, -6.300) upper bevel / main bevel transition
+- (32.500, 0.000) lower outer edge
+- (20.750, 0.000) lower inner edge
+
+These two polygons are not equivalent descriptions of the same section. In particular, the builder's current minimum local Z is -6.686426 mm, whereas the documented outer silhouette reaches -7.1 mm. The builder's 0.5 mm wall placeholder is not a substitute for the missing two-bevel station geometry. The 1.3 mm top-land radial width is provisional; the 0.8 mm bevel height is user-confirmed and must not be confused with that radial width.
+
+### 2. Actual assembly placement versus the 1.0 mm protrusion requirement
+
+The current assembly driver computes the horn-mouth placement using the drawing dimensions:
+`mouth_global_z = flange_thickness + rear_depth_from_flange_rear - overall_depth_drawing`.
+
+With current defaults (3.0, 38.5, 49.5 mm), this is:
+`3.0 + 38.5 - 49.5 = -8.0 mm`.
+
+The cover reference placement is -0.8 mm. The driver computes its cover rear-face reference as:
+`cover_placement_z - cover_height = -0.8 - 7.1 = -7.9 mm`.
+
+Therefore the implemented axial separation between the horn-mouth datum and the cover rear-face reference is **0.1 mm**, not the user-confirmed **1.0 mm** protrusion. To satisfy the 1.0 mm protrusion at the same cover datum, the horn-mouth plane would be -8.9 mm. The difference between these two horn-mouth stations is exactly 0.9 mm.
+
+This is the actual code-level form of the unresolved 0.9 mm conflict. The assembly driver already documents that it preserves the drawing-derived mouth station rather than hiding the conflict by moving the rear case. The previous report's use of -8.9 mm as though it were the current assembled horn placement was incorrect and is withdrawn.
+
+There is a further distinction: the driver's cover rear-face datum is computed from the nominal cover height; it is not proven to coincide with the minimum-Z face of the current cover BRep. Given the section discrepancy above, that coincidence must not be assumed.
+
+### 3. Interface validation boundary
+
+The next isolated FreeCAD diagnostic must preserve three separate objects:
+1. Current production cover BRep, built unchanged by the existing component builder.
+2. Documented five-station drawing silhouette, revolved as a separate report-only candidate.
+3. Existing flange and horn BReps at their actual assembly placements.
+
+It should report, not prescribe:
+- validity, solid count, volume and bounds for both cover shapes;
+- actual cover/horn/flange placement datums;
+- pairwise BRep common volumes and minimum distances after applying component placements;
+- the 0.1 mm drawing-derived versus 1.0 mm user-confirmed horn-mouth datum discrepancy;
+- save/reopen persistence for the diagnostic document and candidate feature.
+
+The five-station silhouette is an image/drawing-derived envelope, not yet a complete manufacturable thin-shell section. Do not silently add the 0.5 mm wall, infer a bonded surface, or treat its revolved volume as physical material. If the candidate envelope overlaps the flange or horn, report that as a topology/ownership question rather than weakening a test or moving a component.
+
+### Decision
+
+No production builder, assembly placement, exploded offset, parameter classification, or existing assertion is changed in this increment. The previous three-station thin-shell candidate and the claim that the existing assembly satisfies the 1.0 mm protrusion are both superseded. The next implementation step is an isolated diagnostic of the current BReps and a separately named drawing-envelope candidate; no geometry replacement is authorised until that report exists.
