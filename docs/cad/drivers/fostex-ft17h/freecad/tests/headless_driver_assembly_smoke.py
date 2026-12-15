@@ -407,36 +407,14 @@ inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
 # These are profile-boundary distances, not 3-D collision clearances: the
 # radial/axial curves are revolved about the same axis. Retain component-local
 # source points and explicit axial placements so datum choices remain visible.
-cover_parameters = handle["components"]["aluminium_cover"]["parameters"]
-cover_inner_radius = float(cover_parameters["cover_id"]) / 2.0
-cover_outer_radius = float(cover_parameters["cover_od"]) / 2.0
-cover_height = float(cover_parameters["cover_height"])
-cover_land = float(cover_parameters["top_land_radial_width"])
-cover_wall = float(cover_parameters["cover_wall_thickness"])
-cover_top_radius = cover_inner_radius + cover_land
-cover_dr = cover_top_radius - cover_outer_radius
-cover_dz = -cover_height
-cover_length = math.hypot(cover_dr, cover_dz)
-cover_inward_r = cover_dz / cover_length
-cover_inward_z = -cover_dr / cover_length
-cover_offset_top = (
-    cover_outer_radius + cover_wall * cover_inward_r,
-    cover_wall * cover_inward_z,
-)
-cover_offset_bottom = (
-    cover_top_radius + cover_wall * cover_inward_r,
-    -cover_height + cover_wall * cover_inward_z,
-)
-cover_local_profile = [
-    (cover_inner_radius, 0.0),
-    (cover_outer_radius, 0.0),
-    cover_offset_top,
-    cover_offset_bottom,
-    (cover_inner_radius, -cover_wall),
-    (cover_inner_radius, 0.0),
-]
+# Use the exact meridian returned by the authoritative component builder.
+# Reconstructing a simplified one-bevel profile here would silently diverge
+# from the promoted two-bevel production BRep and corrupt the diagnostic.
+cover_handle = handle["components"]["aluminium_cover"]
+cover_local_profile = list(cover_handle["section_profile"])
 cover_global_profile = [
-    (r, z + float(cover_body.Placement.Base.z)) for r, z in cover_local_profile
+    (float(r), float(z) + float(cover_body.Placement.Base.z))
+    for r, z in cover_local_profile
 ]
 horn_global_profile = [
     (r, z + float(horn_obj.Placement.Base.z))
