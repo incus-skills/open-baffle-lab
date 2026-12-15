@@ -31,6 +31,57 @@ def stage(name):
     print("FT17H assembly smoke stage: {}".format(name), flush=True)
 
 
+def _point_segment_distance(point, start, end):
+    dx, dz = end[0] - start[0], end[1] - start[1]
+    length2 = dx * dx + dz * dz
+    if length2 <= 1e-18:
+        return math.hypot(point[0] - start[0], point[1] - start[1]), start
+    t = max(0.0, min(1.0, ((point[0] - start[0]) * dx +
+                            (point[1] - start[1]) * dz) / length2))
+    closest = (start[0] + t * dx, start[1] + t * dz)
+    return math.hypot(point[0] - closest[0], point[1] - closest[1]), closest
+
+
+def _segment_distance_2d(a, b, c, d):
+    def cross(u, v):
+        return u[0] * v[1] - u[1] * v[0]
+    r, s = (b[0] - a[0], b[1] - a[1]), (d[0] - c[0], d[1] - c[1])
+    denom = cross(r, s)
+    if abs(denom) > 1e-12:
+        t = cross((c[0] - a[0], c[1] - a[1]), s) / denom
+        u = cross((c[0] - a[0], c[1] - a[1]), r) / denom
+        if 0.0 <= t <= 1.0 and 0.0 <= u <= 1.0:
+            hit = (a[0] + t * r[0], a[1] + t * r[1])
+            return 0.0, hit, hit
+    candidates = []
+    for point, start, end, swap in (
+        (a, c, d, False), (b, c, d, False),
+        (c, a, b, True), (d, a, b, True),
+    ):
+        distance, closest = _point_segment_distance(point, start, end)
+        candidates.append((distance, (closest, point) if swap else (point, closest)))
+    return min(candidates, key=lambda item: item[0])
+
+
+def _polyline_pair_minimum(first, second):
+    best = None
+    for i in range(len(first) - 1):
+        for j in range(len(second) - 1):
+            distance, p1, p2 = _segment_distance_2d(
+                first[i], first[i + 1], second[j], second[j + 1]
+            )
+            candidate = {
+                "distance_mm": float(distance),
+                "first_segment": i,
+                "second_segment": j,
+                "first_point_rz_mm": [float(p1[0]), float(p1[1])],
+                "second_point_rz_mm": [float(p2[0]), float(p2[1])],
+            }
+            if best is None or distance < best["distance_mm"]:
+                best = candidate
+    return best
+
+
 def shape_record(obj, stage_name="unspecified"):
     try:
         object_name = obj.Name
@@ -339,6 +390,60 @@ inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
     horn_mouth_radius, horn_throat_radius, horn_wall_thickness,
     int(front_case_parameters["horn_sample_count"]), horn_flat_width
 )
+# Compare both component meridians in a common global (radius, Z) section.
+# These are profile-boundary distances, not 3-D collision clearances: the
+# radial/axial curves are revolved about the same axis. Retain component-local
+# source points and explicit axial placements so datum choices remain visible.
+cover_parameters = handle["components"]["aluminium_cover"]["parameters"]
+cover_inner_radius = float(cover_parameters["cover_id"]) / 2.0
+cover_outer_radius = float(cover_parameters["cover_od"]) / 2.0
+cover_height = float(cover_parameters["cover_height"])
+cover_land = float(cover_parameters["top_land_radial_width"])
+cover_wall = float(cover_parameters["cover_wall_thickness"])
+cover_top_radius = cover_inner_radius + cover_land
+cover_dr = cover_top_radius - cover_outer_radius
+cover_dz = -cover_height
+cover_length = math.hypot(cover_dr, cover_dz)
+cover_inward_r = cover_dz / cover_length
+cover_inward_z = -cover_dr / cover_length
+cover_offset_top = (
+    cover_outer_radius + cover_wall * cover_inward_r,
+    cover_wall * cover_inward_z,
+)
+cover_offset_bottom = (
+    cover_top_radius + cover_wall * cover_inward_r,
+    -cover_height + cover_wall * cover_inward_z,
+)
+cover_local_profile = [
+    (cover_inner_radius, 0.0),
+    (cover_outer_radius, 0.0),
+    cover_offset_top,
+    cover_offset_bottom,
+    (cover_inner_radius, -cover_wall),
+    (cover_inner_radius, 0.0),
+]
+cover_global_profile = [
+    (r, z + float(cover_placement.Base.z)) for r, z in cover_local_profile
+]
+horn_global_profile = [
+    (r, z + float(horn_obj.Placement.Base.z))
+    for r, z in (inner_profile + list(reversed(outer_profile)) +
+                 [(horn_mouth_radius + horn_wall_thickness, 0.0)])
+]
+cover_horn_meridian_minimum = _polyline_pair_minimum(
+    cover_global_profile, horn_global_profile
+)
+cover_horn_meridian_minimum["interpretation"] = (
+    "Minimum 2-D distance between revolved section boundary polylines; "
+    "not a physical fit conclusion until the drawing identifies the mating faces."
+)
+cover_horn_meridian_minimum["cover_profile_global_rz_mm"] = [
+    [float(r), float(z)] for r, z in cover_global_profile
+]
+cover_horn_meridian_minimum["horn_profile_global_rz_mm"] = [
+    [float(r), float(z)] for r, z in horn_global_profile
+]
+
 land_inner_radius = horn_mouth_radius + horn_wall_thickness
 land_outer_radius = land_inner_radius + horn_flat_width
 expected_land_area = math.pi * (land_outer_radius ** 2 - land_inner_radius ** 2)
@@ -503,6 +608,7 @@ validation_metrics = {
     "horn_mouth_to_cover_brep_zmin_axial_separation_mm": float(horn_mouth_to_cover_brep_zmin),
     "cover_reference_plane_is_selected_brep_face": False,
     "cover_face_diagnostics": cover_face_diagnostics,
+    "cover_horn_meridian_boundary_minimum": cover_horn_meridian_minimum,
     "horn_to_rear_case_surface_distance_mm": float(rear_case_end_z - mouth_z),
     "horn_protrusion_from_cover_calculated_mm": float(calculated_cover_protrusion),
     "horn_mouth_annular_land_area_mm2": float(expected_land_area),
@@ -704,6 +810,7 @@ report = {
     "horn_mouth_to_cover_brep_zmin_axial_separation_mm": validation_metrics["horn_mouth_to_cover_brep_zmin_axial_separation_mm"],
     "cover_reference_plane_is_selected_brep_face": validation_metrics["cover_reference_plane_is_selected_brep_face"],
     "cover_face_diagnostics": validation_metrics["cover_face_diagnostics"],
+    "cover_horn_meridian_boundary_minimum": validation_metrics["cover_horn_meridian_boundary_minimum"],
     "horn_mouth_annular_land_area_mm2": validation_metrics["horn_mouth_annular_land_area_mm2"],
     "horn_protrusion_from_cover_calculated_mm": validation_metrics["horn_protrusion_from_cover_calculated_mm"],
     "horn_protrusion_from_cover_user_confirmed_mm": validation_metrics["horn_protrusion_from_cover_user_confirmed_mm"],
