@@ -59,6 +59,76 @@ def pair_record(first, second):
     }
 
 
+
+def right_normal_offset(stations, distance):
+    """Mitered right-hand normal offset of an ordered 2D polyline."""
+    import math
+    points = [(float(r), float(z)) for r, z in stations]
+    directions = []
+    normals = []
+    for first, second in zip(points, points[1:]):
+        dr, dz = second[0] - first[0], second[1] - first[1]
+        length = math.hypot(dr, dz)
+        if length <= 1e-12:
+            raise ValueError("Duplicate drawing station")
+        directions.append((dr / length, dz / length))
+        normals.append((-dz / length, dr / length))  # left normal
+    # The profile runs from outer rim toward the axis. Its material-side
+    # offset is the right normal, i.e. the negative of the left normal.
+    normals = [(-nr, -nz) for nr, nz in normals]
+    result = [
+        (points[0][0] + distance * normals[0][0],
+         points[0][1] + distance * normals[0][1])
+    ]
+    for i in range(1, len(points) - 1):
+        p = points[i]
+        n0, n1 = normals[i - 1], normals[i]
+        d0, d1 = directions[i - 1], directions[i]
+        a = (p[0] + distance * n0[0], p[1] + distance * n0[1])
+        b = (p[0] + distance * n1[0], p[1] + distance * n1[1])
+        cross = d0[0] * d1[1] - d0[1] * d1[0]
+        if abs(cross) <= 1e-10:
+            result.append(((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0))
+            continue
+        delta = (b[0] - a[0], b[1] - a[1])
+        parameter = (delta[0] * d1[1] - delta[1] * d1[0]) / cross
+        result.append((a[0] + parameter * d0[0],
+                       a[1] + parameter * d0[1]))
+    last = points[-1]
+    result.append((last[0] + distance * normals[-1][0],
+                   last[1] + distance * normals[-1][1]))
+    return result
+
+
+def thin_wall_profile_candidate(doc, stations, wall, axial_offset):
+    """Revolve a separate 0.5 mm strip around the drawing-derived profile.
+
+    This is a local profile-strip candidate, not a complete cover cap: it
+    deliberately makes no assumption about the inner annular cap closure.
+    """
+    offset = right_normal_offset(stations, wall)
+    polygon = list(stations) + list(reversed(offset))
+    vertices = [App.Vector(r, 0, z + axial_offset) for r, z in polygon]
+    wire = Part.makePolygon(vertices + [vertices[0]])
+    face = Part.Face(wire)
+    revolved = face.revolve(
+        App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0
+    )
+    feature = doc.addObject("Part::Feature", "TwoBevelThinWallCandidate")
+    feature.Label = "REPORT ONLY — two-bevel 0.5 mm normal-offset profile strip"
+    feature.Shape = revolved
+    feature.addProperty("App::PropertyString", "EvidenceStatus", "Evidence")
+    feature.EvidenceStatus = (
+        "Image-derived two-bevel stations; 0.5 mm wall is provisional; "
+        "normal-offset strip is not a complete cover cap."
+    )
+    feature.addProperty("App::PropertyString", "UseRestriction", "Evidence")
+    feature.UseRestriction = (
+        "Diagnostic-only profile strip; do not substitute for production cover."
+    )
+    return feature, offset
+
+
 def drawing_envelope(doc, axial_offset):
     # Image/drawing-derived silhouette recorded in aluminium-cover-section.md.
     # This is deliberately a solid envelope for comparison only; it is not a
@@ -127,8 +197,22 @@ if abs(candidate_shape.BoundBox.ZMax - expected_candidate_z[0]) > 1e-7:
 if abs(candidate_shape.BoundBox.ZMin - expected_candidate_z[1]) > 1e-7:
     raise AssertionError("Drawing envelope lower datum received an incorrect axial offset")
 
+profile_stations = [(32.50, 0.0), (23.35, -6.30),
+                    (22.05, -7.10), (20.75, -7.10)]
+wall_thickness = float(handle["components"]["aluminium_cover"]["parameters"]["cover_wall_thickness"])
+wall_candidate_obj, wall_offset_stations = thin_wall_profile_candidate(
+    doc, profile_stations, wall_thickness, float(cover_obj.Placement.Base.z)
+)
+doc.recompute()
+wall_candidate_shape = global_shape(wall_candidate_obj)
+if wall_candidate_shape.isNull() or not wall_candidate_shape.isValid():
+    raise AssertionError("Two-bevel thin-wall profile candidate is invalid")
+if len(wall_candidate_shape.Solids) != 1:
+    raise AssertionError("Two-bevel thin-wall profile candidate is not one solid")
+
 all_shapes = dict(global_shapes)
 all_shapes["drawing_envelope_candidate"] = candidate_shape
+all_shapes["two_bevel_thin_wall_candidate"] = wall_candidate_shape
 pairs = {}
 names = list(all_shapes)
 for i, first_name in enumerate(names):
@@ -170,6 +254,16 @@ report = {
         "axial_offset_applied_once_mm": float(cover_obj.Placement.Base.z),
         "evidence_status": candidate_obj.EvidenceStatus,
     },
+    "two_bevel_thin_wall_candidate": {
+        "object": wall_candidate_obj.Name,
+        "source_stations_rz_mm": [[float(r), float(z)] for r, z in profile_stations],
+        "right_normal_offset_stations_rz_mm": [[float(r), float(z)] for r, z in wall_offset_stations],
+        "wall_thickness_mm": wall_thickness,
+        "wall_thickness_status": "provisional_placeholder",
+        "global_brep": shape_record(wall_candidate_shape),
+        "evidence_status": wall_candidate_obj.EvidenceStatus,
+        "model_scope": "profile strip only; no inner annular cap closure assumed",
+    },
     "pairwise_brep_relationships": pairs,
     "axial_datums": {
         "cover_rear_face_reference_z_mm": cover_rear_reference_z,
@@ -195,7 +289,7 @@ App.closeDocument(doc_name)
 stage("reopen diagnostic document and verify candidate persistence")
 reopened = App.openDocument(fcstd)
 for name in ("AluminiumCover", "MountingFlange", "TractrixHorn",
-             "DrawingCoverEnvelopeCandidate"):
+             "DrawingCoverEnvelopeCandidate", "TwoBevelThinWallCandidate"):
     obj = reopened.getObject(name)
     if obj is None or obj.Shape.isNull() or not obj.Shape.isValid():
         raise AssertionError("Save/reopen lost or invalidated {}".format(name))
@@ -203,7 +297,13 @@ persisted_candidate = reopened.getObject("DrawingCoverEnvelopeCandidate")
 if abs(float(global_shape(persisted_candidate).Volume) -
        report["drawing_envelope_candidate"]["global_brep"]["volume_mm3"]) > 1e-7:
     raise AssertionError("Drawing-envelope candidate volume changed after save/reopen")
+persisted_wall = reopened.getObject("TwoBevelThinWallCandidate")
+if persisted_wall is None or persisted_wall.Shape.isNull() or not persisted_wall.Shape.isValid():
+    raise AssertionError("Save/reopen lost or invalidated the thin-wall candidate")
+if abs(float(global_shape(persisted_wall).Volume) - wall_candidate_shape.Volume) > 1e-7:
+    raise AssertionError("Thin-wall candidate volume changed after save/reopen")
 report["save_reopen"] = "passed"
+report["persisted_two_bevel_candidate"] = shape_record(global_shape(persisted_wall))
 report["persisted_candidate"] = shape_record(global_shape(persisted_candidate))
 with open(report_path, "w") as stream:
     json.dump(report, stream, indent=2, sort_keys=True)

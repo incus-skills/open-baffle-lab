@@ -548,3 +548,15 @@ No production geometry, component builder, assembled placement, exploded offset 
 ## Next bounded action
 
 Construct and test a separate two-bevel thin-wall *candidate section* from the documented five stations, using an explicit normal offset of the polyline by the provisional 0.5 mm wall thickness. Keep the drawing envelope, inner/outer material boundaries, nominal reference plane and production cover as separate objects. Compare candidate section stations and BRep distances/volumes to the production cover and flange; do not promote raster-derived stations or placeholder wall thickness to measured values and do not replace the production builder in that experiment.
+
+
+## Two-bevel normal-offset candidate — diagnostic increment
+
+A report-only thin-wall *profile strip* candidate is added to the existing FreeCAD diagnostic. The four drawing-derived stations are treated as an ordered meridian from the outer rim toward the axis:
+`(32.50,0.0)`, `(23.35,-6.30)`, `(22.05,-7.10)`, `(20.75,-7.10)` mm.
+
+The diagnostic computes a mitered right-hand normal offset of each segment by the existing provisional 0.5 mm wall value, using line intersections at the two bevel junctions. It revolves the closed strip between the original and offset polylines and records both station sets, BRep validity, solid count, volume, bounds and pairwise relationships to the production cover, flange, horn and filled drawing envelope. It saves/reopens the candidate and checks that its volume and validity persist.
+
+This is deliberately a *profile strip*, not a complete cover: it does not assume or invent the annular cap's inner closure, bond face or attachment topology. The right-hand offset side is explicitly the material-side convention for the ordered outer-to-inner meridian. The station positions remain raster-derived provisional evidence; wall thickness remains a placeholder. No operator input is required for this diagnostic convention because it is isolated, reversible and does not change production geometry. It must not be promoted to the production builder unless subsequent interface comparison supports the same construction and the cap closure is independently resolved.
+
+The CI workflow now asserts that the candidate is a valid single solid with four offset stations. Await exact-head CI and inspect the resulting report before deciding whether the drawing profile itself is consistent with the production cover's outer material boundary.
