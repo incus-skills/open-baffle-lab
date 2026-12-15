@@ -168,3 +168,8 @@ Exact-head CI run #596:
 Local interactive FreeCAD/Neko remains unavailable in this session. The user's local document has not been inspected or modified.
 
 Next bounded action: inspect run #596 and its report artifact. If the meridian diagnostic passes, compare its closest segment pairs against the calibrated raster picks, preserving the distinction between geometric correspondence and physical measurement. Do not change the profile or axial placement until the drawing line ownership is established.
+
+
+### CI execution status correction
+
+Run #596 attempt 1 was cancelled during the pinned FreeCAD/dependency installation step; all test stages were skipped. This was an infrastructure/installation interruption, not a test failure and not a passing validation. The workflow job was explicitly re-run; attempt 2 is pending on the same exact head `020eb9be5e5bdb22d4fd655bafadf61e12b9065f`. No artifact from attempt 1 is used as validation evidence.
