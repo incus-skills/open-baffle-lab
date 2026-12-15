@@ -283,3 +283,47 @@ The 1.337303 mm report value remains only the minimum distance between the old s
 ### Next bounded action
 
 Construct a report-only candidate closed cover meridian from the registered upper plateau and Ø65 base, offset it by the existing provisional 0.5 mm wall, and calculate its assembled relationship to the horn-mouth land and flange seating face. Do not replace the component builder until the candidate is closed, non-self-intersecting, and its interfaces are geometrically unambiguous.
+
+
+## Report-only closed cover-section candidate — 2026-12-15
+
+Using the registered raster interpretation, a closed thin-shell meridian can be constructed without changing the current component builder. This is a geometric candidate, not a replacement model.
+
+### Candidate inputs
+
+- Inner plateau radius: 20.75 mm (current Ø41.5 cover ID parameter).
+- Plateau radial width: 1.30 mm (current provisional cover top-land parameter).
+- Outer base radius: 32.50 mm (current Ø65 cover OD parameter).
+- Plateau-to-base axial drop: 7.10 mm (current cover height parameter, still provisional).
+- Normal wall thickness: 0.50 mm (current provisional sheet placeholder).
+
+The outer contour is:
+- (20.750, 0.000) upper plateau inner edge.
+- (22.050, 0.000) upper plateau outer edge.
+- (32.500, -7.100) lower outer perimeter / seating plane.
+
+The inner conical return is a 0.50 mm normal offset toward smaller radius and lower Z. Its intersection with the lower seating plane z=-7.100 is r=31.6103 mm. The inner plateau return is (21.7690, -0.4136) to (20.750, -0.500).
+
+The resulting closed section, in order, is:
+`(20.750,0), (22.050,0), (32.500,-7.100), (31.6103,-7.100), (21.7690,-0.4136), (20.750,-0.500)`.
+
+Calculated properties:
+- Normal offset is exactly 0.500 mm by construction along the conical flank.
+- Lower radial seating land width: 0.8897 mm.
+- Upper plateau width: 1.3000 mm.
+- Closed meridian section area: 6.6565 mm².
+- The polygon is ordered as a single non-crossing loop by the construction; a FreeCAD BRep validity/revolution check remains required before accepting it.
+
+### Assembly relationship to check before builder replacement
+
+With the existing cover seat placement z=-0.8 mm, the candidate lower seating plane is at global z=-7.9 mm. The existing horn-mouth plane is placed at global z=-8.9 mm from the 1.0 mm user-confirmed protrusion. Their axial datum difference is 1.0 mm. The candidate's lower seating annulus (r=31.6103–32.5 mm) and horn mouth land (r=20.8–21.6 mm) are radially separate; the current report does not establish a direct cover-to-horn contact. The mounting-flange top/bevel faces must therefore be inspected in the same global meridian before deciding which face the candidate lower land mates with.
+
+The previous cover BRep Z-min discrepancy (0.4136 mm) is explained by the old profile's normal-offset endpoint and is not a valid target to preserve if the profile topology is replaced. Do not carry the old cover/horn 1.3373 mm minimum forward as an interface clearance.
+
+### Decision
+
+The raster registration and candidate section support the interpretation that the cover is a thin conical annular cap: narrow upper plateau, outward/downward outer flank, and lower seating land. They do not yet prove the correct axial datum, exact plateau width, or flange mating face. No component builder, parameter, assembly placement, exploded offset, or test was modified in this increment.
+
+### Next bounded action
+
+Project the candidate cover, current horn, and mounting-flange/bevel meridians into one common global (r,Z) frame and report all candidate face overlaps, separations and contact intervals. Only if that interface map is coherent should a separate implementation increment replace the cover profile and add focused BRep tests.
