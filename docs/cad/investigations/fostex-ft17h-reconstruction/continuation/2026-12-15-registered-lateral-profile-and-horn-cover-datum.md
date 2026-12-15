@@ -509,3 +509,10 @@ Thus the current assembly deliberately prioritises the user-confirmed 1.0 mm pro
 `freecad/tests/headless_cover_interface_diagnostic.py` builds the existing production assembly unchanged, creates a separately named five-station drawing-envelope candidate, transforms each relevant shape into assembly coordinates, and records pairwise BRep common volumes and minimum distances for cover/flange/horn/candidate pairs. It records actual placements and both axial datum interpretations, then saves, closes and reopens the FCStd document to verify persistence.
 
 The candidate is an image/drawing-derived envelope, not a thin-shell material definition. No overlap or distance is automatically labelled acceptable: the report is diagnostic evidence for the next geometry decision. The diagnostic is added to the pinned FreeCAD CI workflow and emits `cover-interface-diagnostic-report.json` plus an FCStd artifact. It does not change production builders, assembly placements, exploded offsets or existing test assertions.
+
+
+## Diagnostic coordinate correction — 2026-12-15
+
+The first successful CI execution of the report-only diagnostic revealed that the drawing-envelope candidate's cover axial placement was applied twice: once to its vertices and again through the feature placement/global-shape transform. Its initial reported bounds (-8.7 to -1.6 mm) were therefore invalid for assembly comparison. Those candidate intersection and clearance figures are withdrawn and must not be used.
+
+The diagnostic is corrected by expressing the candidate vertices directly in assembly Z (drawing station Z plus the cover placement offset) while retaining identity feature placement. It now asserts the expected global candidate bounds Z=-0.8 to -7.9 mm before computing pairwise relationships and repeats the save/reopen volume comparison in assembly coordinates. Production component placement handling is unchanged. The next CI run, not the first successful run, is the authority for candidate interface measurements.

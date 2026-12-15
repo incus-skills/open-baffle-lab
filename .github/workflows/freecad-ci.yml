@@ -114,7 +114,7 @@ jobs:
           executable="$(command -v freecadcmd || command -v FreeCADCmd)"
           "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_cover_interface_diagnostic.py"
           test -s build/cover-interface-diagnostic-report.json
-          python3 -c "import json; p=json.load(open('build/cover-interface-diagnostic-report.json')); assert p.get('validation') == 'passed' and p.get('save_reopen') == 'passed'; assert p['drawing_envelope_candidate']['global_brep']['valid'] is True; assert set(p['pairwise_brep_relationships'])"
+          python3 -c "import json; p=json.load(open('build/cover-interface-diagnostic-report.json')); assert p.get('validation') == 'passed' and p.get('save_reopen') == 'passed'; assert p['drawing_envelope_candidate']['global_brep']['valid'] is True; assert abs(p['drawing_envelope_candidate']['global_brep']['bounds_mm']['zmax'] + 0.8) < 1e-7; assert abs(p['drawing_envelope_candidate']['global_brep']['bounds_mm']['zmin'] + 7.9) < 1e-7; assert set(p['pairwise_brep_relationships'])"
 
       - name: Upload validation report
         if: always()

@@ -59,7 +59,7 @@ def pair_record(first, second):
     }
 
 
-def drawing_envelope(doc):
+def drawing_envelope(doc, axial_offset):
     # Image/drawing-derived silhouette recorded in aluminium-cover-section.md.
     # This is deliberately a solid envelope for comparison only; it is not a
     # thin-shell material definition and does not add a guessed wall thickness.
@@ -70,7 +70,7 @@ def drawing_envelope(doc):
         (22.05, -7.10),
         (20.75, -7.10),
     ]
-    vertices = [App.Vector(r, 0, z) for r, z in stations]
+    vertices = [App.Vector(r, 0, z + axial_offset) for r, z in stations]
     wire = Part.makePolygon(vertices + [vertices[0]])
     face = Part.Face(wire)
     revolved = face.revolve(
@@ -113,12 +113,19 @@ for name, shape in global_shapes.items():
         raise AssertionError("{} is null or invalid".format(name))
 
 stage("construct independent drawing-envelope candidate")
-candidate_obj, stations = drawing_envelope(doc)
-candidate_obj.Placement = cover_obj.Placement
+candidate_obj, stations = drawing_envelope(doc, float(cover_obj.Placement.Base.z))
+# The candidate vertices are already expressed in assembly Z. Keep object
+# placement at identity so global_shape() applies no second axial offset.
 doc.recompute()
 candidate_shape = global_shape(candidate_obj)
 if candidate_shape.isNull() or not candidate_shape.isValid():
     raise AssertionError("Drawing-envelope candidate is null or invalid")
+expected_candidate_z = (float(cover_obj.Placement.Base.z),
+                        float(cover_obj.Placement.Base.z) - 7.1)
+if abs(candidate_shape.BoundBox.ZMax - expected_candidate_z[0]) > 1e-7:
+    raise AssertionError("Drawing envelope top datum received an incorrect axial offset")
+if abs(candidate_shape.BoundBox.ZMin - expected_candidate_z[1]) > 1e-7:
+    raise AssertionError("Drawing envelope lower datum received an incorrect axial offset")
 
 all_shapes = dict(global_shapes)
 all_shapes["drawing_envelope_candidate"] = candidate_shape
@@ -160,6 +167,7 @@ report = {
         "stations_rz_mm": [[float(r), float(z)] for r, z in stations],
         "placement": placement_record(candidate_obj),
         "global_brep": shape_record(candidate_shape),
+        "axial_offset_applied_once_mm": float(cover_obj.Placement.Base.z),
         "evidence_status": candidate_obj.EvidenceStatus,
     },
     "pairwise_brep_relationships": pairs,
@@ -192,7 +200,7 @@ for name in ("AluminiumCover", "MountingFlange", "TractrixHorn",
     if obj is None or obj.Shape.isNull() or not obj.Shape.isValid():
         raise AssertionError("Save/reopen lost or invalidated {}".format(name))
 persisted_candidate = reopened.getObject("DrawingCoverEnvelopeCandidate")
-if abs(float(persisted_candidate.Shape.Volume) -
+if abs(float(global_shape(persisted_candidate).Volume) -
        report["drawing_envelope_candidate"]["global_brep"]["volume_mm3"]) > 1e-7:
     raise AssertionError("Drawing-envelope candidate volume changed after save/reopen")
 report["save_reopen"] = "passed"
