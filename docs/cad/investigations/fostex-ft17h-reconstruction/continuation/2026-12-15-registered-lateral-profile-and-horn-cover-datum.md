@@ -625,3 +625,18 @@ All other bounded actions remain authorised and will continue. The axial datum i
 ## Axial-datum report serialization guard — 2026-12-15
 
 The first CI execution after adding the drawing-implied axial calculations passed the assembly smoke test, but artifact inspection showed the three new values were present in the internal `validation_metrics` map and omitted from the final JSON report serialization. The report dictionary now explicitly exports the drawing-implied mouth Z, drawing-implied cover projection, and difference from the user-confirmed projection. The workflow asserts -8.0 mm, 0.1 mm and 0.9 mm respectively. This does not change geometry or the retained 1.0 mm assembled projection; it ensures the evidence conflict is visible in the artifact.
+
+
+## Axial drawing endpoint ambiguity — 2026-12-15
+
+The previous interpretation that the drawing's 49.5 mm dimension necessarily begins at the horn mouth was too strong. Inspection of the lateral drawing shows two closely spaced horizontal lines at the upper profile, separated by approximately 0.9 mm at the available raster scale. The dimension extension endpoint is not unambiguously attributable to the horn mouth versus the aluminium-cover surface from this image alone.
+
+The assembly report now records both conditional interpretations:
+- If 49.5 mm references the horn mouth: mouth Z=-8.0 mm and projection from cover rear reference Z=-7.9 mm is 0.1 mm.
+- If 49.5 mm references the aluminium-cover surface: actual cover-to-rear-case distance is 49.4 mm, only 0.1 mm from the drawing value.
+- The actual model horn-mouth-to-rear-case distance remains 50.4 mm, while the user-confirmed horn protrusion magnitude remains 1.0 mm.
+- The image-derived horn/cover offset magnitude is provisionally estimated at 0.9 mm; the model magnitude differs by 0.1 mm. Direction and which line represents which component remain unresolved.
+
+The prior report labels that treated the 0.1 mm projection as an unconditional drawing requirement are superseded. No horn placement, rear-case dimension, cover geometry or exploded offset is changed by this interpretation review. CI asserts both conditional calculations and the unresolved endpoint identity rather than selecting one.
+
+Operator input is now genuinely necessary: identify whether the 49.5 mm dimension extension line references the horn mouth or the aluminium-cover surface (or identify the two upper horizontal lines by component). Until then, preserve the current 1.0 mm user-confirmed horn projection and do not claim axial drawing consistency.
