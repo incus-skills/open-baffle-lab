@@ -239,3 +239,47 @@ The CI meridian minimum (1.337303 mm) is between cover segment 2 and horn segmen
 ### Revised next bounded action
 
 Identify the ownership of the two sloping lateral-drawing contours by registering the flange, horn and aluminium-cover outlines independently to the labelled Ø87/Ø65 references and the shared centreline. Compare the projected component silhouettes in the drawing plane without changing component builders, assembled placements, or exploded presentation. Only then decide whether the cover conical segment is reversed, belongs to another component, or is being compared against the wrong contour.
+
+
+## Registered lateral contour ownership — 2026-12-15
+
+The original technical drawing `fostex_FT17H.png` was re-inspected directly, and the saved comparison overlay `ft17h_lateral_cover_profile_comparison.png` was examined. The side elevation is sufficient to make a stronger provisional assignment than the previous note, although not to promote raster values to drawing-defined dimensions.
+
+### Drawing registration
+
+- The labelled Ø87 flange spans approximately 516 px: scale = 5.931 px/mm.
+- The labelled Ø65 raised-feature base spans approximately 379 px: raster diameter = 63.9 mm, consistent with Ø65 at this image resolution.
+- The upper plateau spans approximately 247 px: raster diameter = 41.6 mm, consistent with the independently modelled preliminary cover ID Ø41.5.
+- The plateau-to-base axial pixel separation is approximately 46 px: 7.75 mm. This is an image-derived estimate and includes line thickness/edge-selection uncertainty.
+- The Ø65 dimension extension lines terminate at the two lower ends of the raised conical feature, not at the Ø87 flange perimeter. The raised feature is therefore bounded by a roughly Ø41.5 upper plateau and a roughly Ø65 lower perimeter in this side elevation.
+
+### Component ownership assessment
+
+The most coherent provisional assignment is that the lateral raised plateau and its outward/downward conical flank are the aluminium cover's external profile, seated on the larger mounting flange. This assignment is supported by the Ø65 lower boundary, the Ø41.5 plateau correspondence to the cover's current ID parameter, and the separate Ø87 flange boundary. It does not require assigning the conical flank to the horn's internal tractrix wall.
+
+The horn's Ø40 preliminary mouth ID is close to, but distinct from, the cover's Ø41.5 inner opening; these are separate concentric interface boundaries. The 0.8 mm horn-mouth wall and 0.8 mm flat annular land remain horn-owned features. The cover's own 1.3 mm top-land value remains provisional and must not be silently conflated with the horn land.
+
+### Exact comparison with the current cover builder
+
+Current cover parameters: ID 41.5 mm, OD 65.0 mm, height 7.1 mm, top-land radial width 1.3 mm, provisional wall 0.5 mm, assembly seat offset -0.8 mm.
+
+The builder currently creates this local meridian, in order:
+- (20.750, 0.000)
+- (32.500, 0.000)
+- (32.219, +0.414)
+- (21.769, -6.686)
+- (20.750, -0.500)
+
+The long outer sloping segment is therefore from approximately (r=32.219, z=+0.414) to (r=21.769, z=-6.686). Its radial direction is opposite the drawing's raised-feature flank: in the drawing, the smaller-radius plateau is axially forward/up, and the larger-radius Ø65 perimeter is axially rear/down. The current builder also includes a broad coplanar radial top segment from r=20.75 to r=32.5 at z=0, which is not the narrow plateau shown in the side elevation. The existing geometry is not simply an accurately oriented cover with an uncertain 0.9 mm offset; its section topology/contour assignment is inconsistent with the registered lateral silhouette.
+
+A first-order raster candidate is an upper plateau around Ø41.5, an outward/downward flank terminating around Ø65, and a lower annular seating region on the Ø87 flange. The measured 7.75 mm plateau-to-base drop is near the existing 7.1 mm cover-height parameter but does not validate it. Preserve the 7.1 mm value as provisional until the exact drawing datum and face ownership are checked against the orthogonal view and assembly stack.
+
+### Decision boundary
+
+This resolves the earlier ambiguity sufficiently to identify the likely owner of the visible cone: the aluminium cover, not the horn's tractrix passage. It does **not** yet authorise replacing the cover builder profile. The candidate must first be expressed as an explicit closed thin-shell meridian with separate upper plateau, outer conical flank, flange seating land and inner return; wall offset and bond face must be checked for self-intersection, thickness consistency and actual mating with the horn/flange. The current assembled placements and exploded presentation must remain independent.
+
+The 1.337303 mm report value remains only the minimum distance between the old sampled cover/horn meridians; it is not the drawing's apparent cover/flange interface gap. The 0.9 mm user observation remains provisional and is not needed to explain the contour-direction/topology mismatch.
+
+### Next bounded action
+
+Construct a report-only candidate closed cover meridian from the registered upper plateau and Ø65 base, offset it by the existing provisional 0.5 mm wall, and calculate its assembled relationship to the horn-mouth land and flange seating face. Do not replace the component builder until the candidate is closed, non-self-intersecting, and its interfaces are geometrically unambiguous.
