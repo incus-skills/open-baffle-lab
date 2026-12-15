@@ -327,3 +327,21 @@ The raster registration and candidate section support the interpretation that th
 ### Next bounded action
 
 Project the candidate cover, current horn, and mounting-flange/bevel meridians into one common global (r,Z) frame and report all candidate face overlaps, separations and contact intervals. Only if that interface map is coherent should a separate implementation increment replace the cover profile and add focused BRep tests.
+
+
+## Flange cross-check of the candidate — interface not yet coherent
+
+The current mounting-flange builder was inspected in the same radial/axial section. Its revolved section is:
+`(20.75,0), (32.50,0), (32.50,-0.80), (43.50,0), (43.50,3.00), (20.75,3.00)`.
+
+The flange is currently placed at the assembly origin. The cover's default reference placement is z=-0.8 mm. Therefore the candidate cover's global section spans z=-0.8 to -7.9 mm, while the flange solid occupies:
+- r=20.75–32.50 mm: z=0 to +3.0 mm;
+- r=32.50–43.50 mm: between the bevel line z=-0.8 at r=32.50 and z=0 at r=43.50, extending to z=+3.0 mm.
+
+The report-only candidate cover and this flange section share, at most, the single radial/axial point (r=32.50, z=-0.80); they do not share a finite seating face. The candidate's lower seating annulus at global z=-7.9 is 7.1 mm behind the flange's inner lower face. Thus the candidate contour cannot be installed at the current cover placement and treated as a flange-mating replacement. A builder change would require an explicit reconciliation of the component stack and reference datum, not just reversing the meridian.
+
+This is a decisive interface constraint. It also means the earlier visual inference about which side of the drawing corresponds to negative CAD Z is not yet enough to select the candidate as final geometry. The drawing's lateral projection establishes the visible silhouette, but the cover/flange contact topology and assembly axial direction still need to be registered together. Preserve the current builder and all placements until that is resolved.
+
+### Revised next bounded action
+
+Reconstruct the drawing's lateral axial datum chain from the labelled 49.5 mm overall and 38.5 mm rear-depth dimensions, then register the flange plate, its 0.8 mm bevel, the cover silhouette and horn-mouth 1.0 mm protrusion in one signed Z coordinate frame. Determine which component surface occupies the Ø65 base and which axial face is the cover's flange seat. Only then decide whether the discrepancy is profile orientation, cover placement, or component ownership.
