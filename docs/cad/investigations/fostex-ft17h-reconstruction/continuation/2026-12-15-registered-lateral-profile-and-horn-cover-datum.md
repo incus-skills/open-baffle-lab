@@ -90,3 +90,58 @@ The passing run validates the existing model's BRep and persistence; it does not
 ## Bounded next action
 
 Register the two central and outer profile lines against the actual cover and horn meridian faces in a common radial/axial coordinate system. The comparison must identify (a) the drawing's 49.5 mm endpoint, (b) the BRep surface used as the cover datum, (c) the horn-mouth land, and (d) the 1.0 mm offset's physical direction. Only after these are identified should the cover section orientation, normal-offset side, or assembly placement be changed. Keep the 0.9 mm discrepancy as a provisional datum diagnosis until that mapping is explicit.
+
+
+## Follow-up: actual cover-face report — CI run #593
+
+The report-only face diagnostics were successfully exposed in the final `driver-assembly-validation-report.json` by commit `fa87e6432bf324a8e51a8be5c3c843b036bf909c`.
+
+Exact-head CI:
+- Run #593: https://github.com/incus-skills/open-baffle-lab/actions/runs/49430000719
+- Head: `fa87e6432bf324a8e51a8be5c3c843b036bf909c`
+- Result: success; all 11 workflow steps completed, including all 11 pure-Python test modules, motor geometry, aluminium-cover shell, horn/unified phase-plug, top-level assembly smoke and report artifact upload.
+- Artifact #16829145655: https://github.com/incus-skills/open-baffle-lab/actions/runs/49430000719/artifacts/16829145655
+- The artifact includes assembled and exploded FCStd documents and the JSON validation reports. The assembly smoke stage also retains its save/reopen validation.
+
+### Actual cover BRep extents and faces
+
+The report gives:
+- BRep Z maximum: `-0.3864263652 mm`.
+- BRep Z minimum: `-7.4864263652 mm`.
+- Calculated cover reference plane: `-7.9000000000 mm`.
+- Reference plane minus BRep minimum: `-0.4135736348 mm` (the reference plane lies 0.4136 mm beyond the BRep's minimum-Z extremum).
+- Horn-mouth plane to cover BRep minimum-Z axial separation: `1.4135736348 mm`.
+- Horn-mouth plane to calculated reference plane: `1.0000000000 mm`.
+- Drawing-to-reported horn/rear-case distance discrepancy remains `0.9000000000 mm`.
+
+Seven cover faces were reported:
+1. Plane, area 1786.4615 mm², constant Z = -0.8 mm, radial bounds approximately 31.6103 mm.
+2. Cone, area 1995.2253 mm², Z range -7.4864 to -0.8 mm, radial bounds approximately 31.6103 mm.
+3. Cone, area 837.5020 mm², Z range -7.4864 to -1.3 mm, radial bounds approximately 21.7690 mm.
+4. Cylinder, area 65.1880 mm², radius 20.75 mm, Z range -1.3 to -0.8 mm.
+5. Cone, area 147.5699 mm², Z range -0.8 to -0.3864 mm, radial bounds approximately 32.2190 mm.
+6. Cone, area 101.6604 mm², Z range -0.8 to -0.3864 mm, radial bounds approximately 32.5 mm.
+7. Plane, area 179.1937 mm², constant Z = -0.8 mm, radial bounds approximately 32.5 mm.
+
+The report explicitly marks the calculated reference plane as **not** a selected BRep face.
+
+### Interpretation boundary
+
+This confirms that the old `cover_rear_face` variable is a construction datum rather than an actual planar cover face. It also confirms that the horn-mouth-to-cover-BRep-minimum axial separation differs from the nominal 1 mm plane-to-plane projection.
+
+However, the BRep's global minimum Z alone is not sufficient to infer a physical clearance: the extremum may be at a different radius from the horn-mouth annular land. Face bounds and centre of mass identify candidate surfaces, but the current report does not give the exact radial section intersection or nearest-point distance between the horn and cover. The face index is diagnostic ordering, not a stable semantic face identity.
+
+Therefore:
+- Do not reinterpret 1.4136 mm as a physical clearance.
+- Do not change the 1 mm placement or the 49.5 mm drawing dimension.
+- Do not select a cover face solely by face index.
+- Keep the 0.9 mm endpoint-mismatch hypothesis provisional.
+- The profile-orientation mismatch remains a separate open question.
+
+### Local interactive status
+
+No FreeCAD/Neko RPC tools are available in this session, so the user's local FreeCAD document has not been inspected or modified. The FCStd files in the CI artifact are headless outputs, not evidence of local interactive behaviour.
+
+### Next bounded action
+
+Add a geometric registration diagnostic that evaluates the cover and horn meridian boundaries in a shared radial/axial section, and reports nearest distances only between explicitly identified candidate surfaces. Include the drawing's central and outer contour picks as provisional registration targets with their raster uncertainty. This should establish whether the two close raster lines correspond to the cover's two conical surfaces, a horn land, or a different interface before any production geometry or component placement changes.
