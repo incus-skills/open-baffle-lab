@@ -609,3 +609,14 @@ The exact validated miter is now promoted into the production cover builder. The
 The 0.8295 mm cover-to-horn meridian clearance delta and the 0.9 mm horn-to-rear-case axial drawing conflict are distinct observations. The first concerns section-boundary proximity (existing production profile 1.3373 mm versus drawing envelope 0.5078 mm); the second concerns the axial distance from horn mouth to rear-case end (actual 50.4 mm versus drawing 49.5 mm). The user-confirmed 1.0 mm horn protrusion from the cover reference remains separately preserved. Do not conflate these values or change the horn/rear-case assembly datum while resolving the cover profile.
 
 Next bounded action: validate the promoted production builder at exact head. If the builder-to-candidate equality, one-solid topology, assembly, exploded-view and persistence checks all pass, proceed to the separate axial-datum investigation without changing the user-confirmed horn protrusion.
+
+
+## Axial horn / rear-case datum conflict isolated — no geometry change
+
+The exact-head production-cover run [#49536304318](https://github.com/incus-skills/open-baffle-lab/actions/runs/49536304318) passed all 15 workflow steps. The mitered production cover is one valid solid (1976.1809776 mm³), matches the independent candidate with zero minimum distance and equal common volume, and preserves save/reopen. The complete-driver and detailed exploded presentation tests also passed; 19 presentation objects were moved and restored without changing canonical assembled placements.
+
+A separate axial datum calculation now distinguishes the 1.0 mm user-confirmed horn protrusion from the 49.5 mm drawing-defined horn-mouth-to-rear-case distance. With rear-case end Z=41.5 mm, the drawing implies horn-mouth Z=-8.0 mm. The cover rear-face reference is Z=-7.9 mm, so the drawing-implied projection is 0.1 mm. The assembled model retains mouth Z=-8.9 mm and 1.0 mm projection, producing 50.4 mm overall and a 0.9 mm conflict. This is not the same measurement as the 0.8295 mm radial/meridian cover-to-horn clearance delta.
+
+No production horn placement or rear-housing dimension has been changed. The assembly smoke report now records the drawing-implied mouth station and 0.1 mm projection alongside the user-confirmed 1.0 mm projection. This exposes the exact evidence conflict without silently overriding either source. It is a genuine operator decision whether the drawing-defined 49.5 mm overall dimension should supersede the earlier user-confirmed 1.0 mm projection, or whether the 1.0 mm projection should remain authoritative and the 0.9 mm drawing conflict be retained.
+
+All other bounded actions remain authorised and will continue. The axial datum itself cannot be reconciled without choosing between those two conflicting constraints.

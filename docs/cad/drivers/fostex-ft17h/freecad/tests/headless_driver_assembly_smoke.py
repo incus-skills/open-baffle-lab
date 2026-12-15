@@ -384,6 +384,16 @@ horn_mouth_to_cover_brep_zmin = cover_brep_zmin - mouth_z
 calculated_cover_protrusion = cover_rear_face_z - mouth_z
 if abs(calculated_cover_protrusion - 1.0) > 1e-7:
     raise AssertionError("Horn-mouth top land must project visibly 1.0 mm beyond the aluminium-cover rear face")
+# Independently derive the horn station implied by the drawing's 49.5 mm
+# horn-mouth-to-rear-case dimension, retaining the user-confirmed 1.0 mm
+# assembled protrusion as a separate constraint.
+horn_to_rear_case_drawing_distance = 49.5
+drawing_implied_mouth_z = rear_case_end_z - horn_to_rear_case_drawing_distance
+drawing_implied_cover_protrusion = cover_rear_face_z - drawing_implied_mouth_z
+if abs(drawing_implied_mouth_z - (-8.0)) > 1e-7:
+    raise AssertionError("Drawing-derived horn-mouth station changed unexpectedly")
+if abs(drawing_implied_cover_protrusion - 0.1) > 1e-7:
+    raise AssertionError("Drawing-derived cover protrusion does not match the axial datum calculation")
 front_case_parameters = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["parameters"]
 horn_mouth_radius = float(front_case_parameters["horn_mouth_id"]) / 2.0
 horn_throat_radius = float(front_case_parameters["horn_throat_id"]) / 2.0
@@ -616,7 +626,10 @@ validation_metrics = {
     "horn_protrusion_from_cover_calculated_mm": float(calculated_cover_protrusion),
     "horn_mouth_annular_land_area_mm2": float(expected_land_area),
     "horn_to_rear_case_surface_distance_actual_mm": float(rear_case_end_z - mouth_z),
-    "horn_to_rear_case_drawing_distance_mm": 49.5,
+    "horn_to_rear_case_drawing_distance_mm": float(horn_to_rear_case_drawing_distance),
+    "horn_to_rear_case_drawing_implied_mouth_z_mm": float(drawing_implied_mouth_z),
+    "drawing_implied_horn_protrusion_from_cover_mm": float(drawing_implied_cover_protrusion),
+    "user_confirmed_vs_drawing_implied_protrusion_conflict_mm": float(calculated_cover_protrusion - drawing_implied_cover_protrusion),
     "horn_to_rear_case_distance_conflict_mm": float((rear_case_end_z - mouth_z) - 49.5),
     "horn_protrusion_from_cover_user_confirmed_mm": 1.0,
     "horn_cover_protrusion_discrepancy_mm": float(1.0 - calculated_cover_protrusion),
