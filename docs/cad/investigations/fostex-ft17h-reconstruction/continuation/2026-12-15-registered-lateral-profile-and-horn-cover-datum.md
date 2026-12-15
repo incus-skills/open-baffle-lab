@@ -489,3 +489,23 @@ The five-station silhouette is an image/drawing-derived envelope, not yet a comp
 ### Decision
 
 No production builder, assembly placement, exploded offset, parameter classification, or existing assertion is changed in this increment. The previous three-station thin-shell candidate and the claim that the existing assembly satisfies the 1.0 mm protrusion are both superseded. The next implementation step is an isolated diagnostic of the current BReps and a separately named drawing-envelope candidate; no geometry replacement is authorised until that report exists.
+
+
+## Correction after direct assembly-placement source inspection — 2026-12-15
+
+The preceding subsection claiming that the current assembled horn-mouth plane remains at the drawing-formula station Z=-8.0 mm is incorrect for the actual top-level assembly path and is withdrawn.
+
+The current `assembly/driver.py` explicitly computes the cover rear-face reference with `cover_placement.multVec(Vector(0,0,-cover_height))`, then supplies an explicit `horn_passage` placement at `cover_rear_face.z - horn_protrusion`. The front acoustic stack honours that explicit placement. With the current default cover reference Z=-0.8 mm, height 7.1 mm and user-confirmed protrusion 1.0 mm:
+- cover rear-face reference: Z=-7.9 mm;
+- actual assembled horn-mouth plane: Z=-8.9 mm;
+- actual reference-to-mouth separation: 1.0 mm;
+- independent drawing-formula station: Z=-8.0 mm;
+- actual assembled horn-mouth minus drawing-formula station: -0.9 mm.
+
+Thus the current assembly deliberately prioritises the user-confirmed 1.0 mm protrusion and records the 0.9 mm disagreement with the drawing's 49.5/38.5 mm overall/rear-depth datum. The prior statement that the actual assembly had only 0.1 mm protrusion was based on reading the front-case builder's default reference placement while overlooking the explicit top-level override. It is withdrawn. The actual cover BRep minimum-Z face is still not assumed to coincide with the nominal rear-face reference; the diagnostic records both.
+
+### Report-only BRep diagnostic added
+
+`freecad/tests/headless_cover_interface_diagnostic.py` builds the existing production assembly unchanged, creates a separately named five-station drawing-envelope candidate, transforms each relevant shape into assembly coordinates, and records pairwise BRep common volumes and minimum distances for cover/flange/horn/candidate pairs. It records actual placements and both axial datum interpretations, then saves, closes and reopens the FCStd document to verify persistence.
+
+The candidate is an image/drawing-derived envelope, not a thin-shell material definition. No overlap or distance is automatically labelled acceptable: the report is diagnostic evidence for the next geometry decision. The diagnostic is added to the pinned FreeCAD CI workflow and emits `cover-interface-diagnostic-report.json` plus an FCStd artifact. It does not change production builders, assembly placements, exploded offsets or existing test assertions.
