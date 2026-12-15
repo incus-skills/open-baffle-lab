@@ -1,7 +1,7 @@
 """FT17H aluminium-cover component builder.
 
-Preserves the integrated reference macro's annular revolved profile and its
-main external bevel/top-land geometry. The flange-to-cover 0.8 mm transition
+Reconstructs the annular cover from a drawing-derived two-bevel section and
+mitered normal-offset return; assembly placement remains external. The flange-to-cover 0.8 mm transition
 bevel belongs to the mounting flange, not this component.
 """
 COMPONENT_ID = "aluminium_cover"
@@ -84,6 +84,7 @@ def build(doc, parameters=None, context=None):
     import FreeCAD as App
     import Part
     import Sketcher  # noqa: F401 - native FreeCAD sketch support
+    import math
 
     parameters = parameters or {}
     context = context or {}
@@ -127,7 +128,7 @@ def build(doc, parameters=None, context=None):
         outer_diameter, inner_diameter, height
     )
     sketch = body.newObject("Sketcher::SketchObject", "CoverSection")
-    sketch.Label = "Cover section — 0.5 mm provisional cap and offset outer wall"
+    sketch.Label = "Cover section — two-bevel meridian, mitered 0.5 mm provisional offset"
     sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
