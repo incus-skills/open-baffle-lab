@@ -345,3 +345,53 @@ This is a decisive interface constraint. It also means the earlier visual infere
 ### Revised next bounded action
 
 Reconstruct the drawing's lateral axial datum chain from the labelled 49.5 mm overall and 38.5 mm rear-depth dimensions, then register the flange plate, its 0.8 mm bevel, the cover silhouette and horn-mouth 1.0 mm protrusion in one signed Z coordinate frame. Determine which component surface occupies the Ø65 base and which axial face is the cover's flange seat. Only then decide whether the discrepancy is profile orientation, cover placement, or component ownership.
+
+
+## Signed axial datum-chain reconstruction — 2026-12-15
+
+The original drawing image was re-opened at full resolution. The two vertical dimensions have distinct start planes:
+- 49.5 mm runs from the top of the raised Ø65 feature to the rear/bottom datum of the housing.
+- 38.5 mm runs from the rear face of the mounting flange to that same housing datum.
+
+Therefore the drawing directly establishes the axial separation between the raised feature top and the flange rear face:
+`49.5 - 38.5 = 11.0 mm`.
+
+The flange builder establishes its front face at assembly Z=0 and its rear face at local Z=+3.0 mm (3.0 mm remains a preliminary, raster-derived thickness, not a drawing callout). The cover's reference placement is Z=-0.8 mm, and the current cover height is 7.1 mm. The horn protrusion beyond the cover rear face is 1.0 mm. The front-case builder begins at Z=+3.0 mm and uses 38.5 mm from flange rear as the rear-depth datum.
+
+### Axial chain in the existing CAD sign convention
+
+Taking the flange front face as Z=0 and positive Z toward the rear:
+- Flange front face: Z=0.0 mm.
+- Flange rear face: Z=+3.0 mm (provisional thickness).
+- Cover's outer/base reference plane: Z=-0.8 mm (derived from user-confirmed 0.8 mm bevel height).
+- Cover's raised top plateau: Z=-0.8-7.1 = -7.9 mm.
+- Horn-mouth top edge: Z=-7.9-1.0 = -8.9 mm.
+- Rear housing datum from drawing: Z=3.0+38.5 = +41.5 mm.
+- Predicted overall top-to-rear distance: 41.5-(-7.9) = 49.4 mm.
+
+The 49.4 mm assembled chain differs from the drawing's 49.5 mm by 0.1 mm, which is consistent with the displayed dimensions' rounding and the provisional 3.0 mm flange thickness. This is a coherent datum chain, unlike the previous comparison that treated the 38.5 mm dimension as starting at the flange front face.
+
+The 49.5 mm and 38.5 mm dimensions do **not** imply an 11 mm cover height. They imply 11 mm from the raised-feature top to the flange rear face; subtracting the provisional 3.0 mm flange thickness gives approximately 8.0 mm from the raised-feature top to the flange front face. The current 7.1 mm cover height plus the 0.8 mm bevel offset gives 7.9 mm, agreeing within the 0.1 mm rounding residual.
+
+### Corrected interpretation of the drawing's slope in CAD coordinates
+
+The drawing's raised-feature contour runs from the small-radius upper plateau toward the larger-radius Ø65 perimeter as it descends toward the flange. In the CAD convention (positive Z toward the rear), this is **increasing** Z, not decreasing Z. The earlier report-only candidate used the opposite signed Z direction and must be treated as superseded.
+
+The corrected report-only outer contour in cover-local coordinates is:
+- (r=20.750, z=-7.100) upper plateau inner edge.
+- (r=22.050, z=-7.100) upper plateau outer edge.
+- (r=32.500, z=0.000) Ø65 lower perimeter / cover base reference.
+
+With the existing cover placement Z=-0.8 mm, this projects to global Z=-7.9 at the plateau and Z=-0.8 at the Ø65 perimeter. The Ø65 perimeter therefore coincides with the lower endpoint of the flange's user-confirmed 0.8 mm transition bevel at (r=32.5, Z=-0.8). The drawing, axial stack and existing placement are now mutually consistent to the precision of the available evidence.
+
+A 0.5 mm normal-offset inner contour can be calculated, but its endpoint/interface with the flange bevel and horn still requires a BRep-level contact/overlap check. In particular, a normal offset of the conical flank does not automatically create a finite mating face with the flange; the current flange bevel and the cover contour meet at a perimeter datum. Do not claim bonded-area contact or physical sealing from this section construction alone.
+
+### Corrected decision
+
+The previous conclusion that the candidate cover sat 7.1 mm behind the flange face was based on a reversed signed axial direction and is withdrawn. The axial datum chain now supports the existing cover placement and 7.1 mm height as a coherent provisional reconstruction. The drawing also supports the outward/downward conical silhouette as cover-owned. The remaining discrepancy is therefore primarily the current builder's **section orientation/topology**, not a reason to move the assembled cover or alter the 49.5/38.5 mm case datums.
+
+No component builder, assembly placement, exploded offset, or test has been changed. The corrected candidate remains report-only pending a closed-section BRep and interface validation.
+
+### Next bounded action
+
+Build a report-only candidate using the corrected signed contour and current 0.5 mm wall placeholder; calculate its revolved BRep validity, flange-bevel intersection/contact interval, horn-mouth land relationship, and save/reopen persistence in an isolated test document. Do not change the production builder until those checks establish a coherent, non-interfering interface.
