@@ -299,6 +299,34 @@ rear_case_end_z = (
     float(rear_handle["parameters"]["cone_length"])
 )
 cover_rear_face_z = float(cover_body.Placement.Base.z) - float(handle["components"]["aluminium_cover"]["parameters"]["cover_height"])
+cover_shape_bounds = cover_body.Shape.BoundBox
+cover_face_diagnostics = []
+for face_index, face in enumerate(cover_body.Shape.Faces, 1):
+    surface = face.Surface
+    axis = getattr(surface, "Axis", None)
+    centre = face.CenterOfMass
+    bounds = face.BoundBox
+    cover_face_diagnostics.append({
+        "face_index": face_index,
+        "surface_type": str(type(surface)),
+        "area_mm2": float(face.Area),
+        "centre_mm": {
+            "x": float(centre.x), "y": float(centre.y),
+            "z": float(centre.z),
+        },
+        "bounds_mm": {
+            "xmin": float(bounds.XMin), "xmax": float(bounds.XMax),
+            "ymin": float(bounds.YMin), "ymax": float(bounds.YMax),
+            "zmin": float(bounds.ZMin), "zmax": float(bounds.ZMax),
+        },
+        "axis": None if axis is None else (
+            float(axis.x), float(axis.y), float(axis.z)
+        ),
+    })
+cover_brep_zmin = float(cover_shape_bounds.ZMin)
+cover_brep_zmax = float(cover_shape_bounds.ZMax)
+cover_reference_to_brep_zmin = cover_rear_face_z - cover_brep_zmin
+horn_mouth_to_cover_brep_zmin = cover_brep_zmin - mouth_z
 calculated_cover_protrusion = cover_rear_face_z - mouth_z
 if abs(calculated_cover_protrusion - 1.0) > 1e-7:
     raise AssertionError("Horn-mouth top land must project visibly 1.0 mm beyond the aluminium-cover rear face")
@@ -468,6 +496,13 @@ validation_metrics = {
     "rear_concentric_feature_diameter_mm": float(rear_feature_obj.Shape.BoundBox.XLength),
     "rear_concentric_feature_projection_mm": float(rear_feature_obj.Shape.BoundBox.ZLength),
     "horn_mouth_flat_edge_width_mm": float(actual_flat_width),
+    "cover_reference_plane_z_mm": float(cover_rear_face_z),
+    "cover_brep_zmin_mm": cover_brep_zmin,
+    "cover_brep_zmax_mm": cover_brep_zmax,
+    "cover_reference_plane_to_brep_zmin_mm": float(cover_reference_to_brep_zmin),
+    "horn_mouth_to_cover_brep_zmin_axial_separation_mm": float(horn_mouth_to_cover_brep_zmin),
+    "cover_reference_plane_is_selected_brep_face": False,
+    "cover_face_diagnostics": cover_face_diagnostics,
     "horn_to_rear_case_surface_distance_mm": float(rear_case_end_z - mouth_z),
     "horn_protrusion_from_cover_calculated_mm": float(calculated_cover_protrusion),
     "horn_mouth_annular_land_area_mm2": float(expected_land_area),
