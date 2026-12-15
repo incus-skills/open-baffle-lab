@@ -218,3 +218,24 @@ Physical seating and clearance of the front acoustic clamp stack; exact drawing 
 ### Next bounded action
 
 Use the CI artifact's native assembled and exploded FCStd files to inspect the exact meridian closest-point neighbourhood and the exploded/restore presentation, then compare the candidate contours with the calibrated lateral drawing. Keep all current dimensions unchanged until the drawing feature ownership is established.
+
+
+## Drawing registration follow-up — provisional conical orientation observation
+
+The original Library image `fostex_FT17H.png` (technical drawing, lateral view) was inspected alongside the successful CI meridian report.
+
+Image-derived estimate, not a drawing-defined dimension:
+- The side-view flange span is approximately 516 px for the labelled Ø87 mm, giving about 5.93 px/mm.
+- The upper central plateau spans approximately 247 px, corresponding to about 41.7 mm diameter (radius about 20.8 mm).
+- The lower outer end of the sloping silhouette spans approximately 379 px, corresponding to about 63.9 mm diameter (radius about 32.0 mm).
+- The vertical separation between those approximate contour levels is about 44 px, or 7.4 mm.
+
+This raster reading suggests the visible conical silhouette expands radially outward as it descends from the smaller upper plateau toward the larger lower perimeter. The current cover meridian's long conical segment runs from approximately (r=32.219, Z=-0.386) to (r=21.769, Z=-7.486): it contracts radially as it descends. The magnitudes are broadly comparable (about 10.45 mm radial change and 7.10 mm axial change), but the radial direction is opposite to the provisional raster reading.
+
+This is a potentially important profile-orientation mismatch, not yet proof that the builder is wrong: the drawing has overlapping boundaries and does not label the ownership of each line. The observed upper plateau and lower perimeter may belong to different components or mating surfaces. Do not flip the cover, reverse the profile, or modify the horn on this evidence alone.
+
+The CI meridian minimum (1.337303 mm) is between cover segment 2 and horn segment 80, with closest points recorded above. It should not be interpreted as the spacing between the two visible drawing lines until feature ownership is established. The drawing's approximate 0.9 mm observation, this 1.3373 mm modelled boundary distance, the 1.4136 mm axial projection, and the independent 0.9 mm rear-case distance conflict are four distinct quantities.
+
+### Revised next bounded action
+
+Identify the ownership of the two sloping lateral-drawing contours by registering the flange, horn and aluminium-cover outlines independently to the labelled Ø87/Ø65 references and the shared centreline. Compare the projected component silhouettes in the drawing plane without changing component builders, assembled placements, or exploded presentation. Only then decide whether the cover conical segment is reversed, belongs to another component, or is being compared against the wrong contour.
