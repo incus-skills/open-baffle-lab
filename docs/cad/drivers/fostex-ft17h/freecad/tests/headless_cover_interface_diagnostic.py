@@ -287,6 +287,11 @@ for i, first_name in enumerate(names):
         pairs[first_name + "__" + second_name] = pair_record(
             all_shapes[first_name], all_shapes[second_name]
         )
+production_candidate = pairs["production_cover__two_bevel_full_cap_candidate"]
+if production_candidate["minimum_distance_mm"] > 1e-7:
+    raise AssertionError("Production cover does not coincide with the full two-bevel cap candidate")
+if abs(production_candidate["common_volume_mm3"] - full_cap_shape.Volume) > max(1e-6, full_cap_shape.Volume * 1e-8):
+    raise AssertionError("Production cover BRep differs from the full two-bevel cap candidate volume")
 
 cover_params = handle["components"]["aluminium_cover"]["parameters"]
 front_params = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["parameters"]

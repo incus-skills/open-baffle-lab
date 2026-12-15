@@ -14,6 +14,10 @@ DEFAULT_PARAMETERS = {
                      "provenance": "Integrated macro; user-scaled drawing measurement"},
     "top_land_radial_width": {"value": 1.3, "unit": "mm", "status": "preliminary",
                               "provenance": "Raster-derived provisional top-land width"},
+    "main_bevel_transition_radius": {"value": 23.35, "unit": "mm", "status": "preliminary",
+                                     "provenance": "Image-derived radius at the main-bevel / upper-bevel junction; provisional lateral drawing registration."},
+    "upper_bevel_height": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
+                           "provenance": "User clarification: axial height of the upper bevel, not its radial run."},
     "cover_wall_thickness": {"value": 0.5, "unit": "mm", "status": "provisional_placeholder",
                              "provenance": "User-requested provisional aluminium sheet thickness; no physical measurement supplied."},
     "cover_seat_offset": {"value": -0.8, "unit": "mm", "status": "derived",
@@ -35,6 +39,40 @@ def _value(parameters, key):
     return _record(parameters, key)["value"]
 
 
+
+def _right_normal_offset(stations, distance):
+    """Mitered right-hand normal offset of an ordered outer-to-inner meridian."""
+    import math
+    points = [(float(r), float(z)) for r, z in stations]
+    directions, normals = [], []
+    for first, second in zip(points, points[1:]):
+        dr, dz = second[0] - first[0], second[1] - first[1]
+        length = math.hypot(dr, dz)
+        if length <= 1e-12:
+            raise ValueError("Cover profile contains duplicate stations")
+        directions.append((dr / length, dz / length))
+        normals.append((dz / length, -dr / length))
+    result = [(points[0][0] + distance * normals[0][0],
+               points[0][1] + distance * normals[0][1])]
+    for index in range(1, len(points) - 1):
+        point = points[index]
+        n0, n1 = normals[index - 1], normals[index]
+        d0, d1 = directions[index - 1], directions[index]
+        a = (point[0] + distance * n0[0], point[1] + distance * n0[1])
+        b = (point[0] + distance * n1[0], point[1] + distance * n1[1])
+        cross = d0[0] * d1[1] - d0[1] * d1[0]
+        if abs(cross) <= 1e-10:
+            result.append(((a[0] + b[0]) / 2.0, (a[1] + b[1]) / 2.0))
+            continue
+        delta = (b[0] - a[0], b[1] - a[1])
+        parameter = (delta[0] * d1[1] - delta[1] * d1[0]) / cross
+        result.append((a[0] + parameter * d0[0], a[1] + parameter * d0[1]))
+    last, normal = points[-1], normals[-1]
+    result.append((last[0] + distance * normal[0],
+                   last[1] + distance * normal[1]))
+    return result
+
+
 def _set_string_property(obj, name, value, group="Evidence"):
     if name not in obj.PropertiesList:
         obj.addProperty("App::PropertyString", name, group)
@@ -53,14 +91,23 @@ def build(doc, parameters=None, context=None):
     inner_diameter = float(_value(parameters, "cover_id"))
     height = float(_value(parameters, "cover_height"))
     top_land = float(_value(parameters, "top_land_radial_width"))
+    transition_radius = float(_value(parameters, "main_bevel_transition_radius"))
+    upper_bevel_height = float(_value(parameters, "upper_bevel_height"))
     wall = float(_value(parameters, "cover_wall_thickness"))
 
     if min(outer_diameter, inner_diameter, height, top_land, wall) <= 0:
         raise ValueError("Cover dimensions must be positive")
     if inner_diameter >= outer_diameter:
         raise ValueError("Cover ID must be smaller than OD")
-    if inner_diameter / 2.0 + top_land >= outer_diameter / 2.0:
+    inner_radius = inner_diameter / 2.0
+    outer_radius = outer_diameter / 2.0
+    top_radius = inner_radius + top_land
+    if top_radius >= outer_radius:
         raise ValueError("Top land must remain inside the cover outer radius")
+    if not (top_radius < transition_radius < outer_radius):
+        raise ValueError("Main-bevel transition radius must lie between top-land and outer radii")
+    if not (0.0 < upper_bevel_height < height):
+        raise ValueError("Upper bevel height must lie inside the overall cover height")
 
     body = doc.getObject("AluminiumCover")
     if body is None:
@@ -87,31 +134,22 @@ def build(doc, parameters=None, context=None):
     inner_radius = inner_diameter / 2.0
     outer_radius = outer_diameter / 2.0
     top_radius = inner_radius + top_land
-    # The cover is a thin annular cap bonded underneath to the flange/horn
-    # mating surface, not a cup. Retain the top and external sloping contour,
-    # offset that contour inward by the provisional sheet thickness, and stop
-    # at the underside bond face. Do not create a deep inner cylindrical wall
-    # or an independent cup base.
-    slope_dr = top_radius - outer_radius
-    slope_dz = -height
-    slope_length = (slope_dr * slope_dr + slope_dz * slope_dz) ** 0.5
-    inward_r = slope_dz / slope_length
-    inward_z = -slope_dr / slope_length
-    offset_top = (
-        outer_radius + wall * inward_r,
-        wall * inward_z,
-    )
-    offset_bottom = (
-        top_radius + wall * inward_r,
-        -height + wall * inward_z,
-    )
-    points = [
-        (inner_radius, 0.0),
+    outer_profile_stations = [
         (outer_radius, 0.0),
-        offset_top,
-        offset_bottom,
-        (inner_radius, -wall),
+        (transition_radius, -(height - upper_bevel_height)),
+        (top_radius, -height),
+        (inner_radius, -height),
     ]
+    offset_profile_stations = _right_normal_offset(outer_profile_stations, wall)
+    # Shallow annular-cap architecture: top annular face, two-bevel outer
+    # contour, normal-offset return, and short inner-edge closure. No deep cup
+    # wall or independent base. Assembly placement remains external.
+    points = (
+        [(inner_radius, 0.0), (outer_radius, 0.0)]
+        + outer_profile_stations[1:]
+        + list(reversed(offset_profile_stations))
+        + [(inner_radius, -wall)]
+    )
     for index, point in enumerate(points):
         following = points[(index + 1) % len(points)]
         sketch.addGeometry(
@@ -140,7 +178,7 @@ def build(doc, parameters=None, context=None):
                          "Ø%.3f OD, Ø%.3f ID, %.3f mm axial height: user-scaled drawing measurements"
                          % (outer_diameter, inner_diameter, height))
     _set_string_property(body, "ExternalBevelStatus",
-                         "Main cover contour retained as separate raster-derived profile; detailed radial station provisional")
+                         "Two-bevel drawing-derived outer meridian; main/upper junction radius is raster-derived provisional; upper bevel axial height is user-confirmed")
     _set_string_property(body, "TopLandStatus",
                          "%.3f mm radial width is raster-derived provisional" % top_land)
     _set_string_property(body, "ModelBoundary",
@@ -175,5 +213,7 @@ def build(doc, parameters=None, context=None):
         "reference_placement": reference_placement,
         "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
         "section_profile": tuple(points),
+        "outer_profile_stations": tuple(outer_profile_stations),
+        "offset_profile_stations": tuple(offset_profile_stations),
         "wall_thickness_mm": wall,
     }

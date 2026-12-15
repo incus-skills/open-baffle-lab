@@ -36,8 +36,8 @@ wall = float(handle["wall_thickness_mm"])
 if abs(wall - 0.5) > 1e-9:
     raise AssertionError("Provisional aluminium cover wall is not 0.5 mm")
 profile = handle["section_profile"]
-if len(profile) != 5:
-    raise AssertionError("Thin bonded cap section must have five profile stations")
+if len(profile) != 10:
+    raise AssertionError("Two-bevel bonded cap section must retain ten ordered section vertices")
 inner_radius = float(handle["parameters"]["cover_id"]) / 2.0
 outer_radius = float(handle["parameters"]["cover_od"]) / 2.0
 height = float(handle["parameters"]["cover_height"])
@@ -46,20 +46,32 @@ if abs(profile[0][0] - inner_radius) > 1e-9 or abs(profile[0][1]) > 1e-9:
     raise AssertionError("Cover top inner datum changed unexpectedly")
 if abs(profile[1][0] - outer_radius) > 1e-9 or abs(profile[1][1]) > 1e-9:
     raise AssertionError("Cover top outer datum changed unexpectedly")
-if abs(profile[4][0] - inner_radius) > 1e-9 or abs(profile[4][1] + wall) > 1e-9:
-    raise AssertionError("Cover underside bond face does not begin at the 0.5 mm inner-edge return")
-# The outer sloping surface and its inner offset must remain parallel and
-# separated by the provisional sheet thickness, measured normal to the slope.
-dr = profile[2][0] - profile[1][0]
-dz = profile[2][1] - profile[1][1]
-length = math.hypot(dr, dz)
-normal_offset = math.hypot(profile[2][0] - profile[1][0], profile[2][1] - profile[1][1])
-# The short connector is the thickness vector at the top of the sloping wall.
-connector = math.hypot(profile[2][0] - profile[1][0], profile[2][1] - profile[1][1])
-if abs(connector - wall) > 1e-7:
-    raise AssertionError("Cover outer-wall offset connector is not 0.5 mm")
-if abs(profile[3][1] - (-height + profile[2][1])) > 1e-7:
-    raise AssertionError("Cover inner/outer sloping wall axial stations are inconsistent")
+if abs(profile[9][0] - inner_radius) > 1e-9 or abs(profile[9][1] + wall) > 1e-9:
+    raise AssertionError("Cover underside bond face does not retain the 0.5 mm inner-edge return")
+outer = handle["outer_profile_stations"]
+offset = handle["offset_profile_stations"]
+if len(outer) != 4 or len(offset) != 4:
+    raise AssertionError("Cover must retain four source and four normal-offset stations")
+expected_outer = (
+    (outer_radius, 0.0),
+    (23.35, -(height - 0.8)),
+    (inner_radius + top_land, -height),
+    (inner_radius, -height),
+)
+for actual, expected in zip(outer, expected_outer):
+    if math.hypot(actual[0] - expected[0], actual[1] - expected[1]) > 1e-7:
+        raise AssertionError("Two-bevel cover source station differs from its recorded drawing datum")
+for index, (first, second) in enumerate(zip(outer, outer[1:])):
+    shifted_first, shifted_second = offset[index], offset[index + 1]
+    dr, dz = second[0] - first[0], second[1] - first[1]
+    length = math.hypot(dr, dz)
+    cross = dr * (shifted_first[1] - first[1]) - dz * (shifted_first[0] - first[0])
+    if abs(abs(cross) / length - wall) > 1e-7:
+        raise AssertionError("Cover normal offset does not preserve 0.5 mm segment spacing")
+    shifted_dr = shifted_second[0] - shifted_first[0]
+    shifted_dz = shifted_second[1] - shifted_first[1]
+    if abs(dr * shifted_dz - dz * shifted_dr) > 1e-7:
+        raise AssertionError("Cover offset segment is not parallel to its source segment")
 if shape.Volume <= 0:
     raise AssertionError("Aluminium cover has no positive material volume")
 
@@ -84,6 +96,10 @@ report = {
     "component": "aluminium_cover",
     "wall_thickness_mm": wall,
     "profile_station_count": len(profile),
+    "source_outer_station_count": len(outer),
+    "normal_offset_station_count": len(offset),
+    "outer_profile_stations_rz_mm": [[float(r), float(z)] for r, z in outer],
+    "normal_offset_stations_rz_mm": [[float(r), float(z)] for r, z in offset],
     "solid_count": len(persisted.Shape.Solids),
     "solid_count_preserved_after_reopen": len(persisted.Shape.Solids) == initial_solid_count,
     "topology_policy": "no single-solid count contract; observed count is diagnostic; every returned solid must be valid",
