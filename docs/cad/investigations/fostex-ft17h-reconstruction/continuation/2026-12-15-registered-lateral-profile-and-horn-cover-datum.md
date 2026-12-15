@@ -395,3 +395,33 @@ No component builder, assembly placement, exploded offset, or test has been chan
 ### Next bounded action
 
 Build a report-only candidate using the corrected signed contour and current 0.5 mm wall placeholder; calculate its revolved BRep validity, flange-bevel intersection/contact interval, horn-mouth land relationship, and save/reopen persistence in an isolated test document. Do not change the production builder until those checks establish a coherent, non-interfering interface.
+
+
+## Corrected signed thin-shell candidate — report-only calculation
+
+Using the established cover-local datum (outer Ø65 base at local z=0; raised plateau at local z=-7.1), the outward/increasing-Z flank has:
+- `dr = 32.50 - 22.05 = 10.45 mm`
+- `dz = 7.10 mm`
+- meridian length `L = 12.633784 mm`
+- unit normal toward the shell interior `(-0.561985, +0.827147)`.
+
+A 0.5 mm normal offset gives:
+- outer-base inner-side point: (32.219007, +0.413574) mm;
+- plateau-side offset point before corner miter: (21.769007, -6.686426) mm.
+
+The inner conical offset intersects the top plateau's 0.5 mm underside (z=-6.6 mm) at r=21.896212 mm. A closed, mitered report-only section is therefore:
+`(20.750,-7.100), (22.050,-7.100), (32.500,0.000), (32.219007,0.413574), (21.896212,-6.600), (20.750,-6.600)`.
+
+Calculated:
+- conical normal wall: 0.500 mm;
+- top plateau wall: 0.500 mm;
+- plateau width: 1.300 mm;
+- outer slope length: 12.633784 mm;
+- closed meridian area: 6.840467 mm²;
+- cover global plateau plane after placement Z=-0.8: Z=-7.9 mm;
+- cover global Ø65 base perimeter after placement: Z=-0.8 mm;
+- global inner offset base-side point: (r=32.219007, Z=-0.386426) mm.
+
+This polygon is a report-only mathematical construction. The endpoint at (r=32.219007, Z=-0.386426) lies radially inside the flange's Ø65 bevel start; it does not establish a finite mating surface with the flange. The outer cover perimeter and flange bevel meet at their common perimeter datum (r=32.5, Z=-0.8). The candidate's actual BRep intersection/contact and its relationship to the horn must be tested before any implementation decision. No production geometry or placement has changed.
+
+The previously documented opposite-signed candidate (plateau at local z=0, base at local z=-7.1) is superseded by this corrected signed construction. The earlier flange mismatch conclusion based on that opposite-signed section is likewise superseded; the remaining question is whether the corrected shell thickness and horn/flange interfaces form valid non-interfering BReps.
