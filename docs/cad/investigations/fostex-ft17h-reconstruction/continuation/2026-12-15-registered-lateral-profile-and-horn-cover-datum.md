@@ -516,3 +516,35 @@ The candidate is an image/drawing-derived envelope, not a thin-shell material de
 The first successful CI execution of the report-only diagnostic revealed that the drawing-envelope candidate's cover axial placement was applied twice: once to its vertices and again through the feature placement/global-shape transform. Its initial reported bounds (-8.7 to -1.6 mm) were therefore invalid for assembly comparison. Those candidate intersection and clearance figures are withdrawn and must not be used.
 
 The diagnostic is corrected by expressing the candidate vertices directly in assembly Z (drawing station Z plus the cover placement offset) while retaining identity feature placement. It now asserts the expected global candidate bounds Z=-0.8 to -7.9 mm before computing pairwise relationships and repeats the save/reopen volume comparison in assembly coordinates. Production component placement handling is unchanged. The next CI run, not the first successful run, is the authority for candidate interface measurements.
+
+
+## Corrected diagnostic results — CI run #49524339504
+
+Exact-head validation completed successfully on `1a4aac51f0a9e6d43b3749c952654b051edbce4a` using Devuan Freia / FreeCAD 1.1.3+dfsg-3. All 15 workflow steps passed, including pure-Python motor/voice-coil tests, motor geometry, cover, horn/phase-plug, top-level assembly, corrected cover-interface BRep diagnostic, artifact upload and cleanup. Artifact ID `16871500271`, name `freecad-1.1.3-motor-validation`; SHA256 `fbaf1043c3c273de30ac5a3df2b838271787409257b19ca5317834930b662efa`.
+
+The corrected diagnostic candidate global bounds are X/Y ±32.5 mm, Z=-0.8 to -7.9 mm; it is valid, one solid, volume 7263.6156369 mm³. Save/reopen passed and preserved the candidate volume and bounds. These are drawing-envelope diagnostic results only.
+
+### Actual placed production BRep observations
+
+- Production cover: valid BRep, two solids, volume 5707.9566848 mm³, global bounds X/Y ±32.5 mm and Z=-1.1864264 to -8.2864264 mm. Its body placement is Z=-0.8 mm. The BRep's lowest point is 0.3864264 mm below the nominal cover rear-face reference Z=-7.9 mm. Do not conflate the nominal reference plane with the actual BRep boundary.
+- Flange: valid BRep, one solid, volume 14523.9708336 mm³, global Z=-0.8 to +3.0 mm.
+- Horn passage: valid BRep, one solid, volume 1232.0861937 mm³, global Z=-17.8 to -5.4438719 mm; object placement Z=-8.9 mm.
+- Cover-to-flange minimum BRep distance: 0.47778885 mm; common volume zero.
+- Cover-to-horn minimum distance: 8.78044034 mm; common volume zero.
+- Flange-to-horn minimum distance: 12.79479862 mm; common volume zero.
+- Flange-to-drawing-envelope candidate minimum distance: numerical zero (4.44e-16 mm).
+- Cover-to-candidate common volume: 5418.1115177 mm³. This is not a wall-thickness or conformance metric: the candidate is a filled solid envelope and the production cover is a thin shell. The intersection is expected to be interpreted only as an envelope-containment comparison, not as a physical interference.
+
+### Profile reconciliation
+
+The source builder confirms the production cover is a thin annular cap with a single straight offset outer slope. Its section points are derived from OD 65 mm, ID 41.5 mm, height 7.1 mm, provisional top-land width 1.3 mm and provisional wall 0.5 mm. The documented drawing silhouette instead has a main-bevel/upper-bevel transition at (r=23.35,z=-6.3), an upper-bevel/top-land transition at (r=22.05,z=-7.1), and a top land to r=20.75. The production builder's offset of one straight slope does not reproduce those two distinct drawing segments. The current BRep results establish a genuine profile-definition mismatch, but do not by themselves justify changing the builder: the drawing stations remain raster-derived and the thin-wall offset/material boundary needs a separate explicit construction decision.
+
+### Axial interpretation retained
+
+The top-level assembly places the horn mouth at Z=-8.9 mm, giving the user-confirmed 1.0 mm projection relative to nominal cover rear-face reference Z=-7.9 mm. The independent drawing formula gives Z=-8.0 mm, a 0.9 mm conflict. The actual cover BRep minimum Z=-8.2864264 mm is an additional distinct observation; the nominal reference is not the BRep boundary.
+
+No production geometry, component builder, assembled placement, exploded offset or test assertion changed in this increment. The corrected candidate report is now suitable for comparison within its stated envelope-only limits.
+
+## Next bounded action
+
+Construct and test a separate two-bevel thin-wall *candidate section* from the documented five stations, using an explicit normal offset of the polyline by the provisional 0.5 mm wall thickness. Keep the drawing envelope, inner/outer material boundaries, nominal reference plane and production cover as separate objects. Compare candidate section stations and BRep distances/volumes to the production cover and flange; do not promote raster-derived stations or placeholder wall thickness to measured values and do not replace the production builder in that experiment.
