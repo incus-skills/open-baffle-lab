@@ -60,7 +60,10 @@ def _segment_distance_2d(a, b, c, d):
     ):
         distance, closest = _point_segment_distance(point, start, end)
         candidates.append((distance, (closest, point) if swap else (point, closest)))
-    return min(candidates, key=lambda item: item[0])
+    distance, (point_on_first, point_on_second) = min(
+        candidates, key=lambda item: item[0]
+    )
+    return distance, point_on_first, point_on_second
 
 
 def _polyline_pair_minimum(first, second):
@@ -423,7 +426,7 @@ cover_local_profile = [
     (cover_inner_radius, 0.0),
 ]
 cover_global_profile = [
-    (r, z + float(cover_placement.Base.z)) for r, z in cover_local_profile
+    (r, z + float(cover_body.Placement.Base.z)) for r, z in cover_local_profile
 ]
 horn_global_profile = [
     (r, z + float(horn_obj.Placement.Base.z))
