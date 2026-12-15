@@ -145,3 +145,26 @@ No FreeCAD/Neko RPC tools are available in this session, so the user's local Fre
 ### Next bounded action
 
 Add a geometric registration diagnostic that evaluates the cover and horn meridian boundaries in a shared radial/axial section, and reports nearest distances only between explicitly identified candidate surfaces. Include the drawing's central and outer contour picks as provisional registration targets with their raster uncertainty. This should establish whether the two close raster lines correspond to the cover's two conical surfaces, a horn land, or a different interface before any production geometry or component placement changes.
+
+
+## Follow-up: shared radial/axial meridian registration diagnostic
+
+Commit `020eb9be5e5bdb22d4fd655bafadf61e12b9065f` adds a report-only diagnostic to `headless_driver_assembly_smoke.py`.
+
+Method:
+- Reconstruct the exact cover builder's five meridian vertices from the parameters supplied to the assembly.
+- Reconstruct the horn passage meridian from the existing tractrix inner/outer profile samples and explicit mouth-land boundary.
+- Transform both polylines into a shared global (radius, Z) section using their actual component placements.
+- Compute the minimum 2-D segment-to-segment distance, including segment intersections, and retain the closest points, segment indices and both full transformed polylines in the JSON report.
+- Label the result explicitly as a meridian-boundary distance, not a 3-D physical-fit or contact conclusion.
+
+No builder, geometry, placement, dimensional parameter, assertion or exploded-view behaviour was changed. The diagnostic is observational only. Its result is intended to identify which *modelled* profile segments approach or intersect; it cannot decide which surfaces the drawing depicts. Raster picks and their uncertainty remain separate evidence.
+
+Exact-head CI run #596:
+- https://github.com/incus-skills/open-baffle-lab/actions/runs/49501908512
+- Commit: `020eb9be5e5bdb22d4fd655bafadf61e12b9065f`
+- Status at documentation update: in progress; no result or artifact claimed yet.
+
+Local interactive FreeCAD/Neko remains unavailable in this session. The user's local document has not been inspected or modified.
+
+Next bounded action: inspect run #596 and its report artifact. If the meridian diagnostic passes, compare its closest segment pairs against the calibrated raster picks, preserving the distinction between geometric correspondence and physical measurement. Do not change the profile or axial placement until the drawing line ownership is established.
