@@ -72,6 +72,15 @@ for index, (first, second) in enumerate(zip(outer, outer[1:])):
     shifted_dz = shifted_second[1] - shifted_first[1]
     if abs(dr * shifted_dz - dz * shifted_dr) > 1e-7:
         raise AssertionError("Cover offset segment is not parallel to its source segment")
+miter = offset[0]
+if abs(miter[1] + wall) > 1e-7:
+    raise AssertionError("Outer corner miter does not meet the top-face offset plane")
+first, second = outer[0], outer[1]
+dr, dz = second[0] - first[0], second[1] - first[1]
+if abs(abs(dr * (miter[1] - first[1]) - dz * (miter[0] - first[0])) / math.hypot(dr, dz) - wall) > 1e-7:
+    raise AssertionError("Outer corner miter is not one wall thickness from the bevel")
+if len(body.Shape.Solids) != 1:
+    raise AssertionError("Two-bevel annular cover must be one connected solid")
 if shape.Volume <= 0:
     raise AssertionError("Aluminium cover has no positive material volume")
 

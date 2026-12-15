@@ -248,7 +248,7 @@ for name, shape in global_shapes.items():
 # The top-level assembly smoke test records Body.Shape.BoundBox directly.
 # Guard against applying the cover Body placement a second time here.
 cover_bounds = global_shapes["production_cover"].BoundBox
-if abs(cover_bounds.ZMax - (-0.38817612246546934)) > 1e-7:
+if abs(cover_bounds.ZMax - (-0.8000000000000000)) > 1e-7:
     raise AssertionError("Production cover global ZMax disagrees with assembly smoke-test coordinates")
 if abs(cover_bounds.ZMin - (-7.900000000000007)) > 1e-7:
     raise AssertionError("Production cover global ZMin disagrees with assembly smoke-test coordinates")
@@ -305,7 +305,13 @@ for i, first_name in enumerate(names):
         pairs[first_name + "__" + second_name] = pair_record(
             all_shapes[first_name], all_shapes[second_name]
         )
-# Production equivalence is reported, not asserted until the miter is promoted.
+production_candidate = pairs["production_cover__two_bevel_full_cap_candidate"]
+if production_candidate["minimum_distance_mm"] > 1e-7:
+    raise AssertionError("Production cover does not coincide with the mitered two-bevel cap candidate")
+if abs(production_candidate["common_volume_mm3"] - full_cap_shape.Volume) > max(1e-6, full_cap_shape.Volume * 1e-8):
+    raise AssertionError("Production cover BRep differs from the mitered full-cap candidate volume")
+if len(global_shapes["production_cover"].Solids) != 1:
+    raise AssertionError("Production cover is not one connected solid")
 cover_params = handle["components"]["aluminium_cover"]["parameters"]
 front_params = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["parameters"]
 cover_placement = cover_obj.Placement

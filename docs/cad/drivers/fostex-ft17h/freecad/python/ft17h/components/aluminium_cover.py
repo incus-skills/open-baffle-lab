@@ -141,9 +141,31 @@ def build(doc, parameters=None, context=None):
         (inner_radius, -height),
     ]
     offset_profile_stations = _right_normal_offset(outer_profile_stations, wall)
+    # Miter the outer corner against the top annular face. The previous
+    # bevel-only offset point lay above Z=0 and crossed the top-face segment.
+    previous_direction = (1.0, 0.0)  # inner radius -> outer radius along top face
+    first, second = outer_profile_stations[0], outer_profile_stations[1]
+    dr, dz = second[0] - first[0], second[1] - first[1]
+    length = math.hypot(dr, dz)
+    next_direction = (dr / length, dz / length)
+    previous_normal = (0.0, -1.0)
+    next_normal = (next_direction[1], -next_direction[0])
+    a = (first[0] + wall * previous_normal[0],
+         first[1] + wall * previous_normal[1])
+    c = (first[0] + wall * next_normal[0],
+         first[1] + wall * next_normal[1])
+    cross = (previous_direction[0] * next_direction[1]
+             - previous_direction[1] * next_direction[0])
+    delta = (c[0] - a[0], c[1] - a[1])
+    parameter = (delta[0] * next_direction[1]
+                 - delta[1] * next_direction[0]) / cross
+    offset_profile_stations[0] = (
+        a[0] + parameter * previous_direction[0],
+        a[1] + parameter * previous_direction[1],
+    )
     # Shallow annular-cap architecture: top annular face, two-bevel outer
-    # contour, normal-offset return, and short inner-edge closure. No deep cup
-    # wall or independent base. Assembly placement remains external.
+    # contour, mitered normal-offset return, and short inner-edge closure.
+    # No deep cup wall or independent base. Assembly placement remains external.
     points = (
         [(inner_radius, 0.0), (outer_radius, 0.0)]
         + outer_profile_stations[1:]
