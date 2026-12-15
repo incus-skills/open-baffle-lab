@@ -177,3 +177,44 @@ Run #596 attempt 1 was cancelled during the pinned FreeCAD/dependency installati
 Run #596 attempt 2 was also cancelled at the same pinned FreeCAD/dependency installation step, with all validation stages skipped. A third retry has been requested; attempt 3 is queued. Repeated cancellation at dependency installation means this diagnostic remains unvalidated; do not interpret either attempt as a code/test failure or success.
 
 Run #596 attempt 3 was also cancelled, this time during checkout before the pinned FreeCAD installation. Attempts 1–3 therefore produced no validation-stage execution and no diagnostic artifact. Do not treat run #596 as validation evidence. Repeated cancellation suggests a workflow/runner interruption; pause automatic retries and investigate Actions runner availability before another attempt.
+
+
+## Superseding validation result — 2026-12-15
+
+The exact-head CI run [#495028](https://github.com/incus-skills/open-baffle-lab/actions/runs/49502811818) completed successfully against commit `ce4831cfd86ada4a07cf9a94354e35ea9748c967`. The sole FreeCAD 1.1.3 job passed every stage: pinned dependency installation, pure-Python motor/voice-coil interface tests, motor geometry smoke test, aluminium-cover shell smoke test, horn/unified phase-plug smoke test, and top-level driver assembly smoke test. The validation report and native FreeCAD documents were uploaded in artifact `freecad-1.1.3-motor-validation` (artifact ID `16859953354`).
+
+### Exact report findings
+
+- Assembly validation: `passed`.
+- Save/reopen persistence: `passed`; 26 persisted objects and 26 assembly members.
+- Exploded presentation: detail-view switch passed; 19 objects moved for presentation; restore/save/reopen passed. This supports separation of exploded presentation offsets from the restored assembled state in the tested macro path.
+- PCB/case BRep clearance, voice-coil-former/pole BRep clearance, winding/gap containment and phase-plug axial ordering: passed.
+- Phase-plug/dome axial clearance: 0.5000000000000009 mm.
+- Horn mouth planar annular land width: 0.8000000000000007 mm; reported land area: 106.56282280976583 mm².
+- The cover reference plane is not an actual selected BRep face. Its Z datum is -7.9 mm; the cover BRep Z minimum is -7.4864263652234975 mm, a 0.413573634776502 mm difference. The horn-mouth to cover BRep Z-min axial separation is 1.413573634776501 mm. Do not relabel this axial projection as a radial or physical clearance.
+- The shared meridian diagnostic reports a minimum 2-D boundary distance of 1.3373030668620143 mm. Closest cover point: (r=21.769007386898256, Z=-7.4864263652234895) mm on cover segment 2. Closest horn point: (r=21.164494332868777, Z=-8.679298303088784) mm on horn segment 80. This is a minimum between the sampled modelled section polylines, not proof of a mating interface or physical clearance. It is not the previously hypothesised 0.9 mm raster discrepancy.
+- The drawing-defined rear distance remains 49.5 mm while the modelled surface distance is 50.4 mm (0.9 mm difference). This is a separate rear-case datum discrepancy; it must not be conflated with the 1.3373 mm front meridian distance.
+- Calculated horn protrusion from cover and user-confirmed protrusion both report 1.0 mm.
+
+### Interpretation and limits
+
+The test failure was resolved by fixing the diagnostic implementation, not by altering geometry. The successful report gives a reproducible geometric comparison, but the nearest points lie on specific sampled boundaries whose correspondence to the drawing's visible lateral lines is not yet established. The user's approximate 0.9 mm raster observation remains provisional; the 0.9 mm rear-case distance conflict is independently reported. No dimension should be promoted to a physical measurement from this CI result.
+
+The artifact's `FT17H_modular_driver_assembly.FCStd` and `FT17H_modular_driver_assembly_exploded.FCStd` are headless CI outputs. No local interactive FreeCAD/Neko session was available; the user's local document has not been inspected or changed.
+
+### Exact integration state
+
+- PR #64 head at validation: `ce4831cfd86ada4a07cf9a94354e35ea9748c967`.
+- PR base: `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`.
+- PR #64 remains draft/open and unmerged. PR #62 remains part of the stacked integration sequence.
+- Validation run: [#495028](https://github.com/incus-skills/open-baffle-lab/actions/runs/49502811818), success; artifact ID `16859953354`.
+- Diagnostic source commit: `020eb9be5e5bdb22d4fd655bafadf61e12b9065f`.
+- Diagnostic correction commit: `ce4831cfd86ada4a07cf9a94354e35ea9748c967`.
+
+### Remaining uncertainties
+
+Physical seating and clearance of the front acoustic clamp stack; exact drawing ownership of the cover/horn profile lines; the 0.9 mm rear-case drawing/model distance conflict; unresolved magnet, back plate and lower pole-piece termination; exact motor fixing hardware; counterbore fastener identity/head clearance; terminal stamped profile, gauge, pads, solder joints and lead routing. No physical-fit, acoustic, thermal, magnetic or electrical validation is claimed.
+
+### Next bounded action
+
+Use the CI artifact's native assembled and exploded FCStd files to inspect the exact meridian closest-point neighbourhood and the exploded/restore presentation, then compare the candidate contours with the calibrated lateral drawing. Keep all current dimensions unchanged until the drawing feature ownership is established.
