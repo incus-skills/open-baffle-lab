@@ -23,8 +23,16 @@ def stage(message):
 
 
 def global_shape(obj):
+    """Return assembly-coordinate geometry without double-transforming Bodies.
+
+    FreeCAD PartDesign::Body.Shape is already expressed in the Body's placed
+    coordinate system (the assembly smoke report records that BoundBox
+    directly). Standalone Part::Feature objects retain local Shape geometry,
+    so their Placement must be applied explicitly.
+    """
     shape = obj.Shape.copy()
-    shape.transformShape(obj.Placement.toMatrix(), True)
+    if obj.TypeId != "PartDesign::Body":
+        shape.transformShape(obj.Placement.toMatrix(), True)
     return shape
 
 
@@ -182,6 +190,14 @@ for name, shape in global_shapes.items():
     if shape.isNull() or not shape.isValid():
         raise AssertionError("{} is null or invalid".format(name))
 
+# The top-level assembly smoke test records Body.Shape.BoundBox directly.
+# Guard against applying the cover Body placement a second time here.
+cover_bounds = global_shapes["production_cover"].BoundBox
+if abs(cover_bounds.ZMax - (-0.38642636522347956)) > 1e-7:
+    raise AssertionError("Production cover global ZMax disagrees with assembly smoke-test coordinates")
+if abs(cover_bounds.ZMin - (-7.4864263652234975)) > 1e-7:
+    raise AssertionError("Production cover global ZMin disagrees with assembly smoke-test coordinates")
+
 stage("construct independent drawing-envelope candidate")
 candidate_obj, stations = drawing_envelope(doc, float(cover_obj.Placement.Base.z))
 # The candidate vertices are already expressed in assembly Z. Keep object
@@ -240,6 +256,7 @@ stage("record actual placements and interface relationships")
 report = {
     "validation": "passed",
     "scope": "diagnostic measurements only; no fit/collision acceptance criteria",
+    "coordinate_policy": "PartDesign::Body.Shape is already in placed assembly coordinates; standalone Part::Feature.Shape is transformed by its Placement exactly once.",
     "production_objects": {
         name: {
             "placement": placement_record(objects[name]),

@@ -560,3 +560,12 @@ The diagnostic computes a mitered right-hand normal offset of each segment by th
 This is deliberately a *profile strip*, not a complete cover: it does not assume or invent the annular cap's inner closure, bond face or attachment topology. The right-hand offset side is explicitly the material-side convention for the ordered outer-to-inner meridian. The station positions remain raster-derived provisional evidence; wall thickness remains a placeholder. No operator input is required for this diagnostic convention because it is isolated, reversible and does not change production geometry. It must not be promoted to the production builder unless subsequent interface comparison supports the same construction and the cap closure is independently resolved.
 
 The CI workflow now asserts that the candidate is a valid single solid with four offset stations. Await exact-head CI and inspect the resulting report before deciding whether the drawing profile itself is consistent with the production cover's outer material boundary.
+
+
+## Coordinate-frame correction to the BRep diagnostic — 2026-12-15
+
+Inspection of the successful two-bevel artifact exposed a second diagnostic-only coordinate error. The helper applied `obj.Placement` to every object's `Shape`. The top-level assembly smoke test's `shape_record` reads `PartDesign::Body.Shape.BoundBox` directly; for the cover Body, this is already in its placed assembly coordinate frame. Applying the Body placement again shifted the reported production cover by a second -0.8 mm. The earlier production-cover global bounds and all pairwise relationships involving that Body are withdrawn.
+
+The helper now treats `PartDesign::Body.Shape` as already placed and applies `Placement` exactly once only to standalone feature objects such as the horn passage and diagnostic candidates. Exact-head assertions tie the production cover bounds to the top-level assembly smoke-test observations: Zmax=-0.3864263652 mm and Zmin=-7.4864263652 mm. The drawing-envelope candidate remains an identity-placed standalone feature whose vertices already include the -0.8 mm cover seat offset. The profile-strip candidate also has identity placement.
+
+This correction does not change production geometry or placements. The previous candidate itself remains valid and save/reopen-persistent, but no pairwise result involving the production cover is authoritative until the corrected helper passes CI and its artifact is inspected.
