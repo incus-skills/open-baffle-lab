@@ -173,3 +173,5 @@ Next bounded action: inspect run #596 and its report artifact. If the meridian d
 ### CI execution status correction
 
 Run #596 attempt 1 was cancelled during the pinned FreeCAD/dependency installation step; all test stages were skipped. This was an infrastructure/installation interruption, not a test failure and not a passing validation. The workflow job was explicitly re-run; attempt 2 is pending on the same exact head `020eb9be5e5bdb22d4fd655bafadf61e12b9065f`. No artifact from attempt 1 is used as validation evidence.
+
+Run #596 attempt 2 was also cancelled at the same pinned FreeCAD/dependency installation step, with all validation stages skipped. A third retry has been requested; attempt 3 is queued. Repeated cancellation at dependency installation means this diagnostic remains unvalidated; do not interpret either attempt as a code/test failure or success.
