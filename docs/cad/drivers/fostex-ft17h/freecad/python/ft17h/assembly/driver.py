@@ -69,11 +69,11 @@ def build(doc, parameters=None, context=None):
     acoustic_context.setdefault("surround_parameters", component_parameters("carrier_surround"))
     acoustic_context.setdefault("voice_coil_parameters", component_parameters("voice_coil"))
 
-    # The horn-mouth top land is registered to the cover's actual rear face,
-    # not to the older drawing-only mouth station. This makes the user-confirmed
-    # 1 mm projection a physical assembled relationship. The resulting 49.5 mm
-    # drawing station conflict is retained in evidence; it is not hidden by
-    # moving the rear case or changing its builder-owned dimensions.
+    # The drawing-defined 49.5 mm horn-mouth-to-rear-case distance governs.
+    # The horn-mouth station is derived from the established rear-case datum;
+    # its approximately 0.1 mm projection beyond the cover is calculated.
+    # The former 1.0 mm user-confirmed projection is superseded and retained
+    # only as historical evidence, not as an active placement constraint.
     import FreeCAD as App
     front_case_parameters = component_parameters("front_case")
     front_case_placements = dict(acoustic_context.get("front_case_placements") or {})
