@@ -1,3 +1,9 @@
+## 2026-12-16 — FT17H axial datum CI follow-up
+
+- Exact-head PR run #49896210416 on `e95479589742090afec26ad32da932cd3df2bee4` failed before checkout/FreeCAD setup because the runner's Docker pull of the pinned Devuan Freia image returned `authentication required`. All CAD steps were skipped; this is an infrastructure failure, not a model/test failure. A failed-job rerun was requested.
+- Static review caught a report serialization mismatch introduced by metric renaming: the internal dictionary used the new superseded/historical field names, while the JSON export still referenced old names. Corrected the export and set the dimension endpoint identity to `horn_mouth`, per the operator's explicit decision. Active distance residual and historical 0.9 mm difference are now separately named.
+- Correction commit: `2175a009fdb3f370513a3a8d55c4aacc921e175c`. Current PR head is this commit. Exact-head CI has not yet appeared; no pass is claimed. See the updated 2026-12-16 drawing-governed axial datum continuation.
+
 ## 2026-12-16 — Drawing-governed FT17H horn axial datum
 
 - Operator confirmed that the drawing-defined 49.5 mm horn-mouth-to-rear-case distance governs. With the established cover and rear-case datums, this implies a 0.1 mm horn-mouth projection beyond the cover rear reference face.
