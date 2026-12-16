@@ -27,7 +27,11 @@ Commits:
 
 ## Validation boundary
 
-The source and test changes are committed. Exact-head FreeCAD 1.1.3 CI has not yet been observed for this new head; no pass is claimed. The next action is to run/inspect exact-head CI, inspect the resulting JSON/FCStd artifact, and verify that the actual horn-mouth-to-rear-case distance is 49.5 mm and cover-rear-face projection is 0.1 mm while all existing geometry, assembly identity, exploded-view and save/reopen checks remain green.
+The initial exact-head PR workflow run #49896210416 on commit `e95479589742090afec26ad32da932cd3df2bee4` failed before checkout or FreeCAD installation: the runner could not pull the pinned Devuan Freia container image (`authentication required`). All CAD test steps were skipped; this is an infrastructure failure, not a model/test failure. A rerun was requested, but it must not be treated as validation of the subsequently corrected report source.
+
+Static inspection then found that the internal validation metric keys had been renamed but the JSON serialization dictionary still referenced the old keys. The serializer now exports the explicitly superseded historical 1.0 mm field, the historical 0.9 mm difference, and the active drawing-distance residual under their new names. The report now records the dimension endpoint identity as `horn_mouth`; the superseded discrepancy is not presented as an unresolved active conflict. Correction commit: `2175a009fdb3f370513a3a8d55c4aacc921e175c`.
+
+Current PR head is `2175a009fdb3f370513a3a8d55c4aacc921e175c`. Exact-head FreeCAD 1.1.3 CI has not yet appeared for this corrected head; no pass is claimed. Next: inspect the new exact-head run, then its JSON/FCStd artifact. Verify actual horn-mouth-to-rear-case distance 49.5 mm and cover-rear-face projection 0.1 mm while all existing geometry, assembly identity, exploded-view and save/reopen checks remain green.
 
 No Neko MCP / FreeCAD RPC tool is available in this session. No local GUI inspection or physical conformance is claimed.
 
