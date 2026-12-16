@@ -1,3 +1,11 @@
+## 2026-12-16 — Drawing-governed FT17H horn axial datum
+
+- Operator confirmed that the drawing-defined 49.5 mm horn-mouth-to-rear-case distance governs. With the established cover and rear-case datums, this implies a 0.1 mm horn-mouth projection beyond the cover rear reference face.
+- Changed `front_case.horn_protrusion_from_cover` from 1.0 mm / `user_confirmed` to 0.1 mm / `calculated`; the former 1.0 mm value and 0.9 mm difference remain explicitly superseded historical evidence, not active constraints.
+- Updated the assembly placement rationale and headless smoke expectations/report keys to test the drawing-governed station and distinguish the active residual from the historical discrepancy. No horn profile, cover geometry, rear-case datum, component ownership or exploded presentation geometry changed.
+- Commits: `891aa2e53cc840324246f5d5bf2951dd917d0f9c` (parameter/provenance), `45093d1727d8fbded091ff99a15b8f565162450b` (assembly rationale), `da8a5651c4e7dc55633c719c10d89ef373f389eb` (smoke/report contract), plus this continuation record and index.
+- Exact-head FreeCAD 1.1.3 CI and artifact inspection are pending; no pass is claimed. No Neko MCP / FreeCAD RPC or local GUI inspection is available in this session. See `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-16-drawing-governed-horn-axial-datum.md`.
+
 ## 2026-12-15 — FT17H exploded presentation and cover-meridian validation
 
 - Exact-head Devuan Freia / FreeCAD 1.1.3+dfsg-3 run [#49584369400](https://github.com/incus-skills/open-baffle-lab/actions/runs/49584369400) passed on `e3af1e81e94a7f2888d7f7866ffd3ec28f9ff7d7`. The existing complete-driver and motor/phase-plug detail exploded presentations passed placement, object-inventory, BRep-volume, switching, assembled restoration, save/reopen and exploded-reopen restoration checks. Artifact #16901692639 records 26 assembly members, 26 persisted members, 23 solid-bearing objects and 19 moved objects.
