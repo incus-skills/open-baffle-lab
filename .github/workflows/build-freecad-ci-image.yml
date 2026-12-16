@@ -1,6 +1,13 @@
 name: Build and publish FreeCAD CI image
 
 on:
+  push:
+    branches:
+      - investigation/ft17h-modular-assembly
+      - main
+    paths:
+      - ".github/freecad-ci/**"
+      - ".github/workflows/build-freecad-ci-image.yml"
   workflow_dispatch:
 
 permissions:
