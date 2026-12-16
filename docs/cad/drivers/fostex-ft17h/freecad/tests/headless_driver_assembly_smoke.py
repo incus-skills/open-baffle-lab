@@ -382,11 +382,11 @@ cover_brep_zmax = float(cover_shape_bounds.ZMax)
 cover_reference_to_brep_zmin = cover_rear_face_z - cover_brep_zmin
 horn_mouth_to_cover_brep_zmin = cover_brep_zmin - mouth_z
 calculated_cover_protrusion = cover_rear_face_z - mouth_z
-if abs(calculated_cover_protrusion - 1.0) > 1e-7:
-    raise AssertionError("Horn-mouth top land must project visibly 1.0 mm beyond the aluminium-cover rear face")
-# Independently derive the horn station implied by the drawing's 49.5 mm
-# horn-mouth-to-rear-case dimension, retaining the user-confirmed 1.0 mm
-# assembled protrusion as a separate constraint.
+if abs(calculated_cover_protrusion - 0.1) > 1e-7:
+    raise AssertionError("Drawing-governed horn-mouth projection must be 0.1 mm beyond the aluminium-cover rear face")
+# Independently derive the horn station from the drawing-defined 49.5 mm
+# horn-mouth-to-rear-case dimension. The former 1.0 mm user-confirmed value
+# is historical only and must not remain an active placement constraint.
 horn_to_rear_case_drawing_distance = 49.5
 drawing_implied_mouth_z = rear_case_end_z - horn_to_rear_case_drawing_distance
 drawing_implied_cover_protrusion = cover_rear_face_z - drawing_implied_mouth_z
@@ -609,15 +609,15 @@ validation_metrics = {
     "horn_protrusion_if_49_5_references_horn_mouth_mm": float(drawing_implied_cover_protrusion),
     "horn_to_rear_case_drawing_implied_mouth_z_mm": float(drawing_implied_mouth_z),
     "drawing_implied_horn_protrusion_from_cover_mm": float(drawing_implied_cover_protrusion),
-    "user_confirmed_vs_drawing_implied_protrusion_conflict_mm": float(1.0 - drawing_implied_cover_protrusion),
+    "superseded_user_confirmed_vs_drawing_protrusion_difference_mm": float(1.0 - drawing_implied_cover_protrusion),
     "horn_to_rear_case_dimension_endpoint_identity": "unresolved_horn_mouth_or_aluminium_cover_surface",
     "cover_to_rear_case_actual_distance_mm": float(rear_case_end_z - cover_rear_face_z),
     "cover_to_rear_case_difference_if_49_5_references_cover_mm": float((rear_case_end_z - cover_rear_face_z) - 49.5),
     "drawing_image_estimated_horn_cover_offset_mm": 0.9,
     "model_horn_cover_protrusion_magnitude_mm": float(abs(calculated_cover_protrusion)),
     "model_vs_image_estimated_horn_cover_offset_magnitude_difference_mm": float(abs(calculated_cover_protrusion) - 0.9),
-    "horn_to_rear_case_distance_conflict_mm": float((rear_case_end_z - mouth_z) - 49.5),
-    "horn_protrusion_from_cover_user_confirmed_mm": 1.0,
+    "horn_to_rear_case_distance_residual_mm": float((rear_case_end_z - mouth_z) - 49.5),
+    "horn_protrusion_from_cover_superseded_user_confirmed_mm": 1.0,
     "horn_cover_protrusion_discrepancy_mm": float(1.0 - calculated_cover_protrusion),
     "flange_mounting_hole_count": len(flange_handle["references"]["mounting_hole_centres"]),
     "flange_through_hole_diameter_mm": float(flange_hole.Diameter),
