@@ -968,6 +968,7 @@ if tuple(front_stack["physical_stack_order"]) != expected_stack_order:
 front_components = front_stack["components"]
 horn_member = front_components["front_case"]["objects"]["horn_passage"]
 phase_ring = front_components["phase_plug"]["objects"]["phase_plug_carrier"]
+phase_supports = front_components["phase_plug"]["objects"]["phase_plug_supports"]
 phase_assembly = front_components["phase_plug"]["objects"]["phase_plug_assembly"]
 cardboard_carrier = front_components["carrier_surround"]["objects"]["carrier_surround"]
 dome = front_components["voice_coil"]["objects"]["dome"]
@@ -1004,25 +1005,29 @@ def _global_z_bounds(obj):
     )
 
 phase_ring_z = _global_z_bounds(phase_ring)
+phase_supports_z = _global_z_bounds(phase_supports)
 dome_z = _global_z_bounds(dome)
 cardboard_z = _global_z_bounds(cardboard_carrier)
 former_z = _global_z_bounds(former)
 winding_z = _global_z_bounds(winding)
 motor_face_z = _global_z_bounds(motor_front)
 
-# The phase-plug ring is ahead of (hornward of) the dome cap. Its positive
-# gap to the cap is the existing provisional dome-clearance parameter.
-phase_dome_clearance = dome_z[0] - phase_ring_z[1]
-expected_phase_dome_clearance = float(
+# The 0.5 mm placeholder is defined from the rearmost radial support
+# extent to the dome apex, not from the forward carrier ring's rear edge.
+# The ring and support set are distinct parts of one phase-plug subassembly.
+phase_support_dome_clearance = dome_z[0] - phase_supports_z[1]
+expected_phase_support_dome_clearance = float(
     front_stack["stack_parameters"]["phase_plug_dome_clearance"]["value"]
 )
-if phase_dome_clearance <= 0.0 or abs(
-    phase_dome_clearance - expected_phase_dome_clearance
+if phase_support_dome_clearance <= 0.0 or abs(
+    phase_support_dome_clearance - expected_phase_support_dome_clearance
 ) > 1e-7:
     raise AssertionError(
-        "Phase-plug ring/dome axial clearance is not the shared provisional stack value: "
-        "actual=%.6f, expected=%.6f mm" %
-        (phase_dome_clearance, expected_phase_dome_clearance)
+        "Rearmost phase-plug support/dome-apex axial clearance is not the shared "
+        "provisional stack value: actual=%.6f, expected=%.6f mm; "
+        "ring-to-dome gap=%.6f mm" %
+        (phase_support_dome_clearance, expected_phase_support_dome_clearance,
+         dome_z[0] - phase_ring_z[1])
     )
 
 # The cardboard carrier occupies the motor-front recess around the dome skirt;
@@ -1179,7 +1184,8 @@ report = {
     "front_to_rear_physical_stack_order": list(front_stack["physical_stack_order"]),
     "front_to_rear_stack_relationships": [list(x) for x in front_stack["physical_stack_relations"]],
     "phase_plug_ring_global_z_bounds_mm": list(phase_ring_z),
-    "phase_plug_ring_to_dome_clearance_mm": float(phase_dome_clearance),
+    "phase_plug_rearmost_support_to_dome_apex_clearance_mm": float(phase_support_dome_clearance),
+    "phase_plug_ring_to_dome_gap_mm": float(dome_z[0] - phase_ring_z[1]),
     "cardboard_carrier_global_z_bounds_mm": list(cardboard_z),
     "dome_global_z_bounds_mm": list(dome_z),
     "voice_coil_former_global_z_bounds_mm": list(former_z),
