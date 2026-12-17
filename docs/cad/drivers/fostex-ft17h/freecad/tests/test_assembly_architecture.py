@@ -116,7 +116,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(MOTOR_DEFAULTS["pole_piece_od"]["value"], 13.3)
         self.assertIn("Three small central drawing/front-view features", MOTOR_DEFAULTS["registration_feature_count"]["provenance"])
         self.assertIn("separate from the three larger photographed motor-front fixing screws", MOTOR_DEFAULTS["registration_feature_count"]["provenance"])
-        self.assertIn("not the three photographed motor-front screw heads", MOTOR_DEFAULTS["registration_feature_radius"]["provenance"])
+        self.assertIn("NOT the three photographed motor-front screw heads", MOTOR_DEFAULTS["registration_feature_radius"]["provenance"])
         self.assertEqual(MOTOR_DEFAULTS["fixing_pattern_radius"]["value"], 24.7)
         self.assertEqual(MOTOR_DEFAULTS["fixing_pattern_phase"]["value"], 84.2)
         self.assertAlmostEqual(resolve_motor_parameters()["gap_outer_id"], 16.2)
