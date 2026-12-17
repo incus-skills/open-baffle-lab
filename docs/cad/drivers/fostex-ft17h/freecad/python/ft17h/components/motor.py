@@ -23,12 +23,12 @@ DEFAULT_PARAMETERS = {
         "provenance": "Visible step represented with provisional axial height"},
     "registration_feature_count": {"value": 3, "unit": "count", "status": "observed",
         "provenance": "User identification 2026-12-13: three drawing features are the motor-front fixing screw locations concealed by the aluminium cover; matching exposed screw heads shown in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg"},
-    "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy raster-derived visual datum radius for the apparent central three-point pattern, distinct from the separate three-point driver-to-horn fixing pattern; it falls inside the current 8.1 mm magnetic-gap opening and is not used as a screw-seat radius pending image/physical registration"},
+    "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "image_derived_preliminary",
+        "provenance": "Separate small central three-feature datum in the dimension/front view; NOT the three photographed motor-front screw heads and NOT the four outer flange holes. Retained as a datum-marker radius only."},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy visual marker diameter; retained only for datum display"},
-    "hidden_screw_pattern_radius": {"value": 10.8, "unit": "mm", "status": "provisional_geometry_constraint",
-        "provenance": "Construction-only radius seed: keeps the provisional 4.9 mm counterbore outside the 8.1 mm magnetic-gap opening with 0.25 mm radial margin; the legacy 7.1 mm image-derived registration radius falls inside the gap void and cannot host a screw seat in the current motor-front plate envelope"},
+    "hidden_screw_pattern_radius": {"value": 25.305, "unit": "mm", "status": "derived_alias",
+        "provenance": "Compatibility alias of fixing_pattern_radius. The three actual concealed motor-front screw seats use the three-point pattern registered to the four drawing-defined Ø4.5 holes on Ø76 PCD; this alias must not be edited independently."},
     "hidden_screw_clearance_bore_diameter": {"value": 2.7, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Construction candidate for Phillips motor-front screw; M2.5 envelope seed, not physical measurement"},
     "hidden_screw_counterbore_diameter": {"value": 4.9, "unit": "mm", "status": "provisional_candidate",
@@ -62,11 +62,11 @@ DEFAULT_PARAMETERS = {
     "lead_relief_angle_d": {"value": 101.0, "unit": "deg", "status": "preliminary",
         "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief D, measured from A centre; independent and not image-registered"},
     "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
-        "provenance": "Three driver-to-horn fixing locations identified in source photographs"},
-    "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy integrated macro SCREW_PATTERN_RADIUS; image-registration placeholder"},
-    "fixing_pattern_phase": {"value": 281.0, "unit": "deg", "status": "preliminary",
-        "provenance": "Legacy integrated macro SCREW_PHASE; approximate registered front-view phase"},
+        "provenance": "Three concealed motor-front screw heads in the bare-drive photograph, registered to the three larger motor-to-front-case apertures and the four drawing-defined Ø4.5 holes on Ø76 PCD"},
+    "fixing_pattern_radius": {"value": 25.305, "unit": "mm", "status": "image_derived_preliminary",
+        "provenance": "Derived from the four flange-hole centres in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg, scaled by the drawing-defined Ø76 mm PCD, and the three larger motor-fixing aperture centres. Manual image selections; provisional, not physical metrology."},
+    "fixing_pattern_phase": {"value": 83.6, "unit": "deg", "status": "image_derived_preliminary",
+        "provenance": "Three-point equal-spacing fit in the shared flange +X-right/+Y-up FreeCAD frame. Corrected from the legacy 281 degree screen-image angle (Y-down); the old sign convention reflected the screw pattern vertically. Manual image registration; provisional, not physical metrology."},
 }
 
 
@@ -100,6 +100,16 @@ def resolve_parameters(parameters=None):
     values["registration_feature_count"] = int(values["registration_feature_count"])
     values["lead_relief_count"] = int(values["lead_relief_count"])
     values["fixing_pattern_count"] = int(values["fixing_pattern_count"])
+    supplied_hidden_radius = parameters.get("hidden_screw_pattern_radius")
+    if isinstance(supplied_hidden_radius, dict):
+        supplied_hidden_radius = supplied_hidden_radius.get("value")
+    if (supplied_hidden_radius is not None and
+            abs(float(supplied_hidden_radius) - values["fixing_pattern_radius"]) > 1e-9):
+        raise ValueError(
+            "hidden_screw_pattern_radius is a compatibility alias of fixing_pattern_radius; "
+            "edit the image-registered fixing_pattern_radius only"
+        )
+    values["hidden_screw_pattern_radius"] = values["fixing_pattern_radius"]
     # One authoritative radial clearance derives the front-plate bore ID.
     values["gap_outer_id"] = values["pole_piece_od"] + 2.0 * values["magnetic_gap_radial_clearance"]
     # The pole-piece top terminates at the front plate inner-face datum.
@@ -129,8 +139,14 @@ def validate_parameters(v):
         raise ValueError("C/D semicircle must fit within B annular width")
     if v["carrier_recess_depth"] + v["lead_relief_depth"] > v["front_plate_depth"]:
         raise ValueError("C/D relief depth extends beyond the motor front plate")
-    if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
-        raise ValueError("Motor fixing reference pattern requires a positive count and radius")
+    if v["fixing_pattern_count"] != 3 or v["fixing_pattern_radius"] <= 0:
+        raise ValueError("The image-registered motor-front screw pattern requires exactly three positive-radius locations")
+    if abs(v["hidden_screw_pattern_radius"] - v["fixing_pattern_radius"]) > 1e-9:
+        raise ValueError("Concealed motor screw pattern must use the authoritative flange-registered fixing pattern")
+    if (v["fixing_pattern_radius"] +
+            v["hidden_screw_counterbore_diameter"] / 2.0 >=
+            v["front_plate_radius"]):
+        raise ValueError("Concealed motor-front counterbores exceed the front-plate outer envelope")
     if v["registration_feature_count"] != 3 or v["registration_feature_radius"] <= 0:
         raise ValueError("Three concealed motor-front screw locations are required")
     if not (0 < v["hidden_screw_clearance_bore_diameter"] < v["hidden_screw_counterbore_diameter"]
@@ -181,20 +197,17 @@ def registration_feature_centres(v):
 
 
 def hidden_screw_centres(v):
-    """Three provisional screw centres placed on motor-front plate material.
+    """Return the three motor screw seats from the flange-referenced pattern.
 
-    Kept separate from registration_feature_centres: the legacy 7.1 mm
-    image-derived radius lies inside the 8.1 mm magnetic-gap opening and
-    cannot host the candidate head seats in the current plate envelope.
+    The phase is in the component's +X-right / +Y-up FreeCAD frame. The
+    small central Ø7.1 drawing datum and four flange holes are distinct
+    feature groups; these are the three photographed outer motor screws.
     """
-    import math
-    return tuple((v["hidden_screw_pattern_radius"] * math.cos(math.radians(90.0 + 120.0 * i)),
-                  v["hidden_screw_pattern_radius"] * math.sin(math.radians(90.0 + 120.0 * i)))
-                 for i in range(v["registration_feature_count"]))
+    return fixing_pattern_centres(v)
 
 
 def fixing_pattern_centres(v):
-    """Return fixing-location reference coordinates; no holes or screws are created."""
+    """Return the image-registered three motor screw centres in FreeCAD XY."""
     import math
     return tuple((v["fixing_pattern_radius"] * math.cos(math.radians(
                      v["fixing_pattern_phase"] + 360.0 * i / v["fixing_pattern_count"])),
@@ -237,14 +250,17 @@ def build(doc, parameters=None, context=None):
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
-    # Three cover-concealed motor-front screw bores and recessed head seats.
-    # These are distinct from the outer driver-to-horn fixing pattern.
+    # Three photographed motor-front screw bores and recessed head seats.
+    # The Phillips heads enter from the horn-facing motor-front plane (local
+    # Z=0); their shanks run in +Z, rearwards through the plate into the motor.
+    # This is the flange-referenced three-point pattern, not the small central
+    # Ø7.1 drawing datum and not the four outer flange fasteners.
     for x, y in hidden_screw_centres(v):
         through_bore = Part.makeCylinder(v["hidden_screw_clearance_bore_diameter"] / 2.0,
             v["front_plate_depth"] + 0.2, App.Vector(x, y, -0.1))
         counterbore = Part.makeCylinder(v["hidden_screw_counterbore_diameter"] / 2.0,
             v["hidden_screw_counterbore_depth"] + 0.1,
-            App.Vector(x, y, v["front_plate_depth"] - v["hidden_screw_counterbore_depth"]))
+            App.Vector(x, y, -0.05))
         plate_shape = plate_shape.cut(through_bore).cut(counterbore)
     # C and D are outward-facing semicircular wire reliefs cut from B's floor.
     # Each angle is the ray from A's centre through the relief's farthest
@@ -363,7 +379,12 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
     _set_string_property(plate, "HiddenFastenerSeatStatus",
-        "Three cover-concealed Phillips candidate positions; MotorFrontPlate owns 2.7 mm provisional clearance through bores and 4.9 x 1.8 mm provisional counterbores at the separate 10.8 mm geometry-feasible pattern radius. The legacy 7.1 mm image-derived registration radius lies inside the magnetic-gap opening and is not used for screw seats. Candidate M2.5 identity and dimensions remain provisional; substrate thread engagement is not represented.")
+        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. Counterbores enter from the horn-facing local Z=0 face. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
+        (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
+    _set_string_property(plate, "HiddenFastenerEntrySide",
+        "Horn-facing/front face of MotorFrontPlate at local Z=0")
+    _set_string_property(plate, "HiddenFastenerAxisDirection",
+        "Head at local Z=0; shank extends in +Z rearwards into motor substrate")
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
