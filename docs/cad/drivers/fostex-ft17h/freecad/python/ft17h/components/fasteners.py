@@ -25,6 +25,10 @@ def resolve_parameters(parameters=None):
         "shank_diameter": v["hidden_screw_shank_diameter"],
         "length": v["hidden_screw_length"],
         "counterbore_depth": v["hidden_screw_counterbore_depth"],
+        "counterbore_z_interval": (
+            v["front_plate_depth"] - v["hidden_screw_counterbore_depth"],
+            v["front_plate_depth"],
+        ),
         "head_entry_face": "rear-facing motor-plate plane, local Z=front_plate_depth",
         "shank_axis_direction": "-Z forward through motor face toward horn/front-case stack",
         "head_z_interval": (
