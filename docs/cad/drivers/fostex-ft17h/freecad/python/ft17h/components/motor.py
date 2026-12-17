@@ -259,8 +259,8 @@ def build(doc, parameters=None, context=None):
         through_bore = Part.makeCylinder(v["hidden_screw_clearance_bore_diameter"] / 2.0,
             v["front_plate_depth"] + 0.2, App.Vector(x, y, -0.1))
         counterbore = Part.makeCylinder(v["hidden_screw_counterbore_diameter"] / 2.0,
-            v["hidden_screw_counterbore_depth"] + 0.1,
-            App.Vector(x, y, -0.05))
+            v["hidden_screw_counterbore_depth"],
+            App.Vector(x, y, 0.0))
         plate_shape = plate_shape.cut(through_bore).cut(counterbore)
     # C and D are outward-facing semicircular wire reliefs cut from B's floor.
     # Each angle is the ray from A's centre through the relief's farthest
