@@ -35,3 +35,12 @@ No geometry builder, model parameter, or smoke-test assertion was changed in thi
 ## Next bounded action
 
 Obtain a successful Debian-default exact-head run and inspect all test results and uploaded JSON/FCStd artifacts. Then run the same workflow with manual input `runtime=devuan` to verify the retained alternative. If Debian initialization fails at GHCR authentication or image pull, inspect the container initialization log before changing the image or geometry code.
+
+## Debian exact-head run and report-contract correction
+
+- Debian-default PR run [#49951273363](https://github.com/incus-skills/open-baffle-lab/actions/runs/49951273363) on `ae3d492de74de5fc9cbdf9d2011a2265d467bc7e` successfully pulled the pinned GHCR image, initialized the container, and reported FreeCAD `1.1.3+dfsg-3` / FreeCAD 1.1.3.
+- The complete pure-Python suite passed: 59 tests and 2 subtests. Motor, aluminium-cover, and horn/unified-phase-plug smoke tests passed. The top-level assembly smoke script itself also printed PASS after its save/reopen checks.
+- The workflow nevertheless failed its post-smoke JSON assertion because it expected the obsolete key `user_confirmed_vs_drawing_implied_protrusion_conflict_mm`. The current report schema intentionally records the historical value as `superseded_user_confirmed_vs_drawing_protrusion_difference_mm`; the report already emits that field and value. This is an assertion/schema-name mismatch, not a geometry failure.
+- Corrected only the workflow assertion to use the authoritative report key in commit `e58ef313405211f376dba54fcc530c1822802810`. No geometry builder, parameter, smoke-test geometry, or report schema was changed.
+- A fresh exact-head Debian run is now required to verify the corrected workflow assertion and continue into the report-only cover-interface BRep diagnostic. The uploaded artifact from #49951273363 remains available for inspection, but the run is not green.
+- Devuan manual-dispatch validation remains outstanding. No local FreeCAD GUI, Neko MCP or RPC inspection is claimed.
