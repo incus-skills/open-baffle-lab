@@ -40,8 +40,8 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         (
             ExplodedStep("cover", ("aluminium_cover",), (0.0, 0.0, -10.0),
                          "Separate the cover from the flange for visibility."),
-            ExplodedStep("hidden_screws", ("hidden_screws",), (0.0, 0.0, 6.0),
-                         "Expose the three independent Phillips motor-front screws after cover separation."),
+            ExplodedStep("hidden_screws", ("hidden_screws",), (0.0, 0.0, -6.0),
+                         "Pull the three motor-front Phillips heads hornward from their front-entry seats; shanks remain directed rearwards (+Z)."),
             ExplodedStep("rear_housing", ("rear_housing",), (0.0, 0.0, 14.0),
                          "Expose the rear shell boundary."),
             ExplodedStep("phase_plug", ("phase_plug",), (0.0, 0.0, -12.0),
@@ -65,28 +65,33 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         "motor_phase_plug_detail",
         "FT17H motor and phase-plug detail — exploded",
         (
-            ExplodedStep("phase_plug", ("phase_plug",), (0.0, 0.0, -16.0),
-                         "Move the connected bullet, three radial arms and annular ring as one part."),
-            # Axial order from horn-facing to motor-facing: dome, cardboard
-            # carrier-surround, former, motor front plate. The dome is -Z
-            # facing; +Z is the motorward direction. These are display offsets,
-            # not physical extraction distances.
-            ExplodedStep("dome", ("voice_coil_dome",), (0.0, 0.0, -18.0),
-                         "Place the dome at the horn-facing end of the stack."),
-            ExplodedStep("cardboard_carrier", ("carrier_surround",), (0.0, 0.0, -9.0),
-                         "Show the cardboard carrier between dome and former."),
-            ExplodedStep("coil_former", ("voice_coil_former",), (0.0, 0.0, 9.0),
-                         "Show the former motorward of the cardboard carrier."),
+            # User-defined horn-to-motor detail order: connected phase-plug
+            # bullet/support/ring group, cardboard dome/voice-coil carrier,
+            # dome, voice coil, front-entry motor screws and motor face.
+            # Offsets expose the retention interfaces; they do not alter the
+            # assembled placements or imply literal removal travel.
+            ExplodedStep("phase_plug_ring", ("phase_plug",), (0.0, 0.0, -18.0),
+                         "Move the connected bullet, three supports and forward annular phase-plug ring together."),
+            ExplodedStep("cardboard_dome_voice_coil_carrier", ("carrier_surround",), (0.0, 0.0, -10.0),
+                         "Show the cardboard dome/voice-coil carrier immediately behind the phase-plug ring in the user-defined stack."),
+            ExplodedStep("dome", ("voice_coil_dome",), (0.0, 0.0, -2.0),
+                         "Show the dome after the cardboard carrier; its cap faces hornward and its skirt meets the carrier datum."),
+            ExplodedStep("voice_coil", ("voice_coil_former",), (0.0, 0.0, 8.0),
+                         "Show the former and winding-clearance envelope extending rearwards into the magnetic gap."),
+            ExplodedStep("motor_front_screws", ("hidden_screws",), (0.0, 0.0, 12.0),
+                         "Show the three Phillips heads pulled forward from the motor face; head faces hornward and shank axis remains +Z rearwards."),
             ExplodedStep("motor_front_plate", ("motor_front",), (0.0, 0.0, 18.0),
-                         "Show only the motor front plate beyond the former."),
+                         "Show the motor face last in the horn-to-motor detail stack."),
             ExplodedStep("terminal_pcb", ("terminal_carrier_pcb",), (0.0, -12.0, 0.0),
                          "Show the terminal carrier plate outside the case opening."),
         ),
         "subassembly",
         status="provisional_presentation",
-        notes=("The detailed offsets intentionally separate related interfaces "
-               "for inspection. They do not imply a physical disassembly order "
-               "or alter the assembled contact/clearance model."),
+        notes=("The detailed display follows the user's horn-to-motor stack/retention order: "
+               "phase-plug ring, cardboard dome/voice-coil carrier, dome, voice coil, "
+               "motor-front screws and motor face. Offsets intentionally separate nested "
+               "interfaces for inspection; they do not alter assembled contact/placement "
+               "or represent measured removal travel."),
     ),
 )
 
