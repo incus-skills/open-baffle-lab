@@ -26,7 +26,21 @@ DEFAULT_PARAMETERS = {
     "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "preliminary",
         "provenance": "Raster-derived radius for the three cover-concealed motor-front fixing locations; distinct from the separate three-point driver-to-horn fixing pattern"},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
-        "provenance": "Visual reference-marker diameter only; not a screw-hole or counterbore diameter"},
+        "provenance": "Legacy visual marker diameter; retained only for datum display"},
+    "hidden_screw_clearance_bore_diameter": {"value": 2.1, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Construction candidate for Phillips motor-front screw; M2.5 envelope seed, not physical measurement"},
+    "hidden_screw_counterbore_diameter": {"value": 4.9, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Provisional recessed head seat around candidate 4.7 mm Phillips pan head"},
+    "hidden_screw_counterbore_depth": {"value": 1.8, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Provisional head-seat depth matching candidate head height; not drawing-defined"},
+    "hidden_screw_head_diameter": {"value": 4.7, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Generic ISO 7045-style M2.5 Phillips pan-head envelope seed; candidate only"},
+    "hidden_screw_head_height": {"value": 1.8, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Generic Phillips pan-head envelope seed; candidate only"},
+    "hidden_screw_shank_diameter": {"value": 2.5, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Nominal M2.5 candidate shank diameter; thread form not modelled"},
+    "hidden_screw_length": {"value": 8.0, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Provisional under-head length; substrate engagement remains unresolved"},
     "carrier_recess_inner_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy integrated macro CARRIER_R_OUT; shared locating interface with carrier surround"},
     "carrier_recess_outer_radius": {"value": 12.5, "unit": "mm", "status": "preliminary",
@@ -115,6 +129,15 @@ def validate_parameters(v):
         raise ValueError("C/D relief depth extends beyond the motor front plate")
     if v["fixing_pattern_count"] < 1 or v["fixing_pattern_radius"] <= 0:
         raise ValueError("Motor fixing reference pattern requires a positive count and radius")
+    if v["registration_feature_count"] != 3 or v["registration_feature_radius"] <= 0:
+        raise ValueError("Three concealed motor-front screw locations are required")
+    if not (0 < v["hidden_screw_clearance_bore_diameter"] < v["hidden_screw_counterbore_diameter"]
+            and v["hidden_screw_head_diameter"] < v["hidden_screw_counterbore_diameter"]
+            and 0 < v["hidden_screw_counterbore_depth"] <= v["front_plate_depth"]
+            and v["hidden_screw_head_height"] <= v["hidden_screw_counterbore_depth"]
+            and v["hidden_screw_shank_diameter"] > 0
+            and v["hidden_screw_length"] > v["hidden_screw_head_height"]):
+        raise ValueError("Concealed Phillips screw and counterbore candidate envelopes are inconsistent")
 
 
 def lead_relief_angles(v):
@@ -144,6 +167,14 @@ def _semicircular_relief(radius, outer_radius, angle, z, depth):
     solid = face.extrude(App.Vector(0, 0, depth))
     solid.rotate(App.Vector(0, 0, z), App.Vector(0, 0, 1), angle)
     return solid
+
+
+def registration_feature_centres(v):
+    """Three concealed motor-front screw centres; distinct from the outer fixing pattern."""
+    import math
+    return tuple((v["registration_feature_radius"] * math.cos(math.radians(90.0 + 120.0 * i)),
+                  v["registration_feature_radius"] * math.sin(math.radians(90.0 + 120.0 * i)))
+                 for i in range(v["registration_feature_count"]))
 
 
 def fixing_pattern_centres(v):
@@ -190,6 +221,15 @@ def build(doc, parameters=None, context=None):
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
+    # Three cover-concealed motor-front screw bores and recessed head seats.
+    # These are distinct from the outer driver-to-horn fixing pattern.
+    for x, y in registration_feature_centres(v):
+        through_bore = Part.makeCylinder(v["hidden_screw_clearance_bore_diameter"] / 2.0,
+            v["front_plate_depth"] + 0.2, App.Vector(x, y, -0.1))
+        counterbore = Part.makeCylinder(v["hidden_screw_counterbore_diameter"] / 2.0,
+            v["hidden_screw_counterbore_depth"] + 0.1,
+            App.Vector(x, y, v["front_plate_depth"] - v["hidden_screw_counterbore_depth"]))
+        plate_shape = plate_shape.cut(through_bore).cut(counterbore)
     # C and D are outward-facing semicircular wire reliefs cut from B's floor.
     # Each angle is the ray from A's centre through the relief's farthest
     # radial tangent point, which lies on A's outer circumference.
@@ -283,7 +323,7 @@ def build(doc, parameters=None, context=None):
         marker_shapes.append(Part.makeCylinder(v["registration_feature_diameter"] / 2.0,
             0.5, App.Vector(x, y, v["front_plate_depth"])))
     markers.Shape = Part.makeCompound(marker_shapes)
-    markers.Label = "Three motor-front fixing locations — cover-concealed references"
+    markers.Label = "Three concealed motor-front screw centre datums"
 
     objects = {
         "front_plate": plate, "central_land": land, "pole_piece": pole,
@@ -307,6 +347,8 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Status", rec.get("status", ""))
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
+    _set_string_property(plate, "HiddenFastenerSeatStatus",
+        "Three cover-concealed Phillips candidate positions; MotorFrontPlate owns 2.1 mm provisional through bores and 4.9 x 1.8 mm provisional counterbores. Candidate M2.5 identity and dimensions remain provisional; substrate thread engagement is not represented.")
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
