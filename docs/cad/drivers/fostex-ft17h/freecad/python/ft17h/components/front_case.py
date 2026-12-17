@@ -176,8 +176,7 @@ def _build_horn_revolution_profile(inner_profile, outer_profile, mouth_radius,
     mouth_outer_wall_z = outer_profile[0][1]
     return (
         list(inner_profile) + list(reversed(outer_profile)) +
-        [(outer_diameter_radius, mouth_outer_wall_z),
-         (outer_diameter_radius, 0.0)]
+        [(outer_diameter_radius, 0.0)]
     )
 
 
