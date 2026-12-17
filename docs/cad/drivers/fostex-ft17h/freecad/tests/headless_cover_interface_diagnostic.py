@@ -328,9 +328,32 @@ drawing_mouth_z = (
 )
 
 stage("record actual placements and interface relationships")
+production_section = [
+    (float(r), float(z))
+    for r, z in handle["components"]["aluminium_cover"]["section_profile"]
+]
+profile_start, profile_end = production_section[0], production_section[-1]
+inner_closure = {
+    "start_rz_mm": [profile_end[0], profile_end[1]],
+    "end_rz_mm": [profile_start[0], profile_start[1]],
+    "length_mm": float(((profile_start[0] - profile_end[0]) ** 2
+                         + (profile_start[1] - profile_end[1]) ** 2) ** 0.5),
+    "status": "present_in_production_builder_section",
+    "evidence": "builder-generated section boundary; 0.5 mm thickness remains provisional",
+}
+if abs(profile_start[0] - profile_end[0]) > 1e-9:
+    raise AssertionError("Production cover section does not close at a common inner radius")
+if abs(inner_closure["length_mm"] - wall_thickness) > 1e-7:
+    raise AssertionError("Production cover inner-edge closure differs from its provisional wall parameter")
+
 report = {
     "validation": "passed",
     "scope": "diagnostic measurements only; no fit/collision acceptance criteria",
+    "production_section_topology": {
+        "section_profile_rz_mm": [[r, z] for r, z in production_section],
+        "inner_annular_edge_closure": inner_closure,
+        "interpretation": "The current builder already closes the annular section at the inner radius. This records construction topology only; it does not establish that the closure or 0.5 mm wall matches the physical part or drawing intent.",
+    },
     "coordinate_policy": "PartDesign::Body.Shape is already in placed assembly coordinates; standalone Part::Feature.Shape is transformed by its Placement exactly once.",
     "production_objects": {
         name: {
@@ -364,10 +387,13 @@ report = {
         "wall_thickness_mm": wall_thickness,
         "wall_thickness_status": "provisional_placeholder",
         "inner_return": "existing builder's shallow inner return at -wall; no cup wall or independent base",
+        "independent_candidate": False,
+        "candidate_relationship": "Reconstructed from the same section and closure rules as the production builder; equality with production geometry is implementation parity, not independent drawing validation.",
         "global_brep": shape_record(full_cap_shape),
         "evidence_status": full_cap_obj.EvidenceStatus,
     },
     "pairwise_brep_relationships": pairs,
+    "interface_interpretation_boundary": "Non-zero common volume between production cover and horn passage is a BRep intersection, not evidence of an accepted bond/contact interface. Zero common volume and near-zero distance between cover and flange indicate boundary proximity only; the intended physical mating/bonding surface remains unverified by the available drawing callouts.",
     "axial_datums": {
         "cover_rear_face_reference_z_mm": cover_rear_reference_z,
         "actual_horn_mouth_z_mm": horn_mouth_z,
