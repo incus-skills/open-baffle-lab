@@ -354,7 +354,7 @@ def build(doc, parameters=None, context=None):
         y = v["registration_feature_radius"] * math.sin(a)
         marker_shapes.append(Part.Vertex(App.Vector(x, y, v["front_plate_depth"])))
     markers.Shape = Part.makeCompound(marker_shapes)
-    markers.Label = "Three concealed motor-front screw centre datum vertices"
+    markers.Label = "Three central drawing datum vertices — not the outer motor screws"
 
     objects = {
         "front_plate": plate, "central_land": land, "pole_piece": pole,
@@ -390,7 +390,8 @@ def build(doc, parameters=None, context=None):
     _set_string_property(plate, "LeadReliefStatus",
         "Two outward-facing semicircular wire-relief cuts C/D begin at the floor of B. Each angle is defined by the farthest radial tangent point from A centre, projected onto A outer circumference. Count and depth are user-supplied provisional placeholders; semicircle radius is half the provisional width. Angles remain independent construction placeholders, not image-registered; no diametric relationship is asserted.")
     _set_string_property(plate, "FixingPatternStatus",
-        "Separate three-point driver-to-horn fixing pattern at the outer motor-front region; not the three cover-concealed motor-front screw locations. Radius/phase are preliminary; no screw solids, bores, thread or engagement dimensions are inferred.")
+        "Three outer motor-front screw locations are derived from the three larger front-case fixing apertures registered to the four drawing-defined Ø76 PCD flange holes. Radius %.3f mm and phase %.1f degrees in FreeCAD +Y-up are image-derived preliminary values. These are the concealed Phillips screw seat centres; they are not the separate Ø7.1 mm central drawing datum or the four flange fasteners." %
+        (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
     _set_string_property(pole, "ModelBoundary", "Separate pole-piece material envelope from provisional lower axial station to the front plate inner-face datum; not a full magnetic circuit")
@@ -402,7 +403,7 @@ def build(doc, parameters=None, context=None):
         "The front plate has a through-bore; the pole piece is a separate CAD component and integral physical member of the motor magnetic assembly. Bore ID is derived from pole-piece OD plus twice the single radial magnetic-gap clearance. Pole-piece top terminates at the front plate inner-face datum (local Z=front_plate_depth). No front-plate/pole-piece material overlap is intended.")
     _set_string_property(gap_void, "ModelBoundary", "A — annular magnetic-gap clearance volume between front-plate through-bore and pole-piece OD; dimensions remain preliminary")
     _set_string_property(gap_outer, "ModelBoundary", "Cylindrical outer gap boundary reference; ID derived from pole-piece OD plus twice radial clearance; not fused to plate or pole")
-    _set_string_property(markers, "ModelBoundary", "Three drawing-visible features identified by the user as motor-front fixing screw locations concealed by the aluminium cover; marker cylinders remain references only and are not bores or counterbores")
+    _set_string_property(markers, "ModelBoundary", "Separate central drawing-visible three-point datum at provisional 7.1 mm radius; not the three outer motor-front screw heads in the bare-drive photograph and not the four flange holes. Marker vertices are references only, not bores or counterbores.")
     if "placement" in context:
         for obj in objects.values():
             obj.Placement = context["placement"]
