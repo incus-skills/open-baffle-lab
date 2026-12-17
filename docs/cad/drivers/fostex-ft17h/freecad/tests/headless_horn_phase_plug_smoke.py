@@ -58,6 +58,36 @@ if not mouth_faces:
         (expected_mouth_face_area, [float(face.Area) for face in mouth_plane_faces])
     )
 
+
+# Validate the outer-diameter wall in the actual generated BRep, not only
+# the source meridian: the exposed OD must be cylindrical/vertical, with no
+# revolved conical chamfer replacing the square corner.
+inner_profile, outer_profile, *_ = front_case_builder._build_horn_meridian(
+    mouth_radius,
+    float(horn_parameters["horn_throat_id"]) / 2.0,
+    wall,
+    int(horn_parameters["horn_sample_count"]),
+    flat,
+)
+outer_diameter_faces = []
+for face in horn.Shape.Faces:
+    surface = face.Surface
+    axis = getattr(surface, "Axis", None)
+    radius = getattr(surface, "Radius", None)
+    if (radius is not None and axis is not None and
+            abs(float(radius) - land_outer_radius) <= 1e-7 and
+            abs(abs(float(axis.z)) - 1.0) <= 1e-7 and
+            float(face.BoundBox.ZLength) > 1e-7):
+        outer_diameter_faces.append(face)
+if not outer_diameter_faces:
+    raise AssertionError(
+        "Horn BRep has no vertical cylindrical outer-diameter wall at radius %.6f mm" %
+        land_outer_radius
+    )
+if outer_profile[0][1] <= 0.0:
+    raise AssertionError("Normal-offset tractrix mouth endpoint was forced onto the mouth plane")
+
+
 phase_parameters = {}
 phase_placements = {
     "phase_plug_bullet": App.Placement(App.Vector(0, 0, 0), App.Rotation()),
@@ -140,7 +170,10 @@ report = {
     "component": "horn_and_unified_phase_plug",
     "horn_mouth_internal_diameter_mm": mouth_id,
     "horn_wall_thickness_mm": wall,
-    "horn_flat_land_radial_width_mm": flat,
+    "horn_flat_land_radial_extension_beyond_wall_mm": flat,
+    "horn_mouth_annulus_total_radial_width_mm": land_outer_radius - mouth_radius,
+    "horn_outer_wall_top_height_mm": float(outer_profile[0][1]),
+    "horn_vertical_outer_diameter_cylinder_face_count": len(outer_diameter_faces),
     "horn_outer_land_diameter_mm": 2.0 * land_outer_radius,
     "horn_planar_mouth_face_area_mm2": expected_mouth_face_area,
     "horn_mouth_flat_face_area_mm2": expected_mouth_face_area,
