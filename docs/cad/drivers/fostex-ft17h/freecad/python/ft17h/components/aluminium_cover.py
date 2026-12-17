@@ -124,7 +124,7 @@ def build(doc, parameters=None, context=None):
     for child in reversed(list(body.Group)):
         doc.removeObject(child.Name)
 
-    body.Label = "Aluminium cover — Ø%.3g / Ø%.3g, %.3g mm axial section" % (
+    body.Label = "One-piece aluminium cover — Ø%.3g / Ø%.3g, %.3g mm axial section" % (
         outer_diameter, inner_diameter, height
     )
     sketch = body.newObject("Sketcher::SketchObject", "CoverSection")
