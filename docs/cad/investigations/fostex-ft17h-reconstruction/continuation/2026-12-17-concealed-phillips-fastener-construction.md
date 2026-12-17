@@ -110,3 +110,12 @@ The early 2026-12-12 note about a 10.8 mm geometry-feasibility radius was an int
 - Top-level assembly macro reports the rear-facing head plane and expected head/shank Z intervals.
 
 The first run after direction changes passed the pure-Python suite (63 passed, two subtests passed), then exposed a FreeCAD motor-smoke KeyError `front_plate_depth` because the fastener constructor received the wrapper record rather than its nested motor parameter record. This call was corrected in commit `ca66f7f`. The current exact-head Debian run [#50089295365](https://github.com/incus-skills/open-baffle-lab/actions/runs/50089295365) is in container initialization and will exercise the corrected FreeCAD builder. No CAD validation is claimed for the reversed screws until the motor and full assembly smoke tests pass.
+
+
+## Superseding registration and orientation — user confirmation, 2026-12-17
+
+The initial 10.8 mm geometry-feasibility seed described earlier in this note is superseded by the later image-registration work. The user has now explicitly reaffirmed the original three motor-front screw locations from the bare-drive photograph without the aluminium cover, registered relative to the four drawing-defined flange mounting holes. Current centre pattern is radius 24.7 mm, phase 84.2° in FreeCAD +Y-up, at (2.4960905404, 24.5735535081), (-22.5293668695, -10.1250989359), and (20.0332763290, -14.4484545722) mm. Its scale derivation is 126.8/195.1 × 38 mm (Ø76 mm flange PCD). Keep the status image-derived preliminary; the 7.1 mm central datum is a separate feature.
+
+The user also corrected the axial direction: the physical stack is horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome -> voice coil -> motor face. Screw heads now bear on the motor face's rear-facing side at local Z=front_plate_depth, and the shanks project forward (-Z) through the motor face toward the horn/front-case retention stack. MotorFrontPlate owns the matching rear-entry counterbores and clearance through-bores. This supersedes the earlier front-entry heads at Z=0 / +Z rearward shanks described in the previous implementation.
+
+The prior values for fastener identity, size, head geometry, counterbore dimensions, shank length, receiving thread and engagement remain provisional. Do not conflate the three concealed motor screws with the four flange screws.
