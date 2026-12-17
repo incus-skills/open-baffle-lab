@@ -14,7 +14,7 @@ This addendum supersedes the earlier “bounded next action” CI-pending status
 - The active drawing-governed horn-mouth-to-rear-case distance remains 49.5 mm with zero residual and 0.1 mm calculated projection beyond the cover rear reference. The former 1.0 mm projection remains superseded history (0.9 mm difference), not an active constraint.
 - Cover/horn BRep common volume remains a diagnostic intersection, not evidence of physical contact, bond, seat or accepted mating interface. The 0.5 mm return remains provisional; underside topology, seat and attachment remain unresolved.
 
-PR #64 remains open and draft; no merge or rebase was performed. Local interactive FreeCAD GUI/Neko inspection and Devuan manual-dispatch validation remain outstanding. The daily “Continue FT17H CI” ChatGPT automation was paused at the user's request because its daily cadence cannot support short-interval CI polling; no further scheduled checks are expected. Continue checks manually when another CI result or user instruction warrants them.
+PR #64 remains open and draft; no merge or rebase was performed. Local interactive FreeCAD GUI/Neko inspection remains outstanding. Debian Testing is the default CI runtime and passed exact-head validation; Devuan is retained only as an optional manually dispatched alternative, not a required gate. The daily “Continue FT17H CI” ChatGPT automation was paused at the user's request because its daily cadence cannot support short-interval CI polling; no further scheduled checks are expected. The CI workflow defaults to the maintained Debian Testing image; the Devuan Freia branch is an optional compatibility path only and is not a pending requirement. Continue checks manually when another CI result or user instruction warrants them.
 
 **Next useful action:** keep production cover geometry unchanged while seeking underside/edge-on, section or physical evidence; separately complete the outstanding local GUI exploded-view observation and Devuan manual-dispatch check if/when available.
 
@@ -74,7 +74,7 @@ Do not alter the production cover builder or promote the 0.5 mm return without e
 - PR #64 remains open and draft.
 - Base SHA `69ad23aed6772bbaabffb81e9206dbe8330ce9eb` is the merge base; GitHub compare reports 786 commits ahead and 0 behind.
 - This is a stacked integration branch, not merge approval. Full stacked diff review remains outstanding; no merge or rebase was performed.
-- Local GUI/Neko inspection and Devuan manual-dispatch validation remain outstanding.
+- Local GUI/Neko inspection remains outstanding. Debian Testing is the default runtime and passed exact-head validation; Devuan is optional and not a required gate.
 - The PR description's leading “Current state” block still contained stale head and axial-datum language; it has been refreshed alongside this trace. Older dated sections are retained as history.
 
 ## Bounded next action
