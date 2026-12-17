@@ -1,11 +1,9 @@
-"""Focused BRep smoke test for the provisional thin aluminium cover.
+"""Focused BRep smoke test for the one-piece provisional aluminium cover.
 
-Validates the cover section, its 0.5 mm normal offset, valid positive-volume
-BRep topology and FCStd persistence. The cover remains a separate thin component from the horn/flange structural
-shape. This test deliberately imposes no single-solid count requirement on
-the provisional cover BRep; the observed count is diagnostic only. It does
-not claim physical material validation or prove bond contact until the
-assembly's shared mating datum is explicitly registered.
+The component is one PartDesign Body with a hidden section sketch and one
+revolved tip feature. The body must contain exactly one connected solid.
+This proves model topology, not physical material validation or bond contact;
+the cover remains separate from the horn/flange structural assembly.
 """
 import json
 import math
@@ -111,7 +109,7 @@ report = {
     "normal_offset_stations_rz_mm": [[float(r), float(z)] for r, z in offset],
     "solid_count": len(persisted.Shape.Solids),
     "solid_count_preserved_after_reopen": len(persisted.Shape.Solids) == initial_solid_count,
-    "topology_policy": "no single-solid count contract; observed count is diagnostic; every returned solid must be valid",
+    "topology_policy": "one PartDesign Body containing exactly one connected valid solid; section sketch and revolution are feature history, not separate cover pieces",
     "volume_mm3": float(persisted.Shape.Volume),
     "brep_valid": True,
     "save_reopen": "passed",
