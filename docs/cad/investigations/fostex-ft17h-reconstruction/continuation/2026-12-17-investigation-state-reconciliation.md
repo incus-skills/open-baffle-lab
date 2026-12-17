@@ -190,3 +190,30 @@ The prior exact artifact's one-solid result is evidence about a clean generated 
 ### Cover duplicate-detector false positive correction
 
 The first full-assembly execution of the new duplicate detector rejected MountingFlange because its descriptive label includes “cover-mating shoulder”. This was not a second cover object. The detector was narrowed to stable object names containing “cover” or an explicit ComponentID of “aluminium_cover”; it no longer treats an unrelated component label as identity. The one-Body / one-solid / feature-history assertions remain intact. Corrective commits: f6cf68d (assembly smoke), 04b5bce (macro console diagnostic). Exact-head rerun #49992500614 is in progress.
+
+
+## User-confirmed front-to-rear stack and rear-entry motor screws — 2026-12-17
+
+The physical retention sequence was restated and confirmed by the user as:
+
+`horn -> phase_plug_ring -> cardboard_dome_voice_coil_carrier -> dome -> voice_coil -> motor_face`.
+
+The cardboard carrier is an annular dome/voice-coil carrier located around the dome skirt at the motor-front datum; the dome cap projects hornward. The former/winding extends rearward into the magnetic gap. The phase-plug ring retains the stack from the horn-facing side.
+
+The three motor screws were previously oriented incorrectly. That revision is superseded:
+- Heads and Phillips recess now face the rear-facing side of MotorFrontPlate at local Z=front_plate_depth (currently Z=3.0 mm).
+- MotorFrontPlate owns the rear-entry counterbores and through-bores.
+- Shanks extend forward in -Z through the motor face toward the carrier/dome/phase-plug/horn stack.
+- Candidate head interval: [1.2,3.0] mm; candidate shank interval [-6.8,1.2] mm, derived from 3.0 mm plate depth, 1.8 mm head, 8.0 mm under-head length.
+- The Phillips cross recess opens on the rear-facing head surface.
+- Candidate identity (M2.5/ISO7045-style) and all screw/head/seat dimensions remain provisional; receiving thread/substrate and engagement unresolved.
+
+The XY positions were expressly retained from the original bare-drive photo and four-flange-hole registration, not recomputed as part of the orientation change:
+- r=24.7 mm, phase=84.2° in FreeCAD +Y-up.
+- centres: (2.4960905404, 24.5735535081), (-22.5293668695, -10.1250989359), (20.0332763290, -14.4484545722) mm.
+- source derivation: 126.8/195.1 × 38 mm, with four flange holes drawing-defined on Ø76 mm PCD; three larger front-case apertures and three bare-drive motor screw heads are the image evidence. This is image-derived preliminary, not metrology.
+- The separate Ø7.1 mm central drawing datum and four flange fasteners are not this screw pattern. The earlier 10.8 mm feasibility seed and 281° legacy screen-space angle are historical superseded states.
+
+Implementation changes: motor.py rear-entry bores/counterbores; fasteners.py reversed candidate screws; front_acoustic_stack.py retention relation; exploded_views.py places screw heads behind the motor face; headless motor/full assembly tests check axial intervals and unchanged XY pattern; pure-Python stack/exploded tests check ordering and rear-entry direction; top-level macro prints head/shank intervals.
+
+Validation history: run #50088744578 passed all 63 pure-Python tests and two subtests but failed in the FreeCAD motor smoke because _candidate_screw was passed the resolved wrapper rather than its nested motor_parameters record (KeyError: front_plate_depth). Corrected in commit ca66f7f03dca93219c341df54c6807b62067d222. The exact-head Debian run [#50089295365](https://github.com/incus-skills/open-baffle-lab/actions/runs/50089295365) is initializing against the corrected code. The reversed screw geometry is not considered validated until that run passes the motor and top-level assembly smoke tests and its report confirms the rear-entry head/shank intervals and three unchanged XY centres.
