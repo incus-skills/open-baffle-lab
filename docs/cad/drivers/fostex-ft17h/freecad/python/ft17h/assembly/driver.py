@@ -134,8 +134,8 @@ def build(doc, parameters=None, context=None):
         context={"parent": parent, "placement": case_placement},
     )
 
-    # Fastener datum references inherit the motor's placement and motor-owned
-    # fixing pattern. They remain reference vertices, not screw geometry.
+    # Three concealed Phillips screw candidates inherit the motor placement.
+    # Matching through-bores and counterbored seats are owned by MotorFrontPlate.
     motor_placement = acoustic_handle["motor_placement"]
     fastener_handle = fastener_builder.build(
         doc,
@@ -150,7 +150,7 @@ def build(doc, parameters=None, context=None):
         "front_acoustic_stack": acoustic_handle,
         "rear_housing": rear_handle,
         "terminal_pcb": pcb_handle,
-        "fastener_references": fastener_handle,
+        "motor_hidden_fasteners": fastener_handle,
     }
     # Stable presentation identities map to existing builder-owned objects.
     # This is an instance map only: it creates no geometry and does not alter
@@ -243,7 +243,7 @@ def build(doc, parameters=None, context=None):
         "unresolved_interfaces": (
             "rear_motor_magnet_backplate_and_magnetic_circuit",
             "terminal_exact_stamped_profile_gauge_pads_solder_joints_and_lead_routing",
-            "motor_fixing_fastener_identity_and_host_hole_geometry",
+            "motor_hidden_fastener_exact_catalogue_identity_thread_and_substrate_engagement",
             "flange_counterbore_head_clearance_and_fastener_identity",
             "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
         ),
@@ -254,7 +254,7 @@ def build(doc, parameters=None, context=None):
             "The PCB is a preliminary carrier with separate riveted bent/splayed "
             "spade terminals and a retaining-screw centre reference; rivet diameter, "
             "metal gauge, stamped radii and electrical joints remain unresolved. "
-            "The motor hidden fasteners remain reference locations only. No "
+            "The motor hidden fasteners are provisional Phillips candidate solids; catalogue identity, thread and substrate engagement remain unresolved. No "
             "full-driver physical fit or collision validation "
             "is implied by successful composition."
         ),
