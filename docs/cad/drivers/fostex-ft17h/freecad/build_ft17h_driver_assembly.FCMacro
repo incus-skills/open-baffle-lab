@@ -67,6 +67,41 @@ if _horn_body is not None and not _horn_body.Shape.isNull():
 else:
     print("WARNING: TractrixHorn body was not found after assembly composition.")
 
+# Distinguish the one physical cover solid from its PartDesign feature history
+# and from the separately assembled flange. A legacy/stale extra shape is
+# reported rather than silently deleted from a user document.
+_cover_handle = _handle["components"]["aluminium_cover"]
+_cover_body = _cover_handle["body"]
+_cover_children = list(_cover_body.Group)
+_cover_solids = list(_cover_body.Shape.Solids)
+print("FT17H aluminium cover: object=%s, label=%r, type=%s, valid=%s, solid_count=%d, volume_mm3=%.6f" %
+      (_cover_body.Name, _cover_body.Label, _cover_body.TypeId,
+       _cover_body.Shape.isValid(), len(_cover_solids),
+       float(_cover_body.Shape.Volume)))
+print("  cover Body feature history (not separate physical parts):")
+for _child in _cover_children:
+    print("    %s | %s | %s | visible=%s" %
+          (_child.Name, _child.Label, _child.TypeId,
+           getattr(_child, "Visibility", "unknown")))
+_cover_child_set = set(_cover_children)
+_cover_strays = [
+    _obj for _obj in _doc.Objects
+    if _obj != _cover_body and _obj not in _cover_child_set
+    and ("cover" in _obj.Name.lower() or "cover" in _obj.Label.lower())
+    and hasattr(_obj, "Shape") and not _obj.Shape.isNull()
+]
+if _cover_strays:
+    print("WARNING: extra cover-named shape objects outside AluminiumCover Body:")
+    for _obj in _cover_strays:
+        print("    %s | %s | %s | solids=%d" %
+              (_obj.Name, _obj.Label, _obj.TypeId,
+               len(_obj.Shape.Solids)))
+else:
+    print("  no extra cover-named shape objects outside the single cover Body.")
+_flange_body = _handle["components"]["mounting_flange"]["body"]
+print("  separate assembly component (not a second cover piece): %s | %s" %
+      (_flange_body.Name, _flange_body.Label))
+
 try:
     import FreeCADGui as Gui
     Gui.activeDocument().activeView().viewAxonometric()
