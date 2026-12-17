@@ -60,3 +60,39 @@ Obtain a successful Debian-default exact-head run and inspect all test results a
 ## Next bounded action
 
 Resolve the cover-interface evidence question before altering production geometry: identify which drawing-defined surfaces are intended to meet/bond and whether the aluminium cover is a cap, a profile strip, or another topology. Use the inspected report and FCStd artifacts to target a drawing/section comparison; do not infer a manufacturing wall or accept BRep overlap as fit. Separately, run the existing manual `runtime=devuan` workflow when a workflow-dispatch mechanism is available.
+
+
+## Cover-section topology clarification — 2026-12-17
+
+### Ingress and references
+
+- Re-read AGENTS.md, skills/agent-handoff-continuation/SKILL.md, PROJECT-STATE.md, PROGRESS.md, this continuation and its index.
+- Inspected the current assembly component inventory, top-level assembly macro, modular assembly builder, aluminium-cover builder, mounting-flange builder, cover section record and report-only BRep diagnostic.
+- Loaded Skillselion skill skill:github/awesome-copilot#freecad-scripts and read SKILL.md, references/geometry-and-shapes.md, and references/scripting-fundamentals.md.
+- Inspected Library drawing fostex_FT17H.png. It contains the flange/horn side elevation and dimensions, but does not explicitly label aluminium sheet gauge, underside bond-face construction or a separate cover-wall section.
+
+### Finding: the inner annular closure is already constructed
+
+- The production builder freecad/python/ft17h/components/aluminium_cover.py defines a closed revolved section: top annulus, two-bevel outer contour, provisional 0.5 mm right-normal offset return, and an inner-radius closure back to the top annulus.
+- The builder's final profile segment runs at the inner radius from Z=-0.5 mm to Z=0 mm. The closure therefore exists in the current CAD topology; it is not an omitted edge requiring invention. The 0.5 mm thickness remains provisional_placeholder, and the presence of this CAD edge does not establish physical correspondence.
+- The diagnostic's TwoBevelFullCapCandidate reproduces the same profile and closure rules as the production builder. Its equality to production cover (same ~1976.181 mm³ volume) is implementation parity, not independent drawing validation.
+- The separate thin-wall candidate remains a profile strip only (~1154.573 mm³) and omits the inner closure; it is not a complete cap and not a production alternative.
+
+### Interface findings and limits
+
+- Latest artifact #17070370871 from successful Debian run #49952125947 was downloaded and inspected (artifact digest sha256:68fffb472d6e4de155dbf479e8267730458647cd7e7338d0b9c347fdfcb9ed2c). It records production-cover/horn-passage common volume ~14.220 mm³, and production-cover/mounting-flange common volume 0 mm³ with minimum distance ~4.44e-16 mm.
+- The non-zero cover/horn common volume is a BRep intersection, not proof of an intended bond/contact or accepted physical fit. The zero-volume, near-zero-distance cover/flange relationship establishes boundary proximity only; it does not identify the physical bond face. No fit/collision acceptance criteria are defined.
+- Updated the report-only diagnostic to record the production section profile, explicitly check the inner closure against the provisional wall parameter, and distinguish implementation parity from independent validation. It changes no production geometry.
+- Updated aluminium-cover-section.md with the current builder topology, CI results and unresolved physical/drawing interpretation. No component builder, parameter value, assembly placement or production shape was changed.
+
+### Exact-head validation
+
+- Diagnostic clarification commit: 8046c21beb3516046395293e4ee6f9c63bac10a3.
+- Cover section evidence update commit: 9974d11be1d8a26aaa82899d09deb92ce16d91b3.
+- Exact-head Debian push run #49952836894 is in progress. At last inspection it was still initializing the container; no result is claimed yet.
+- Last fully successful exact-head Debian run remains #49952125947 on bdbd2a78bdb44686cc8a4307b829bb9b0ada9d26.
+- Devuan manual-dispatch remains untested because the connected GitHub tools do not expose workflow dispatch. No local FreeCAD GUI/Neko MCP/RPC observation is claimed.
+
+### Next bounded action
+
+Wait for and inspect exact-head run #49952836894, including the new report fields and saved FCStd artifact. If it passes, retain the current provisional shallow-cap builder and record the remaining requirement as physical/drawing evidence for the actual underside bond face and horn interface; do not fabricate a new cap or wall. If it fails, correct only the diagnostic/report contract, not production geometry.
