@@ -155,14 +155,12 @@ def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count,
             raise RuntimeError("Degenerate tractrix sample tangent")
         nr, nz = dz / length, -dr / length
         outer.append((radius + wall * nr, axial + wall * nz))
-    # Terminate the offset exterior at the OUTER diameter on the wall-top
-    # plane. The tractrix remains at the inner mouth radius and z=0. The
-    # resulting meridian closes with a radial flat from inner ID to OD,
-    # followed by the explicit vertical OD wall in the revolution profile.
-    # Leaving the unmodified normal-offset endpoint here creates the
-    # unwanted diagonal (external bevel) from the tractrix mouth to the wall.
-    outer_diameter_radius = mouth_radius + wall + mouth_flat_width
-    outer[0] = (outer_diameter_radius, outer[0][1])
+    # Keep the natural normal-offset endpoint. At the tractrix mouth this
+    # lies above the inner mouth plane (the wall thickness is axial here).
+    # The revolution profile adds a RADIAL top land from this point to the
+    # outer diameter, then a constant-radius VERTICAL OD wall to z=0.
+    # Do not force this point radially outward: that creates the visible
+    # diagonal bevel between the final offset-tractrix sample and the rim.
     return inner, outer, throat_depth, max_error, tolerance, areas[-1] / areas[0]
 
 
@@ -173,10 +171,11 @@ def _build_horn_revolution_profile(inner_profile, outer_profile, mouth_radius,
     if not inner_profile or not outer_profile:
         raise ValueError("Horn meridian profiles must not be empty")
     outer_diameter_radius = mouth_radius + wall + mouth_flat_width
-    mouth_outer_wall_z = outer_profile[0][1]
+    mouth_outer_wall = outer_profile[0]
     return (
         list(inner_profile) + list(reversed(outer_profile)) +
-        [(outer_diameter_radius, 0.0)]
+        [(outer_diameter_radius, mouth_outer_wall[1]),
+         (outer_diameter_radius, 0.0)]
     )
 
 
