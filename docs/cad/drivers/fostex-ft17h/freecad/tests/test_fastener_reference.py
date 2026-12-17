@@ -48,3 +48,11 @@ def test_inconsistent_candidate_seat_parameters_are_rejected():
         resolve_parameters({"motor_parameters": {"hidden_screw_head_diameter": 5.2}})
     with pytest.raises(ValueError):
         resolve_parameters({"motor_parameters": {"hidden_screw_counterbore_depth": 3.1}})
+
+
+def test_motor_case_joint_records_constructed_provisional_fastener_geometry():
+    from ft17h.interfaces import INTERFACES
+    joint = next(i for i in INTERFACES if i.interface_id == "motor_hidden_fastener_joint")
+    assert joint.status == "provisional_candidate_geometry_constructed"
+    assert "hole diameter/depth and counterbore/seat geometry" not in joint.unresolved
+    assert "thread form and substrate engagement" in joint.unresolved
