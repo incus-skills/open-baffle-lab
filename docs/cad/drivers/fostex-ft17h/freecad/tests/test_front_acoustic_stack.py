@@ -148,6 +148,10 @@ class FrontAcousticStackTests(unittest.TestCase):
             result["physical_stack_relations"][2][0:2],
             ("cardboard_dome_voice_coil_carrier", "dome"),
         )
+        rear_entry_screw_relation = result["physical_stack_relations"][1][2]
+        self.assertIn("rear-facing side", rear_entry_screw_relation)
+        self.assertIn("forward (-Z)", rear_entry_screw_relation)
+        self.assertIn("flange-hole-registered", rear_entry_screw_relation)
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"],
                          "preliminary")
 
