@@ -96,3 +96,16 @@ Resolve the cover-interface evidence question before altering production geometr
 ### Next bounded action
 
 Wait for and inspect exact-head run #49952836894, including the new report fields and saved FCStd artifact. If it passes, retain the current provisional shallow-cap builder and record the remaining requirement as physical/drawing evidence for the actual underside bond face and horn interface; do not fabricate a new cap or wall. If it fails, correct only the diagnostic/report contract, not production geometry.
+
+## Exact-head diagnostic clarification validation — passed
+
+- Diagnostic code commit `8046c21beb3516046395293e4ee6f9c63bac10a3` passed exact-head Debian run [#49952836894](https://github.com/incus-skills/open-baffle-lab/actions/runs/49952836894). Workflow conclusion: success. All pure-Python, motor, cover, horn/phase-plug, top-level assembly, report-only cover-interface diagnostic and artifact-upload steps passed.
+- Artifact [#17069109422](https://github.com/incus-skills/open-baffle-lab/actions/runs/49952836894) (digest `sha256:bb27cdbd212e07bdb19ce2b1b1f0cddfeaecce00c56bac9ad97351d25a63a73c`) downloaded and inspected. It confirms `save_reopen=passed`, inner annular closure present at radius 20.75 mm from Z=-0.5 to Z=0 (0.5 mm length, parameter still provisional), and explicitly records the full-cap candidate as non-independent.
+- Pairwise results remain: production cover/horn passage common volume ~14.220 mm³; production cover/mounting flange common volume 0 mm³ with minimum distance ~4.44e-16 mm. These are BRep observations only, not accepted contact/bond/collision outcomes.
+- No production geometry or parameter changed. The report-only diagnostic and section documentation clarify that the closure exists in the current builder but its physical correctness and intended mating interface are not established.
+- Follow-up documentation commits: section record `9974d11be1d8a26aaa82899d09deb92ce16d91b3`; continuation trace `f252945bedd93fc24130b267f3cfb94c9cd10b2f`; continuation index `d62389d9671aca91000459b5ff783adbaa1cadd1`; progress `109159477e97d60580ce596fff26866c0e5a0ed2`. The present final trace/index/progress updates will supersede those intermediate documentation commits.
+- Current branch head before these final record updates: `109159477e97d60580ce596fff26866c0e5a0ed2`. PR #64 remains open/draft and 772 commits ahead / 0 behind its scaffold base. No merge is authorised.
+
+## Next bounded action and evidence gate
+
+The CAD closure question is now answered at the construction-topology level: the builder already closes the section. What remains unresolved is whether that provisional shallow-cap section corresponds to the physical aluminium cover and how its underside mates/bonds to the horn/front-case assembly. The available drawing does not dimension the wall or explicitly label the bond face. Further production geometry changes require a dimensioned section, physical inspection/measurement, or another authoritative source identifying those surfaces. Until such evidence exists, retain the current provisional builder unchanged. Devuan manual dispatch and local FreeCAD GUI/Neko inspection also remain outstanding.
