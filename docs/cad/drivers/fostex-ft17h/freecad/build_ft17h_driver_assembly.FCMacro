@@ -117,7 +117,15 @@ print("FT17H concealed motor screws: count=%d, radius=%.3f mm, phase=%.1f deg (+
 for _index, (_x, _y) in enumerate(_screw_centres, 1):
     print("  screw %d motor-local XY=(%.4f, %.4f) mm" %
           (_index, float(_x), float(_y)))
-print("  Phillips heads: horn-facing motor-front plane local Z=0; shanks extend +Z rearwards.")
+_motor_front_depth = float(_motor_values["front_plate_depth"])
+_screw_head_height = float(_motor_values["hidden_screw_head_height"])
+_screw_under_head_length = float(_motor_values["hidden_screw_length"])
+print("  Phillips heads: rear-facing motor-plate plane local Z=%.3f mm." % _motor_front_depth)
+print("  Head interval local Z=[%.3f, %.3f] mm; counterbore enters from rear face." %
+      (_motor_front_depth - _screw_head_height, _motor_front_depth))
+print("  Shank interval local Z=[%.3f, %.3f] mm; shanks extend -Z forward through motor face toward horn." %
+      (_motor_front_depth - _screw_head_height - _screw_under_head_length,
+       _motor_front_depth - _screw_head_height))
 print("  candidate screw BRep: valid=%s, separate solids=%d, local bounds=%s" %
       (_screw_obj.Shape.isValid(), len(_screw_obj.Shape.Solids),
        _screw_obj.Shape.BoundBox))
