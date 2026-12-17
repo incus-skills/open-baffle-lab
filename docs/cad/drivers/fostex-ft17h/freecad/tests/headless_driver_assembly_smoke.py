@@ -135,7 +135,7 @@ expected_component_ids = {
     "front_acoustic_stack",
     "rear_housing",
     "terminal_pcb",
-    "fastener_references",
+    "motor_hidden_fasteners",
 }
 actual_component_ids = set(handle["components"])
 if actual_component_ids != expected_component_ids:
@@ -223,6 +223,41 @@ for angle_deg, x, y in flange_handle["references"]["mounting_hole_centres"]:
             "Counterbore has removed the flange plate beyond its 0.8 mm bevel-zone depth at {:.1f} degrees".format(angle_deg)
         )
 
+stage("validate concealed Phillips motor screw candidates and host seats")
+fastener_handle = handle["components"]["motor_hidden_fasteners"]
+screw_object = fastener_handle["object"]
+motor_handle = handle["components"]["front_acoustic_stack"]["components"]["motor"]
+motor_values = motor_handle["parameters"]
+motor_plate = motor_handle["objects"]["front_plate"]
+if len(screw_object.Shape.Solids) != 3:
+    raise AssertionError("Three separate concealed motor screw solids are required")
+if not screw_object.Shape.isValid():
+    raise AssertionError("Concealed Phillips screw compound is invalid")
+if (screw_object.Placement.Base - handle["placements"]["motor"].Base).Length > 1e-7:
+    raise AssertionError("Concealed screws do not inherit the motor placement")
+if screw_object.DriveType != "Phillips crosshead — confirmed user requirement":
+    raise AssertionError("Concealed motor fasteners are not Phillips crosshead")
+if motor_plate.Shape.isNull() or not motor_plate.Shape.isValid():
+    raise AssertionError("Motor front plate with screw seats is invalid")
+for x, y in fastener_handle["references"]["centres"]:
+    if motor_plate.Shape.isInside(
+        App.Vector(x, y, motor_values["front_plate_depth"] - 0.1), 1e-7, True
+    ):
+        raise AssertionError("Motor-front screw through-bore is closed")
+    head_clearance_probe = Part.makeCylinder(
+        motor_values["hidden_screw_head_diameter"] / 2.0,
+        motor_values["hidden_screw_head_height"],
+        App.Vector(x, y, motor_values["front_plate_depth"] - motor_values["hidden_screw_counterbore_depth"]),
+    )
+    if float(motor_plate.Shape.common(head_clearance_probe).Volume) > 1e-7:
+        raise AssertionError("Phillips candidate head envelope intersects its counterbore seat")
+    shank_clearance_probe = Part.makeCylinder(
+        motor_values["hidden_screw_shank_diameter"] / 2.0,
+        motor_values["front_plate_depth"] + 0.1,
+        App.Vector(x, y, -0.05),
+    )
+    if float(motor_plate.Shape.common(shank_clearance_probe).Volume) > 1e-7:
+        raise AssertionError("Candidate screw shank is obstructed by its host clearance bore")
 stage("validate PCB and front-case placement")
 # PCB and case share the same assembly placement because the cutout is the
 # host interface from which the carrier plate is derived.
@@ -800,6 +835,10 @@ report = {
     "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation and fostex_ft17h-terminals.jpg; 4 mm attachment land, 3 mm spade, 45 degree side bend and 35 degree rivet-centred top splay; rivet diameter remains preliminary",
     "flange_through_holes_open_through_bevel_and_plate": True,
     "flange_mounting_hole_count": validation_metrics["flange_mounting_hole_count"],
+    "motor_hidden_fastener_count": len(fastener_handle["references"]["centres"]),
+    "motor_hidden_fastener_drive": screw_object.DriveType,
+    "motor_hidden_fastener_candidate": "ISO 7045-style Phillips pan-head M2.5; provisional envelope",
+    "motor_hidden_fastener_head_seats": "three host-owned counterbores; candidate head and shank clearance checked",
     "flange_through_hole_diameter_mm": validation_metrics["flange_through_hole_diameter_mm"],
     "flange_counterbore_diameter_mm": validation_metrics["flange_counterbore_diameter_mm"],
     "flange_counterbore_depth_mm": validation_metrics["flange_counterbore_depth_mm"],
