@@ -24,7 +24,7 @@ class HornMouthProfileTests(unittest.TestCase):
         self.assertAlmostEqual(inner[0][1], 0.0, places=9)
 
         # At the mouth, the normal-offset wall meets a radial flat land.
-        outer_mouth = profile[len(inner) + len(outer) - 1]
+        outer_mouth = profile[len(inner)]
         land_outer = profile[-2]
         outer_wall_foot = profile[-1]
         self.assertAlmostEqual(outer_mouth[1], land_outer[1], places=9)
