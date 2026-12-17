@@ -24,7 +24,7 @@ DEFAULT_PARAMETERS = {
     "registration_feature_count": {"value": 3, "unit": "count", "status": "observed",
         "provenance": "User identification 2026-12-13: three drawing features are the motor-front fixing screw locations concealed by the aluminium cover; matching exposed screw heads shown in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg"},
     "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "preliminary",
-        "provenance": "Legacy raster-derived visual datum radius for the apparent central three-point pattern; it falls inside the current 8.1 mm magnetic-gap opening and is not used as a screw-seat radius pending image/physical registration"},
+        "provenance": "Legacy raster-derived visual datum radius for the apparent central three-point pattern, distinct from the separate three-point driver-to-horn fixing pattern; it falls inside the current 8.1 mm magnetic-gap opening and is not used as a screw-seat radius pending image/physical registration"},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy visual marker diameter; retained only for datum display"},
     "hidden_screw_pattern_radius": {"value": 10.8, "unit": "mm", "status": "provisional_geometry_constraint",
