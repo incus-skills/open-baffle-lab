@@ -1,4 +1,4 @@
-# FT17H hidden motor-fixing locations — reference-only inspection macro.
+# FT17H concealed motor-front Phillips fastener candidate builder.
 import os
 import sys
 import FreeCAD as App
@@ -12,7 +12,7 @@ from ft17h.components.fasteners import build
 
 _doc = App.ActiveDocument
 if _doc is None:
-    _doc = App.newDocument("FT17H_HiddenFastenerReferences")
+    _doc = App.newDocument("FT17H_HiddenPhillipsFasteners")
 
 _handle = build(_doc)
 _doc.recompute()
@@ -24,6 +24,7 @@ try:
 except Exception:
     pass
 
-print("Created %d hidden motor-fixing reference locations." %
-      len(_handle["references"]["centres"]))
-print("No screw solids, bores, head seats or thread geometry were inferred.")
+print("Created %d concealed Phillips screw candidate solids." %
+      len(_handle["object"].Shape.Solids))
+print("MotorFrontPlate owns the matching provisional bores and counterbored seats.")
+print("Exact catalogue identity, thread form and substrate engagement remain unresolved.")
