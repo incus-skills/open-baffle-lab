@@ -388,7 +388,49 @@ if abs(float(rear_feature_obj.Shape.BoundBox.ZLength) - 2.0) > 1e-7:
 if (rear_feature_obj.Placement.Base - rear_shell_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Rear concentric feature does not share the rear-housing placement")
 horn_obj = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["objects"]["horn_passage"]
-cover_body = handle["components"]["aluminium_cover"]["body"]
+cover_handle = handle["components"]["aluminium_cover"]
+cover_body = cover_handle["body"]
+if cover_body.TypeId != "PartDesign::Body":
+    raise AssertionError("Aluminium cover is not represented by one PartDesign Body")
+if cover_body not in parent.Group:
+    raise AssertionError("The single aluminium-cover Body is not a direct assembly component")
+cover_roots = [
+    obj for obj in parent.Group
+    if getattr(obj, "ComponentID", "") == "aluminium_cover"
+]
+if len(cover_roots) != 1 or cover_roots[0] != cover_body:
+    raise AssertionError(
+        "Assembly must contain exactly one aluminium-cover component Body; found %s" %
+        [obj.Name for obj in cover_roots]
+    )
+if cover_body.Shape.isNull() or not cover_body.Shape.isValid():
+    raise AssertionError("Aluminium-cover body is null or invalid in the full assembly")
+if len(cover_body.Shape.Solids) != 1:
+    raise AssertionError(
+        "The aluminium cover itself must be one connected solid; solid_count=%d" %
+        len(cover_body.Shape.Solids)
+    )
+cover_feature_names = [obj.Name for obj in cover_body.Group]
+if "CoverSection" not in cover_feature_names or "CoverRevolution" not in cover_feature_names:
+    raise AssertionError(
+        "The single cover Body must own its section sketch and revolved tip; children=%s" %
+        cover_feature_names
+    )
+cover_child_objects = set(cover_body.Group)
+stray_cover_objects = [
+    obj for obj in doc.Objects
+    if obj != cover_body and obj not in cover_child_objects
+    and ("cover" in obj.Name.lower() or "cover" in obj.Label.lower())
+    and hasattr(obj, "Shape") and not obj.Shape.isNull()
+]
+if stray_cover_objects:
+    raise AssertionError(
+        "Unexpected additional cover-named shape objects outside the one-piece "
+        "AluminiumCover Body: %s" %
+        [(obj.Name, obj.Label, obj.TypeId) for obj in stray_cover_objects]
+    )
+cover_solid_count = len(cover_body.Shape.Solids)
+cover_feature_history_count = len(cover_feature_names)
 mouth_z = float(horn_obj.Placement.Base.z)
 rear_case_end_z = (
     float(rear_shell_obj.Placement.Base.z) +
@@ -699,6 +741,11 @@ validation_metrics = {
     "horn_mouth_total_annular_radial_width_mm": float(actual_mouth_annulus_width),
     "horn_mouth_outer_wall_top_height_mm": float(outer_profile[0][1]),
     "horn_vertical_outer_diameter_cylinder_face_found": True,
+    "aluminium_cover_component_body_count": len(cover_roots),
+    "aluminium_cover_solid_count": cover_solid_count,
+    "aluminium_cover_feature_history_count": cover_feature_history_count,
+    "aluminium_cover_feature_history_names": list(cover_feature_names),
+    "aluminium_cover_stray_external_shape_count": len(stray_cover_objects),
     "cover_reference_plane_z_mm": float(cover_rear_face_z),
     "cover_brep_zmin_mm": cover_brep_zmin,
     "cover_brep_zmax_mm": cover_brep_zmax,
@@ -929,6 +976,11 @@ report = {
     "horn_mouth_total_annular_radial_width_mm": validation_metrics["horn_mouth_total_annular_radial_width_mm"],
     "horn_mouth_outer_wall_top_height_mm": validation_metrics["horn_mouth_outer_wall_top_height_mm"],
     "horn_vertical_outer_diameter_cylinder_face_found": validation_metrics["horn_vertical_outer_diameter_cylinder_face_found"],
+    "aluminium_cover_component_body_count": validation_metrics["aluminium_cover_component_body_count"],
+    "aluminium_cover_solid_count": validation_metrics["aluminium_cover_solid_count"],
+    "aluminium_cover_feature_history_count": validation_metrics["aluminium_cover_feature_history_count"],
+    "aluminium_cover_feature_history_names": validation_metrics["aluminium_cover_feature_history_names"],
+    "aluminium_cover_stray_external_shape_count": validation_metrics["aluminium_cover_stray_external_shape_count"],
     "cover_reference_plane_z_mm": validation_metrics["cover_reference_plane_z_mm"],
     "cover_brep_zmin_mm": validation_metrics["cover_brep_zmin_mm"],
     "cover_brep_zmax_mm": validation_metrics["cover_brep_zmax_mm"],
