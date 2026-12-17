@@ -9,10 +9,15 @@ Record the supported FreeCAD execution environments for repository CAD construct
 | Role | Environment | Policy |
 |---|---|---|
 | Local development | Devuan Freia, Debian Testing lineage, amd64 | FreeCAD `1.1.3+dfsg-3` |
-| Primary CI | Devuan Freia container, amd64 | Install and assert exact package version `1.1.3+dfsg-3` |
-| Upstream compatibility | FreeCAD 1.1.3 | Record separately if tested; do not imply binary identity with the Devuan DFSG build |
+| Primary CI | Debian Testing-derived GHCR image, amd64 | Prebuilt image pinned by digest; contains exact package `1.1.3+dfsg-3` and pytest |
+| Alternative CI | Devuan Freia container, amd64 | Manual workflow selection; installs and asserts exact package version `1.1.3+dfsg-3` |
+| Upstream compatibility | FreeCAD 1.1.3 | Record separately if tested; do not imply binary identity with either distribution build |
 
-The initial CI target intentionally matches the user's current local distribution package. It is not the newest upstream release. The package version assertion is deliberate: if the Freia repository no longer provides the pinned package, CI must fail visibly and the environment migration must be reviewed rather than silently installing a different version.
+The primary CI environment is a deliberately built Debian Testing-derived image, published to GHCR and consumed by immutable digest. FreeCAD and pytest are installed when that image is built, not during each routine validation run. The image currently pins FreeCAD `1.1.3+dfsg-3`; its package inventory and apt source information are retained in an image manifest. The image build is an explicit infrastructure operation, separate from geometry validation.
+
+Devuan Freia remains available as a manually selected alternative in the same workflow. It installs and asserts the same exact FreeCAD package version at runtime. This preserves a distribution comparison path without making the routine PR validation depend on Docker Hub pulls or repeated package installation.
+
+The pinned package version is deliberate: if Debian Testing or Devuan no longer provides the selected version when an image is rebuilt or the alternative is run, that environment must fail visibly rather than silently installing a different version. The GHCR image digest freezes the already-built Debian runtime for normal CI; rebuilding it is a controlled environment update.
 
 ## Validation layers
 
@@ -47,9 +52,17 @@ A FreeCAD version change is a controlled validation-environment migration:
 6. Resolve or explicitly accept documented differences, retain before/after reports, and obtain project approval before changing the primary CI target.
 7. Update this policy, container/build definition and continuation trace together.
 
+### Current runtime selection
+
+- **Default:** Debian Testing-derived GHCR image, FreeCAD `1.1.3+dfsg-3`, pinned at `sha256:da256b98464508a2cf67c17fe397ac03036f79707de8fa5071d36f6487ea2838`.
+- **Alternative:** Devuan Freia image, FreeCAD `1.1.3+dfsg-3`, pinned at `sha256:a791e5afea5a3c33e0d2905790fc555b8d64e6d5a1bcac5bb0dfaa932cc71ba1`; selected through manual workflow dispatch.
+- Image definition: `.github/freecad-ci/Dockerfile`.
+- Image publication workflow: `.github/workflows/build-freecad-ci-image.yml`.
+- Routine geometry validation consumes the prebuilt Debian image and does not install FreeCAD again.
+
 ### Planned transitions
 
-- **Initial:** Devuan Freia FreeCAD `1.1.3+dfsg-3`.
+- **Initial:** Devuan Freia FreeCAD `1.1.3+dfsg-3` (retained as an alternative).
 - **First migration exercise:** upstream CalVer FreeCAD `26.3`. This tests the migration procedure and the new upstream release-numbering scheme; it does not automatically become the primary target.
 - **Next migration:** FreeCAD `27.x`, using the same procedure after the 26.3 transition has been evaluated.
 
