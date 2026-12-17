@@ -27,7 +27,7 @@ DEFAULT_PARAMETERS = {
         "provenance": "Raster-derived radius for the three cover-concealed motor-front fixing locations; distinct from the separate three-point driver-to-horn fixing pattern"},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy visual marker diameter; retained only for datum display"},
-    "hidden_screw_clearance_bore_diameter": {"value": 2.1, "unit": "mm", "status": "provisional_candidate",
+    "hidden_screw_clearance_bore_diameter": {"value": 2.7, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Construction candidate for Phillips motor-front screw; M2.5 envelope seed, not physical measurement"},
     "hidden_screw_counterbore_diameter": {"value": 4.9, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Provisional recessed head seat around candidate 4.7 mm Phillips pan head"},
@@ -347,7 +347,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
     _set_string_property(plate, "HiddenFastenerSeatStatus",
-        "Three cover-concealed Phillips candidate positions; MotorFrontPlate owns 2.1 mm provisional through bores and 4.9 x 1.8 mm provisional counterbores. Candidate M2.5 identity and dimensions remain provisional; substrate thread engagement is not represented.")
+        "Three cover-concealed Phillips candidate positions; MotorFrontPlate owns 2.7 mm provisional clearance through bores and 4.9 x 1.8 mm provisional counterbores. Candidate M2.5 identity and dimensions remain provisional; substrate thread engagement is not represented.")
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
