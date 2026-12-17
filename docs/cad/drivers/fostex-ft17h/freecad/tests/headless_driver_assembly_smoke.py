@@ -135,7 +135,7 @@ expected_component_ids = {
     "front_acoustic_stack",
     "rear_housing",
     "terminal_pcb",
-    "motor_hidden_fasteners",
+    "fasteners",
 }
 actual_component_ids = set(handle["components"])
 if actual_component_ids != expected_component_ids:
@@ -224,7 +224,7 @@ for angle_deg, x, y in flange_handle["references"]["mounting_hole_centres"]:
         )
 
 stage("validate concealed Phillips motor screw candidates and host seats")
-fastener_handle = handle["components"]["motor_hidden_fasteners"]
+fastener_handle = handle["components"]["fasteners"]
 screw_object = fastener_handle["object"]
 motor_handle = handle["components"]["front_acoustic_stack"]["components"]["motor"]
 motor_values = motor_handle["parameters"]
