@@ -43,8 +43,8 @@ INTERFACES = (
         "motor_hidden_fastener_joint",
         ("front_case", "motor_front", "hidden_screws"),
         "The bare-drive photograph shows three fastener heads on the motor-front plate; the exposed front-case photograph shows three larger apertures on the inner circular region and a separate set of three smaller dark fasteners. Initial centre-relative image-point registration gives the larger-aperture set a better three-point shape fit than the smaller-dark-fastener set, but the best normalized RMS residual is about 0.108 of the pattern RMS radius and the estimated angular gaps differ. This is a candidate correspondence only; one-to-one identity, camera distortion and physical joint function remain unverified.",
-        "visual_correspondence_candidate_geometry_unverified",
-        ("common angular datum and centre registration", "which visible heads/apertures form the joint", "fastener direction and retention role", "hole diameter/depth and counterbore/seat geometry", "thread/engagement", "axial seating/contact surfaces"),
+        "provisional_candidate_geometry_constructed",
+        ("common angular datum and physical centre registration", "which visible heads/apertures form the joint", "exact Fasteners Workbench catalogue identity and drive profile", "thread form and substrate engagement", "axial seating/contact surfaces"),
     ),
     InterfaceSpec(
         "flange_mounting_fasteners",
