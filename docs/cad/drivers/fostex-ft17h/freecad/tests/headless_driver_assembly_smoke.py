@@ -608,6 +608,14 @@ if len(fastener_obj.Shape.Solids) != 3:
 if fastener_obj.ComponentID != "fasteners":
     raise AssertionError("Concealed motor screws do not retain the stable fasteners component identity")
 
+# Report primitives, not FreeCAD document proxies. The report is emitted only
+# after both reopened documents have been closed, so capture these values now.
+fastener_report_metrics = {
+    "count": len(fastener_handle["references"]["centres"]),
+    "solid_count": len(fastener_obj.Shape.Solids),
+    "drive": str(fastener_obj.DriveType),
+}
+
 stage("capture plain validation report metrics before closing FreeCAD document")
 # The final report is written after save/close/reopen checks. Do not retain
 # document-object proxies or BRep wrappers for report construction after the
@@ -856,10 +864,10 @@ report = {
     "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation and fostex_ft17h-terminals.jpg; 4 mm attachment land, 3 mm spade, 45 degree side bend and 35 degree rivet-centred top splay; rivet diameter remains preliminary",
     "flange_through_holes_open_through_bevel_and_plate": True,
     "flange_mounting_hole_count": validation_metrics["flange_mounting_hole_count"],
-    "motor_hidden_fastener_count": len(fastener_handle["references"]["centres"]),
+    "motor_hidden_fastener_count": fastener_report_metrics["count"],
     "motor_hidden_fastener_exploded_independently": True,
-    "motor_hidden_fastener_solid_count": len(screw_object.Shape.Solids),
-    "motor_hidden_fastener_drive": screw_object.DriveType,
+    "motor_hidden_fastener_solid_count": fastener_report_metrics["solid_count"],
+    "motor_hidden_fastener_drive": fastener_report_metrics["drive"],
     "motor_hidden_fastener_candidate": "ISO 7045-style Phillips pan-head M2.5; provisional envelope",
     "motor_hidden_fastener_head_seats": "three host-owned counterbores; candidate head and shank clearance checked",
     "flange_through_hole_diameter_mm": validation_metrics["flange_through_hole_diameter_mm"],
