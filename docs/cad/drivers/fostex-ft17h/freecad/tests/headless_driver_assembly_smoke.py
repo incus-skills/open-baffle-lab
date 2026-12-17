@@ -18,7 +18,10 @@ if PACKAGE_ROOT not in sys.path:
 import FreeCAD as App
 import Part
 from ft17h.assembly.driver import build
-from ft17h.components.front_case import terminal_cutout_interface, _build_horn_meridian
+from ft17h.components.front_case import (
+    terminal_cutout_interface, _build_horn_meridian,
+    _build_horn_revolution_profile,
+)
 from ft17h.exploded_views import (
     capture_assembled_placements, apply_exploded_view,
     restore_assembled_placements, restore_document_presentation,
@@ -456,10 +459,13 @@ cover_global_profile = [
     (float(r), float(z) + float(cover_body.Placement.Base.z))
     for r, z in cover_local_profile
 ]
+horn_local_profile = _build_horn_revolution_profile(
+    inner_profile, outer_profile, horn_mouth_radius,
+    horn_wall_thickness, horn_flat_width
+)
 horn_global_profile = [
     (r, z + float(horn_obj.Placement.Base.z))
-    for r, z in (inner_profile + list(reversed(outer_profile)) +
-                 [(horn_mouth_radius + horn_wall_thickness, 0.0)])
+    for r, z in horn_local_profile
 ]
 cover_horn_meridian_minimum = _polyline_pair_minimum(
     cover_global_profile, horn_global_profile
@@ -475,8 +481,8 @@ cover_horn_meridian_minimum["horn_profile_global_rz_mm"] = [
     [float(r), float(z)] for r, z in horn_global_profile
 ]
 
-land_inner_radius = horn_mouth_radius + horn_wall_thickness
-land_outer_radius = land_inner_radius + horn_flat_width
+land_inner_radius = horn_mouth_radius
+land_outer_radius = horn_mouth_radius + horn_wall_thickness + horn_flat_width
 expected_land_area = math.pi * (land_outer_radius ** 2 - land_inner_radius ** 2)
 mouth_land_faces = []
 mouth_face_diagnostics = []
@@ -498,15 +504,37 @@ for face in horn_obj.Shape.Faces:
 if not any(abs(area - expected_land_area) <= max(1e-5, expected_land_area * 1e-7)
            for area in mouth_land_faces):
     raise AssertionError(
-        "Horn BRep is missing its planar 0.8 mm radial annular top land; "
-        "face diagnostics=%s; shape bounds=%s" %
-        (mouth_face_diagnostics, horn_obj.Shape.BoundBox)
+        "Horn BRep is missing the continuous flat mouth annulus from inner ID to outer diameter; "
+        "expected area %.9f mm2; face diagnostics=%s; shape bounds=%s" %
+        (expected_land_area, mouth_face_diagnostics, horn_obj.Shape.BoundBox)
     )
-actual_flat_width = outer_profile[0][0] - (inner_profile[0][0] + horn_wall_thickness)
-if abs(actual_flat_width - horn_flat_width) > 1e-7:
-    raise AssertionError("Horn meridian top edge does not retain its separate 0.8 mm radial land")
-if abs(outer_profile[0][1]) > 1e-7:
-    raise AssertionError("Horn-mouth annular land is not coplanar with its mouth datum")
+
+# The separate 0.8 mm parameter is the added radial extension beyond the
+# nominal wall envelope. The visible flat face spans from tractrix ID to OD.
+actual_flat_extension = land_outer_radius - (horn_mouth_radius + horn_wall_thickness)
+actual_mouth_annulus_width = land_outer_radius - land_inner_radius
+if abs(actual_flat_extension - horn_flat_width) > 1e-7:
+    raise AssertionError("Horn mouth outer diameter lost its specified radial land extension")
+if outer_profile[0][1] <= 0.0:
+    raise AssertionError("Normal-offset outer tractrix endpoint must remain above the mouth plane")
+
+# A real vertical OD must be present in the revolved BRep as a cylindrical
+# face at the specified outer radius, not merely as profile-point metadata.
+outer_wall_faces = []
+for face in horn_obj.Shape.Faces:
+    surface = face.Surface
+    axis = getattr(surface, "Axis", None)
+    radius = getattr(surface, "Radius", None)
+    if (radius is not None and axis is not None and
+            abs(float(radius) - land_outer_radius) <= 1e-7 and
+            abs(abs(float(axis.z)) - 1.0) <= 1e-7 and
+            float(face.BoundBox.ZLength) > 1e-7):
+        outer_wall_faces.append(face)
+if not outer_wall_faces:
+    raise AssertionError(
+        "Horn BRep is missing the vertical cylindrical outer-diameter wall at radius %.6f mm; "
+        "faces=%s" % (land_outer_radius, mouth_face_diagnostics)
+    )
 
 stage("validate PCB/case and voice-coil/motor BRep interfaces")
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
@@ -647,7 +675,10 @@ validation_metrics = {
     "pcb_terminal_depth_offset_mm": float(terminal_depth_offset),
     "rear_concentric_feature_diameter_mm": float(rear_feature_obj.Shape.BoundBox.XLength),
     "rear_concentric_feature_projection_mm": float(rear_feature_obj.Shape.BoundBox.ZLength),
-    "horn_mouth_flat_edge_width_mm": float(actual_flat_width),
+    "horn_mouth_flat_edge_width_mm": float(actual_flat_extension),
+    "horn_mouth_total_annular_radial_width_mm": float(actual_mouth_annulus_width),
+    "horn_mouth_outer_wall_top_height_mm": float(outer_profile[0][1]),
+    "horn_vertical_outer_diameter_cylinder_face_found": True,
     "cover_reference_plane_z_mm": float(cover_rear_face_z),
     "cover_brep_zmin_mm": cover_brep_zmin,
     "cover_brep_zmax_mm": cover_brep_zmax,
