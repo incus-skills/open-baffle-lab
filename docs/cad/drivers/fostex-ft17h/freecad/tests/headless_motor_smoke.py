@@ -104,6 +104,24 @@ expected_bore_id = (
     + 2.0 * handle['parameters']['magnetic_gap_radial_clearance'])
 if abs(handle['parameters']['gap_outer_id'] - expected_bore_id) > 1e-9:
     raise AssertionError('Front-plate bore ID is not derived from pole OD and single radial clearance')
+# The three concealed Phillips screw seats are real motor-front cuts,
+# independent of the outer driver-to-horn fixing pattern.
+motor_values = handle["parameters"]
+concealed_centres = motor.registration_feature_centres(motor_values)
+if len(concealed_centres) != 3:
+    raise AssertionError("Expected three concealed motor-front screw seats")
+for x, y in concealed_centres:
+    if front_plate.Shape.isInside(App.Vector(x, y, 0.1), 1e-7, True):
+        raise AssertionError("Concealed screw through-bore is closed at the rear face")
+    if front_plate.Shape.isInside(App.Vector(x, y, motor_values["front_plate_depth"] - 0.1), 1e-7, True):
+        raise AssertionError("Concealed screw through-bore is closed at the front face")
+    seat_probe = App.Vector(
+        x + motor_values["hidden_screw_counterbore_diameter"] * 0.45,
+        y,
+        motor_values["front_plate_depth"] - 0.1,
+    )
+    if front_plate.Shape.isInside(seat_probe, 1e-7, True):
+        raise AssertionError("Concealed screw counterbore does not clear its candidate head envelope")
 motor_datums = handle['references']['lead_relief_tangent_points_on_A']
 surround_datums = surround_handle['references']['lead_relief_tangent_points_on_A']
 if motor_datums != surround_datums:
@@ -163,6 +181,11 @@ report = {
     "front_plate_solid_pole_piece_overlap_mm3": pole_overlap_by_plate_solid,
     "front_plate_pole_piece_common_volume_mm3": float(front_plate_pole_overlap.Volume),
     "front_plate_solids_after_through_bore": len(persisted_front_plate.Solids),
+    "concealed_motor_screw_seat_count": len(concealed_centres),
+    "concealed_motor_screw_candidate": "Phillips crosshead M2.5 envelope; provisional",
+    "concealed_motor_screw_counterbore_diameter_mm": float(motor_values["hidden_screw_counterbore_diameter"]),
+    "concealed_motor_screw_counterbore_depth_mm": float(motor_values["hidden_screw_counterbore_depth"]),
+    "concealed_motor_screw_through_bores_open": True,
     "through_bore_open_at_both_axial_faces": True,
     "pole_piece_top_z_mm": persisted_pole_top_z,
     "reopened_front_plate_pole_piece_common_volume_mm3": float(persisted_common.Volume),
