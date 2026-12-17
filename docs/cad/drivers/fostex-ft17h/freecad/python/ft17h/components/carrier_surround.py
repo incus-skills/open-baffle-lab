@@ -61,7 +61,7 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
         obj = doc.addObject("Part::Feature", "CardboardCarrierSurround")
     elif obj.TypeId != "Part::Feature":
         raise TypeError("CardboardCarrierSurround exists but is not a Part::Feature")
-    obj.Label = "Cardboard carrier surround — annular placeholder"
+    obj.Label = "Cardboard dome / voice-coil carrier — annular placeholder"
     obj.Shape = shape
     parent = context.get("parent")
     if parent is not None and obj not in parent.Group:
@@ -73,8 +73,8 @@ def build(doc, parameters=None, motor_parameters=None, context=None):
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.carrier_surround",
         "EvidenceStatus": "Cardboard carrier surround and clamping role are user-identified; annular dimensions and material thickness remain preliminary.",
-        "MechanicalRelationship": "Seated in the motor-front annular locating recess; retained by the three-screw clamp stack, with the phase-plug circular support bearing on the surround.",
-        "ModelBoundary": "Separate annular component with two C/D lead-wire interruptions matched to the motor builder shared parameters; no material properties, tabs or exact edge profile inferred.",
+        "MechanicalRelationship": "Cardboard dome/voice-coil carrier located in motor-front recess B; the forward phase-plug ring retains the carrier toward the horn while the three concealed motor-front screws clamp the stack. Exact cardboard edge, adhesive and radial dome seating remain provisional.",
+        "ModelBoundary": "Separate annular cardboard dome/voice-coil carrier with two C/D lead-wire interruptions matched to the motor builder shared parameters; no material properties, tabs, adhesive or exact dome-seat edge profile inferred.",
         "ContinuityStatus": "Two outward-facing semicircular C/D reliefs interrupt the annular carrier through its thickness. Their angular positions are defined by the farthest radial tangent points from A centre; angles and semicircle radius remain construction placeholders.",
         "Parameter_axial_thickness_Value": thickness,
         "Parameter_axial_thickness_Unit": "mm",
