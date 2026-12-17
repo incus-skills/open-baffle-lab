@@ -155,9 +155,14 @@ def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count,
             raise RuntimeError("Degenerate tractrix sample tangent")
         nr, nz = dz / length, -dr / length
         outer.append((radius + wall * nr, axial + wall * nz))
-    # Keep the tractrix all the way to its inner mouth diameter. The
-    # lateral drawing shows a flat annular top followed by a vertical outer
-    # diameter wall; do not replace this corner with a diagonal/chamfer.
+    # Terminate the offset exterior at the OUTER diameter on the wall-top
+    # plane. The tractrix remains at the inner mouth radius and z=0. The
+    # resulting meridian closes with a radial flat from inner ID to OD,
+    # followed by the explicit vertical OD wall in the revolution profile.
+    # Leaving the unmodified normal-offset endpoint here creates the
+    # unwanted diagonal (external bevel) from the tractrix mouth to the wall.
+    outer_diameter_radius = mouth_radius + wall + mouth_flat_width
+    outer[0] = (outer_diameter_radius, outer[0][1])
     return inner, outer, throat_depth, max_error, tolerance, areas[-1] / areas[0]
 
 
