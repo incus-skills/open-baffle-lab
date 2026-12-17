@@ -29,6 +29,9 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     assert result["candidate_standard"] == "ISO 7045-style pan head, M2.5 candidate"
 
     assert result["pattern_radius"] == pytest.approx(24.7, abs=1e-9)
+    # Original 2026-12-11 registration: 126.8 px / 195.1 px times
+    # the drawing-defined Ø76 mm flange PCD radius (38 mm).
+    assert result["pattern_radius"] == pytest.approx(126.8 / 195.1 * 38.0, abs=0.01)
     assert result["pattern_phase"] == pytest.approx(84.2, abs=1e-9)
     assert p["fixing_pattern_count"] == 3
     assert p["hidden_screw_pattern_radius"] == pytest.approx(p["fixing_pattern_radius"])
@@ -99,8 +102,10 @@ def test_candidate_head_fits_front_face_counterbore_and_plate_envelope():
     assert p["hidden_screw_clearance_bore_diameter"] < p["hidden_screw_counterbore_diameter"]
     assert result["pattern_radius"] + p["hidden_screw_counterbore_diameter"] / 2.0 < p["front_plate_radius"]
     assert result["length"] == 8.0  # Under-head length, independent of head height.
-    assert result["head_entry_face"] == "horn-facing motor-front plane, local Z=0"
-    assert result["shank_axis_direction"] == "+Z rearwards into motor"
+    assert result["head_entry_face"] == "rear-facing motor-plate plane, local Z=front_plate_depth"
+    assert result["shank_axis_direction"] == "-Z forward through motor face toward horn/front-case stack"
+    assert result["head_z_interval"] == pytest.approx((1.2, 3.0))
+    assert result["shank_z_interval"] == pytest.approx((-6.8, 1.2))
 
 
 def test_inconsistent_candidate_seat_parameters_are_rejected():
