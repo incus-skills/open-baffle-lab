@@ -76,7 +76,7 @@ def build(doc, parameters=None, context=None):
     elif former.TypeId != "Part::Feature":
         raise TypeError("VoiceCoilFormer exists but is not a Part::Feature")
     former.Shape = former_shape
-    former.Label = "Voice-coil former — hollow preliminary envelope"
+    former.Label = "Voice-coil former — extends rearwards from dome skirt into motor gap"
 
     # The dome is a separate thin spherical-cap shell, clipped to the negative-Z
     # side of its skirt plane. Its convex face projects toward the horn (-Z);
@@ -101,7 +101,7 @@ def build(doc, parameters=None, context=None):
     elif dome.TypeId != "Part::Feature":
         raise TypeError("VoiceCoilDome exists but is not a Part::Feature")
     dome.Shape = dome_shape
-    dome.Label = "Dome — preliminary spherical-cap shell"
+    dome.Label = "Dome — horn-facing spherical-cap shell; skirt at cardboard carrier datum"
 
     # Keep the winding envelope as a reference object, not merged into the
     # former or dome. This is the envelope used by the gap fit contract.
@@ -124,7 +124,7 @@ def build(doc, parameters=None, context=None):
         App.Vector(0, 0, values["winding_axial_start"] - 0.1)
     )
     winding.Shape = winding_outer.cut(winding_inner)
-    winding.Label = "Winding envelope — clearance reference, not winding detail"
+    winding.Label = "Voice-coil winding envelope — rearwards in motor magnetic gap (clearance reference)"
 
     fit_defaults = DEFAULT_FIT
     fit = VoiceCoilGapFit(
