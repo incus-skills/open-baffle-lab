@@ -40,6 +40,8 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         (
             ExplodedStep("cover", ("aluminium_cover",), (0.0, 0.0, -10.0),
                          "Separate the cover from the flange for visibility."),
+            ExplodedStep("hidden_screws", ("hidden_screws",), (0.0, 0.0, 6.0),
+                         "Expose the three independent Phillips motor-front screws after cover separation."),
             ExplodedStep("rear_housing", ("rear_housing",), (0.0, 0.0, 14.0),
                          "Expose the rear shell boundary."),
             ExplodedStep("phase_plug", ("phase_plug",), (0.0, 0.0, -12.0),
