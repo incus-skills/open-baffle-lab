@@ -132,6 +132,18 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(captured["voice_coil"]["gap_axial_end"], 3.5)
         self.assertIs(captured["voice_coil"]["placement"], captured["motor"]["placement"])
         self.assertEqual(result["placement_status"], "derived_connected_joint_placements")
+        self.assertEqual(result["physical_stack_order"], (
+            "horn",
+            "phase_plug_ring",
+            "cardboard_dome_voice_coil_carrier",
+            "dome",
+            "voice_coil",
+            "motor_face",
+        ))
+        self.assertEqual(
+            result["physical_stack_relations"][2][0:2],
+            ("cardboard_dome_voice_coil_carrier", "dome"),
+        )
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"],
                          "preliminary")
 
