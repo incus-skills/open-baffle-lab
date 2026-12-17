@@ -186,3 +186,7 @@ Commits:
 - 0c6f417 — document the topology finding and interpretation.
 
 The prior exact artifact's one-solid result is evidence about a clean generated document, not proof about a user's already-open/reused document. The updated macro diagnostics distinguish a stray legacy object outside the Body from the separate MountingFlange assembly component. Await exact-head Debian CI before treating the strengthened regression checks as passed. Local visual identification remains dependent on running the latest macro in the user's checkout.
+
+### Cover duplicate-detector false positive correction
+
+The first full-assembly execution of the new duplicate detector rejected MountingFlange because its descriptive label includes “cover-mating shoulder”. This was not a second cover object. The detector was narrowed to stable object names containing “cover” or an explicit ComponentID of “aluminium_cover”; it no longer treats an unrelated component label as identity. The one-Body / one-solid / feature-history assertions remain intact. Corrective commits: f6cf68d (assembly smoke), 04b5bce (macro console diagnostic). Exact-head rerun #49992500614 is in progress.
