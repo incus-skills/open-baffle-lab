@@ -226,7 +226,7 @@ The front-case builder now closes the horn meridian with an explicit 0.8 mm radi
 
 The terminal PCB builder now uses the Library photograph `fostex_ft17h-terminals.jpg` as qualitative topology evidence for the carrier, two spade terminals, riveted attachment and a separate retaining-screw reference. User-confirmed terminal constraints are 4 mm attachment-land width, 3 mm spade width, 45° side-elevation bend and 35° top-view splay measured from the radial line through each rivet centre. Rivets are separate solids; their 1.6 mm diameter and 2.0 mm attachment-land length remain preliminary. The retaining screw is represented by a distinct centre reference only; its identity, dimensions and seat remain unresolved.
 
-The 1.0 mm horn protrusion from the aluminium cover is user-confirmed but is not yet satisfied by the existing axial placement: the current drawing-derived stations (49.5 mm horn-mouth-to-rear-case surface and the 38.5 mm rear-depth datum) produce a calculated 0.1 mm protrusion from the cover's rear face using the present 7.1 mm cover height and −0.8 mm cover seat. The 0.9 mm discrepancy is reported and preserved; no source dimension or assembly placement has been silently changed to hide it. The 49.5 mm distance is measured to the rear-case surface, not the 2 mm rear projection.
+The operator has confirmed that the drawing-defined 49.5 mm horn-mouth-to-rear-case surface distance governs. With the current 7.1 mm cover height, −0.8 mm cover seat and established rear-case datum, the horn-mouth projection beyond the cover rear reference face is calculated as 0.1 mm. The former 1.0 mm user-confirmed projection and its 0.9 mm difference are retained as superseded historical evidence only; they are not active placement constraints. The 49.5 mm distance terminates at the rear-case surface, not the 2 mm rear projection.
 
 
 ## Terminal carrier outline refinement — 2026-12-14
@@ -259,3 +259,10 @@ The pinned Devuan Freia / FreeCAD 1.1.3 job remains one container. The pure-Pyth
 ## Focused horn and unified phase-plug validation
 
 `tests/headless_horn_phase_plug_smoke.py` isolates the front-case horn and connected phase-plug builders from the full-driver assembly. It checks the raster-derived 40 mm internal mouth, separate 0.8 mm wall and 0.8 mm planar mouth land, BRep validity, 4 mm cylindrical phase-plug barrel, bullet/support/carrier positive intersections, one-solid Boolean fusion and save/reopen persistence. The full-driver smoke still runs separately; its existing PCB terminal-facing relief common-volume failure is not bypassed or weakened by the focused test.
+
+
+## Aluminium-cover teardown evidence — 2026-12-17
+
+Library teardown photographs `fostex_ft17h-ldsound.ru-3.jpg` and `fostex_ft17h-ldsound.ru-4.jpg` show a separate bright annular metal component removed from the front assembly. The same photographs show an assembled example with the annulus installed and an exposed front-case example with three internal fixing positions visible. The close view `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` distinguishes these three internal positions from the four outer flange fasteners.
+
+This supports the physical identity and broad role of a separate annular cover over the internal fixing region. It does not establish the cover's underside section, exact seat, attachment method or wall thickness. The current 0.5 mm normal-offset return remains a provisional construction parameter; do not treat the photographs as a calibrated section or change the production builder without further evidence. Detailed source hashes and observations are recorded in `aluminium-cover-section.md`.
