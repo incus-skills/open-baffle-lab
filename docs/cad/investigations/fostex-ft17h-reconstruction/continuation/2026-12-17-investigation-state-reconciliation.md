@@ -121,3 +121,16 @@ Tests now check both the meridian and generated BRep:
 Relevant commits: `7907346`, `77d2b46`, `d9cfc37`, `1df3132`, `84a0691`, `61f3267`, `65ec16b`, `a4e7e3e`. Current code/test head `a4e7e3e690f4da44376f54308513bc31af1a14d1`.
 
 CI run [#49987316361](https://github.com/incus-skills/open-baffle-lab/actions/runs/49987316361) is queued/pending against that exact code/test head. Run #49986547410 failed in the assembly smoke at the old 0.8 mm annulus-area assertion; the updated expected face now spans the inner ID to the OD. Do not claim validation of this correction until #49987316361 passes, including both BRep-level horn assertions and assembly save/reopen.
+
+
+## Exact-head validation of the unbevelled horn-mouth BRep — 2026-12-17
+
+The stronger exact-head Debian run has now passed on code/test head `f98d8601196159470524adcfc9c0dfc97a57c96e`:
+
+- Workflow run [#49987443109](https://github.com/incus-skills/open-baffle-lab/actions/runs/49987443109), Debian Testing / FreeCAD `1.1.3+dfsg-3`, job #154082781651: **success**. All 15 job steps passed; the Devuan-only install step was skipped as intended. The targeted horn/phase-plug test, top-level assembly smoke and report-only cover-interface diagnostic all passed.
+- Artifact [#17085329137](https://github.com/incus-skills/open-baffle-lab/actions/runs/49987443109/artifacts/17085329137) downloaded and inspected. ZIP SHA-256: `1d40766dd67224c28a51b5ede02566e0654ca8f01f37145be1fc7d8492560429`. It contains six FCStd documents, five JSON reports, the pinned Debian manifest and OCCT library inventory.
+- Generated horn BRep report: Ø40.0 mm inner mouth; Ø43.2 mm outer diameter; 0.8 mm radial extension beyond the nominal 0.8 mm wall envelope (1.6 mm total ID-to-OD flat annulus); outer-wall shoulder Z height 0.7998569623 mm; one cylindrical face at the vertical OD; planar mouth-annulus area 209.1044070229 mm². The targeted BRep assertions also found the separate planar radial shoulder at the natural offset-wall station.
+- Top-level assembly BRep checks independently found the full planar inner-ID-to-OD mouth annulus, the upper radial shoulder, and the vertical cylindrical OD. Assembly report: 26 objects, 26 persisted members, 23 solid-bearing objects, 20 exploded moves; detail switching and assembled/exploded save-reopen passed.
+- Axial datum remained unchanged: 49.5 mm horn-mouth-to-rear-case surface distance, zero residual, calculated cover projection 0.1 mm. Aluminium cover and flange builders were not changed.
+
+The bevel correction is now validated in the generated FreeCAD BRep and by the full assembly run. This remains headless CI validation; local visual inspection in the user's GUI is still separate.
