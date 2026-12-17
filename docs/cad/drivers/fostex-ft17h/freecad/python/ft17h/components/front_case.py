@@ -161,6 +161,21 @@ def _build_horn_meridian(mouth_radius, throat_radius, wall, sample_count,
     return inner, outer, throat_depth, max_error, tolerance, areas[-1] / areas[0]
 
 
+
+def _build_horn_revolution_profile(inner_profile, outer_profile, mouth_radius,
+                                   wall, mouth_flat_width):
+    """Return a closed meridian with a flat mouth land and square OD corner."""
+    if not inner_profile or not outer_profile:
+        raise ValueError("Horn meridian profiles must not be empty")
+    outer_diameter_radius = mouth_radius + wall + mouth_flat_width
+    mouth_outer_wall_z = outer_profile[0][1]
+    return (
+        list(inner_profile) + list(reversed(outer_profile)) +
+        [(outer_diameter_radius, mouth_outer_wall_z),
+         (outer_diameter_radius, 0.0)]
+    )
+
+
 def build(doc, parameters=None, context=None):
     """Build front shell and horn passage; assembly placements are external."""
     import FreeCAD as App
@@ -256,12 +271,8 @@ def build(doc, parameters=None, context=None):
     # offset outer wall terminates at the mouth; continue radially across
     # the flat annular top, then descend at constant outer radius. This is a
     # square shoulder (90 degrees), not a bevel between the annulus and OD.
-    outer_diameter_radius = mouth_radius + horn_wall + mouth_flat_width
-    mouth_outer_wall_z = outer_profile[0][1]
-    profile = (
-        inner_profile + list(reversed(outer_profile)) +
-        [(outer_diameter_radius, mouth_outer_wall_z),
-         (outer_diameter_radius, 0.0)]
+    profile = _build_horn_revolution_profile(
+        inner_profile, outer_profile, mouth_radius, horn_wall, mouth_flat_width
     )
     for index, point in enumerate(profile):
         following = profile[(index + 1) % len(profile)]
