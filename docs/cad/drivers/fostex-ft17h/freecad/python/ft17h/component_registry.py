@@ -55,8 +55,8 @@ COMPONENTS: Tuple[ComponentSpec, ...] = (
                   notes="Carrier plate derives its outline from the front-case-owned opening; terminals and lead routing remain unmodelled."),
     ComponentSpec("fasteners", "Hidden fasteners",
                   "build_fasteners.FCMacro",
-                  geometry_state="reference_locations_only",
-                  notes="Owns three motor-fixing datum references only; fastener identity and screw solids remain unresolved. Host builders own their own holes and seats."),
+                  geometry_state="constructed_provisional",
+                  notes="Owns three separate provisional Phillips crosshead candidate solids; MotorFrontPlate owns matching clearance bores and counterbored seats. Exact catalogue identity and substrate thread engagement remain unresolved."),
 
     # Stable nested identities: separate outputs/references within builders.
     ComponentSpec("horn_passage", "Horn passage", None, "front_case",
@@ -75,7 +75,7 @@ COMPONENTS: Tuple[ComponentSpec, ...] = (
     ComponentSpec("motor_fixing_pattern", "Motor fixing pattern", None,
                   "motor", geometry_state="constructed_reference"),
     ComponentSpec("hidden_screws", "Three hidden screw locations/solids", None,
-                  "fasteners", geometry_state="locations_identified_solids_absent"),
+                  "fasteners", geometry_state="constructed_provisional_solids"),
     ComponentSpec("terminal_carrier_pcb", "Terminal PCB interface identity", None,
                   "terminal_pcb", geometry_state="constructed_preliminary"),
     ComponentSpec("dome_voice_coil_former", "Dome and voice-coil former identity", None,
