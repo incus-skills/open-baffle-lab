@@ -74,3 +74,22 @@ Both were corrected to the 0.1 mm calculated projection and to identify the 1.0 
 ## Next bounded action
 
 Wait for the exact-head Debian CI run triggered by these documentation-only changes. If it passes, proceed to an evidence-gated search for an edge-on/underside photograph, manufacturer section drawing or physical measurement of the loose annulus and its seat. Do not alter the cover builder until that evidence resolves whether the current shallow-cap/0.5 mm return represents the physical component. Devuan manual dispatch and local GUI inspection remain separate outstanding checks.
+
+## Documentation commit identities and exact-head validation
+
+Documentation commits for this increment:
+
+- Cover section photo evidence: `8a34d964a230466f9ca35f7b473839e0dcc2ba80`.
+- Component inventory axial correction: `ab2ee30cc99fda533bb7eb2b989b17b158f2022e`.
+- Assembly architecture correction/evidence: `074861262b679ac9c718bc9989c68707d174c9bf`.
+- This continuation record: `cd327346c7f9c8bced0118882f57e22d1d2d570e`.
+- Progress trace: `3b5063119aa3e399d7888127b6efa436d9a86d1c`.
+- Continuation index: `eaf84727c5f068e6d6bad709e0d56dfdf8cb820a`.
+
+The exact current PR head `eaf84727c5f068e6d6bad709e0d56dfdf8cb820a` passed Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#49965736200](https://github.com/incus-skills/open-baffle-lab/actions/runs/49965736200). All workflow steps passed, including container initialization, pure-Python tests, motor, cover, horn/phase-plug, complete assembly, cover-interface diagnostic and artifact upload.
+
+Artifact #17075794057 (digest `sha256:21cf778993941bd5ba8f6bde4a72fd538dbf73b77b12d26ce9e3b14b538bb6ce`) was downloaded and inspected. The motor, cover, horn/phase-plug and assembly JSON reports all record `validation=passed` and `save_reopen=passed`. The assembly report confirms 49.5 mm horn-mouth-to-rear-case distance, 0.1 mm calculated cover projection, 19 exploded presentation moves and successful exploded restore/save/reopen. The cover-interface diagnostic confirms the builder's existing 0.5 mm inner closure and records ~14.220 mm³ cover/horn common volume; that overlap remains a diagnostic BRep relationship, not a physical fit/bond acceptance result.
+
+Compare from the prior code-validation head `fc8b6d3250a9f1580a83fc58ace356934eea0434` to this documentation head shows six documentation-only commits and changes to no builder, test or workflow source. PR #64 remains open/draft and stacked on `investigation/ft17h-front-case-profile-scaffold`; it is not approved for merge. Local GUI/Neko inspection and Devuan manual-dispatch validation remain outstanding.
+
+The next bounded action remains evidence-gated: obtain an edge-on/underside image, authoritative section or physical measurement of the loose annulus and its seat. Do not alter the production cover builder from face-on photographs alone.
