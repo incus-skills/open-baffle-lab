@@ -1801,3 +1801,13 @@ Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab 
 - Cover diagnostic BReps and save/reopen are valid, but measured common volumes between production cover, envelope and candidate profiles are diagnostic intersections only. No fit/collision acceptance criteria exist; cap closure and intended bond/mating faces remain unresolved. 0.5 mm wall remains provisional. No production geometry changed.
 - PR #64 remains open/draft, stacked on the front-case scaffold base; compare shows 764 commits ahead / 0 behind. Devuan alternative was not manually dispatched because no workflow-dispatch action is available through the connected GitHub interface. Local GUI/Neko inspection remains outstanding.
 - Next bounded action: resolve drawing-defined cover mating/bond surfaces and cap topology before production geometry changes. See [CI runtime migration continuation](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-17-ci-runtime-migration.md).
+
+
+## 2026-12-17 — FT17H cover annular closure and interface evidence
+
+- Re-inspected the aluminium-cover builder and the source drawing. The current builder already closes its revolved section at the inner radius with a 0.5 mm axial return. This is existing CAD topology, not evidence that the physical part has a 0.5 mm wall or that the underside bond face is correct.
+- The full-cap diagnostic candidate duplicates the production builder's section/offset/closure algorithm; matching BRep volume (~1976.181 mm³) proves implementation parity only, not independent drawing conformance. The thin-wall strip remains an incomplete diagnostic candidate.
+- Latest successful Debian artifact #17070370871 from run #49952125947 reports ~14.220 mm³ cover/horn-passage common volume and zero cover/flange common volume with near-zero separation. These are geometric relations only; no interface acceptance criteria exist.
+- Updated report-only diagnostic in 8046c21beb3516046395293e4ee6f9c63bac10a3 to record the builder's inner closure and disclose candidate dependence. Updated aluminium-cover-section.md in 9974d11be1d8a26aaa82899d09deb92ce16d91b3. No production builder or geometry changed. Consulted Skillselion FreeCAD Scripts skill plus geometry/shapes and scripting-fundamentals references.
+- Exact-head Debian run #49952836894 is pending at container initialization. Devuan manual dispatch and local FreeCAD GUI/Neko inspection remain unavailable.
+- Next: verify #49952836894 and inspect its report/artifact. Then seek source/physical evidence for the actual underside bond face and horn interface rather than inventing closure geometry. See the CI runtime migration continuation.
