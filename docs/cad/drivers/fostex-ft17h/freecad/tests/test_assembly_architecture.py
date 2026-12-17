@@ -216,6 +216,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         complete_offsets = component_explosion_offsets(complete)
         detail_offsets = component_explosion_offsets(detail)
         self.assertIn("aluminium_cover", complete_offsets)
+        self.assertIn("hidden_screws", complete_offsets)
         self.assertIn("rear_housing", complete_offsets)
         self.assertIn("phase_plug", complete_offsets)
         self.assertIn("motor_front", detail_offsets)
