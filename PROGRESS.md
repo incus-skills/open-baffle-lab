@@ -1830,3 +1830,11 @@ Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab 
 - Exact pre-documentation head `fc8b6d3250a9f1580a83fc58ace356934eea0434` passed Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#49953108866](https://github.com/incus-skills/open-baffle-lab/actions/runs/49953108866). Artifact #17068794387 (digest sha256:f12556ea8976a2f97f84ead6cc70af7ae1f8a4987e015b15035cac61c7c1b58e) was downloaded and inspected; component/assembly/cover reports passed save/reopen and assembled/exploded persistence checks. Cover/horn BRep common volume remains ~14.220 mm³ and is not accepted as a physical bond/fit result.
 - PR #64 was open/draft, 775 commits ahead and 0 behind its scaffold base at the inspected head. No local GUI/Neko observation or Devuan manual-dispatch result is claimed.
 - Next: validate the final documentation head, then seek an edge-on/underside photograph, manufacturer section or physical measurement of the loose annulus and seat before any cover-builder change.
+
+## 2026-12-17 — Cover teardown evidence exact-head validation passed
+
+- Exact documentation head `eaf84727c5f068e6d6bad709e0d56dfdf8cb820a` passed Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#49965736200](https://github.com/incus-skills/open-baffle-lab/actions/runs/49965736200). Every job step passed.
+- Artifact #17075794057 (sha256:21cf778993941bd5ba8f6bde4a72fd538dbf73b77b12d26ce9e3b14b538bb6ce) downloaded and inspected. Motor, cover, horn/phase-plug, assembly and cover-interface reports passed; save/reopen passed. The assembly confirms 49.5 mm horn-mouth-to-rear-case distance, 0.1 mm calculated projection, 19 exploded moves and exploded restoration persistence.
+- Six documentation-only commits followed code-validation head fc8b6d3250a9f1580a83fc58ace356934eea0434. No builder, test, workflow or geometry source changed. The detailed commit identities and artifact evidence are in `2026-12-17-cover-teardown-photo-evidence.md`.
+- PR #64 remains open/draft and stacked; no merge. Local GUI/Neko and Devuan manual dispatch remain unverified.
+- Next: obtain underside/edge-on or physical evidence of the annular cover and seat before changing its builder.
