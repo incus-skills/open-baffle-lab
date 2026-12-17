@@ -691,6 +691,14 @@ capture_assembled_placements(handle)
 exploded_result = apply_exploded_view(doc, handle, "complete_driver")
 if handle["parent"].FT17H_ExplodedViewID != "complete_driver":
     raise AssertionError("Exploded presentation ID was not recorded on the assembly")
+# The concealed screws have their own presentation offset, distinct from the
+# cover: the cover moves away first and the three screws are independently exposed.
+cover_offset = exploded_result["component_offsets"]["aluminium_cover"]
+screw_offset = exploded_result["component_offsets"]["hidden_screws"]
+if cover_offset == screw_offset:
+    raise AssertionError("Concealed screws must explode independently of the aluminium cover")
+if len(handle["components"]["fasteners"]["object"].Shape.Solids) != 3:
+    raise AssertionError("Exploded assembly must retain three separate Phillips screw solids")
 if {obj.Name for obj in doc.Objects} != baseline_document_names:
     raise AssertionError("Exploded presentation changed the document object inventory")
 for component_id, offset in exploded_result["component_offsets"].items():
@@ -836,6 +844,8 @@ report = {
     "flange_through_holes_open_through_bevel_and_plate": True,
     "flange_mounting_hole_count": validation_metrics["flange_mounting_hole_count"],
     "motor_hidden_fastener_count": len(fastener_handle["references"]["centres"]),
+    "motor_hidden_fastener_exploded_independently": True,
+    "motor_hidden_fastener_solid_count": len(screw_object.Shape.Solids),
     "motor_hidden_fastener_drive": screw_object.DriveType,
     "motor_hidden_fastener_candidate": "ISO 7045-style Phillips pan-head M2.5; provisional envelope",
     "motor_hidden_fastener_head_seats": "three host-owned counterbores; candidate head and shank clearance checked",
