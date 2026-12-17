@@ -119,3 +119,18 @@ The initial 10.8 mm geometry-feasibility seed described earlier in this note is 
 The user also corrected the axial direction: the physical stack is horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome -> voice coil -> motor face. Screw heads now bear on the motor face's rear-facing side at local Z=front_plate_depth, and the shanks project forward (-Z) through the motor face toward the horn/front-case retention stack. MotorFrontPlate owns the matching rear-entry counterbores and clearance through-bores. This supersedes the earlier front-entry heads at Z=0 / +Z rearward shanks described in the previous implementation.
 
 The prior values for fastener identity, size, head geometry, counterbore dimensions, shank length, receiving thread and engagement remain provisional. Do not conflate the three concealed motor screws with the four flange screws.
+
+
+## Exact-head validation passed — rear-entry screws and user stack — 2026-12-17
+
+The complete implementation now passes exact-head Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#50092852125](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092852125) on executable code/test head `893ebe14aa8a1bbbff671d55cff26252193ad862`. All 15 job steps passed; Devuan-only installation skipped as intended.
+
+Artifact [#17133509130](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092852125/artifacts/17133509130), downloaded and inspected, SHA-256 `cf95c8b3d22beaa9b667a5f1255f0d037433251278a4c314f36bfd90c81b643f`. Full assembly report confirms:
+- User stack: horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome -> voice coil -> motor face.
+- Three distinct Phillips screw solids, rear-facing heads at local Z interval [1.2,3.0] mm and forward (-Z) shanks at [-6.8,1.2] mm.
+- Rear-facing counterbores and forward shank clearance through the motor face passed.
+- Original three XY centres remain (2.4960905404,24.5735535081), (-22.5293668695,-10.1250989359), (20.0332763290,-14.4484545722) mm; r=24.7 mm, phase=84.2° +Y-up. These remain image-derived preliminary from bare-drive JPG and four Ø76 PCD flange-hole registration.
+- 0.5 mm rear-support-to-dome-apex clearance and 0.5 mm ring-to-dome gap in the assembled state.
+- 26 persisted members, 23 solid-bearing objects, 20 exploded moves; detail switching, assembled/exploded restore and save/reopen passed.
+
+The test was corrected to evaluate physical stack bounds at captured assembled placements, not while the model was in the detail-exploded presentation. Hidden source features (`PhasePlugCarrier`, `PhasePlugSupports`) now have a separate pre-explosion placement snapshot and are not added to the visible presentation object map. No physical geometry, parameter value or XY centre changed to make the check pass.
