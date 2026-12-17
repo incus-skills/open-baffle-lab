@@ -94,7 +94,7 @@ def test_hidden_screw_radius_alias_cannot_diverge_from_flange_registered_pattern
         }})
 
 
-def test_candidate_head_fits_front_face_counterbore_and_plate_envelope():
+def test_candidate_head_fits_rear_face_counterbore_and_plate_envelope():
     result = resolve_parameters()
     p = result["motor_parameters"]
     assert p["hidden_screw_head_diameter"] < p["hidden_screw_counterbore_diameter"]
