@@ -242,30 +242,55 @@ if screw_object.DriveType != "Phillips crosshead — confirmed user requirement"
     raise AssertionError("Concealed motor fasteners are not Phillips crosshead")
 if motor_plate.Shape.isNull() or not motor_plate.Shape.isValid():
     raise AssertionError("Motor front plate with screw seats is invalid")
+motor_registered_centres = motor_handle["references"]["motor_fixing_centres"]
+if fastener_handle["references"]["centres"] != motor_registered_centres:
+    raise AssertionError("Concealed screws do not use the established flange-referenced three-point motor pattern")
+if abs(motor_values["fixing_pattern_radius"] - 24.7) > 1e-9:
+    raise AssertionError("Motor screw radius no longer matches the original four-flange-hole registration")
+if abs(motor_values["fixing_pattern_phase"] - 84.2) > 1e-9:
+    raise AssertionError("Motor screw phase no longer matches the corrected +Y-up three-aperture registration")
+if abs(motor_values["hidden_screw_pattern_radius"] - motor_values["fixing_pattern_radius"]) > 1e-9:
+    raise AssertionError("Concealed screw radial alias diverges from the registered fixing pattern")
+screw_solid_centres = []
+expected_screw_zmax = (
+    motor_values["hidden_screw_head_height"] + motor_values["hidden_screw_length"]
+)
+for screw_solid in screw_object.Shape.Solids:
+    bounds = screw_solid.BoundBox
+    if abs(float(bounds.ZMin)) > 1e-7:
+        raise AssertionError("Phillips head entry surface must face horn at motor-local Z=0")
+    if abs(float(bounds.ZMax) - expected_screw_zmax) > 1e-7:
+        raise AssertionError("Concealed screw shank must extend rearwards (+Z) by the under-head length")
+    screw_solid_centres.append((float(bounds.Center.x), float(bounds.Center.y)))
 for x, y in fastener_handle["references"]["centres"]:
-    # The counterbore's inward edge must remain outside the magnetic-gap void;
-    # the legacy 7.1 mm image datum is retained separately and is not this seat pattern.
+    # The registered three-screw counterbores are outside the magnetic-gap void.
     radial_centre = math.hypot(x, y)
     if radial_centre - motor_values["hidden_screw_counterbore_diameter"] / 2.0 <= motor_values["gap_outer_id"] / 2.0:
         raise AssertionError("Concealed screw counterbore intrudes into the magnetic-gap opening")
+    if motor_plate.Shape.isInside(App.Vector(x, y, 0.1), 1e-7, True):
+        raise AssertionError("Horn-facing motor-front screw head seat is not open at local Z=0")
     if motor_plate.Shape.isInside(
         App.Vector(x, y, motor_values["front_plate_depth"] - 0.1), 1e-7, True
     ):
-        raise AssertionError("Motor-front screw through-bore is closed")
+        raise AssertionError("Motor-front screw through-bore is closed at the rear plate face")
     head_clearance_probe = Part.makeCylinder(
         motor_values["hidden_screw_head_diameter"] / 2.0,
         motor_values["hidden_screw_head_height"],
-        App.Vector(x, y, motor_values["front_plate_depth"] - motor_values["hidden_screw_counterbore_depth"]),
+        App.Vector(x, y, 0.0),
     )
     if float(motor_plate.Shape.common(head_clearance_probe).Volume) > 1e-7:
-        raise AssertionError("Phillips candidate head envelope intersects its counterbore seat")
+        raise AssertionError("Phillips candidate head envelope intersects its front-entry counterbore")
     shank_clearance_probe = Part.makeCylinder(
         motor_values["hidden_screw_shank_diameter"] / 2.0,
         motor_values["front_plate_depth"] + 0.1,
         App.Vector(x, y, -0.05),
     )
     if float(motor_plate.Shape.common(shank_clearance_probe).Volume) > 1e-7:
-        raise AssertionError("Candidate screw shank is obstructed by its host clearance bore")
+        raise AssertionError("Candidate rearward screw shank is obstructed by its host through-bore")
+for expected in fastener_handle["references"]["centres"]:
+    if not any(math.hypot(actual[0] - expected[0], actual[1] - expected[1]) <= 1e-7
+               for actual in screw_solid_centres):
+        raise AssertionError("A screw solid does not align with its image-registered host seat")
 stage("validate PCB and front-case placement")
 # PCB and case share the same assembly placement because the cutout is the
 # host interface from which the carrier plate is derived.
