@@ -7,7 +7,7 @@ verified Fasteners Workbench catalogue geometry. ISO 7045-style Phillips
 pan-head M2.5 is a candidate identity only; exact standard, thread, drive
 dimensions and engagement remain open. Four flange screws are separate.
 """
-COMPONENT_ID = "motor_hidden_fasteners"
+COMPONENT_ID = "fasteners"
 
 
 def resolve_parameters(parameters=None):
@@ -16,6 +16,7 @@ def resolve_parameters(parameters=None):
     v = motor.resolve_parameters(parameters.get("motor_parameters") or {})
     return {
         "motor_parameters": v,
+        "location_count": len(motor.registration_feature_centres(v)),
         "centres": motor.registration_feature_centres(v),
         "head_diameter": v["hidden_screw_head_diameter"],
         "head_height": v["hidden_screw_head_height"],
