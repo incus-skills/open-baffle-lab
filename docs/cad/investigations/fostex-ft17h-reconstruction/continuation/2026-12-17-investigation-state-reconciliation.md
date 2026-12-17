@@ -85,3 +85,16 @@ Implemented on PR #64:
 - New exact-head CI run [#49984970950](https://github.com/incus-skills/open-baffle-lab/actions/runs/49984970950) is in progress. Previous successful CI predates this geometry correction and is not evidence for it.
 
 No aluminium-cover geometry, flange geometry, horn tractrix equation, throat, axial datum or physical-interface claim was changed. Await CI before treating the corrected profile as validated.
+
+
+## Horn-mouth smoke-test correction — 2026-12-17
+
+The first CI attempt after the lateral-profile geometry change exposed a stale test expectation, not a geometry failure: the existing horn/phase-plug smoke test still required two separate coplanar annular faces (wall-top band plus land). FreeCAD produced one continuous planar annulus, with measured area `209.1044070229368 mm²`, which is the intended lateral-drawing topology: tractrix inner mouth, flat annular top to the outer diameter, then vertical external wall. The previous test expected separate face areas `102.541584213` and `106.562822810 mm²` and therefore rejected the correct merged face.
+
+Corrective changes:
+
+- Updated `headless_horn_phase_plug_smoke.py` to require the single full flat annular face from the 40 mm tractrix mouth ID to the outer land diameter; report fields now describe that one face rather than two separate bands.
+- Corrected the direct meridian regression test's outer-mouth vertex index so it checks the first point on the reversed outer profile, not its final throat endpoint.
+- Commits `47ccde9` and `59f06f1`; current PR head `59f06f176b62c728c99760f45b2dc25d80ad39bd`.
+
+CI run [#49985048313](https://github.com/incus-skills/open-baffle-lab/actions/runs/49985048313) failed only at the horn/phase-plug smoke test due to that obsolete two-face assertion. Motor, cover and preceding pure-Python checks passed. The separate first run [#49984970950](https://github.com/incus-skills/open-baffle-lab/actions/runs/49984970950) was cancelled during container initialization before checkout and provides no test result. The corrected exact-head run has not yet appeared in the workflow-run listing; do not claim validation until it runs and passes.
