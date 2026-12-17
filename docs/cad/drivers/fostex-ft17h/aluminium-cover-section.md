@@ -1,6 +1,6 @@
 # FT17H aluminium cover section
 
-_Status: corrected component profile incorporated into the component-assembly macro; FreeCAD execution and drawing-overlay validation pending._
+_Status: corrected component profile incorporated into the modular builder and validated in FreeCAD 1.1.3 CI; drawing correspondence and physical interface remain unresolved._
 
 ## User-scaled measurements
 
@@ -40,3 +40,27 @@ No adhesive layer, screw head seats, hidden underside details, material properti
 ## Validation status
 
 The macro has been syntax-checked but has not been executed in FreeCAD 1.1.3 in the current environment. After execution, compare the generated side projection with the original scaled drawing. In particular, inspect the larger external bevel and the upper bevel where the cover's upper surface meets the screw-cover interface. Record CAD validity, drawing correspondence and physical conformance separately.
+
+## Modular-builder topology and CI observation — 2026-12-17
+
+The current modular builder `freecad/python/ft17h/components/aluminium_cover.py` constructs a closed revolved section. Its section boundary includes:
+
+- the top annular face from the ID radius to the OD radius;
+- the image-derived two-bevel outer contour;
+- a 0.5 mm right-normal-offset return (the thickness remains a provisional placeholder);
+- a short inner-radius closure from the offset return to the top annulus.
+
+The inner-radius closure is therefore **present in the current CAD construction**. It is not an absent topological edge that needs to be invented. This only describes the builder's closed section; it does not establish that the shallow cap, inner return or 0.5 mm wall corresponds to the manufactured aluminium part. The available drawing does not label the material thickness or explicitly define the underside bond-face topology.
+
+The report-only diagnostic's `TwoBevelFullCapCandidate` is generated from the same section stations, offset rule and inner closure as the production builder. Its equality with the production cover demonstrates implementation parity, not independent drawing validation. It must not be cited as independent confirmation of the cover design.
+
+The exact-head Debian CI artifact for run #49952125947 records:
+
+- production cover and full-cap candidate both valid one-solid BReps, with identical reported volume (~1976.181 mm³);
+- thin-wall profile strip valid as one solid (~1154.573 mm³), but it omits the inner annular closure and is not a complete cap;
+- production cover / horn-passage common volume ~14.220 mm³;
+- production cover / mounting-flange common volume 0 mm³ and minimum distance within numerical tolerance of zero.
+
+These are geometric intersections/distances only. The non-zero cover/horn common volume means the represented BReps overlap; it does not establish an intended bond, clearance or accepted physical fit. The zero-volume cover/flange relationship with near-zero distance indicates boundary proximity, not the identity or adequacy of the intended bonding face. No acceptance criteria for these relationships have been adopted.
+
+No production builder or geometry was changed in this diagnostic clarification. The next evidence requirement is to identify the physical cover's underside/bond-face and horn interface from a dimensioned section, physical inspection or additional source evidence. Until then retain the existing shallow-cap construction as provisional and do not promote it to a measured/manufacturing definition.
