@@ -287,32 +287,39 @@ for screw_solid in screw_object.Shape.Solids:
         )
     screw_solid_centres.append((local_x, local_y))
 
+motor_axis_world = motor_placement.Rotation.multVec(App.Vector(0, 0, 1))
+def _motor_local_to_world(x, y, z):
+    return motor_placement.multVec(App.Vector(x, y, z))
+
 for x, y in fastener_handle["references"]["centres"]:
     radial_centre = math.hypot(x, y)
     if radial_centre - motor_values["hidden_screw_counterbore_diameter"] / 2.0 <= motor_values["gap_outer_id"] / 2.0:
         raise AssertionError("Concealed screw counterbore intrudes into the magnetic-gap opening")
 
-    # Counterbore entry is from the rear-facing motor side. The annular
-    # probe is empty at the rear face, but material remains at the front face.
+    # MotorFrontPlate.Shape is in assembly/world coordinates after placement.
+    # Transform all local probes through the shared motor placement before
+    # testing the rear-entry seat and through-bore.
     seat_ring_x = x + motor_values["hidden_screw_counterbore_diameter"] * 0.45
     if motor_plate.Shape.isInside(
-        App.Vector(seat_ring_x, y, motor_depth - 0.1), 1e-7, True
+        _motor_local_to_world(seat_ring_x, y, motor_depth - 0.1), 1e-7, True
     ):
         raise AssertionError("Rear-facing Phillips head counterbore is missing")
     if not motor_plate.Shape.isInside(
-        App.Vector(seat_ring_x, y, 0.1), 1e-7, True
+        _motor_local_to_world(seat_ring_x, y, 0.1), 1e-7, True
     ):
         raise AssertionError("Motor front face was counterbored on the wrong side")
     if not motor_plate.Shape.isInside(
-        App.Vector(seat_ring_x, y, motor_depth - counterbore_depth - 0.1),
-        1e-7, True
+        _motor_local_to_world(
+            seat_ring_x, y, motor_depth - counterbore_depth - 0.1
+        ), 1e-7, True
     ):
         raise AssertionError("Rear-entry counterbore does not terminate at its specified depth")
 
     head_clearance_probe = Part.makeCylinder(
         motor_values["hidden_screw_head_diameter"] / 2.0,
         head_height,
-        App.Vector(x, y, head_z[0]),
+        _motor_local_to_world(x, y, head_z[0]),
+        motor_axis_world,
     )
     if float(motor_plate.Shape.common(head_clearance_probe).Volume) > 1e-7:
         raise AssertionError("Rear-facing Phillips head envelope intersects its counterbore")
@@ -322,7 +329,8 @@ for x, y in fastener_handle["references"]["centres"]:
     shank_clearance_probe = Part.makeCylinder(
         motor_values["hidden_screw_shank_diameter"] / 2.0,
         motor_depth + 0.1,
-        App.Vector(x, y, -0.05),
+        _motor_local_to_world(x, y, -0.05),
+        motor_axis_world,
     )
     if float(motor_plate.Shape.common(shank_clearance_probe).Volume) > 1e-7:
         raise AssertionError("Forward-projecting screw shank is obstructed by its motor-face through-bore")
