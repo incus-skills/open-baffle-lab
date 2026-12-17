@@ -39,6 +39,11 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     angles = sorted(_angle(x, y) for x, y in result["centres"])
     assert radii == pytest.approx([24.7] * 3, abs=1e-9)
     assert angles == pytest.approx([84.2, 204.2, 324.2], abs=1e-6)
+    assert result["centres"] == pytest.approx((
+        (2.4960905404, 24.5735535081),
+        (-22.5293668695, -10.1250989359),
+        (20.0332763290, -14.4484545722),
+    ), abs=1e-8)
 
     # The separate central three-point drawing datum is still present, but it
     # is not used as a screw-seat pattern.
