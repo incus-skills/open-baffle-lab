@@ -304,7 +304,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         )
     _set_stack_metadata(
         cardboard_carrier_object, 3, "Cardboard dome / voice-coil carrier",
-        "Annular cardboard carrier seats in the motor-front recess around the dome skirt; it is clamped by the three front-entry motor screws and retained forward by the phase-plug ring."
+        "Annular cardboard carrier seats in the motor-front recess around the dome skirt; it is clamped by the three rear-entry motor screws whose heads bear on the rear-facing motor-plate side and whose shanks project forward (-Z) through the motor face. The phase-plug ring retains the stack from the horn-facing side."
     )
     _set_stack_metadata(
         dome_object, 4, "Dome",
