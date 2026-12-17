@@ -1,7 +1,7 @@
 # FT17H CAD reconstruction — investigation state
 
-_Status: source-derived inputs assembled; constrained flange macro executed by user in FreeCAD 1.1.3 with limited CAD validity checks; image-led component reconstruction and measurement-driven placeholder modelling in progress_  
-_Last reconciled with repository: 2026-12-11_
+_Status: modular component builders and the complete FT17H assembly are implemented; pinned Debian Testing / FreeCAD 1.1.3+dfsg-3 headless geometry and persistence validation passes. Drawing/physical conformance and local interactive GUI inspection remain separate open gates._  
+_Last reconciled with repository: 2026-12-17_
 
 ## Objective
 
@@ -14,6 +14,20 @@ The CAD model is also a measurement-planning instrument: it should expose unknow
 This is a scoped investigation within the wider Open Baffle Lab project. It does not define the project or settle a universal CAD document structure. Root PROJECT-STATE.md remains authoritative for project-wide understanding; root PROGRESS.md remains the shared chronology.
 
 ## Current working position
+
+### Reconciled implementation and validation state — 2026-12-17
+
+The investigation has advanced beyond the original constrained-flange and image-led placeholder stage. The repository now contains independently parameterised component builders, a top-level FT17H assembly composition, named reversible exploded presentations and headless FreeCAD smoke/contract tests. The builder source remains authoritative; generated FCStd files are validation artefacts.
+
+- **Runtime:** routine push/PR CI uses the pinned Debian Testing-derived GHCR image with FreeCAD `1.1.3+dfsg-3`. Devuan Freia is an optional manual compatibility path, not a required gate.
+- **Validated CAD source:** `4e269ba5aa9cda0b6ed27223a190e4face0f21dd`, passed exact-head Debian push run [#49977425809](https://github.com/incus-skills/open-baffle-lab/actions/runs/49977425809).
+- **Validated documentation head:** `4d099225356647f7ce669f509d1c5ec6e828ecac`, passed all 15 Debian PR CI steps in run [#49979722095](https://github.com/incus-skills/open-baffle-lab/actions/runs/49979722095). Later commits on the current branch are documentation/continuation updates only.
+- **Assembly evidence:** 26 direct assembly members and 26 persisted members; 23 solid-bearing objects; 20 complete-driver exploded moves. Detail switching, assembled/exploded save-reopen and restoration checks passed.
+- **Axial datum:** the operator-selected 49.5 mm horn-mouth-to-rear-case surface distance governs; the calculated projection beyond the cover rear reference face is 0.1 mm. The former 1.0 mm projection is superseded history.
+- **Still unresolved:** physical cover underside/seat/attachment and wall thickness; the 0.5 mm return remains provisional. CI BRep intersections are diagnostics, not physical fit or bond acceptance.
+- **Still unobserved locally:** interactive FreeCAD GUI/Neko inspection of the exploded views. Headless persistence and placement checks do not establish visual quality or the user's local GUI behaviour.
+
+See the current [continuation index](continuation/README.md), [assembly architecture](../../drivers/fostex-ft17h/freecad/assembly/README.md), [component inventory](../../drivers/fostex-ft17h/freecad/assembly/component-inventory.md), and [cover section record](../../drivers/fostex-ft17h/aluminium-cover-section.md) for the detailed evidence and scope.
 
 ### Source evidence
 
@@ -86,9 +100,11 @@ The macro experiment has produced a CAD proxy, but the definitive component-orie
 9. Continue the non-invasive measurement register and identify which unknowns are decision-critical before any disassembly.
 10. Preserve source identity, macro revision/hash, FreeCAD version, generated document identity, construction output and validation evidence for each subsequent model instance.
 
-## Next useful action
+## Current next useful action
 
-Execute [the constrained flange macro](../../drivers/fostex-ft17h/freecad/build_ft17h_mounting_flange.FCMacro) in FreeCAD 1.1.3. Inspect the Sketcher constraint state, Pad validity, one-solid topology, four outer holes, bounding box and analytical volume check. Save to an explicit path and perform a separate close/reopen check. Then compare the front orthographic view against the original drawing. Record CAD validity separately from reconstruction correspondence. The 3.0 mm Pad length is raster-derived and provisional. Keep the three inner fixing features, horn/cage, rear housing and internal geometry out of this first flange model.
+The next local observation is interactive inspection of the existing complete-driver and motor/phase-plug detail exploded presentations in FreeCAD 1.1.3. Confirm that the views are visually legible, components separate in the intended directions/order, no presentation offsets obscure interfaces, and switching/restoration behaves as expected in the user's GUI. Record the actual local FreeCAD version and whether the document was saved/reopened; do not infer this from hosted CI.
+
+The next evidence-gated reconstruction task is the aluminium cover's underside/seat/bond interface. Obtain an edge-on or underside photograph of the loose annulus, a manufacturer section, or direct physical measurements before changing its builder. Keep the existing 0.5 mm return provisional and retain the 49.5 mm horn-mouth-to-rear-case datum. Do not treat diagnostic BRep common volumes as physical contact or fit acceptance. The original constrained-flange macro remains a historical construction step, not the current next action.
 
 ## Continuity pointers
 
