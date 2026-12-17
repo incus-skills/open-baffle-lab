@@ -34,7 +34,7 @@ DEFAULT_PARAMETERS = {
                             "provenance": "User-specified first-pass normal-offset wall assumption"},
     "horn_mouth_flat_width": {
         "value": 0.8, "unit": "mm", "status": "user_confirmed",
-        "provenance": "User-confirmed 0.8 mm flat annular top edge shown in the top elevation; represented explicitly at the horn-mouth meridian.",
+        "provenance": "User-confirmed 0.8 mm radial extension beyond the nominal wall envelope, shown in the top elevation; the present 0.8 mm wall plus 0.8 mm extension yields a 1.6 mm total inner-ID-to-OD annular width.",
     },
     "horn_protrusion_from_cover": {
         "value": 0.1, "unit": "mm", "status": "calculated",
@@ -270,10 +270,10 @@ def build(doc, parameters=None, context=None):
     sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    # Revolve the tractrix through the inner mouth diameter. The normal-
-    # offset outer wall terminates at the mouth; continue radially across
-    # the flat annular top, then descend at constant outer radius. This is a
-    # square shoulder (90 degrees), not a bevel between the annulus and OD.
+    # Revolve the tractrix through the inner mouth diameter. Preserve the
+    # natural normal-offset outer-wall mouth station; continue radially from
+    # that station to the OD, then descend at constant radius to the mouth
+    # plane. The exposed OD is a vertical cylindrical face, not a bevel.
     profile = _build_horn_revolution_profile(
         inner_profile, outer_profile, mouth_radius, horn_wall, mouth_flat_width
     )
@@ -301,7 +301,7 @@ def build(doc, parameters=None, context=None):
     revolution.Refine = False
     doc.recompute()
     sketch.Visibility = False
-    # The 0.8 mm mouth land is a real planar annular face in the BRep. Give
+    # The mouth annulus is a real planar face in the BRep. Give
     # that face a contrasting display colour so the narrow flat is legible
     # in the assembled GUI view; this is presentation only, not extra geometry.
     try:
@@ -353,7 +353,7 @@ def build(doc, parameters=None, context=None):
         "MouthIDStatus": "Ø%.3f mm: raster-derived plan-view concentric boundary; provisional" % (2 * mouth_radius),
         "ThroatIDStatus": "Ø%.3f mm: user-identified concentric boundary; approximate/raster-derived" % (2 * throat_radius),
         "WallThicknessStatus": "%.3f mm: user-specified first-pass normal-offset assumption" % horn_wall,
-        "MouthFlatEdgeStatus": "%.3f mm radial flat annular top edge, user-confirmed from top elevation; planar BRep face highlighted in the GUI view" % mouth_flat_width,
+        "MouthFlatEdgeStatus": "%.3f mm radial extension beyond the nominal wall envelope; the flat inner-ID-to-OD annulus is %.3f mm wide under the current wall parameter; no external bevel" % (mouth_flat_width, horn_wall + mouth_flat_width),
         "MouthLandVisualStatus": "The planar annular land is a real horn BRep face; its contrasting display colour is a presentation cue only and does not add or alter geometry.",
         "CoverProtrusionStatus": "%.3f mm calculated from the drawing-defined 49.5 mm horn-mouth-to-rear-case distance and established axial datums. The former 1.000 mm user-confirmed value is superseded and retained only as historical evidence." % horn_protrusion,
         "ExpansionStatus": "Circular tractrix expansion; idealised first approximation, not confirmed manufacturer geometry",
