@@ -63,3 +63,50 @@ The Skillselion FreeCAD-scripts skill was not exposed in the current session's a
 2. Test current Fasteners Workbench proxy generation under pinned FreeCAD 1.1.3; if available, replace simplified screw solids with catalogue geometry and retain portable saved shapes.
 3. Resolve the 7.1 mm visual datum versus 10.8 mm seat-radius discrepancy using source image registration or physical measurement.
 4. Model the underlying motor substrate threaded receiver and engagement once its host component envelope is represented.
+
+
+## User-confirmed stack and reversal of motor screw direction — 2026-12-17
+
+The user restated the physical stack and corrected the previous screw direction:
+
+`horn -> phase_plug_ring -> cardboard_dome_voice_coil_carrier -> dome -> voice_coil -> motor_face`.
+
+The cardboard carrier is annular around the dome/voice-coil skirt at the motor-front datum; it is not a separate axial slab between two otherwise disjoint parts. The dome cap projects hornward from its carrier. The voice-coil former/winding extends rearward into the motor magnetic gap. The phase-plug ring is forward of the cardboard carrier and retains the stack from the horn-facing side.
+
+### Screw direction — supersedes previous front-entry model
+
+The earlier revision placed the Phillips heads on the horn-facing motor-front plane (local Z=0) and sent the shanks rearwards in +Z. That orientation is superseded.
+
+Current geometry:
+- MotorFrontPlate owns three clearance through-bores and three rear-facing counterbores cut from `Z=front_plate_depth-hidden_screw_counterbore_depth` to the rear face.
+- The three Phillips heads seat on the rear-facing motor-plate side at local `Z=front_plate_depth` (currently 3.0 mm).
+- Head interval is `[front_plate_depth-head_height, front_plate_depth]` (current candidate [1.2,3.0] mm).
+- Shanks extend forward in -Z through the motor face toward the cardboard carrier / dome / phase-plug ring / horn stack; current candidate interval [-6.8,1.2] mm.
+- The Phillips cross recess opens on the rear-facing (+Z) head surface.
+- Screws remain three separate candidate solids; no threading or receiving substrate is inferred. Candidate identity and dimensions remain provisional.
+
+### Original three-screw XY registration — retained unchanged
+
+The user explicitly reaffirmed that the three screw locations must match the bare-drive JPG without the aluminium cover, using the three motor-front head locations related to the four flange mounting screws from the early drawing registration. No new centre pattern was invented during the direction correction.
+
+- Source relation: the three larger front-case aperture pattern relative to the four drawing-defined flange holes on Ø76 mm PCD.
+- Radius derivation: `126.8 / 195.1 × 38.0 mm ≈ 24.7 mm`.
+- FreeCAD +Y-up phase: 84.2°.
+- Motor-local XY centres:
+  - (2.4960905404, 24.5735535081) mm
+  - (-22.5293668695, -10.1250989359) mm
+  - (20.0332763290, -14.4484545722) mm
+- Epistemic status remains image-derived preliminary, not measured. The separate Ø7.1 mm central drawing datum and four flange fasteners remain distinct.
+
+The early 2026-12-12 note about a 10.8 mm geometry-feasibility radius was an intermediate state, superseded by the later bare-drive/front-case registration reconciliation. Do not revive that radius or the former 281° screen-space angle as the active three-screw pattern.
+
+### Code and validation updates
+
+- `motor.py`: counterbores now enter from the rear-facing motor-plate side; screw-centre function and r/phase remain unchanged.
+- `fasteners.py`: candidate head and shank solids reversed; head interval and shank interval derive from the motor's front-plate depth. An initial FreeCAD smoke caught a nested-parameter lookup error; the builder now passes the resolved motor parameter record into the screw-shape constructor.
+- `front_acoustic_stack.py`: retention relation states rear-entry heads and forward-projecting shanks.
+- `exploded_views.py`: complete-driver screws separate rearward; motor/phase-plug detail presents the six-part user stack, then the heads behind the motor face.
+- Tests now check the exact stack and relation text, original three XY centres/radius/phase, rear counterbore entry, head/shank axial bounds, and exploded head order.
+- Top-level assembly macro reports the rear-facing head plane and expected head/shank Z intervals.
+
+The first run after direction changes passed the pure-Python suite (63 passed, two subtests passed), then exposed a FreeCAD motor-smoke KeyError `front_plate_depth` because the fastener constructor received the wrapper record rather than its nested motor parameter record. This call was corrected in commit `ca66f7f`. The current exact-head Debian run [#50089295365](https://github.com/incus-skills/open-baffle-lab/actions/runs/50089295365) is in container initialization and will exercise the corrected FreeCAD builder. No CAD validation is claimed for the reversed screws until the motor and full assembly smoke tests pass.
