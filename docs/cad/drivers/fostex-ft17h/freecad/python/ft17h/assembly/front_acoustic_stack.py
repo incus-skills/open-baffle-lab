@@ -236,9 +236,12 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         context={"parent": parent, "placements": phase_placements},
     )
 
-    # The phase-plug carrier is a forward acoustic support ring, not the
-    # cardboard carrier-surround clamp datum. Keep the motor/surround datum
-    # independent so the bullet, arms and ring can sit ahead of the dome.
+    # Keep the user-defined stack roles explicit: the phase-plug ring is the
+    # forward ring in the horn-to-motor retention chain; the cardboard
+    # dome/voice-coil carrier remains seated in motor-front recess B. The
+    # dome cap projects hornward from its skirt datum; the coil extends
+    # rearwards from that same datum into the motor magnetic gap. These
+    # nested/shared-plane relationships are not exploded-view offsets.
     carrier_z = float(phase_placements["phase_plug_carrier"].Base.z)
     carrier_top_z = carrier_z + float(phase_plug_builder._value(
         phase_plug_parameters or {}, "carrier_height"
