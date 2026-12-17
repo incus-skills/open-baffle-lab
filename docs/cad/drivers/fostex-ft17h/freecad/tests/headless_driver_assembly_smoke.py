@@ -262,9 +262,19 @@ screw_solid_centres = []
 for screw_solid in screw_object.Shape.Solids:
     bounds = screw_solid.BoundBox
     if abs(float(bounds.ZMin) - shank_z[0]) > 1e-7:
-        raise AssertionError("Phillips screw shank does not point forward (-Z) from the motor rear")
+        raise AssertionError(
+            "Phillips screw local shank ZMin mismatch: actual=%.6f expected=%.6f; "
+            "solid bounds=%s; screw placement=%s; motor placement=%s" %
+            (float(bounds.ZMin), shank_z[0], bounds, screw_object.Placement,
+             handle["placements"]["motor"])
+        )
     if abs(float(bounds.ZMax) - head_z[1]) > 1e-7:
-        raise AssertionError("Phillips head does not occupy the rear-facing motor-plate plane")
+        raise AssertionError(
+            "Phillips screw local head ZMax mismatch: actual=%.6f expected=%.6f; "
+            "solid bounds=%s; screw placement=%s; motor placement=%s" %
+            (float(bounds.ZMax), head_z[1], bounds, screw_object.Placement,
+             handle["placements"]["motor"])
+        )
     screw_solid_centres.append((float(bounds.Center.x), float(bounds.Center.y)))
 
 for x, y in fastener_handle["references"]["centres"]:
