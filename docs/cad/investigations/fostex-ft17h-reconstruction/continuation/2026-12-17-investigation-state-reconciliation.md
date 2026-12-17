@@ -228,3 +228,12 @@ Corrected the stack test helper to reconstruct the assembled world-Z bounds from
 This preserves all physical placements, geometry and provisional values. The rearmost phase-plug support to dome apex clearance remains the existing 0.5 mm placeholder; the ring-to-dome gap remains a separate measured diagnostic. No screw positions, screw directions, stack member placements or physical dimensions were changed in this test correction.
 
 Commit `2dbe48c427f5cd55497df526eed922e0e7440799` contains this test-only assembled-frame correction. Exact-head Debian run [#50092372440](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092372440) is in progress; earlier run #50091692352 reached the diagnostic and showed the exploded-view offset was being incorrectly included. Do not call the rear-entry screws or full stack regression fully validated until #50092372440 completes.
+
+
+### Hidden phase-plug source placement capture
+
+The first assembled-frame stack assertion attempt failed with `KeyError: PhasePlugCarrier`: the ring Body is a hidden construction/source object inside the unified phase-plug assembly, so it is not included in the visible `presentation_objects` placement manifest. The full stack assertion nevertheless needs its assembled position to inspect the physical source features without treating them as exploded presentation members.
+
+Added a separate `baseline_document_placements` snapshot of every document object's placement before the exploded views are applied. The physical stack BRep helper now restores its bounds using this complete baseline map; the existing `baseline_placements` map remains limited to visible presentation members and continues to govern the explode/restore inventory and persistence assertions. No hidden source object is added to the presentation or assigned a display offset.
+
+Commit `893ebe14aa8a1bbbff671d55cff26252193ad862` contains this test-only bookkeeping change. Exact-head Debian run [#50092852125](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092852125) is queued. The physical support/dome clearance remains the 0.5 mm provisional parameter; no geometry or dimension change was made.
