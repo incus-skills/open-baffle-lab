@@ -18,12 +18,15 @@ def resolve_parameters(parameters=None):
         "motor_parameters": v,
         "location_count": len(motor.hidden_screw_centres(v)),
         "centres": motor.hidden_screw_centres(v),
-        "pattern_radius": v["hidden_screw_pattern_radius"],
+        "pattern_radius": v["fixing_pattern_radius"],
+        "pattern_phase": v["fixing_pattern_phase"],
         "head_diameter": v["hidden_screw_head_diameter"],
         "head_height": v["hidden_screw_head_height"],
         "shank_diameter": v["hidden_screw_shank_diameter"],
         "length": v["hidden_screw_length"],
         "counterbore_depth": v["hidden_screw_counterbore_depth"],
+        "head_entry_face": "horn-facing motor-front plane, local Z=0",
+        "shank_axis_direction": "+Z rearwards into motor",
         "drive": "Phillips crosshead",
         "candidate_standard": "ISO 7045-style pan head, M2.5 candidate",
         "geometry_state": "provisional_parametric_screw_solids",
@@ -79,7 +82,7 @@ def build(doc, parameters=None, context=None):
     elif obj.TypeId != "Part::Feature":
         raise TypeError("MotorHiddenPhillipsScrews exists but is not a Part::Feature")
     obj.Shape = Part.makeCompound(screws)
-    obj.Label = "Three concealed motor screws — Phillips crosshead, provisional M2.5 candidates"
+    obj.Label = "Three motor-front Phillips screws — heads face horn, shanks run rearwards (provisional)"
     parent = context.get("parent")
     if parent is not None and obj not in parent.Group:
         parent.addObject(obj)
