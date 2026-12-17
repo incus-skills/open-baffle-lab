@@ -4,7 +4,7 @@
 - Downloaded and inspected artifact [#17081509764](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980722868/artifacts/17081509764), SHA-256 `c97857dd06446c0bcd6999ab92f008584660b25388aecac57bce985ae2ac28f5`. It contains six FCStd documents, five JSON reports, the pinned Debian image manifest and OCCT library inventory.
 - Exact-run reports confirm 26 assembly objects and persisted members, 23 solid-bearing objects, 20 complete-driver exploded moves, three independently exploded concealed fasteners, detail switching and save/reopen restoration. The drawing-governed 49.5 mm horn-mouth-to-rear-case distance has zero residual; calculated projection beyond the cover rear reference is 0.1 mm.
 - The cover remains a valid one-solid BRep with save/reopen, but its 0.5 mm return is provisional and its underside/seat/bond remain physically unresolved. Other unresolved interfaces remain listed in the assembly report. Headless validation is not local GUI inspection or physical conformance.
-- Follow-on commits `8f29d80`, `7dfdbff` and the subsequent investigation-state reconciliation are documentation only; no CAD source, tests or workflow changed after the passing exact-head run. PR #64 remains open/draft, with no merge or rebase.
+- All commits after the passing exact-head run are documentation-only continuation, index, investigation-state and progress updates; no CAD source, tests or workflow changed. PR #64 remains open/draft, with no merge or rebase.
 - Local interactive FreeCAD inspection remains unavailable through the current tool connection. Debian is the routine CI default; Devuan remains optional/manual, not a required gate.
 
 ## 2026-12-17 — CI runtime default reaffirmed
