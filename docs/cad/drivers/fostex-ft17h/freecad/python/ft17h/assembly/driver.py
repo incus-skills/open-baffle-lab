@@ -150,7 +150,7 @@ def build(doc, parameters=None, context=None):
         "front_acoustic_stack": acoustic_handle,
         "rear_housing": rear_handle,
         "terminal_pcb": pcb_handle,
-        "motor_hidden_fasteners": fastener_handle,
+        "fasteners": fastener_handle,
     }
     # Stable presentation identities map to existing builder-owned objects.
     # This is an instance map only: it creates no geometry and does not alter
