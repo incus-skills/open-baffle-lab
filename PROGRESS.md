@@ -1787,3 +1787,9 @@ Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab 
 - Root cause: the builder called `TopoShape.rotate()` without consuming its returned shape. Added a compatibility helper that accepts either a returned transformed shape or an in-place mutation, and applied it to the PCB, attachment lands, blades, fused tabs and rivets.
 - Correction: `4146a9be9cd008d1cc889b31d051536ed422798d`. Exact-head push workflow #49285601914 was in progress at the last poll; no pass is claimed.
 - Updated the [terminal carrier continuation record](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-14-terminal-carrier-outline-and-spade-geometry.md) and continuation index. The 1 mm horn projection face datum remains to be confirmed.
+
+## 2026-12-17 — Debian-default CI runtime validation follow-up
+
+- Exact-head Debian-default PR run #49951273363 successfully pulled and started the pinned GHCR image and reported FreeCAD 1.1.3+dfsg-3. The pure-Python suite passed (59 tests, 2 subtests); motor, aluminium-cover and horn/phase-plug smoke tests passed. The top-level assembly smoke script also reported PASS, including its save/reopen stage.
+- The job failed only in the workflow's post-smoke JSON assertion: the assertion referenced a retired report key. The current report exports the historical discrepancy as `superseded_user_confirmed_vs_drawing_protrusion_difference_mm`. Corrected the workflow to use that exact schema key in commit e58ef313405211f376dba54fcc530c1822802810; no geometry or report semantics changed.
+- Fresh exact-head Debian validation is pending, including the report-only cover-interface BRep diagnostic. Devuan manual-dispatch validation is still outstanding. See [Debian-default CI runtime continuation](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-17-ci-runtime-migration.md).
