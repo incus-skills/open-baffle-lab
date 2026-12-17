@@ -114,7 +114,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(VOICE_COIL_BUILDER_ID, "voice_coil")
         self.assertEqual(MOTOR_BUILDER_ID, "motor")
         self.assertEqual(MOTOR_DEFAULTS["pole_piece_od"]["value"], 13.3)
-        self.assertIn("three small central drawing/front-view features", MOTOR_DEFAULTS["registration_feature_count"]["provenance"])
+        self.assertIn("Three small central drawing/front-view features", MOTOR_DEFAULTS["registration_feature_count"]["provenance"])
         self.assertIn("separate from the three larger photographed motor-front fixing screws", MOTOR_DEFAULTS["registration_feature_count"]["provenance"])
         self.assertIn("not the three photographed motor-front screw heads", MOTOR_DEFAULTS["registration_feature_radius"]["provenance"])
         self.assertEqual(MOTOR_DEFAULTS["fixing_pattern_radius"]["value"], 24.7)
