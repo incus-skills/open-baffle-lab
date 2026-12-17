@@ -420,7 +420,8 @@ cover_child_objects = list(cover_body.Group)
 stray_cover_objects = [
     obj for obj in doc.Objects
     if obj != cover_body and obj not in cover_child_objects
-    and ("cover" in obj.Name.lower() or "cover" in obj.Label.lower())
+    and ("cover" in obj.Name.lower() or
+         getattr(obj, "ComponentID", "") == "aluminium_cover")
     and hasattr(obj, "Shape") and not obj.Shape.isNull()
 ]
 if stray_cover_objects:
