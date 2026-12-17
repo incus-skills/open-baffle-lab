@@ -51,4 +51,12 @@ The skill cannot authorise geometry changes, promote placeholders into measureme
 - **Bundled references advertised:** `references/scripting-fundamentals.md`, `references/geometry-and-shapes.md`, `references/parametric-objects.md`, `references/gui-and-interface.md`, `references/workbenches-and-advanced.md`.
 - **Bundled reference files read for this repository change:** none; this change establishes the retrieval and precedence rule and does not implement a FreeCAD operation.
 
-The current project validation target remains Devuan Freia FreeCAD `1.1.3+dfsg-3`, as defined in [FreeCAD compatibility](FREECAD-COMPATIBILITY.md). The skill is not a substitute for that runtime-specific contract.
+The current primary CI validation target is the pinned Debian Testing-derived image with FreeCAD `1.1.3+dfsg-3`; Devuan Freia is retained as an optional manually dispatched compatibility path. See [FreeCAD compatibility](FREECAD-COMPATIBILITY.md) for the live runtime selection. The skill is not a substitute for that runtime-specific contract.
+
+
+## Retrieval refresh — 2026-12-17
+
+- Reloaded through Skillselion MCP using the exact ID `skill:github/awesome-copilot#freecad-scripts`.
+- Confirmed the catalog entry remains `freecad-scripts`, a community-authored FreeCAD Python/macro/automation skill.
+- Reviewed the returned `SKILL.md`. No bundled reference file was fetched in this documentation-only increment because no FreeCAD API or geometry implementation was changed.
+- This retrieval does not change the pinned FreeCAD compatibility target, component ownership or project evidence policy.
