@@ -27,8 +27,8 @@ DEFAULT_PARAMETERS = {
         "provenance": "Separate small central three-feature datum in the dimension/front view; NOT the three photographed motor-front screw heads and NOT the four outer flange holes. Retained as a datum-marker radius only."},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy visual marker diameter; retained only for datum display"},
-    "hidden_screw_pattern_radius": {"value": 25.305, "unit": "mm", "status": "derived_alias",
-        "provenance": "Compatibility alias of fixing_pattern_radius. The three actual concealed motor-front screw seats use the three-point pattern registered to the four drawing-defined Ø4.5 holes on Ø76 PCD; this alias must not be edited independently."},
+    "hidden_screw_pattern_radius": {"value": 24.7, "unit": "mm", "status": "derived_alias",
+        "provenance": "Compatibility alias of the 2026-12-11 image-derived three-screw radius; derived relative to the four drawing-defined Ø4.5 flange holes on Ø76 PCD. This alias must not be edited independently."},
     "hidden_screw_clearance_bore_diameter": {"value": 2.7, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Construction candidate for Phillips motor-front screw; M2.5 envelope seed, not physical measurement"},
     "hidden_screw_counterbore_diameter": {"value": 4.9, "unit": "mm", "status": "provisional_candidate",
@@ -63,10 +63,10 @@ DEFAULT_PARAMETERS = {
         "provenance": "Construction-only angle of the farthest radial tangent point of semicircular relief D, measured from A centre; independent and not image-registered"},
     "fixing_pattern_count": {"value": 3, "unit": "count", "status": "observed",
         "provenance": "Three concealed motor-front screw heads in the bare-drive photograph, registered to the three larger motor-to-front-case apertures and the four drawing-defined Ø4.5 holes on Ø76 PCD"},
-    "fixing_pattern_radius": {"value": 25.305, "unit": "mm", "status": "image_derived_preliminary",
-        "provenance": "Derived from the four flange-hole centres in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg, scaled by the drawing-defined Ø76 mm PCD, and the three larger motor-fixing aperture centres. Manual image selections; provisional, not physical metrology."},
-    "fixing_pattern_phase": {"value": 83.6, "unit": "deg", "status": "image_derived_preliminary",
-        "provenance": "Three-point equal-spacing fit in the shared flange +X-right/+Y-up FreeCAD frame. Corrected from the legacy 281 degree screen-image angle (Y-down); the old sign convention reflected the screw pattern vertically. Manual image registration; provisional, not physical metrology."},
+    "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "image_derived_preliminary",
+        "provenance": "2026-12-11 registration: ratio of the three larger motor-to-front-case fixing-aperture circumradius (126.8 px) to the four outer flange-hole circumradius (195.1 px), multiplied by the drawing-defined Ø76 PCD radius (38 mm): 126.8/195.1*38 ≈ 24.7 mm. Manual image picks and perspective residual; provisional, not physical metrology."},
+    "fixing_pattern_phase": {"value": 84.2, "unit": "deg", "status": "image_derived_preliminary",
+        "provenance": "Three larger front-case fixing-aperture centres fitted in the flange-centred FreeCAD +X-right/+Y-up frame; current registration fit phase ≈84.2 degrees, giving one upper and two lower screw locations as in the bare-drive photograph. The older 281-degree value is retained in the 2026-12-11 record as a screen-angle/sign-convention ambiguity and is superseded for this Cartesian placement. Manual image registration; provisional, not metrology."},
 }
 
 
