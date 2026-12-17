@@ -594,11 +594,19 @@ if abs(carrier_top - support_top) > 1e-7:
          carrier_top - support_top)
     )
 
-stage("validate motor fixing references")
-# The motor-fixing references are intentionally non-solid reference geometry.
-fastener_obj = handle["components"]["fastener_references"]["object"]
+stage("validate concealed motor fasteners")
+# The current assembly builder constructs the three Phillips candidate solids
+# as the fasteners component. The former fastener_references handle was
+# removed when the reference-only marker builder was replaced; retaining that
+# stale lookup made the top-level smoke test fail after all screw/seat checks
+# had already passed.
+fastener_obj = handle["components"]["fasteners"]["object"]
 if fastener_obj.Shape.isNull() or not fastener_obj.Shape.isValid():
-    raise AssertionError("Motor fixing reference geometry is invalid")
+    raise AssertionError("Concealed motor fastener geometry is invalid")
+if len(fastener_obj.Shape.Solids) != 3:
+    raise AssertionError("Three separate concealed motor screw solids are required")
+if fastener_obj.ComponentID != "fasteners":
+    raise AssertionError("Concealed motor screws do not retain the stable fasteners component identity")
 
 stage("capture plain validation report metrics before closing FreeCAD document")
 # The final report is written after save/close/reopen checks. Do not retain
