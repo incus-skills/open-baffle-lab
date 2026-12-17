@@ -90,3 +90,19 @@ The following Library photographs were inspected at native resolution. They are 
 The evidence now supports retaining a distinct annular cover object and treating the three internal fastener positions as being underneath/within its covered region when assembled. It does **not** resolve whether the current 0.5 mm normal-offset shallow-cap section is the correct physical underside topology. Keep `cover_wall_thickness=0.5 mm` as `provisional_placeholder`; do not promote it to a measurement or alter the builder from these photographs alone.
 
 The next useful source would be an edge-on photograph of the loose ring, an underside photograph, a manufacturer section drawing, or physical measurement of its section and seating surfaces.
+
+## One-piece cover topology clarification — 2026-12-17
+
+The user reported that the aluminium cover appeared to consist of two parts in the interactive FreeCAD model. The generated cover was checked against the exact CI FCStd artifact from run #49988610401:
+
+- AluminiumCover is one PartDesign Body and its BRep contains exactly one connected solid (solid_count=1), with valid topology and positive volume; the solid count remains one after save/reopen.
+- The Body's two children are CoverSection (the construction sketch) and CoverRevolution (the feature that creates the physical solid). These are the Body's feature history, not two physical cover pieces. Their tree labels are now explicit.
+- MountingFlange is a separate assembly component from AluminiumCover; this is not a second part of the cover. The cover is one piece, kept separate from the surrounding structural assembly for the established exploded-view requirement.
+
+The smoke-test docstring and report topology policy had contradicted their own assertion (they said no single-solid contract while the test actually required one solid). That wording is corrected. The full-driver smoke now asserts exactly one aluminium-cover Body, exactly one connected solid, the expected section-sketch/revolution feature history, and no other cover-named shape objects outside that Body. The top-level macro prints the cover's solid count/volume, child feature history and any extra cover-named shape objects in a reused document. It does not silently delete user objects.
+
+The cover Body and child labels now make the distinction visible in the model tree: “One-piece aluminium cover”, “Section sketch (construction only) — not a separate cover part”, and “One-piece aluminium cover — revolved section”.
+
+The CI artifact's one-solid result confirms the clean generated model. If an interactive reused document still shows two visible cover pieces after rerunning the current driver macro, use its console diagnostics: an extra cover-named shape outside the AluminiumCover Body indicates a stale object from an earlier macro/document state; the separately listed MountingFlange is the distinct assembly component, not a second cover piece.
+
+This clarification does not change the cover's two-bevel section, 0.5 mm provisional wall, dimensions, attachment assumptions or physical interface status.
