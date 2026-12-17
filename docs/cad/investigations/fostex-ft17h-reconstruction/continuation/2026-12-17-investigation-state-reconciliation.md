@@ -149,3 +149,16 @@ Corrected the top-level macro:
 Macro change commit: `3b759229ee4f2221eed233df30d6cef05fc9947f`. Current PR head at this record: `3b759229ee4f2221eed233df30d6cef05fc9947f`. Debian run [#49988610401](https://github.com/incus-skills/open-baffle-lab/actions/runs/49988610401) is in progress at container initialization; it validates the branch's existing component/assembly suites but does not interact with the user's GUI process.
 
 User-side refresh after pulling the current branch: rerun the repository's `build_ft17h_driver_assembly.FCMacro` (not an older standalone/integrated macro copy). The console must print a `front_case.py` path under this checkout and the profile stations. A fresh FreeCAD process is a fallback if another extension retains stale references. Do not infer successful local visual replacement solely from CI.
+
+
+## Macro reload validation and exact CI artifact — 2026-12-17
+
+The Debian run triggered by the macro bootstrap fix has now completed successfully:
+
+- Run [#49988610401](https://github.com/incus-skills/open-baffle-lab/actions/runs/49988610401), on macro commit `3b759229ee4f2221eed233df30d6cef05fc9947f`, passed all 15 job steps using Debian Testing / FreeCAD `1.1.3+dfsg-3`. Devuan-only install skipped as intended. Component/horn/assembly/cover diagnostic tests and artifact upload all passed.
+- Artifact [#17086621292](https://github.com/incus-skills/open-baffle-lab/actions/runs/49988610401/artifacts/17086621292) downloaded and inspected; ZIP SHA-256 `24282c1c30103cc98aae183294b2cbf8a979ccaa653db1d6ab13a90badb1df57`.
+- Targeted horn report confirms Ø40.0 mm ID, Ø43.2 mm OD, 1.6 mm total mouth annular width, 0.7998569623 mm upper wall station, one vertical cylindrical OD face, 209.1044070229 mm² mouth annulus; BRep and save/reopen passed.
+- Full assembly report independently confirms the vertical OD face, full annular area, 26 persisted members, 23 solid-bearing objects, 20 exploded moves and assembled/exploded save-reopen/detail switching.
+- The macro's Python cache eviction itself is not executed by headless component tests; it is the local GUI execution-path fix. It prints the loaded `front_case.py` path and four profile stations so the user can confirm the current checkout is being loaded.
+
+Current branch head after the macro change and documentation updates: `90a181326b4c0e6bdd38076bf149f211040de1c7`. The executable macro change is commit `3b759229`; subsequent commits `a42f4ed` and `90a1813` are trace/index only. The user must fetch/pull this branch before rerunning the macro. If the console path does not point inside this checkout, the wrong macro/repository copy is being executed. Also avoid the older integrated `build_ft17h_component_assembly.FCMacro`; use `build_ft17h_driver_assembly.FCMacro` from this branch.
