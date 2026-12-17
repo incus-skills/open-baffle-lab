@@ -22,7 +22,7 @@ This inventory distinguishes geometry state from parameter certainty. A componen
 These are separately identifiable outputs or reference objects within their owning builder; they are not necessarily separate top-level macros:
 
 - phase-plug bullet, three supports and carrier;
-- front-case horn passage, shell, terminal opening and an explicit planar 0.8 mm radial annular mouth land; the top-level assembly places the mouth land 1.0 mm beyond the aluminium-cover rear face. The resulting mouth-to-rear-case distance is checked separately against the drawing's 49.5 mm datum;
+- front-case horn passage, shell, terminal opening and an explicit planar 0.8 mm radial annular mouth land; the drawing-governed top-level assembly places the horn-mouth land 0.1 mm beyond the aluminium-cover rear reference face. This is calculated from the operator-confirmed 49.5 mm horn-mouth-to-rear-case dimension; the former 1.0 mm projection is superseded historical evidence (0.9 mm difference), not an active placement constraint;
 - motor front/pole-piece features, rear housing shell and Ø51 × 2 mm concentric rear projection, plus fixing/registration references;
 - voice-coil dome and hollow former as separate outputs, with the winding-clearance envelope following the former for exploded presentation;
 - central front-feature references and horn-mouth rim;
