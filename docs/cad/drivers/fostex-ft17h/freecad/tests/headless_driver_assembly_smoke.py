@@ -862,8 +862,12 @@ cover_offset = exploded_result["component_offsets"]["aluminium_cover"]
 screw_offset = exploded_result["component_offsets"]["hidden_screws"]
 if cover_offset == screw_offset:
     raise AssertionError("Concealed screws must explode independently of the aluminium cover")
-if tuple(screw_offset) != (0.0, 0.0, 6.0):
-    raise AssertionError("Complete-driver view must pull rear-facing screw heads rearward (+Z)")
+if tuple(screw_offset) != (0.0, 0.0, 18.0):
+    raise AssertionError("Complete-driver view must pull rear-facing screw heads 6 mm behind the motor body")
+if tuple(exploded_result["component_offsets"]["motor"]) != (0.0, 0.0, 12.0):
+    raise AssertionError("Complete-driver motor offset changed unexpectedly")
+if abs(screw_offset[2] - exploded_result["component_offsets"]["motor"][2] - 6.0) > 1e-9:
+    raise AssertionError("Rear-facing screw heads are not separated 6 mm behind the exploded motor face")
 if len(handle["components"]["fasteners"]["object"].Shape.Solids) != 3:
     raise AssertionError("Exploded assembly must retain three separate Phillips screw solids")
 if {obj.Name for obj in doc.Objects} != baseline_document_names:
@@ -890,27 +894,28 @@ detail_result = apply_exploded_view(doc, handle, "motor_phase_plug_detail")
 if handle["parent"].FT17H_ExplodedViewID != "motor_phase_plug_detail":
     raise AssertionError("Motor/phase-plug detail presentation was not applied")
 
-# The detail presentation itself follows the user's requested horn-to-motor
-# sequence, with the three front-entry screws shown just before the motor face.
+# The detail presentation follows the user's requested horn-to-motor
+# sequence. Rear-entry screw heads sit behind (after) the motor face in the
+# exploded display; their shanks point forward through that face.
 detail_offsets = detail_result["component_offsets"]
 detail_stack_components = (
     "phase_plug",
     "carrier_surround",
     "voice_coil_dome",
     "voice_coil_former",
-    "hidden_screws",
     "motor_front",
+    "hidden_screws",
 )
 detail_stack_z_offsets = [detail_offsets[name][2] for name in detail_stack_components]
 if not all(a < b for a, b in zip(detail_stack_z_offsets, detail_stack_z_offsets[1:])):
     raise AssertionError(
         "Exploded detail does not display phase ring -> cardboard carrier -> dome -> "
-        "voice coil -> front-entry screws -> motor face: %s" % detail_stack_z_offsets
+        "voice coil -> motor face -> rear-facing screw heads: %s" % detail_stack_z_offsets
     )
-if detail_offsets["hidden_screws"][2] != 12.0:
-    raise AssertionError("Detail view does not pull the three screw heads forward of the motor face")
 if detail_offsets["motor_front"][2] != 18.0:
-    raise AssertionError("Detail view must show the motor face after the screw-head group")
+    raise AssertionError("Detail view must show the motor face after the voice coil")
+if detail_offsets["hidden_screws"][2] != 24.0:
+    raise AssertionError("Detail view must pull rear-facing screw heads 6 mm behind the motor face")
 
 # User-confirmed front-to-rear physical stack / retention sequence:
 # horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome
