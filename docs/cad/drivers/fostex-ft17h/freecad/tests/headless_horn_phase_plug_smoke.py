@@ -32,14 +32,11 @@ flat = float(horn_parameters["horn_mouth_flat_width"])
 mouth_radius = mouth_id / 2.0
 wall_outer_radius = mouth_radius + wall
 land_outer_radius = wall_outer_radius + flat
-# The meridian preserves two adjacent planar annuli at the mouth:
-# the 0.8 mm wall-top band (tractrix ID to wall OD), then the separate
-# 0.8 mm radial flat land (wall OD to outer land diameter).
-expected_wall_top_face_area = math.pi * (
-    wall_outer_radius ** 2 - mouth_radius ** 2
-)
-expected_land_face_area = math.pi * (
-    land_outer_radius ** 2 - wall_outer_radius ** 2
+# The lateral drawing defines one continuous flat annular top from
+# the tractrix inner mouth diameter to the outer diameter. The normal-offset
+# wall meets that plane; the outer diameter then descends vertically.
+expected_mouth_face_area = math.pi * (
+    land_outer_radius ** 2 - mouth_radius ** 2
 )
 if abs(mouth_id - 40.0) > 1e-7:
     raise AssertionError("Tractrix internal mouth ID is not the revised 40 mm drawing fit")
@@ -49,22 +46,16 @@ mouth_plane_faces = [
     face for face in horn.Shape.Faces
     if abs(float(face.CenterOfMass.z)) <= 1e-7
 ]
-land_faces = [
+mouth_faces = [
     face for face in mouth_plane_faces
-    if abs(float(face.Area) - expected_land_face_area) <=
-    max(1e-5, expected_land_face_area * 1e-7)
+    if abs(float(face.Area) - expected_mouth_face_area) <=
+    max(1e-5, expected_mouth_face_area * 1e-7)
 ]
-wall_top_faces = [
-    face for face in mouth_plane_faces
-    if abs(float(face.Area) - expected_wall_top_face_area) <=
-    max(1e-5, expected_wall_top_face_area * 1e-7)
-]
-if not land_faces or not wall_top_faces:
+if not mouth_faces:
     raise AssertionError(
-        "Horn mouth must expose separate wall-top and 0.8 mm land annuli; "
-        "expected areas %.9f and %.9f mm2; actual mouth-plane faces=%s" %
-        (expected_wall_top_face_area, expected_land_face_area,
-         [float(face.Area) for face in mouth_plane_faces])
+        "Horn mouth must expose one flat annular face from tractrix ID to outer diameter; "
+        "expected area %.9f mm2; actual mouth-plane faces=%s" %
+        (expected_mouth_face_area, [float(face.Area) for face in mouth_plane_faces])
     )
 
 phase_parameters = {}
@@ -151,11 +142,11 @@ report = {
     "horn_wall_thickness_mm": wall,
     "horn_flat_land_radial_width_mm": flat,
     "horn_outer_land_diameter_mm": 2.0 * land_outer_radius,
-    "horn_planar_mouth_face_area_mm2": expected_land_face_area,
-    "horn_wall_top_face_area_mm2": expected_wall_top_face_area,
-    "horn_wall_top_face_found": True,
+    "horn_planar_mouth_face_area_mm2": expected_mouth_face_area,
+    "horn_mouth_flat_face_area_mm2": expected_mouth_face_area,
+    "horn_mouth_flat_face_found": True,
     "horn_wall_outer_diameter_mm": 2.0 * wall_outer_radius,
-    "horn_land_face_found": True,
+    "horn_square_outer_wall_expected_radius_mm": land_outer_radius,
     "horn_brep_valid": True,
     "phase_plug_tip_transition_height_mm": float(phase_parameters.get("bullet_tip_length", 2.0)),
     "phase_plug_barrel_height_mm": float(phase_parameters.get("bullet_barrel_height", 4.0)),
