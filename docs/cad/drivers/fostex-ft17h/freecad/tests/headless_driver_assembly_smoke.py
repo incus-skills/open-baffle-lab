@@ -1066,7 +1066,7 @@ report = {
     "motor_hidden_fastener_pattern_radius_mm": float(motor_values["fixing_pattern_radius"]),
     "motor_hidden_fastener_pattern_phase_deg_plus_y_up": float(motor_values["fixing_pattern_phase"]),
     "motor_hidden_fastener_centres_local_xy_mm": [
-        [float(x), float(y)] for x, y in motor.fixing_pattern_centres(motor_values)
+        [float(x), float(y)] for x, y in front_components["motor"]["references"]["motor_fixing_centres"]
     ],
     "motor_hidden_fastener_head_entry_face": "horn-facing motor-front face, local Z=0",
     "motor_hidden_fastener_shank_direction": "+Z rearwards into motor",
