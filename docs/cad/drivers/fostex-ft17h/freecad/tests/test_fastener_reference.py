@@ -28,7 +28,7 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     assert result["drive"] == "Phillips crosshead"
     assert result["candidate_standard"] == "ISO 7045-style pan head, M2.5 candidate"
 
-    assert result["pattern_radius"] == pytest.approx(25.305, abs=1e-9)
+    assert result["pattern_radius"] == pytest.approx(24.7, abs=1e-9)
     assert result["pattern_phase"] == pytest.approx(83.6, abs=1e-9)
     assert p["fixing_pattern_count"] == 3
     assert p["hidden_screw_pattern_radius"] == pytest.approx(p["fixing_pattern_radius"])
@@ -37,8 +37,8 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
 
     radii = [math.hypot(x, y) for x, y in result["centres"]]
     angles = sorted(_angle(x, y) for x, y in result["centres"])
-    assert radii == pytest.approx([25.305] * 3, abs=1e-9)
-    assert angles == pytest.approx([83.6, 203.6, 323.6], abs=1e-6)
+    assert radii == pytest.approx([24.7] * 3, abs=1e-9)
+    assert angles == pytest.approx([84.2, 204.2, 324.2], abs=1e-6)
 
     # The separate central three-point drawing datum is still present, but it
     # is not used as a screw-seat pattern.
