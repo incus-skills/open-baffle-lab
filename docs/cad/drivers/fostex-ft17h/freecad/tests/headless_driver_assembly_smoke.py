@@ -1025,9 +1025,12 @@ if phase_support_dome_clearance <= 0.0 or abs(
     raise AssertionError(
         "Rearmost phase-plug support/dome-apex axial clearance is not the shared "
         "provisional stack value: actual=%.6f, expected=%.6f mm; "
-        "ring-to-dome gap=%.6f mm" %
+        "ring-to-dome gap=%.6f mm; support bounds=%s placement=%s; "
+        "dome bounds=%s placement=%s; helper support z=%s dome z=%s" %
         (phase_support_dome_clearance, expected_phase_support_dome_clearance,
-         dome_z[0] - phase_ring_z[1])
+         dome_z[0] - phase_ring_z[1], phase_supports.Shape.BoundBox,
+         phase_supports.Placement, dome.Shape.BoundBox, dome.Placement,
+         phase_supports_z, dome_z)
     )
 
 # The cardboard carrier occupies the motor-front recess around the dome skirt;
