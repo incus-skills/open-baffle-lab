@@ -70,3 +70,18 @@ Downloaded and inspected the artifact produced by the successful exact-head run 
 - Artifact report scope explicitly excludes physical fit, collision acceptance, acoustic, thermal, magnetic and electrical validation. All unresolved interface classifications remain active.
 
 This artifact provides exact-run headless evidence; it does not resolve local GUI inspection or physical interface evidence.
+
+
+## Horn-mouth lateral-profile correction — 2026-12-17
+
+The user identified the lateral projection in Library file `fostex_FT17H.png` as the controlling horn-mouth profile. The image was retrieved and inspected. It shows the tractrix reaching the inner mouth diameter, followed by a flat annular top and a vertical outer-diameter wall; there is no external bevel.
+
+Implemented on PR #64:
+
+- `front_case.py`: removed the forced outer-mouth endpoint that connected the offset wall to the outer land with a diagonal segment. The revolved meridian now carries the normal-offset wall to the mouth, continues radially across the flat annular top, then descends at constant outer radius to form the sharp 90-degree external corner. The tractrix interior is unchanged.
+- Updated the planar annular-face highlight area to describe the actual flat top.
+- Added `test_horn_mouth_profile.py` to check the inner-diameter tractrix endpoint, radial flat and vertical outer-diameter segment.
+- Commits: `9321c1e`, `acbe86f`, `720203f`. Current PR head `720203f39c9789c1d3c3abea8d401cbb77cd16bb`.
+- New exact-head CI run [#49984970950](https://github.com/incus-skills/open-baffle-lab/actions/runs/49984970950) is in progress. Previous successful CI predates this geometry correction and is not evidence for it.
+
+No aluminium-cover geometry, flange geometry, horn tractrix equation, throat, axial datum or physical-interface claim was changed. Await CI before treating the corrected profile as validated.
