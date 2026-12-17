@@ -22,7 +22,7 @@ DEFAULT_PARAMETERS = {
     "central_land_height": {"value": 0.8, "unit": "mm", "status": "preliminary",
         "provenance": "Visible step represented with provisional axial height"},
     "registration_feature_count": {"value": 3, "unit": "count", "status": "observed",
-        "provenance": "User identification 2026-12-13: three drawing features are the motor-front fixing screw locations concealed by the aluminium cover; matching exposed screw heads shown in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg"},
+        "provenance": "Three small central drawing/front-view features, separate from the three larger photographed motor-front fixing screws and the four outer flange holes. Their physical role remains unresolved; retained only as independent reference markers."},
     "registration_feature_radius": {"value": 7.1, "unit": "mm", "status": "image_derived_preliminary",
         "provenance": "Separate small central three-feature datum in the dimension/front view; NOT the three photographed motor-front screw heads and NOT the four outer flange holes. Retained as a datum-marker radius only."},
     "registration_feature_diameter": {"value": 1.0, "unit": "mm", "status": "preliminary",
