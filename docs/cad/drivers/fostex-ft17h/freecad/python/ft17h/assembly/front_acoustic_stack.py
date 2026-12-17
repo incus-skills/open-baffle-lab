@@ -1,16 +1,63 @@
-"""Front acoustic stack composition: case, horn, phase plug, motor and surround.
+"""Front acoustic stack composition: horn, phase ring, cardboard carrier,
+dome, voice coil and motor face.
 
-Component builders own geometry. This module owns assembly placement and
-throat-relative relationships. The phase-plug bullet/support/carrier assembly
-is placed forward of the dome; its carrier is distinct from the motor-front
-cardboard-surround clamp datum. All axial seating and clearance values remain
-provisional pending image/physical comparison.
+Component builders own geometry. This module owns assembly placement and the
+user-confirmed front-to-rear retention/interface sequence. Some parts nest or
+share datum planes: the cardboard carrier surrounds the dome skirt; the dome
+cap projects hornward; the voice coil extends rearward into the motor gap.
+The order recorded here is a physical interface/retention chain, not a claim
+that all bounding boxes are disjoint axial slabs.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
 from ft17h.components import motor as motor_builder
 from ft17h.components import carrier_surround as surround_builder
 from ft17h.components import voice_coil as voice_coil_builder
+
+
+PHYSICAL_STACK_ORDER = (
+    "horn",
+    "phase_plug_ring",
+    "cardboard_dome_voice_coil_carrier",
+    "dome",
+    "voice_coil",
+    "motor_face",
+)
+
+PHYSICAL_STACK_RELATIONS = (
+    ("horn", "phase_plug_ring",
+     "Phase-plug ring/support assembly is located immediately forward of the cardboard dome/voice-coil carrier."),
+    ("phase_plug_ring", "cardboard_dome_voice_coil_carrier",
+     "The forward phase-plug ring retains the cardboard carrier toward the motor face; the three motor-front screws clamp the carrier stack."),
+    ("cardboard_dome_voice_coil_carrier", "dome",
+     "The cardboard annular carrier seats around and supports the dome skirt; the convex dome cap projects hornward from the shared skirt datum."),
+    ("dome", "voice_coil",
+     "The voice-coil former/winding is attached at the dome skirt and extends rearward into the magnetic gap."),
+    ("voice_coil", "motor_face",
+     "The winding occupies the motor magnetic gap; the motor front face provides the rear locating/support datum."),
+)
+
+
+def _set_stack_metadata(obj, order, role, relationship):
+    """Annotate existing builder-owned objects; create no display or geometry objects."""
+    if obj is None:
+        return
+    if hasattr(obj, "PropertiesList"):
+        if "AssemblyStackOrder" not in obj.PropertiesList:
+            obj.addProperty("App::PropertyInteger", "AssemblyStackOrder", "Assembly")
+        if "AssemblyStackRole" not in obj.PropertiesList:
+            obj.addProperty("App::PropertyString", "AssemblyStackRole", "Assembly")
+        if "AssemblyStackRelationship" not in obj.PropertiesList:
+            obj.addProperty("App::PropertyString", "AssemblyStackRelationship", "Assembly")
+    obj.AssemblyStackOrder = int(order)
+    obj.AssemblyStackRole = str(role)
+    obj.AssemblyStackRelationship = str(relationship)
+
+
+def _set_parent_stack_order(parent):
+    if hasattr(parent, "PropertiesList") and "FT17H_PhysicalStackOrder" not in parent.PropertiesList:
+        parent.addProperty("App::PropertyString", "FT17H_PhysicalStackOrder", "Assembly")
+    parent.FT17H_PhysicalStackOrder = " -> ".join(PHYSICAL_STACK_ORDER)
 
 
 DEFAULT_STACK_PARAMETERS = {
@@ -230,6 +277,46 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             "gap_axial_end": motor_handle["parameters"]["gap_axial_end"],
         },
     )
+    # Record the user's physical retention/interface order on the existing
+    # component objects. This is semantic assembly metadata, not additional
+    # display offsets or a claim that nested parts occupy disjoint Z intervals.
+    horn_object = case_handle["objects"].get("horn_passage")
+    phase_ring_body = phase_handle["objects"].get("phase_plug_carrier")
+    phase_assembly_object = phase_handle["objects"].get("phase_plug_assembly")
+    cardboard_carrier_object = surround_handle["objects"].get("carrier_surround")
+    dome_object = voice_coil_handle["objects"].get("dome")
+    former_object = voice_coil_handle["objects"].get("former")
+    winding_object = voice_coil_handle["objects"].get("winding_envelope")
+    motor_face_object = motor_handle["objects"].get("front_plate")
+
+    _set_stack_metadata(
+        horn_object, 1, "Horn / waveguide",
+        "First acoustic component; receives the phase-plug ring at the throat."
+    )
+    for phase_object in (phase_ring_body, phase_assembly_object):
+        _set_stack_metadata(
+            phase_object, 2, "Phase-plug ring / support assembly",
+            "Forward ring/support group between horn and cardboard dome/voice-coil carrier."
+        )
+    _set_stack_metadata(
+        cardboard_carrier_object, 3, "Cardboard dome / voice-coil carrier",
+        "Annular cardboard carrier seats in the motor-front recess around the dome skirt; it is clamped by the three front-entry motor screws and retained forward by the phase-plug ring."
+    )
+    _set_stack_metadata(
+        dome_object, 4, "Dome",
+        "Dome skirt seats to the cardboard carrier; convex cap projects hornward (-Z)."
+    )
+    for coil_object in (former_object, winding_object):
+        _set_stack_metadata(
+            coil_object, 5, "Voice coil",
+            "Former and winding extend rearwards (+Z) from the dome skirt into the motor magnetic gap."
+        )
+    _set_stack_metadata(
+        motor_face_object, 6, "Motor face",
+        "Rear support datum for the voice-coil magnetic gap; owns the carrier recess and three horn-facing counterbored screw seats."
+    )
+    _set_parent_stack_order(parent)
+
     doc.recompute()
 
     return {
@@ -257,6 +344,8 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             "explicit_caller_placements" if explicit_phase_placements
             else "derived_connected_joint_placements"
         ),
+        "physical_stack_order": PHYSICAL_STACK_ORDER,
+        "physical_stack_relations": PHYSICAL_STACK_RELATIONS,
         "evidence_boundary": (
             "The phase-plug bullet, radial supports and carrier ring form a forward assembly located from the dome apex with a positive provisional axial clearance. The phase-plug carrier is separate from the cardboard carrier-surround/motor clamp datum. Motor-front and dome dimensions remain preliminary; the calculated clearance is a construction placeholder, not measured physical fit."
         ),
