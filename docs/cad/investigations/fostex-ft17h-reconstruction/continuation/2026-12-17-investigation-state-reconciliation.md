@@ -57,3 +57,16 @@ The documentation-only continuation/index commits advanced the PR from the previ
 - No CAD source, test, geometry or workflow change was made in this closure entry.
 
 The next gate remains interactive inspection in the user's local FreeCAD environment and evidence-led resolution of physical interfaces. Do not manufacture a local GUI result or change production geometry based on headless diagnostics.
+
+
+## Exact-head CI artifact inspection — run #49980722868
+
+Downloaded and inspected the artifact produced by the successful exact-head run above:
+
+- Artifact [#17081509764](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980722868/artifacts/17081509764), `freecad-1.1.3-motor-validation`; ZIP SHA-256 `c97857dd06446c0bcd6999ab92f008584660b25388aecac57bce985ae2ac28f5`.
+- Contains six FCStd documents (motor/surround, aluminium cover, horn/phase plug, cover diagnostic, assembled driver and exploded driver) plus five JSON reports, the pinned-image manifest and OpenCascade library inventory.
+- The exact-run assembly report independently records 26 objects and 26 persisted members, 23 solid-bearing objects, 20 exploded moves, three independent concealed fasteners, detail switching and exploded save/reopen restoration all passed. The 49.5 mm horn-to-rear-case relation has zero residual; calculated projection is 0.1 mm. The former 1.0 mm projection is explicitly marked superseded.
+- The exact-run cover report records one valid solid, 0.5 mm provisional wall thickness and save/reopen. The interface diagnostic retains the explicit boundary that BRep intersection/proximity is not physical fit or bond acceptance. Motor and unified phase-plug reports also pass their BRep and persistence checks.
+- Artifact report scope explicitly excludes physical fit, collision acceptance, acoustic, thermal, magnetic and electrical validation. All unresolved interface classifications remain active.
+
+This artifact provides exact-run headless evidence; it does not resolve local GUI inspection or physical interface evidence.
