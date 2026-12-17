@@ -843,24 +843,120 @@ detail_result = apply_exploded_view(doc, handle, "motor_phase_plug_detail")
 if handle["parent"].FT17H_ExplodedViewID != "motor_phase_plug_detail":
     raise AssertionError("Motor/phase-plug detail presentation was not applied")
 
-# The requested detail stack is horn-facing to motor-facing:
-# dome > cardboard carrier > coil former > motor front plate.
+# User-confirmed front-to-rear physical stack / retention sequence:
+# horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome
+# -> voice coil -> motor face. This is an interface chain, not six disjoint
+# axial slabs: the cardboard annulus surrounds the dome skirt and shares its
+# motor-front datum; the dome cap projects hornward from that skirt.
+front_stack = handle["components"]["front_acoustic_stack"]
+expected_stack_order = (
+    "horn",
+    "phase_plug_ring",
+    "cardboard_dome_voice_coil_carrier",
+    "dome",
+    "voice_coil",
+    "motor_face",
+)
+if tuple(front_stack["physical_stack_order"]) != expected_stack_order:
+    raise AssertionError(
+        "Physical stack order differs from the user-confirmed horn-to-motor sequence: %s" %
+        (front_stack["physical_stack_order"],)
+    )
+
+front_components = front_stack["components"]
+horn_member = front_components["front_case"]["objects"]["horn_passage"]
+phase_ring = front_components["phase_plug"]["objects"]["phase_plug_carrier"]
+phase_assembly = front_components["phase_plug"]["objects"]["phase_plug_assembly"]
+cardboard_carrier = front_components["carrier_surround"]["objects"]["carrier_surround"]
+dome = front_components["voice_coil"]["objects"]["dome"]
+former = front_components["voice_coil"]["objects"]["former"]
+winding = front_components["voice_coil"]["objects"]["winding_envelope"]
+motor_front = front_components["motor"]["objects"]["front_plate"]
+
+stack_objects = (
+    horn_member, phase_ring, phase_assembly, cardboard_carrier,
+    dome, former, winding, motor_front,
+)
+if len({obj.Name for obj in stack_objects}) != len(stack_objects):
+    raise AssertionError("Physical stack roles unexpectedly alias document objects")
+for obj, expected_order in (
+    (horn_member, 1),
+    (phase_ring, 2), (phase_assembly, 2),
+    (cardboard_carrier, 3),
+    (dome, 4),
+    (former, 5), (winding, 5),
+    (motor_front, 6),
+):
+    if getattr(obj, "AssemblyStackOrder", None) != expected_order:
+        raise AssertionError(
+            "Stack metadata order mismatch for %s: expected %s, got %s" %
+            (obj.Name, expected_order, getattr(obj, "AssemblyStackOrder", None))
+        )
+
+def _global_z_bounds(obj):
+    bounds = obj.Shape.BoundBox
+    placement_z = float(obj.Placement.Base.z)
+    return (
+        placement_z + float(bounds.ZMin),
+        placement_z + float(bounds.ZMax),
+    )
+
+phase_ring_z = _global_z_bounds(phase_ring)
+dome_z = _global_z_bounds(dome)
+cardboard_z = _global_z_bounds(cardboard_carrier)
+former_z = _global_z_bounds(former)
+winding_z = _global_z_bounds(winding)
+motor_face_z = _global_z_bounds(motor_front)
+
+# The phase-plug ring is ahead of (hornward of) the dome cap. Its positive
+# gap to the cap is the existing provisional dome-clearance parameter.
+phase_dome_clearance = dome_z[0] - phase_ring_z[1]
+expected_phase_dome_clearance = float(
+    front_stack["stack_parameters"]["phase_plug_dome_clearance"]["value"]
+)
+if phase_dome_clearance <= 0.0 or abs(
+    phase_dome_clearance - expected_phase_dome_clearance
+) > 1e-7:
+    raise AssertionError(
+        "Phase-plug ring/dome axial clearance is not the shared provisional stack value: "
+        "actual=%.6f, expected=%.6f mm" %
+        (phase_dome_clearance, expected_phase_dome_clearance)
+    )
+
+# The cardboard carrier occupies the motor-front recess around the dome skirt;
+# the dome's rear skirt, carrier seat and motor face share the established
+# front-face datum. This checks the nested carrier/dome relationship, not an
+# unsupported assumption that the solids must have disjoint Z intervals.
+if abs(dome_z[1] - cardboard_z[0]) > 1e-7:
+    raise AssertionError("Dome skirt does not meet the cardboard carrier's front datum")
+if abs(cardboard_z[0] - motor_face_z[0]) > 1e-7:
+    raise AssertionError("Cardboard carrier is not seated at the motor-front face datum")
+if abs(former_z[0] - motor_face_z[0]) > 1e-7:
+    raise AssertionError("Voice-coil former does not start at the motor magnetic-gap face")
+if abs(winding_z[0] - motor_face_z[0]) > 1e-7:
+    raise AssertionError("Voice-coil winding envelope does not start at the motor-front gap datum")
+if former_z[1] <= former_z[0] or winding_z[1] <= winding_z[0]:
+    raise AssertionError("Voice-coil former/winding do not extend rearwards into the motor")
+
+# The cardboard carrier and dome are distinct concentric parts. Their radial
+# gap remains a placeholder until the cardboard edge/adhesive seat is measured.
+dome_outer_radius = float(front_stack["components"]["voice_coil"]["parameters"]["dome_outer_radius"])
+carrier_inner_radius = float(front_stack["components"]["carrier_surround"]["references"]["inner_radius"])
+carrier_dome_radial_gap = carrier_inner_radius - dome_outer_radius
+if carrier_dome_radial_gap <= 0:
+    raise AssertionError("Cardboard carrier does not surround the dome radial envelope")
+
 detail_objects = handle["presentation_objects"]
 stack_members = {
-    "dome": detail_objects["voice_coil_dome"],
-    "cardboard_carrier": detail_objects["carrier_surround"],
-    "coil_former": detail_objects["voice_coil_former"],
-    "motor_front_plate": detail_objects["motor_front"],
+    "phase_plug_ring": [phase_assembly],
+    "cardboard_dome_voice_coil_carrier": [cardboard_carrier],
+    "dome": [dome],
+    "voice_coil": [former, winding],
+    "motor_face": [motor_front],
 }
-stack_names = [members[0].Name for members in stack_members.values()]
+stack_names = [obj.Name for members in stack_members.values() for obj in members]
 if len(stack_names) != len(set(stack_names)):
-    raise AssertionError("Exploded stack identities alias the same document object")
-stack_z = [members[0].Placement.Base.z for members in stack_members.values()]
-if not all(left < right for left, right in zip(stack_z, stack_z[1:])):
-    raise AssertionError(
-        "Motor/phase-plug detail order is not dome > cardboard carrier > "
-        "coil former > motor front plate: %s" % stack_z
-    )
+    raise AssertionError("Exploded physical stack roles alias the same document object")
 if {obj.Name for obj in doc.Objects} != baseline_document_names:
     raise AssertionError("Detail exploded view changed the document object inventory")
 for component_id, offset in detail_result["component_offsets"].items():
@@ -967,8 +1063,26 @@ report = {
     "motor_hidden_fastener_exploded_independently": True,
     "motor_hidden_fastener_solid_count": fastener_report_metrics["solid_count"],
     "motor_hidden_fastener_drive": fastener_report_metrics["drive"],
+    "motor_hidden_fastener_pattern_radius_mm": float(motor_values["fixing_pattern_radius"]),
+    "motor_hidden_fastener_pattern_phase_deg_plus_y_up": float(motor_values["fixing_pattern_phase"]),
+    "motor_hidden_fastener_centres_local_xy_mm": [
+        [float(x), float(y)] for x, y in motor.fixing_pattern_centres(motor_values)
+    ],
+    "motor_hidden_fastener_head_entry_face": "horn-facing motor-front face, local Z=0",
+    "motor_hidden_fastener_shank_direction": "+Z rearwards into motor",
     "motor_hidden_fastener_candidate": "ISO 7045-style Phillips pan-head M2.5; provisional envelope",
-    "motor_hidden_fastener_head_seats": "three host-owned counterbores; candidate head and shank clearance checked",
+    "motor_hidden_fastener_head_seats": "three host-owned front-entry counterbores; candidate head and shank clearance checked",
+    "front_to_rear_physical_stack_order": list(front_stack["physical_stack_order"]),
+    "front_to_rear_stack_relationships": [list(x) for x in front_stack["physical_stack_relations"]],
+    "phase_plug_ring_global_z_bounds_mm": list(phase_ring_z),
+    "phase_plug_ring_to_dome_clearance_mm": float(phase_dome_clearance),
+    "cardboard_carrier_global_z_bounds_mm": list(cardboard_z),
+    "dome_global_z_bounds_mm": list(dome_z),
+    "voice_coil_former_global_z_bounds_mm": list(former_z),
+    "voice_coil_winding_global_z_bounds_mm": list(winding_z),
+    "motor_face_global_z_bounds_mm": list(motor_face_z),
+    "cardboard_carrier_to_dome_radial_gap_mm": float(carrier_dome_radial_gap),
+    "cardboard_carrier_to_dome_radial_gap_status": "provisional; cardboard edge/adhesive seat not measured",
     "flange_through_hole_diameter_mm": validation_metrics["flange_through_hole_diameter_mm"],
     "flange_counterbore_diameter_mm": validation_metrics["flange_counterbore_diameter_mm"],
     "flange_counterbore_depth_mm": validation_metrics["flange_counterbore_depth_mm"],
