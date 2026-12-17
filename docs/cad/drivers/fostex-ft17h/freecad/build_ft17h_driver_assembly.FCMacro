@@ -103,6 +103,27 @@ _flange_body = _handle["components"]["mounting_flange"]["body"]
 print("  separate assembly component (not a second cover piece): %s | %s" %
       (_flange_body.Name, _flange_body.Label))
 
+# The three concealed motor screws are registered to the three larger
+# motor-front fixing apertures in the exposed-front photograph, using the
+# four Ø76 PCD flange holes as the scale/centre reference. Print the exact
+# local centres and axis orientation so the user can visually verify them.
+_motor_handle = _handle["components"]["front_acoustic_stack"]["components"]["motor"]
+_motor_values = _motor_handle["parameters"]
+_screw_centres = _motor_handle["references"]["motor_fixing_centres"]
+_screw_obj = _handle["components"]["fasteners"]["object"]
+print("FT17H concealed motor screws: count=%d, radius=%.3f mm, phase=%.1f deg (+Y-up)" %
+      (len(_screw_centres), _motor_values["fixing_pattern_radius"],
+       _motor_values["fixing_pattern_phase"]))
+for _index, (_x, _y) in enumerate(_screw_centres, 1):
+    print("  screw %d motor-local XY=(%.4f, %.4f) mm" %
+          (_index, float(_x), float(_y)))
+print("  Phillips heads: horn-facing motor-front plane local Z=0; shanks extend +Z rearwards.")
+print("  candidate screw BRep: valid=%s, separate solids=%d, local bounds=%s" %
+      (_screw_obj.Shape.isValid(), len(_screw_obj.Shape.Solids),
+       _screw_obj.Shape.BoundBox))
+print("FT17H physical component stack (front to rear): %s" %
+      " -> ".join(_handle["components"]["front_acoustic_stack"]["physical_stack_order"]))
+
 try:
     import FreeCADGui as Gui
     Gui.activeDocument().activeView().viewAxonometric()
