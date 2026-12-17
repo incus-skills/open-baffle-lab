@@ -230,12 +230,14 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertIn("voice_coil_dome", detail_offsets)
         self.assertIn("carrier_surround", detail_offsets)
         self.assertIn("voice_coil_former", detail_offsets)
-        self.assertLess(detail_offsets["voice_coil_dome"][2],
-                        detail_offsets["carrier_surround"][2])
+        self.assertLess(detail_offsets["carrier_surround"][2],
+                        detail_offsets["voice_coil_dome"][2])
         self.assertLess(detail_offsets["carrier_surround"][2],
                         detail_offsets["voice_coil_former"][2])
         self.assertLess(detail_offsets["voice_coil_former"][2],
                         detail_offsets["motor_front"][2])
+        self.assertLess(detail_offsets["motor_front"][2],
+                        detail_offsets["hidden_screws"][2])
 
     def test_exploded_view_rejects_duplicate_component_within_step(self):
         view = ExplodedView(
