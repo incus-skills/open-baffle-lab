@@ -66,7 +66,7 @@ class FakeDocument:
 
 
 class DriverAssemblyTests(unittest.TestCase):
-    def test_detail_explosion_uses_user_stack_order_and_front_entry_screws(self):
+    def test_detail_explosion_uses_user_stack_order_and_rear_entry_screws(self):
         view = get_exploded_view("motor_phase_plug_detail")
         step_ids = tuple(step.step_id for step in view.steps)
         self.assertEqual(step_ids, (
@@ -74,8 +74,8 @@ class DriverAssemblyTests(unittest.TestCase):
             "cardboard_dome_voice_coil_carrier",
             "dome",
             "voice_coil",
-            "motor_front_screws",
             "motor_front_plate",
+            "motor_front_screws",
             "terminal_pcb",
         ))
         offsets = component_explosion_offsets(view)
@@ -84,18 +84,18 @@ class DriverAssemblyTests(unittest.TestCase):
             "carrier_surround",
             "voice_coil_dome",
             "voice_coil_former",
-            "hidden_screws",
             "motor_front",
+            "hidden_screws",
         )
         z_offsets = [offsets[name][2] for name in ordered_components]
         self.assertTrue(all(a < b for a, b in zip(z_offsets, z_offsets[1:])))
-        # A forward pull exposes the head while retaining its intrinsic +Z
-        # shank orientation. The screw solid is not rotated by presentation.
-        self.assertEqual(offsets["hidden_screws"][2], 12.0)
+        # Heads are pulled rearward beyond the motor face; their intrinsic
+        # shanks point forward (-Z) and are not rotated by presentation.
         self.assertEqual(offsets["motor_front"][2], 18.0)
+        self.assertEqual(offsets["hidden_screws"][2], 24.0)
 
         complete = component_explosion_offsets(get_exploded_view("complete_driver"))
-        self.assertEqual(complete["hidden_screws"][2], -6.0)
+        self.assertEqual(complete["hidden_screws"][2], 18.0)
 
     def _install_builders(self, stack, calls, case_object, pcb_object,
                           cover_object, rear_object, motor_placement,
