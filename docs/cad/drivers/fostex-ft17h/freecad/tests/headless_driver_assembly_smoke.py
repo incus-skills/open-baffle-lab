@@ -416,7 +416,7 @@ if "CoverSection" not in cover_feature_names or "CoverRevolution" not in cover_f
         "The single cover Body must own its section sketch and revolved tip; children=%s" %
         cover_feature_names
     )
-cover_child_objects = set(cover_body.Group)
+cover_child_objects = list(cover_body.Group)
 stray_cover_objects = [
     obj for obj in doc.Objects
     if obj != cover_body and obj not in cover_child_objects
