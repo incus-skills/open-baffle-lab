@@ -14,12 +14,15 @@ if FREECAD_PYTHON not in sys.path:
 
 import FreeCAD as App
 import Part
-from ft17h.components import motor, carrier_surround
+from ft17h.components import motor, carrier_surround, fasteners
 
 doc = App.newDocument("FT17H_Headless_Motor_CI")
 handle = motor.build(doc, context={})
 doc.recompute()
 surround_handle = carrier_surround.build(doc, motor_parameters=handle['parameters'], context={})
+fastener_handle = fasteners.build(
+    doc, parameters={"motor_parameters": handle["parameters"]}, context={}
+)
 doc.recompute()
 
 records = []
@@ -104,24 +107,62 @@ expected_bore_id = (
     + 2.0 * handle['parameters']['magnetic_gap_radial_clearance'])
 if abs(handle['parameters']['gap_outer_id'] - expected_bore_id) > 1e-9:
     raise AssertionError('Front-plate bore ID is not derived from pole OD and single radial clearance')
-# The three concealed Phillips screw seats are real motor-front cuts,
-# independent of the outer driver-to-horn fixing pattern.
+# The three concealed Phillips screw seats use the same image-registered
+# pattern as the three larger motor/front-case fixing apertures, transformed
+# into the drawing's +X-right/+Y-up motor-local frame. They are not the small
+# central 7.1 mm datum and not the four flange mounting holes.
 motor_values = handle["parameters"]
 concealed_centres = motor.hidden_screw_centres(motor_values)
-if len(concealed_centres) != 3:
-    raise AssertionError("Expected three concealed motor-front screw seats")
+registered_centres = motor.fixing_pattern_centres(motor_values)
+if len(concealed_centres) != 3 or concealed_centres != registered_centres:
+    raise AssertionError("Concealed screws do not use the authoritative three-point flange-registered pattern")
+if abs(motor_values["hidden_screw_pattern_radius"] - 25.305) > 1e-9:
+    raise AssertionError("Concealed motor screws are not on the registered 25.305 mm radius")
+if abs(motor_values["fixing_pattern_phase"] - 83.6) > 1e-9:
+    raise AssertionError("Image screen-space phase was not converted to the FreeCAD +Y-up frame")
 for x, y in concealed_centres:
-    if front_plate.Shape.isInside(App.Vector(x, y, 0.1), 1e-7, True):
-        raise AssertionError("Concealed screw through-bore is closed at the rear face")
-    if front_plate.Shape.isInside(App.Vector(x, y, motor_values["front_plate_depth"] - 0.1), 1e-7, True):
-        raise AssertionError("Concealed screw through-bore is closed at the front face")
+    # The shank clearance is open through the full plate thickness.
+    for bore_probe_z in (0.1, motor_values["front_plate_depth"] - 0.1):
+        if front_plate.Shape.isInside(App.Vector(x, y, bore_probe_z), 1e-7, True):
+            raise AssertionError("Concealed screw through-bore is closed through the motor face")
+    # Counterbore opens at local Z=0 (horn-facing/front) and has a flat bottom
+    # at its specified 1.8 mm depth. The ring outside the shank is empty at
+    # the front seat, but returns to plate material beyond the seat bottom.
     seat_probe = App.Vector(
         x + motor_values["hidden_screw_counterbore_diameter"] * 0.45,
-        y,
-        motor_values["front_plate_depth"] - 0.1,
+        y, 0.1,
     )
     if front_plate.Shape.isInside(seat_probe, 1e-7, True):
-        raise AssertionError("Concealed screw counterbore does not clear its candidate head envelope")
+        raise AssertionError("Front-entry Phillips head counterbore is missing")
+    seat_bottom_probe = App.Vector(
+        x + motor_values["hidden_screw_counterbore_diameter"] * 0.45,
+        y, motor_values["hidden_screw_counterbore_depth"] + 0.1,
+    )
+    if not front_plate.Shape.isInside(seat_bottom_probe, 1e-7, True):
+        raise AssertionError("Front-entry counterbore does not terminate at the motor-front seat depth")
+
+# Check the actual candidate screw BReps: heads begin at local Z=0, while
+# their 8 mm under-head shanks extend rearwards in +Z into the motor.
+fastener_object = fastener_handle["object"]
+fastener_shape = fastener_object.Shape
+if not fastener_shape.isValid() or len(fastener_shape.Solids) != 3:
+    raise AssertionError("Three valid concealed Phillips screw solids are required")
+expected_screw_zmax = (
+    motor_values["hidden_screw_head_height"] + motor_values["hidden_screw_length"]
+)
+screw_solid_centres = []
+for solid in fastener_shape.Solids:
+    bounds = solid.BoundBox
+    if abs(float(bounds.ZMin)) > 1e-7:
+        raise AssertionError("Phillips head entry face is not at motor-front local Z=0")
+    if abs(float(bounds.ZMax) - expected_screw_zmax) > 1e-7:
+        raise AssertionError("Screw shank does not extend rearwards by the full under-head length")
+    screw_solid_centres.append((float(bounds.Center.x), float(bounds.Center.y)))
+for expected in concealed_centres:
+    if not any(math.hypot(actual[0] - expected[0], actual[1] - expected[1]) <= 1e-7
+               for actual in screw_solid_centres):
+        raise AssertionError("A concealed screw solid is not at its corresponding registered motor-front seat")
+
 motor_datums = handle['references']['lead_relief_tangent_points_on_A']
 surround_datums = surround_handle['references']['lead_relief_tangent_points_on_A']
 if motor_datums != surround_datums:
@@ -148,7 +189,7 @@ App.closeDocument(doc.Name)
 reopened = App.openDocument(document_path)
 reopened.recompute()
 persisted_objects = {}
-for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticGapVoid', 'CardboardCarrierSurround'):
+for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticGapVoid', 'CardboardCarrierSurround', 'MotorHiddenPhillipsScrews'):
     obj = reopened.getObject(object_name)
     if obj is None or obj.Shape.isNull() or not obj.Shape.isValid():
         raise AssertionError('Saved document did not preserve valid {}'.format(object_name))
@@ -182,12 +223,26 @@ report = {
     "front_plate_pole_piece_common_volume_mm3": float(front_plate_pole_overlap.Volume),
     "front_plate_solids_after_through_bore": len(persisted_front_plate.Solids),
     "concealed_motor_screw_seat_count": len(concealed_centres),
-    "concealed_motor_screw_pattern_radius_mm": float(motor_values["hidden_screw_pattern_radius"]),
-    "legacy_visual_registration_radius_mm": float(motor_values["registration_feature_radius"]),
+    "concealed_motor_screw_pattern_radius_mm": float(motor_values["fixing_pattern_radius"]),
+    "concealed_motor_screw_pattern_phase_deg_plus_y_up": float(motor_values["fixing_pattern_phase"]),
+    "concealed_motor_screw_centres_motor_local_xy_mm": [
+        [float(x), float(y)] for x, y in concealed_centres
+    ],
+    "concealed_motor_screw_pattern_source": "Three larger front-case apertures registered to four drawing-defined flange holes on Ø76 PCD; image-derived preliminary",
+    "central_7_1mm_drawing_datum_is_not_screw_pattern": True,
     "concealed_motor_screw_candidate": "Phillips crosshead M2.5 envelope; provisional",
+    "concealed_motor_screw_counterbore_entry_face": "horn-facing motor-front local Z=0",
+    "concealed_motor_screw_axis_direction": "+Z rearwards into motor",
     "concealed_motor_screw_counterbore_diameter_mm": float(motor_values["hidden_screw_counterbore_diameter"]),
     "concealed_motor_screw_counterbore_depth_mm": float(motor_values["hidden_screw_counterbore_depth"]),
+    "concealed_motor_screw_under_head_length_mm": float(motor_values["hidden_screw_length"]),
+    "concealed_motor_screw_head_z_mm": [0.0, float(motor_values["hidden_screw_head_height"])],
+    "concealed_motor_screw_shank_z_mm": [
+        float(motor_values["hidden_screw_head_height"]), float(expected_screw_zmax)
+    ],
     "concealed_motor_screw_through_bores_open": True,
+    "concealed_motor_screw_counterbores_open_from_front": True,
+    "concealed_motor_screw_shanks_run_rearwards": True,
     "through_bore_open_at_both_axial_faces": True,
     "pole_piece_top_z_mm": persisted_pole_top_z,
     "reopened_front_plate_pole_piece_common_volume_mm3": float(persisted_common.Volume),
