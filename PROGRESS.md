@@ -1,3 +1,10 @@
+## 2026-12-17 — CI runtime default reaffirmed
+
+- Debian Testing is the default CI runtime, using the maintained `ghcr.io/incus-skills/open-baffle-lab/freecad-ci` image with pinned FreeCAD `1.1.3+dfsg-3`. The workflow's `workflow_dispatch` default is `debian` and the push/PR path uses that Debian image unless the optional runtime input explicitly selects Devuan.
+- Devuan Freia remains an optional compatibility path, not a required validation gate. Its conditional install step is skipped in normal Debian runs by design. No outstanding Devuan dispatch is implied by a successful default Debian CI run.
+- The exact-head Debian Testing push run #49977425809 passed all 15 steps on source head `4e269ba5aa9cda0b6ed27223a190e4face0f21dd`. The subsequent continuation/index commits do not alter CAD source; no new source validation is needed solely to test the same code under a different image.
+- Local interactive FreeCAD GUI/Neko inspection remains a separate outstanding observation. PR #64 remains open/draft; no merge or rebase.
+
 ## 2026-12-16 — FT17H axial datum CI follow-up
 
 - Exact-head PR run #49896210416 on `e95479589742090afec26ad32da932cd3df2bee4` failed before checkout/FreeCAD setup because the runner's Docker pull of the pinned Devuan Freia image returned `authentication required`. All CAD steps were skipped; this is an infrastructure failure, not a model/test failure. A failed-job rerun was requested.
