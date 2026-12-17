@@ -98,3 +98,26 @@ Corrective changes:
 - Commits `47ccde9` and `59f06f1`; current PR head `59f06f176b62c728c99760f45b2dc25d80ad39bd`.
 
 CI run [#49985048313](https://github.com/incus-skills/open-baffle-lab/actions/runs/49985048313) failed only at the horn/phase-plug smoke test due to that obsolete two-face assertion. Motor, cover and preceding pure-Python checks passed. The separate first run [#49984970950](https://github.com/incus-skills/open-baffle-lab/actions/runs/49984970950) was cancelled during container initialization before checkout and provides no test result. The corrected exact-head run has not yet appeared in the workflow-run listing; do not claim validation until it runs and passes.
+
+
+## Second horn-mouth geometry correction — remove diagonal offset-endpoint segment
+
+Inspection of the failed exact-head run #49986547410 showed the top-level assembly still rejected the expected mouth annulus. A closer profile review established that the earlier endpoint override was itself wrong: forcing `outer_profile[0]` radially to the OD moved the endpoint but left a diagonal segment between that point and the next normal-offset tractrix sample. That was the bevel still visible to the user.
+
+Correct construction now preserves the natural normal-offset tractrix endpoint, then explicitly appends:
+
+1. A radial (constant-Z) shoulder from that natural outer-wall endpoint to the specified OD.
+2. A constant-radius vertical OD wall from the shoulder down to the mouth plane.
+3. The lower flat annular mouth face closing from OD back to the tractrix inner mouth ID.
+
+The inner tractrix still terminates at Ø40 mm. The existing 0.8 mm parameter is the radial extension beyond the nominal wall envelope; with the 0.8 mm wall the total planar inner-ID-to-OD annular width is 1.6 mm. No aluminium-cover, flange, throat, tractrix equation or axial datum value changed.
+
+Tests now check both the meridian and generated BRep:
+
+- `test_horn_mouth_profile.py` checks the untouched natural offset endpoint, horizontal upper shoulder, vertical OD segment, horizontal lower mouth annulus and no zero-length edges.
+- `headless_horn_phase_plug_smoke.py` checks the full planar mouth-annulus area and a real cylindrical face at the outer radius.
+- `headless_driver_assembly_smoke.py` uses the authoritative revolution profile for its meridian diagnostic, checks the full inner-ID-to-OD planar face and vertical cylindrical OD BRep, and reports both extension and total annular width.
+
+Relevant commits: `7907346`, `77d2b46`, `d9cfc37`, `1df3132`, `84a0691`, `61f3267`, `65ec16b`, `a4e7e3e`. Current code/test head `a4e7e3e690f4da44376f54308513bc31af1a14d1`.
+
+CI run [#49987316361](https://github.com/incus-skills/open-baffle-lab/actions/runs/49987316361) is queued/pending against that exact code/test head. Run #49986547410 failed in the assembly smoke at the old 0.8 mm annulus-area assertion; the updated expected face now spans the inner ID to the OD. Do not claim validation of this correction until #49987316361 passes, including both BRep-level horn assertions and assembly save/reopen.
