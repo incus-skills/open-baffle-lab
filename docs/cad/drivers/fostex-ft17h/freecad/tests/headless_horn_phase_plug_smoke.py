@@ -84,6 +84,26 @@ if not outer_diameter_faces:
         "Horn BRep has no vertical cylindrical outer-diameter wall at radius %.6f mm" %
         land_outer_radius
     )
+
+# The offset-wall endpoint must meet the OD through a planar radial shoulder
+# at its own Z station. This distinguishes the flat profile from the previous
+# diagonal segment (the unwanted external bevel).
+upper_shoulder_z = float(outer_profile[0][1])
+expected_upper_shoulder_area = math.pi * (
+    land_outer_radius ** 2 - float(outer_profile[0][0]) ** 2
+)
+upper_shoulder_faces = [
+    face for face in horn.Shape.Faces
+    if abs(float(face.CenterOfMass.z) - upper_shoulder_z) <= 1e-7 and
+    abs(float(face.Area) - expected_upper_shoulder_area) <=
+    max(1e-5, expected_upper_shoulder_area * 1e-7)
+]
+if not upper_shoulder_faces:
+    raise AssertionError(
+        "Horn BRep is missing the flat radial shoulder from the natural offset-wall "
+        "endpoint to the vertical OD; expected area %.9f mm2" %
+        expected_upper_shoulder_area
+    )
 if outer_profile[0][1] <= 0.0:
     raise AssertionError("Normal-offset tractrix mouth endpoint was forced onto the mouth plane")
 
