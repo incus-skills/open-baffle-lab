@@ -1,0 +1,64 @@
+# 2026-12-17 — Exact-head CI and axial-datum revalidation
+
+## Working position and ingress
+
+Repository: `incus-skills/open-baffle-lab`  
+Branch: `investigation/ft17h-modular-assembly`  
+PR: [#64](https://github.com/incus-skills/open-baffle-lab/pull/64), open and draft  
+Exact branch head inspected: `25ea542878118171daeacd4dba9c3c6e185da089`  
+Base: `investigation/ft17h-front-case-profile-scaffold` at `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`
+
+Re-read `AGENTS.md`, `skills/agent-handoff-continuation/SKILL.md`, `PROJECT-STATE.md`, the current `PROGRESS.md` entry, continuation index and latest relevant continuation records. Rechecked the assembly architecture and component inventory, current PR metadata, branch comparison, exact-head Actions run, job steps and uploaded artifact. No FreeCAD API, macro or builder source was edited in this increment; the Skillselion FreeCAD Scripts skill was therefore not needed.
+
+## Exact-head CI
+
+PR run [#49966611393](https://github.com/incus-skills/open-baffle-lab/actions/runs/49966611393) completed successfully on exact head `25ea542878118171daeacd4dba9c3c6e185da089`.
+
+- Job: Debian Testing / FreeCAD `1.1.3+dfsg-3`.
+- All 15 job steps passed, including pure-Python motor/voice-coil interfaces, motor geometry, aluminium-cover smoke, horn/phase-plug smoke, complete-driver assembly, cover-interface diagnostic and artifact upload.
+- Devuan alternative install step was skipped; no Devuan manual-dispatch equivalence is claimed.
+- Artifact [#17077045373](https://github.com/incus-skills/open-baffle-lab/actions/runs/49966611393/artifacts/17077045373), digest `sha256:c27f6875df4934f099644caa5bb25246e95b82b5fc97da2257b19944f317f2ad`, was downloaded and inspected.
+
+The assembly report records:
+
+- 26 assembly objects, 26 persisted members/objects and 23 solid-bearing objects;
+- 19 moved objects in the `complete_driver` exploded presentation;
+- detail-view switching, assembled restoration, assembled/exploded save/reopen and presentation restoration all passed;
+- phase-plug unified BRep is valid and one solid; dome axial clearance is 0.5 mm;
+- PCB/case placement matches; voice-coil former/pole BRep clearance and winding containment in the magnetic-gap BRep pass.
+
+This validates the headless presentation adapter and persistence contract in the pinned Debian runtime. It does not establish visual quality or local GUI behaviour. No Neko MCP / FreeCAD RPC connection was available, so no local interactive inspection is claimed.
+
+## Drawing-governed axial datum
+
+The exact-head assembly report and the drawing-governed axial-datum continuation agree:
+
+- the 49.5 mm horn-mouth-to-rear-case surface dimension is the governing drawing datum;
+- actual model distance is 49.5 mm and the reported residual is 0.0 mm;
+- the calculated horn-mouth projection beyond the cover rear reference face is 0.1 mm;
+- the former 1.0 mm projection is retained only as superseded historical evidence, differing by 0.9 mm.
+
+This is not an unresolved operator choice. The report serializes both the active calculated value and the superseded historical value distinctly. No new geometry or parameter change was made in this increment.
+
+## Cover interface: still evidence-gated
+
+The cover diagnostic passes as a construction/reporting diagnostic, not as a physical interface acceptance test.
+
+- The production cover remains a valid one-solid BRep; its 0.5 mm normal-offset return remains a `provisional_placeholder`.
+- The full-cap diagnostic candidate reuses the production section/closure rules. Equality with production is implementation parity, not independent drawing validation.
+- The report records a non-zero cover/horn BRep intersection (approximately 14.220 mm³ in the corresponding diagnostic) and zero cover/flange common volume with boundary proximity. Neither relationship identifies an accepted physical bond, seat or mating surface.
+- The available face-on/oblique teardown photos establish a separate annular cover and the three concealed internal fixing positions, but do not establish underside topology, seat, attachment method or material thickness.
+
+Do not alter the production cover builder or promote the 0.5 mm return without edge-on/underside imagery, an authoritative section, or physical measurement of the cover and its seat.
+
+## PR and integration state
+
+- PR #64 remains open and draft.
+- Base SHA `69ad23aed6772bbaabffb81e9206dbe8330ce9eb` is the merge base; GitHub compare reports 786 commits ahead and 0 behind.
+- This is a stacked integration branch, not merge approval. Full stacked diff review remains outstanding; no merge or rebase was performed.
+- Local GUI/Neko inspection and Devuan manual-dispatch validation remain outstanding.
+- The PR description's leading “Current state” block still contained stale head and axial-datum language; it has been refreshed alongside this trace. Older dated sections are retained as history.
+
+## Bounded next action
+
+Continue the independent cover-interface evidence investigation only when a usable edge-on/underside view, manufacturer section, or physical measurement becomes available. Until then, preserve current production geometry and provisional status. Local GUI exploded-view observation and Devuan CI dispatch remain separate validation tasks.
