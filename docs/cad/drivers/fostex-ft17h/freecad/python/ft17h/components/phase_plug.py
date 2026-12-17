@@ -156,7 +156,7 @@ def build(doc, parameters=None, context=None):
 
     parent = context.get("parent")
     bullet = _get_body(doc, "PhasePlugBullet", "Phase plug — bullet (provisional)")
-    carrier = _get_body(doc, "PhasePlugCarrier", "Phase plug — carrier ring (provisional)")
+    carrier = _get_body(doc, "PhasePlugCarrier", "Phase-plug ring — forward support / retainer (provisional)")
     for body in (bullet, carrier):
         if parent is not None and body not in parent.Group:
             parent.addObject(body)
@@ -259,7 +259,7 @@ def build(doc, parameters=None, context=None):
         raise TypeError("PhasePlugUnified exists but is not a Part::MultiFuse")
     if parent is not None and unified not in parent.Group:
         parent.addObject(unified)
-    unified.Label = "Phase plug — bullet, radial arms and carrier (one connected part)"
+    unified.Label = "Phase plug — bullet, radial supports and forward ring (one connected part)"
     unified.Shapes = [bullet, supports, carrier]
     if "Refine" in unified.PropertiesList:
         unified.Refine = True
