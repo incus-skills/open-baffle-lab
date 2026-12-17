@@ -3,10 +3,11 @@ dome, voice coil and motor face.
 
 Component builders own geometry. This module owns assembly placement and the
 user-confirmed front-to-rear retention/interface sequence. Some parts nest or
-share datum planes: the cardboard carrier surrounds the dome skirt; the dome
-cap projects hornward; the voice coil extends rearward into the motor gap.
-The order recorded here is a physical interface/retention chain, not a claim
-that all bounding boxes are disjoint axial slabs.
+share datum planes: the cardboard annulus is the dome/voice-coil carrier at the
+motor-front recess; the dome cap projects hornward from its skirt datum; the
+voice coil extends rearward into the motor gap. The order recorded here is a
+physical interface/retention chain, not a claim that all bounding boxes are
+disjoint axial slabs or that the provisional radial carrier/dome seat is proven.
 """
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import phase_plug as phase_plug_builder
@@ -26,7 +27,7 @@ PHYSICAL_STACK_ORDER = (
 
 PHYSICAL_STACK_RELATIONS = (
     ("horn", "phase_plug_ring",
-     "Phase-plug ring/support assembly is located immediately forward of the cardboard dome/voice-coil carrier."),
+     "Phase-plug ring/support assembly is forward of the cardboard dome/voice-coil carrier in the retention chain; the dome cap occupies the intervening central acoustic volume. This is not a claim of direct ring-to-cardboard contact."),
     ("phase_plug_ring", "cardboard_dome_voice_coil_carrier",
      "The forward phase-plug ring retains the cardboard carrier toward the motor face; the three concealed motor-front Phillips screws clamp the carrier stack from the horn-facing side."),
     ("cardboard_dome_voice_coil_carrier", "dome",
