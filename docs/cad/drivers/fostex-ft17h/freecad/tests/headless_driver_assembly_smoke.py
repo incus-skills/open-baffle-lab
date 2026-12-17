@@ -536,6 +536,26 @@ if not outer_wall_faces:
         "faces=%s" % (land_outer_radius, mouth_face_diagnostics)
     )
 
+# Prove the rim transition is a planar radial shoulder at the natural offset
+# endpoint's Z station. The old forced-endpoint profile connected this region
+# with a diagonal segment, which was the visible external bevel.
+upper_shoulder_z = float(mouth_z + outer_profile[0][1])
+expected_upper_shoulder_area = math.pi * (
+    land_outer_radius ** 2 - float(outer_profile[0][0]) ** 2
+)
+upper_shoulder_faces = [
+    face for face in horn_obj.Shape.Faces
+    if abs(float(face.CenterOfMass.z) - upper_shoulder_z) <= 1e-7 and
+    abs(float(face.Area) - expected_upper_shoulder_area) <=
+    max(1e-5, expected_upper_shoulder_area * 1e-7)
+]
+if not upper_shoulder_faces:
+    raise AssertionError(
+        "Horn BRep is missing the flat radial shoulder from the natural offset-wall "
+        "endpoint to the vertical OD; expected area %.9f mm2" %
+        expected_upper_shoulder_area
+    )
+
 stage("validate PCB/case and voice-coil/motor BRep interfaces")
 # Paired geometry checks: PCB/case opening and voice-coil/motor gap.
 # These are BRep checks of the current parameterised construction only;
