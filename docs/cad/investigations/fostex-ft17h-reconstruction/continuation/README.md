@@ -1,4 +1,4 @@
-- [2026-12-17 — Debian-default CI runtime migration](2026-12-17-ci-runtime-migration.md): adds a prebuilt Debian Testing / FreeCAD 1.1.3.3 GHCR image as the default, retains Devuan Freia as a manual workflow option, corrects two stale axial-datum test expectations, and records image-build success with full Debian/Devuan geometry validation still pending.
+- [2026-12-17 — Debian-default CI runtime migration](2026-12-17-ci-runtime-migration.md): adds a prebuilt Debian Testing / FreeCAD 1.1.3+dfsg-3 GHCR image as the default, retains Devuan Freia as a manual workflow option, corrects two stale axial-datum test expectations, and records image-build success with full Debian/Devuan geometry validation still pending.
 
 - [2026-12-16 — Drawing-governed horn axial datum](2026-12-16-drawing-governed-horn-axial-datum.md): operator decision sets the 49.5 mm horn-mouth-to-rear-case drawing dimension as governing and the calculated projection to 0.1 mm. Follow-up corrected JSON report key exports and endpoint identity; first exact-head CI attempt failed during container image pull before tests, so corrected-head CI/artifact inspection remains pending.
 
