@@ -450,9 +450,9 @@ inner_profile, outer_profile, _, _, _, _ = _build_horn_meridian(
 # These are profile-boundary distances, not 3-D collision clearances: the
 # radial/axial curves are revolved about the same axis. Retain component-local
 # source points and explicit axial placements so datum choices remain visible.
-# Use the exact meridian returned by the authoritative component builder.
-# Reconstructing a simplified one-bevel profile here would silently diverge
-# from the promoted two-bevel production BRep and corrupt the diagnostic.
+# Use the exact closed meridian returned by the authoritative component
+# builder, including its radial upper shoulder, vertical OD wall and flat
+# inner-mouth annulus. Do not rebuild a simplified approximation here.
 cover_handle = handle["components"]["aluminium_cover"]
 cover_local_profile = list(cover_handle["section_profile"])
 cover_global_profile = [
@@ -906,6 +906,9 @@ report = {
     "flange_counterbore_depth_mm": validation_metrics["flange_counterbore_depth_mm"],
     "flange_counterbores_confined_to_bevel_zone": True,
     "horn_mouth_flat_edge_width_mm": validation_metrics["horn_mouth_flat_edge_width_mm"],
+    "horn_mouth_total_annular_radial_width_mm": validation_metrics["horn_mouth_total_annular_radial_width_mm"],
+    "horn_mouth_outer_wall_top_height_mm": validation_metrics["horn_mouth_outer_wall_top_height_mm"],
+    "horn_vertical_outer_diameter_cylinder_face_found": validation_metrics["horn_vertical_outer_diameter_cylinder_face_found"],
     "cover_reference_plane_z_mm": validation_metrics["cover_reference_plane_z_mm"],
     "cover_brep_zmin_mm": validation_metrics["cover_brep_zmin_mm"],
     "cover_brep_zmax_mm": validation_metrics["cover_brep_zmax_mm"],
