@@ -214,7 +214,7 @@ class DriverAssemblyTests(unittest.TestCase):
         self.assertIs(calls["acoustic"]["context"]["voice_coil_parameters"],
                       parameters["voice_coil"])
         horn_placement = calls["acoustic"]["context"]["front_case_placements"]["horn_passage"]
-        self.assertAlmostEqual(horn_placement.Base.z, -8.9)
+        self.assertAlmostEqual(horn_placement.Base.z, -8.0)
         self.assertAlmostEqual(
             calls["acoustic"]["context"]["front_case_placements"]["front_case"].Base.z,
             3.0,
