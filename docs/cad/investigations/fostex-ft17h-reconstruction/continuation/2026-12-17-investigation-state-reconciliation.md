@@ -46,3 +46,14 @@ This run validates the exact PR head at the time of execution. The artifact is h
 ## Next action
 
 The CI gate for the current head is complete. The remaining useful work is not another repeat CI run: it is local interactive inspection of the existing exploded presentations when the user's FreeCAD/Neko environment is available, plus evidence acquisition for the cover underside/seat/bond and the unresolved physical interfaces. Keep production geometry unchanged until those evidence gates are met.
+
+
+## Documentation-head CI closure — 2026-12-17
+
+The documentation-only continuation/index commits advanced the PR from the previously validated CAD/source head without changing executable source. The exact resulting PR head `4b4257b800d7943c5b0023ea2c80f9d97a557010` has now also passed the Debian Testing / FreeCAD `1.1.3+dfsg-3` workflow:
+
+- PR run [#49980722868](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980722868), job #154060916854: success. All 15 test/report steps completed successfully; the Devuan-only installation step was skipped as intended.
+- This closes the previously pending status recorded in the PR description. The artifact and detailed CAD metrics were already inspected from run #49980386526 on the identical executable CAD/test/workflow content; run #49980722868 independently re-executed all those tests on the documentation-updated exact head.
+- No CAD source, test, geometry or workflow change was made in this closure entry.
+
+The next gate remains interactive inspection in the user's local FreeCAD environment and evidence-led resolution of physical interfaces. Do not manufacture a local GUI result or change production geometry based on headless diagnostics.
