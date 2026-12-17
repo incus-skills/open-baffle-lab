@@ -134,3 +134,18 @@ The stronger exact-head Debian run has now passed on code/test head `f98d8601196
 - Axial datum remained unchanged: 49.5 mm horn-mouth-to-rear-case surface distance, zero residual, calculated cover projection 0.1 mm. Aluminium cover and flange builders were not changed.
 
 The bevel correction is now validated in the generated FreeCAD BRep and by the full assembly run. This remains headless CI validation; local visual inspection in the user's GUI is still separate.
+
+
+## Interactive FreeCAD stale-import diagnosis — 2026-12-17
+
+The user reported that the corrected horn outer bevel was still visible in local FreeCAD despite successful headless BRep validation. Inspection of the top-level macro identified a local execution-path risk: `build_ft17h_driver_assembly.FCMacro` previously imported `ft17h.assembly.driver` directly without clearing Python's process-level module cache. Rerunning a macro in the same FreeCAD GUI process can therefore retain the pre-pull `ft17h.components.front_case` module and its old builder function, even when the checkout's source file has changed.
+
+Corrected the top-level macro:
+- Canonicalises and prepends the macro checkout's own `python/` package root to `sys.path`, removing duplicate entries first.
+- Evicts `ft17h` and every `ft17h.*` child from `sys.modules` before importing the assembly driver, preventing stale package and aliased builder imports.
+- Prints the exact `front_case.py` source path loaded by FreeCAD.
+- Prints the expected local meridian stations: inner tractrix mouth, natural offset-wall endpoint, radial shoulder outer endpoint and vertical OD lower endpoint; also prints the rebuilt horn body's BRep validity/solid count/bounds.
+
+Macro change commit: `3b759229ee4f2221eed233df30d6cef05fc9947f`. Current PR head at this record: `3b759229ee4f2221eed233df30d6cef05fc9947f`. Debian run [#49988610401](https://github.com/incus-skills/open-baffle-lab/actions/runs/49988610401) is in progress at container initialization; it validates the branch's existing component/assembly suites but does not interact with the user's GUI process.
+
+User-side refresh after pulling the current branch: rerun the repository's `build_ft17h_driver_assembly.FCMacro` (not an older standalone/integrated macro copy). The console must print a `front_case.py` path under this checkout and the profile stations. A fresh FreeCAD process is a fallback if another extension retains stale references. Do not infer successful local visual replacement solely from CI.
