@@ -29,7 +29,7 @@ PHYSICAL_STACK_RELATIONS = (
     ("horn", "phase_plug_ring",
      "Phase-plug ring/support assembly is forward of the cardboard dome/voice-coil carrier in the retention chain; the dome cap occupies the intervening central acoustic volume. This is not a claim of direct ring-to-cardboard contact."),
     ("phase_plug_ring", "cardboard_dome_voice_coil_carrier",
-     "The forward phase-plug ring retains the cardboard carrier toward the motor face; the three concealed motor-front Phillips screws clamp the carrier stack from the horn-facing side."),
+     "The forward phase-plug ring retains the cardboard carrier toward the motor face. The three concealed Phillips screws are entered from the rear-facing side of the motor face; their shanks project forward (-Z) toward the front-case/horn stack. Their three XY centres retain the original flange-hole-registered bare-drive pattern."),
     ("cardboard_dome_voice_coil_carrier", "dome",
      "The cardboard annular part is the dome/voice-coil carrier at the motor-front recess; the convex dome cap projects hornward from its rear carrier datum. Exact radial edge/adhesive seating remains provisional."),
     ("dome", "voice_coil",
@@ -317,7 +317,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         )
     _set_stack_metadata(
         motor_face_object, 6, "Motor face",
-        "Rear support datum for the voice-coil magnetic gap; owns the carrier recess and three horn-facing counterbored screw seats."
+        "Rear support datum for the voice-coil magnetic gap; owns the carrier recess and three rear-facing counterbored screw seats. Screw shanks project forward (-Z) toward the horn/front case."
     )
     _set_parent_stack_order(parent)
 
