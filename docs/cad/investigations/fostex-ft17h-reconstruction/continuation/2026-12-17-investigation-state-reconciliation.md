@@ -162,3 +162,27 @@ The Debian run triggered by the macro bootstrap fix has now completed successful
 - The macro's Python cache eviction itself is not executed by headless component tests; it is the local GUI execution-path fix. It prints the loaded `front_case.py` path and four profile stations so the user can confirm the current checkout is being loaded.
 
 Current branch head after the macro change and documentation updates: `90a181326b4c0e6bdd38076bf149f211040de1c7`. The executable macro change is commit `3b759229`; subsequent commits `a42f4ed` and `90a1813` are trace/index only. The user must fetch/pull this branch before rerunning the macro. If the console path does not point inside this checkout, the wrong macro/repository copy is being executed. Also avoid the older integrated `build_ft17h_component_assembly.FCMacro`; use `build_ft17h_driver_assembly.FCMacro` from this branch.
+
+## Aluminium-cover two-part observation and topology check — 2026-12-17
+
+The user reported that the aluminium cover appeared to consist of two parts in their interactive model. The saved CI FreeCAD document from run #49988610401 was inspected:
+
+- The AluminiumCover PartDesign Body contains one connected solid (solid_count=1), and that solid count is preserved after save/reopen.
+- The Body contains two child features: CoverSection (a sketch) and CoverRevolution (the physical revolved feature). These are feature history inside one Body, not two physical pieces.
+- MountingFlange is a separate top-level assembly component from AluminiumCover; it is not a second constituent of the cover. The exploded view deliberately keeps the cover distinct from the surrounding assembly.
+
+Code/test clarity updates:
+- Corrected the aluminium-cover smoke-test docstring and report policy, which had said no single-solid contract while the test itself already asserted exactly one solid.
+- Renamed the Body and child labels to make the one-piece cover / construction-sketch / revolved-solid distinction explicit.
+- Full-driver assembly smoke now enforces exactly one aluminium-cover Body in the top-level assembly, exactly one connected solid, the expected two feature-history children, and no extra cover-named shape objects outside the Body.
+- Top-level macro now prints cover Body identity, BRep validity, solid count, volume, child feature history and any additional cover-named shape objects in a reused document. It also lists MountingFlange separately. It does not automatically delete user objects.
+
+Commits:
+- 48fc25c — correct one-solid topology policy in the cover smoke test.
+- c5cdde1 — relabel cover Body and child features.
+- 8eeca36 — enforce one Body / one solid / no stray external cover geometry in full assembly smoke and report.
+- c4bf549 — add live FreeCAD console diagnostics for cover and extra cover-like objects.
+- 5f28260 — label the Body as one-piece aluminium cover.
+- 0c6f417 — document the topology finding and interpretation.
+
+The prior exact artifact's one-solid result is evidence about a clean generated document, not proof about a user's already-open/reused document. The updated macro diagnostics distinguish a stray legacy object outside the Body from the separate MountingFlange assembly component. Await exact-head Debian CI before treating the strengthened regression checks as passed. Local visual identification remains dependent on running the latest macro in the user's checkout.
