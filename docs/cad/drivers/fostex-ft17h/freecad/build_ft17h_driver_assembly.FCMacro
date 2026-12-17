@@ -83,7 +83,7 @@ for _child in _cover_children:
     print("    %s | %s | %s | visible=%s" %
           (_child.Name, _child.Label, _child.TypeId,
            getattr(_child, "Visibility", "unknown")))
-_cover_child_set = set(_cover_children)
+_cover_child_set = list(_cover_children)
 _cover_strays = [
     _obj for _obj in _doc.Objects
     if _obj != _cover_body and _obj not in _cover_child_set
