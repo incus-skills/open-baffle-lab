@@ -240,6 +240,11 @@ if screw_object.DriveType != "Phillips crosshead — confirmed user requirement"
 if motor_plate.Shape.isNull() or not motor_plate.Shape.isValid():
     raise AssertionError("Motor front plate with screw seats is invalid")
 for x, y in fastener_handle["references"]["centres"]:
+    # The counterbore's inward edge must remain outside the magnetic-gap void;
+    # the legacy 7.1 mm image datum is retained separately and is not this seat pattern.
+    radial_centre = math.hypot(x, y)
+    if radial_centre - motor_values["hidden_screw_counterbore_diameter"] / 2.0 <= motor_values["gap_outer_id"] / 2.0:
+        raise AssertionError("Concealed screw counterbore intrudes into the magnetic-gap opening")
     if motor_plate.Shape.isInside(
         App.Vector(x, y, motor_values["front_plate_depth"] - 0.1), 1e-7, True
     ):
