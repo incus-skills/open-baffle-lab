@@ -87,7 +87,8 @@ _cover_child_set = list(_cover_children)
 _cover_strays = [
     _obj for _obj in _doc.Objects
     if _obj != _cover_body and _obj not in _cover_child_set
-    and ("cover" in _obj.Name.lower() or "cover" in _obj.Label.lower())
+    and ("cover" in _obj.Name.lower() or
+         getattr(_obj, "ComponentID", "") == "aluminium_cover")
     and hasattr(_obj, "Shape") and not _obj.Shape.isNull()
 ]
 if _cover_strays:
