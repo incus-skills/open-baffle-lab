@@ -251,16 +251,25 @@ def build(doc, parameters=None, context=None):
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
     # Three photographed motor-front screw bores and recessed head seats.
-    # The Phillips heads enter from the horn-facing motor-front plane (local
-    # Z=0); their shanks run in +Z, rearwards through the plate into the motor.
-    # This is the flange-referenced three-point pattern, not the small central
-    # Ø7.1 drawing datum and not the four outer flange fasteners.
+    # The screw heads bear on the REAR-facing side of this plate at local
+    # Z=front_plate_depth. Their shanks project in -Z, forward through the
+    # motor face toward the dome/carrier/phase-ring/horn stack.
+    # Centres remain the original flange-registered pattern (r=24.7 mm,
+    # phase=84.2 deg in +X-right/+Y-up), not the Ø7.1 central datum.
     for x, y in hidden_screw_centres(v):
-        through_bore = Part.makeCylinder(v["hidden_screw_clearance_bore_diameter"] / 2.0,
-            v["front_plate_depth"] + 0.2, App.Vector(x, y, -0.1))
-        counterbore = Part.makeCylinder(v["hidden_screw_counterbore_diameter"] / 2.0,
+        through_bore = Part.makeCylinder(
+            v["hidden_screw_clearance_bore_diameter"] / 2.0,
+            v["front_plate_depth"] + 0.2,
+            App.Vector(x, y, -0.1)
+        )
+        counterbore_start_z = (
+            v["front_plate_depth"] - v["hidden_screw_counterbore_depth"]
+        )
+        counterbore = Part.makeCylinder(
+            v["hidden_screw_counterbore_diameter"] / 2.0,
             v["hidden_screw_counterbore_depth"],
-            App.Vector(x, y, 0.0))
+            App.Vector(x, y, counterbore_start_z)
+        )
         plate_shape = plate_shape.cut(through_bore).cut(counterbore)
     # C and D are outward-facing semicircular wire reliefs cut from B's floor.
     # Each angle is the ray from A's centre through the relief's farthest
@@ -379,12 +388,15 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
     _set_string_property(plate, "HiddenFastenerSeatStatus",
-        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. Counterbores enter from the horn-facing local Z=0 face. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
+        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. Counterbores enter from the rear-facing motor-plate side at local Z=front_plate_depth. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "HiddenFastenerEntrySide",
-        "Horn-facing/front face of MotorFrontPlate at local Z=0")
+        "Rear-facing side of MotorFrontPlate at local Z=front_plate_depth")
     _set_string_property(plate, "HiddenFastenerAxisDirection",
-        "Head at local Z=0; shank extends in +Z rearwards into motor substrate")
+        "Head at rear-facing side; shank extends in -Z forward through the motor face toward the horn/front-case stack")
+    _set_string_property(plate, "HiddenFastenerPatternRegistration",
+        "Three larger photographed motor screw positions: r=%.3f mm, phase=%.1f deg +Y-up, registered relative to four drawing-defined flange holes on Ø76 PCD; image-derived preliminary" %
+        (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
