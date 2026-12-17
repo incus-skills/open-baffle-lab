@@ -842,6 +842,8 @@ cover_offset = exploded_result["component_offsets"]["aluminium_cover"]
 screw_offset = exploded_result["component_offsets"]["hidden_screws"]
 if cover_offset == screw_offset:
     raise AssertionError("Concealed screws must explode independently of the aluminium cover")
+if tuple(screw_offset) != (0.0, 0.0, -6.0):
+    raise AssertionError("Complete-driver view must pull front-entry screw heads hornward (-Z)")
 if len(handle["components"]["fasteners"]["object"].Shape.Solids) != 3:
     raise AssertionError("Exploded assembly must retain three separate Phillips screw solids")
 if {obj.Name for obj in doc.Objects} != baseline_document_names:
@@ -867,6 +869,28 @@ stage("switch to motor/phase-plug detail and back to complete view")
 detail_result = apply_exploded_view(doc, handle, "motor_phase_plug_detail")
 if handle["parent"].FT17H_ExplodedViewID != "motor_phase_plug_detail":
     raise AssertionError("Motor/phase-plug detail presentation was not applied")
+
+# The detail presentation itself follows the user's requested horn-to-motor
+# sequence, with the three front-entry screws shown just before the motor face.
+detail_offsets = detail_result["component_offsets"]
+detail_stack_components = (
+    "phase_plug",
+    "carrier_surround",
+    "voice_coil_dome",
+    "voice_coil_former",
+    "hidden_screws",
+    "motor_front",
+)
+detail_stack_z_offsets = [detail_offsets[name][2] for name in detail_stack_components]
+if not all(a < b for a, b in zip(detail_stack_z_offsets, detail_stack_z_offsets[1:])):
+    raise AssertionError(
+        "Exploded detail does not display phase ring -> cardboard carrier -> dome -> "
+        "voice coil -> front-entry screws -> motor face: %s" % detail_stack_z_offsets
+    )
+if detail_offsets["hidden_screws"][2] != 12.0:
+    raise AssertionError("Detail view does not pull the three screw heads forward of the motor face")
+if detail_offsets["motor_front"][2] != 18.0:
+    raise AssertionError("Detail view must show the motor face after the screw-head group")
 
 # User-confirmed front-to-rear physical stack / retention sequence:
 # horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome
