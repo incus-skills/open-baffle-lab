@@ -237,3 +237,31 @@ The first assembled-frame stack assertion attempt failed with `KeyError: PhasePl
 Added a separate `baseline_document_placements` snapshot of every document object's placement before the exploded views are applied. The physical stack BRep helper now restores its bounds using this complete baseline map; the existing `baseline_placements` map remains limited to visible presentation members and continues to govern the explode/restore inventory and persistence assertions. No hidden source object is added to the presentation or assigned a display offset.
 
 Commit `893ebe14aa8a1bbbff671d55cff26252193ad862` contains this test-only bookkeeping change. Exact-head Debian run [#50092852125](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092852125) is queued. The physical support/dome clearance remains the 0.5 mm provisional parameter; no geometry or dimension change was made.
+
+
+## Exact-head Debian validation of user-confirmed stack and rear-entry motor screws — 2026-12-17
+
+The corrected complete assembly has now passed the exact-head Debian Testing / FreeCAD `1.1.3+dfsg-3` workflow:
+
+- Run [#50092852125](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092852125), executable test head `893ebe14aa8a1bbbff671d55cff26252193ad862`, job #154443417975: **success**. All 15 job steps succeeded; the optional Devuan install was skipped as intended. Pure-Python motor/voice-coil tests, motor geometry smoke, aluminium-cover smoke, horn/phase-plug smoke, full driver assembly smoke, and cover-interface diagnostic all passed.
+- Artifact [#17133509130](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092852125/artifacts/17133509130) downloaded and inspected. ZIP SHA-256: `cf95c8b3d22beaa9b667a5f1255f0d037433251278a4c314f36bfd90c81b643f`. It contains canonical and exploded assembly FCStd files, motor/cover/horn/cover-interface FCStd documents, five JSON reports, Debian image manifest and OCCT library inventory.
+
+### Rear-entry screws: exact-run assembly report
+
+- Three separate Phillips candidate solids; head entry face is the rear-facing motor-plate face at local Z=`front_plate_depth`.
+- Head interval: `[1.2, 3.0]` mm. Shank interval: `[-6.8, 1.2]` mm; shank direction is `-Z` forward toward the horn/front-case stack.
+- Head seat clearance and forward shank through-bore clearance passed in the motor host BRep.
+- Three XY centres preserved exactly (motor-local mm): `(2.4960905404, 24.5735535081)`, `(-22.5293668695, -10.1250989359)`, `(20.0332763290, -14.4484545722)`. Radius `24.7 mm`, phase `84.2°` in +Y-up. This remains image-derived preliminary from the original bare-drive JPG / four drawing-defined Ø76 PCD flange-hole registration, not metrology.
+- The three screw heads were independently exploded.
+
+### Exact-run physical stack and assembly presentation
+
+- Reported physical order: `horn -> phase_plug_ring -> cardboard_dome_voice_coil_carrier -> dome -> voice_coil -> motor_face`.
+- Rearmost phase-plug-support to dome-apex clearance: `0.5 mm` (the existing provisional parameter).
+- Assembled ring-to-dome gap: `0.5 mm`, calculated in the assembled frame, not from exploded placements.
+- Assembled global Z bounds (mm): phase-plug ring `[3.808002, 5.808002]`; cardboard carrier `[10.808002, 11.608002]`; dome `[6.308002, 10.808002]`; voice-coil former `[10.808002, 18.808002]`; winding `[10.808002, 13.308002]`; motor face `[10.808002, 13.808002]`. These bounds describe overlapping/nested component envelopes, not six disjoint slabs.
+- Assembly report retains 26 direct/persisted members, 23 solid-bearing objects, 20 exploded moves. Detail switching, assembled/exploded restoration and save/reopen passed.
+
+The prior assembly assertion failures were test-coordinate issues: the BRep bounds already reflected object placements, then the helper added placements again; later the stack test evaluated physical relationships while detail-exploded offsets were active; and the hidden `PhasePlugCarrier` source object was not in the visible presentation placement map. The final test reconstructs assembled world bounds from a separate pre-explosion placement snapshot of all document objects, while keeping the visible presentation/restore manifest separate. No physical geometry, screw centre, screw parameter, phase-plug clearance value or stack placement was changed to force a pass.
+
+The executable geometry and test changes are on head `893ebe14aa8a1bbbff671d55cff26252193ad862`; subsequent commits update only this continuation record and its index. PR #64 remains open/draft and unmerged.
