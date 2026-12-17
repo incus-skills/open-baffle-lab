@@ -39,7 +39,7 @@ The teardown photographs establish that a separate annular metal cover is presen
 
 ## Validation status
 
-The macro has been syntax-checked but has not been executed in FreeCAD 1.1.3 in the current environment. After execution, compare the generated side projection with the original scaled drawing. In particular, inspect the larger external bevel and the upper bevel where the cover's upper surface meets the screw-cover interface. Record CAD validity, drawing correspondence and physical conformance separately.
+The modular aluminium-cover builder has been executed by the pinned Debian Testing / FreeCAD 1.1.3+dfsg-3 headless CI and its BRep validation and save/reopen persistence checks pass (including the exact-head PR run #49979722095 on the unchanged CAD source). This is not a local interactive GUI inspection and does not establish drawing correspondence or physical conformance. The side projection and underside/seat interface still require evidence-led review; keep those questions separate from CAD validity.
 
 ## Modular-builder topology and CI observation — 2026-12-17
 
