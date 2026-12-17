@@ -99,7 +99,11 @@ def build(doc, parameters=None, context=None):
     parameters = parameters or {}
     context = context or {}
     v = resolve_parameters(parameters)
-    screws = [_candidate_screw(Part, App, x, y, v) for x, y in v["centres"]]
+    screw_parameters = v["motor_parameters"]
+    screws = [
+        _candidate_screw(Part, App, x, y, screw_parameters)
+        for x, y in v["centres"]
+    ]
     obj = doc.getObject("MotorHiddenPhillipsScrews")
     if obj is None:
         obj = doc.addObject("Part::Feature", "MotorHiddenPhillipsScrews")
