@@ -128,7 +128,7 @@ def build(doc, parameters=None, context=None):
         outer_diameter, inner_diameter, height
     )
     sketch = body.newObject("Sketcher::SketchObject", "CoverSection")
-    sketch.Label = "Cover section — two-bevel meridian, mitered 0.5 mm provisional offset"
+    sketch.Label = "Section sketch (construction only) — not a separate cover part"
     sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
@@ -184,6 +184,7 @@ def build(doc, parameters=None, context=None):
     doc.recompute()
 
     revolution = body.newObject("PartDesign::Revolution", "CoverRevolution")
+    revolution.Label = "One-piece aluminium cover — revolved section"
     revolution.Profile = sketch
     revolution.ReferenceAxis = (sketch, ["V_Axis"])
     revolution.Angle = 360.0
