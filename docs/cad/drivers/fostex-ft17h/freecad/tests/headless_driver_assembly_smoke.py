@@ -875,6 +875,14 @@ baseline_placements = {
     name: App.Placement(obj.Placement)
     for name, obj in presentation_members.items()
 }
+# Physical stack checks include hidden builder-owned construction/source
+# objects (e.g. PhasePlugCarrier and PhasePlugSupports) that are intentionally
+# represented by the unified visible phase-plug assembly object. Capture their
+# original assembled placements separately; do not add them to the presentation
+# inventory or the explode/restore manifest.
+baseline_document_placements = {
+    obj.Name: App.Placement(obj.Placement) for obj in doc.Objects
+}
 baseline_volumes = {
     name: float(obj.Shape.Volume)
     for name, obj in objects.items()
@@ -1007,7 +1015,7 @@ def _assembled_z_bounds(obj):
     """
     bounds = obj.Shape.BoundBox
     current = obj.Placement
-    baseline = baseline_placements[obj.Name]
+    baseline = baseline_document_placements[obj.Name]
     if max(abs(a - b) for a, b in zip(
             current.Rotation.Q, baseline.Rotation.Q)) > 1e-9:
         raise AssertionError(
