@@ -40,8 +40,8 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         (
             ExplodedStep("cover", ("aluminium_cover",), (0.0, 0.0, -10.0),
                          "Separate the cover from the flange for visibility."),
-            ExplodedStep("hidden_screws", ("hidden_screws",), (0.0, 0.0, 6.0),
-                         "Pull the three Phillips heads rearward (+Z) away from their rear-facing motor-plate seats; shanks point forward (-Z) toward the horn/front-case stack."),
+            ExplodedStep("hidden_screws", ("hidden_screws",), (0.0, 0.0, 18.0),
+                         "Pull the three rear-facing Phillips heads 6 mm rearward beyond the motor body; shanks point forward (-Z) toward the horn/front-case stack."),
             ExplodedStep("rear_housing", ("rear_housing",), (0.0, 0.0, 14.0),
                          "Expose the rear shell boundary."),
             ExplodedStep("phase_plug", ("phase_plug",), (0.0, 0.0, -12.0),
@@ -67,9 +67,10 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         (
             # User-defined horn-to-motor detail order: connected phase-plug
             # bullet/support/ring group, cardboard dome/voice-coil carrier,
-            # dome, voice coil, front-entry motor screws and motor face.
-            # Offsets expose the retention interfaces; they do not alter the
-            # assembled placements or imply literal removal travel.
+            # dome, voice coil, motor face, then its rear-entry screw heads.
+            # The screw shanks project forward (-Z); the heads pull rearward.
+            # Offsets expose retention interfaces and do not imply literal
+            # removal travel.
             ExplodedStep("phase_plug_ring", ("phase_plug",), (0.0, 0.0, -18.0),
                          "Move the connected bullet, three supports and forward annular phase-plug ring together."),
             ExplodedStep("cardboard_dome_voice_coil_carrier", ("carrier_surround",), (0.0, 0.0, -10.0),
@@ -78,10 +79,10 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
                          "Show the dome after the cardboard carrier; its cap faces hornward and its skirt meets the carrier datum."),
             ExplodedStep("voice_coil", ("voice_coil_former",), (0.0, 0.0, 8.0),
                          "Show the former and winding-clearance envelope extending rearwards into the magnetic gap."),
-            ExplodedStep("motor_front_screws", ("hidden_screws",), (0.0, 0.0, 12.0),
-                         "Show the three Phillips heads pulled rearward from the motor face; heads bear on its rear-facing side and shanks project forward (-Z) toward the horn."),
+            ExplodedStep("motor_front_screws", ("hidden_screws",), (0.0, 0.0, 24.0),
+                         "Show the three rear-facing Phillips heads pulled 6 mm behind the motor face; shanks project forward (-Z) through the motor face toward the horn."),
             ExplodedStep("motor_front_plate", ("motor_front",), (0.0, 0.0, 18.0),
-                         "Show the motor face last in the horn-to-motor detail stack."),
+                         "Show the motor face after the voice coil; the screw heads seat on its rear-facing side."),
             ExplodedStep("terminal_pcb", ("terminal_carrier_pcb",), (0.0, -12.0, 0.0),
                          "Show the terminal carrier plate outside the case opening."),
         ),
@@ -89,7 +90,7 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         status="provisional_presentation",
         notes=("The detailed display follows the user's horn-to-motor stack/retention order: "
                "phase-plug ring, cardboard dome/voice-coil carrier, dome, voice coil, "
-               "motor screws (rear heads, forward-projecting shanks) and motor face. Offsets intentionally separate nested "
+               "motor face and its rear-entry screws (heads behind the face, shanks projecting forward). Offsets intentionally separate nested "
                "interfaces for inspection; they do not alter assembled contact/placement "
                "or represent measured removal travel."),
     ),
