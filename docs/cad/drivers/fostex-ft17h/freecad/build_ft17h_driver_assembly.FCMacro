@@ -1,15 +1,56 @@
 # FT17H top-level modular driver assembly.
 # Component builders remain the sole geometry sources; this macro composes them.
+#
+# IMPORTANT: FreeCAD keeps Python imports cached for the lifetime of its GUI
+# process. Evict the project package before importing so rerunning this macro
+# after a git pull cannot silently rebuild from an older front_case.py.
 import os
 import sys
+import importlib
 import FreeCAD as App
 
 _macro_dir = os.path.dirname(os.path.abspath(__file__))
-_package_root = os.path.join(_macro_dir, "python")
-if _package_root not in sys.path:
-    sys.path.insert(0, _package_root)
+_package_root = os.path.realpath(os.path.join(_macro_dir, "python"))
 
+# Ensure this checkout wins over any other installed or previously used copy.
+sys.path[:] = [
+    entry for entry in sys.path
+    if os.path.realpath(entry or os.getcwd()) != _package_root
+]
+sys.path.insert(0, _package_root)
+
+# Remove the entire package tree, including assembly.driver and the component
+# package's eager imports. Reloading only front_case would leave stale function
+# aliases retained by driver.py / components/__init__.py.
+for _module_name in list(sys.modules):
+    if _module_name == "ft17h" or _module_name.startswith("ft17h."):
+        del sys.modules[_module_name]
+importlib.invalidate_caches()
+
+from ft17h.components import front_case as _front_case_builder
 from ft17h.assembly.driver import build
+
+# Report the precise source used and the expected square-rim meridian stations.
+_front_defaults = _front_case_builder.DEFAULT_PARAMETERS
+_mouth_radius = float(_front_defaults["horn_mouth_id"]["value"]) / 2.0
+_throat_radius = float(_front_defaults["horn_throat_id"]["value"]) / 2.0
+_wall = float(_front_defaults["horn_wall_thickness"]["value"])
+_flat = float(_front_defaults["horn_mouth_flat_width"]["value"])
+_samples = int(_front_defaults["horn_sample_count"]["value"])
+_inner, _outer, *_ = _front_case_builder._build_horn_meridian(
+    _mouth_radius, _throat_radius, _wall, _samples, _flat
+)
+_profile = _front_case_builder._build_horn_revolution_profile(
+    _inner, _outer, _mouth_radius, _wall, _flat
+)
+_outer_radius = _mouth_radius + _wall + _flat
+print("FT17H front-case builder loaded from: %s" % _front_case_builder.__file__)
+print("FT17H horn rim profile (local r,z mm):")
+print("  tractrix inner mouth: (%.6f, %.6f)" % _inner[0])
+print("  natural offset-wall endpoint: (%.6f, %.6f)" % _outer[0])
+print("  radial shoulder outer endpoint: (%.6f, %.6f)" %
+      (_outer_radius, _outer[0][1]))
+print("  vertical OD lower endpoint: (%.6f, 0.000000)" % _outer_radius)
 
 _doc = App.ActiveDocument
 if _doc is None:
@@ -18,6 +59,14 @@ if _doc is None:
 _handle = build(_doc)
 _doc.recompute()
 
+_horn_body = _doc.getObject("TractrixHorn")
+if _horn_body is not None and not _horn_body.Shape.isNull():
+    print("FT17H rebuilt horn BRep: valid=%s, solids=%d, bounds=%s" %
+          (_horn_body.Shape.isValid(), len(_horn_body.Shape.Solids),
+           _horn_body.Shape.BoundBox))
+else:
+    print("WARNING: TractrixHorn body was not found after assembly composition.")
+
 try:
     import FreeCADGui as Gui
     Gui.activeDocument().activeView().viewAxonometric()
@@ -25,6 +74,6 @@ try:
 except Exception:
     pass
 
-print("FT17H top-level modular driver assembly composed.")
+print("FT17H top-level modular driver assembly composed with freshly imported builders.")
 print("Component builders retain geometry ownership and parameter evidence.")
 print("Unresolved interfaces: %s" % ", ".join(_handle["unresolved_interfaces"]))
