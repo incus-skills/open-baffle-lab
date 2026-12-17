@@ -320,10 +320,9 @@ def build(doc, parameters=None, context=None):
         a = math.radians(90.0 + 120.0 * i)
         x = v["registration_feature_radius"] * math.cos(a)
         y = v["registration_feature_radius"] * math.sin(a)
-        marker_shapes.append(Part.makeCylinder(v["registration_feature_diameter"] / 2.0,
-            0.5, App.Vector(x, y, v["front_plate_depth"])))
+        marker_shapes.append(Part.Vertex(App.Vector(x, y, v["front_plate_depth"])))
     markers.Shape = Part.makeCompound(marker_shapes)
-    markers.Label = "Three concealed motor-front screw centre datums"
+    markers.Label = "Three concealed motor-front screw centre datum vertices"
 
     objects = {
         "front_plate": plate, "central_land": land, "pole_piece": pole,
