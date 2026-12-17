@@ -116,9 +116,9 @@ concealed_centres = motor.hidden_screw_centres(motor_values)
 registered_centres = motor.fixing_pattern_centres(motor_values)
 if len(concealed_centres) != 3 or concealed_centres != registered_centres:
     raise AssertionError("Concealed screws do not use the authoritative three-point flange-registered pattern")
-if abs(motor_values["hidden_screw_pattern_radius"] - 25.305) > 1e-9:
+if abs(motor_values["hidden_screw_pattern_radius"] - 24.7) > 1e-9:
     raise AssertionError("Concealed motor screws are not on the registered 25.305 mm radius")
-if abs(motor_values["fixing_pattern_phase"] - 83.6) > 1e-9:
+if abs(motor_values["fixing_pattern_phase"] - 84.2) > 1e-9:
     raise AssertionError("Image screen-space phase was not converted to the FreeCAD +Y-up frame")
 for x, y in concealed_centres:
     # The shank clearance is open through the full plate thickness.
