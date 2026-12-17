@@ -105,6 +105,7 @@ def test_candidate_head_fits_front_face_counterbore_and_plate_envelope():
     assert result["head_entry_face"] == "rear-facing motor-plate plane, local Z=front_plate_depth"
     assert result["shank_axis_direction"] == "-Z forward through motor face toward horn/front-case stack"
     assert result["head_z_interval"] == pytest.approx((1.2, 3.0))
+    assert result["counterbore_z_interval"] == pytest.approx((1.2, 3.0))
     assert result["shank_z_interval"] == pytest.approx((-6.8, 1.2))
 
 
