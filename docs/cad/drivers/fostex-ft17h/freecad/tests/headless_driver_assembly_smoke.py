@@ -258,24 +258,34 @@ under_head_length = float(motor_values["hidden_screw_length"])
 counterbore_depth = float(motor_values["hidden_screw_counterbore_depth"])
 head_z = (motor_depth - head_height, motor_depth)
 shank_z = (motor_depth - head_height - under_head_length, motor_depth - head_height)
+screw_placement = screw_object.Placement
+motor_placement = handle["placements"]["motor"]
+if max(abs(a - b) for a, b in zip(
+        screw_placement.Rotation.Q, motor_placement.Rotation.Q)) > 1e-9:
+    raise AssertionError("Concealed screw rotation differs from the motor-local Z axis")
 screw_solid_centres = []
 for screw_solid in screw_object.Shape.Solids:
     bounds = screw_solid.BoundBox
-    if abs(float(bounds.ZMin) - shank_z[0]) > 1e-7:
+    # Part::Feature BRep bounds include the object's assembly translation,
+    # whereas the design intervals above are motor-local. Remove the shared
+    # component placement before comparing axial stations and XY centres.
+    local_z_min = float(bounds.ZMin) - float(screw_placement.Base.z)
+    local_z_max = float(bounds.ZMax) - float(screw_placement.Base.z)
+    local_x = float(bounds.Center.x) - float(screw_placement.Base.x)
+    local_y = float(bounds.Center.y) - float(screw_placement.Base.y)
+    if abs(local_z_min - shank_z[0]) > 1e-7:
         raise AssertionError(
-            "Phillips screw local shank ZMin mismatch: actual=%.6f expected=%.6f; "
-            "solid bounds=%s; screw placement=%s; motor placement=%s" %
-            (float(bounds.ZMin), shank_z[0], bounds, screw_object.Placement,
-             handle["placements"]["motor"])
+            "Phillips screw motor-local shank ZMin mismatch: actual=%.6f expected=%.6f; "
+            "world bounds=%s; local XY=(%.6f, %.6f); motor placement=%s" %
+            (local_z_min, shank_z[0], bounds, local_x, local_y, screw_placement)
         )
-    if abs(float(bounds.ZMax) - head_z[1]) > 1e-7:
+    if abs(local_z_max - head_z[1]) > 1e-7:
         raise AssertionError(
-            "Phillips screw local head ZMax mismatch: actual=%.6f expected=%.6f; "
-            "solid bounds=%s; screw placement=%s; motor placement=%s" %
-            (float(bounds.ZMax), head_z[1], bounds, screw_object.Placement,
-             handle["placements"]["motor"])
+            "Phillips screw motor-local head ZMax mismatch: actual=%.6f expected=%.6f; "
+            "world bounds=%s; local XY=(%.6f, %.6f); motor placement=%s" %
+            (local_z_max, head_z[1], bounds, local_x, local_y, screw_placement)
         )
-    screw_solid_centres.append((float(bounds.Center.x), float(bounds.Center.y)))
+    screw_solid_centres.append((local_x, local_y))
 
 for x, y in fastener_handle["references"]["centres"]:
     radial_centre = math.hypot(x, y)
