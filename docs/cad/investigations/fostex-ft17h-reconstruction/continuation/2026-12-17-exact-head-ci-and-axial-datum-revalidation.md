@@ -7,7 +7,7 @@ This addendum supersedes the earlier “bounded next action” CI-pending status
 
 - Validated source head: `4e269ba5aa9cda0b6ed27223a190e4face0f21dd` on `investigation/ft17h-modular-assembly`.
 - Correction: `headless_driver_assembly_smoke.py` now captures the concealed-fastener count, solid count and drive label as plain Python values while the FreeCAD object is still alive. The JSON report uses those values after the source/reopened documents are closed. This removes the post-close `Shape` dereference that caused run #49976122258 to fail during report generation. It changes test-report lifetime handling only: no builder, geometry, placement, parameter or assertion was changed or weakened.
-- Exact-head push run [#49977425809](https://github.com/incus-skills/open-baffle-lab/actions/runs/49977425809), workflow run 720, job [154050159195](https://github.com/incus-skills/open-baffle-lab/actions/runs/49977425809): **success**. All 15 job steps completed successfully. The Devuan alternative install step was skipped; this is Debian Testing validation, not a Devuan dispatch result.
+- Exact-head push run [#49977425809](https://github.com/incus-skills/open-baffle-lab/actions/runs/49977425809), workflow run 720, job [154050159195](https://github.com/incus-skills/open-baffle-lab/actions/runs/49977425809): **success**. All 15 job steps completed successfully. The Devuan-only install step was skipped as intended because Debian Testing is the default CI runtime; this does not represent a missing default-pipeline check.
 - Artifact [#17080723307](https://github.com/incus-skills/open-baffle-lab/actions/runs/49977425809/artifacts/17080723307), SHA-256 `6ce2a7bbcd2d27c3e5e943024ab64090d4bf423f08a96082e1c6d98ee3fb9287`, downloaded and inspected. Manifest records `debian:testing-slim`, FreeCAD `1.1.3+dfsg-3`, `freecadcmd`, and Python 3.14.11.
 - Assembly report: 26 objects and 26 persisted members, 23 solid-bearing objects; 20 objects moved in the complete-driver exploded presentation. Detail-view switching, exploded restoration, save/reopen and presentation restoration passed. The three concealed motor fasteners are three independently exploded solids with Phillips crosshead drive; the ISO 7045-style M2.5 candidate envelope remains provisional.
 - Motor, cover, horn/phase-plug, assembly and cover-interface diagnostic reports all state validation passed and preserve their save/reopen checks. The phase-plug unified BRep is one valid solid; the reported dome axial clearance is 0.5 mm. PCB/case placement and centre alignment pass; voice-coil former/pole clearance and winding containment in the magnetic-gap BRep pass.
@@ -16,7 +16,7 @@ This addendum supersedes the earlier “bounded next action” CI-pending status
 
 PR #64 remains open and draft; no merge or rebase was performed. Local interactive FreeCAD GUI/Neko inspection remains outstanding. Debian Testing is the default CI runtime and passed exact-head validation; Devuan is retained only as an optional manually dispatched alternative, not a required gate. The daily “Continue FT17H CI” ChatGPT automation was paused at the user's request because its daily cadence cannot support short-interval CI polling; no further scheduled checks are expected. The CI workflow defaults to the maintained Debian Testing image; the Devuan Freia branch is an optional compatibility path only and is not a pending requirement. Continue checks manually when another CI result or user instruction warrants them.
 
-**Next useful action:** keep production cover geometry unchanged while seeking underside/edge-on, section or physical evidence; separately complete the outstanding local GUI exploded-view observation and Devuan manual-dispatch check if/when available.
+**Next useful action:** keep production cover geometry unchanged while seeking underside/edge-on, section or physical evidence; separately complete the outstanding local GUI exploded-view observation. No Devuan dispatch is required for the default pipeline.
 
 ## Working position and ingress
 
@@ -34,7 +34,7 @@ PR run [#49966611393](https://github.com/incus-skills/open-baffle-lab/actions/ru
 
 - Job: Debian Testing / FreeCAD `1.1.3+dfsg-3`.
 - All 15 job steps passed, including pure-Python motor/voice-coil interfaces, motor geometry, aluminium-cover smoke, horn/phase-plug smoke, complete-driver assembly, cover-interface diagnostic and artifact upload.
-- Devuan alternative install step was skipped; no Devuan manual-dispatch equivalence is claimed.
+- Devuan-only install step was skipped as intended; the verified result is the default Debian Testing runtime.
 - Artifact [#17077045373](https://github.com/incus-skills/open-baffle-lab/actions/runs/49966611393/artifacts/17077045373), digest `sha256:c27f6875df4934f099644caa5bb25246e95b82b5fc97da2257b19944f317f2ad`, was downloaded and inspected.
 
 The assembly report records:
@@ -79,4 +79,4 @@ Do not alter the production cover builder or promote the 0.5 mm return without e
 
 ## Bounded next action
 
-Continue the independent cover-interface evidence investigation only when a usable edge-on/underside view, manufacturer section, or physical measurement becomes available. Until then, preserve current production geometry and provisional status. Local GUI exploded-view observation and Devuan CI dispatch remain separate validation tasks.
+Continue the independent cover-interface evidence investigation only when a usable edge-on/underside view, manufacturer section, or physical measurement becomes available. Until then, preserve current production geometry and provisional status. Local GUI exploded-view observation remains a separate validation task; Devuan is optional and not a required CI task.
