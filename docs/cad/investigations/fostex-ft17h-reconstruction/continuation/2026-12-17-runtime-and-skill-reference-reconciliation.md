@@ -41,3 +41,17 @@ Skillselion MCP search returned the `freecad-scripts` skill, and the exact catal
 ## Next action
 
 Keep production cover geometry unchanged until underside/edge-on, section or physical evidence is available. Complete local interactive exploded-view inspection when the user's FreeCAD/Neko environment is available. Revisit the optional Devuan image path only if an actual compatibility comparison is needed; it is not a blocker to routine Debian CI.
+
+
+## Exact-head PR validation — documentation head
+
+After the documentation/index commits, PR validation run [#49979722095](https://github.com/incus-skills/open-baffle-lab/actions/runs/49979722095) completed successfully on the current branch head `4d099225356647f7ce669f509d1c5ec6e828ecac`.
+
+- Job [154057648175](https://github.com/incus-skills/open-baffle-lab/actions/runs/49979722095) used Debian Testing / FreeCAD `1.1.3+dfsg-3`.
+- All 15 job steps passed. The Devuan-only package-install step was skipped as intended.
+- Artifact [#17081962339](https://github.com/incus-skills/open-baffle-lab/actions/runs/49979722095/artifacts/17081962339), SHA-256 `95725a343ad2b5315a5de472bc0963a87bf493d1cadfca1f500afdb73c9961fa`, was downloaded and inspected.
+- Manifest confirms `debian:testing-slim`, FreeCAD `1.1.3+dfsg-3`, `/usr/bin/freecadcmd` and Python 3.14.11.
+- Motor, aluminium-cover, horn/phase-plug, top-level assembly and report-only cover-interface JSON reports each state validation and save/reopen passed.
+- Assembly report records 26 objects, 26 persisted members, 23 solid-bearing objects and 20 moved objects in the complete-driver exploded presentation. Detail-view switching and exploded restoration/save-reopen passed.
+- The 49.5 mm drawing-governed horn-mouth-to-rear-case distance remains at zero residual; calculated projection beyond the cover rear reference remains 0.1 mm. The former 1.0 mm value remains superseded history.
+- This PR-head run validates the current documentation head as well as the unchanged CAD source. It does not replace local interactive GUI/Neko inspection or resolve the physical cover underside/seat/attachment questions.
