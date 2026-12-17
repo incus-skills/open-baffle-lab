@@ -27,3 +27,22 @@ This is a documentation reconciliation on `investigation/ft17h-modular-assembly`
 ## Next action
 
 Perform the local interactive exploded-view inspection when the user's FreeCAD/Neko environment is available. In parallel, obtain edge-on/underside or physical section evidence for the cover before changing its production builder. No further CI runtime migration or Devuan dispatch is needed for the default validation path.
+
+
+## Exact-current-head CI and artifact inspection — 2026-12-17
+
+The previously initializing PR workflow has now completed successfully on the exact then-current PR head `bfaf46bf22e10fd7b6adca308a0c3aea2a11974e`:
+
+- Debian Testing / FreeCAD `1.1.3+dfsg-3`, PR workflow run [#49980386526](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980386526), job #154059797583: success. All 15 job steps completed; the Devuan-only package-install step was skipped as designed.
+- Artifact [#17082441862](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980386526/artifacts/17082441862), `freecad-1.1.3-motor-validation`, downloaded and inspected. ZIP SHA-256: `f48ab9cc63837f373bdc5b9b8390ed23d6c5036c6157d9468a7f7e7d364b4856`.
+- The assembly report records 26 objects and 26 persisted members, 23 solid-bearing objects, 20 complete-driver exploded moves, three independently exploded concealed motor fasteners, successful exploded detail switching and assembled/exploded save-reopen restoration.
+- FreeCAD runtime identity in the report: `1.1.3`, build `20260725`, commit `145529fe741292ff0b3977a01195bf0247425794`.
+- The axial diagnostic records the drawing-governed 49.5 mm horn-mouth-to-rear-case distance with zero residual; mouth Z=-8.0 mm and 0.1 mm projection beyond the cover rear reference. The report's user-confirmed projection field is now 0.1 mm.
+- The production cover report records a valid one-solid BRep and save/reopen, but explicitly retains the 0.5 mm return as provisional. The cover-interface report explicitly says BRep overlap/proximity does not establish the physical bond/contact interface.
+- Five interface classes remain unresolved in the assembly report: rear motor magnetic circuit/backplate, terminal exact stamped profile/gauge/pads/solder/lead routing, concealed motor fastener catalogue/thread/substrate engagement, flange counterbore head clearance/fastener identity, and physical seating/clearance of the front acoustic clamp stack.
+
+This run validates the exact PR head at the time of execution. The artifact is headless CI evidence, not local GUI inspection or physical conformance. No CAD source, workflow, builder, parameter or geometry was changed by this validation-recording increment.
+
+## Next action
+
+The CI gate for the current head is complete. The remaining useful work is not another repeat CI run: it is local interactive inspection of the existing exploded presentations when the user's FreeCAD/Neko environment is available, plus evidence acquisition for the cover underside/seat/bond and the unresolved physical interfaces. Keep production geometry unchanged until those evidence gates are met.
