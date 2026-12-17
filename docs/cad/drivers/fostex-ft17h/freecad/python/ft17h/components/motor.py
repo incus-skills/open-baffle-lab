@@ -277,7 +277,7 @@ def build(doc, parameters=None, context=None):
     elif plate.TypeId != "Part::Feature":
         raise TypeError("MotorFrontPlate exists but is not a Part::Feature")
     plate.Shape = plate_shape
-    plate.Label = "Motor front plate — envelope"
+    plate.Label = "Motor face — front plate, carrier recess and concealed screw seats"
 
     land_r = v["central_land_outer_diameter"] / 2.0
     land_outer = Part.makeCylinder(land_r, v["central_land_height"],
