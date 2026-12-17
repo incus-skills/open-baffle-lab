@@ -16,7 +16,7 @@ def resolve_parameters(parameters=None):
     v = motor.resolve_parameters(parameters.get("motor_parameters") or {})
     return {
         "motor_parameters": v,
-        "location_count": len(motor.registration_feature_centres(v)),
+        "location_count": len(motor.hidden_screw_centres(v)),
         "centres": motor.registration_feature_centres(v),
         "head_diameter": v["hidden_screw_head_diameter"],
         "head_height": v["hidden_screw_head_height"],
