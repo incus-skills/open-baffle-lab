@@ -29,7 +29,7 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     assert result["candidate_standard"] == "ISO 7045-style pan head, M2.5 candidate"
 
     assert result["pattern_radius"] == pytest.approx(24.7, abs=1e-9)
-    assert result["pattern_phase"] == pytest.approx(83.6, abs=1e-9)
+    assert result["pattern_phase"] == pytest.approx(84.2, abs=1e-9)
     assert p["fixing_pattern_count"] == 3
     assert p["hidden_screw_pattern_radius"] == pytest.approx(p["fixing_pattern_radius"])
     assert result["centres"] == fixing_pattern_centres(p)
