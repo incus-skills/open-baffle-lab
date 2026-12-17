@@ -996,21 +996,37 @@ for obj, expected_order in (
             (obj.Name, expected_order, getattr(obj, "AssemblyStackOrder", None))
         )
 
-def _global_z_bounds(obj):
+def _assembled_z_bounds(obj):
+    """Return assembled world-Z BRep bounds while a detail explosion is active.
+
+    FreeCAD's Shape.BoundBox already reflects the object's current placement.
+    The stack assertions describe the physical assembled relationship, not
+    the temporary detail-view offsets. Translate the current BRep bounds by
+    the delta from the active presentation placement back to the captured
+    assembled placement. The detail presentation changes translations only.
+    """
     bounds = obj.Shape.BoundBox
-    placement_z = float(obj.Placement.Base.z)
+    current = obj.Placement
+    baseline = baseline_placements[obj.Name]
+    if max(abs(a - b) for a, b in zip(
+            current.Rotation.Q, baseline.Rotation.Q)) > 1e-9:
+        raise AssertionError(
+            "Detail presentation unexpectedly rotates physical stack member %s" %
+            obj.Name
+        )
+    restore_dz = float(baseline.Base.z) - float(current.Base.z)
     return (
-        placement_z + float(bounds.ZMin),
-        placement_z + float(bounds.ZMax),
+        float(bounds.ZMin) + restore_dz,
+        float(bounds.ZMax) + restore_dz,
     )
 
-phase_ring_z = _global_z_bounds(phase_ring)
-phase_supports_z = _global_z_bounds(phase_supports)
-dome_z = _global_z_bounds(dome)
-cardboard_z = _global_z_bounds(cardboard_carrier)
-former_z = _global_z_bounds(former)
-winding_z = _global_z_bounds(winding)
-motor_face_z = _global_z_bounds(motor_front)
+phase_ring_z = _assembled_z_bounds(phase_ring)
+phase_supports_z = _assembled_z_bounds(phase_supports)
+dome_z = _assembled_z_bounds(dome)
+cardboard_z = _assembled_z_bounds(cardboard_carrier)
+former_z = _assembled_z_bounds(former)
+winding_z = _assembled_z_bounds(winding)
+motor_face_z = _assembled_z_bounds(motor_front)
 
 # The 0.5 mm placeholder is defined from the rearmost radial support
 # extent to the dome apex, not from the forward carrier ring's rear edge.
