@@ -1811,3 +1811,11 @@ Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab 
 - Updated report-only diagnostic in 8046c21beb3516046395293e4ee6f9c63bac10a3 to record the builder's inner closure and disclose candidate dependence. Updated aluminium-cover-section.md in 9974d11be1d8a26aaa82899d09deb92ce16d91b3. No production builder or geometry changed. Consulted Skillselion FreeCAD Scripts skill plus geometry/shapes and scripting-fundamentals references.
 - Exact-head Debian run #49952836894 is pending at container initialization. Devuan manual dispatch and local FreeCAD GUI/Neko inspection remain unavailable.
 - Next: verify #49952836894 and inspect its report/artifact. Then seek source/physical evidence for the actual underside bond face and horn interface rather than inventing closure geometry. See the CI runtime migration continuation.
+
+## 2026-12-17 — Cover annular closure diagnostic clarification passed
+
+- Exact-head Debian run [#49952836894](https://github.com/incus-skills/open-baffle-lab/actions/runs/49952836894) passed after diagnostic-only clarification commit 8046c21beb3516046395293e4ee6f9c63bac10a3. All geometry and report steps plus artifact upload passed.
+- Artifact #17069109422 (digest sha256:bb27cdbd212e07bdb19ce2b1b1f0cddfeaecce00c56bac9ad97351d25a63a73c) inspected; save/reopen passed. It explicitly records the builder's inner annular closure at radius 20.75 mm, Z=-0.5 to 0, with 0.5 mm still provisional, and marks the full-cap candidate as not independent.
+- Cover/horn passage common volume remains ~14.220 mm³; cover/flange common volume is zero with near-zero distance. Neither relationship has an accepted physical interface criterion. No production geometry changed.
+- Current branch head before this final record update: 109159477e97d60580ce596fff26866c0e5a0ed2. PR #64 remains open/draft, stacked 772 commits ahead / 0 behind its scaffold base. Devuan manual dispatch and local FreeCAD GUI/Neko inspection remain outstanding.
+- Next action is evidence-gated: obtain a dimensioned/physical source for the cover underside and horn mating/bond surfaces before changing the production builder. See the 2026-12-17 CI runtime migration continuation.
