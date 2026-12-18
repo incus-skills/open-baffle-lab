@@ -14,6 +14,7 @@ from ft17h.components import phase_plug as phase_plug_builder
 from ft17h.components import motor as motor_builder
 from ft17h.components import carrier_surround as surround_builder
 from ft17h.components import voice_coil as voice_coil_builder
+from ft17h.components import terminal_pcb as terminal_pcb_builder
 
 
 PHYSICAL_STACK_ORDER = (
@@ -262,9 +263,23 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
 
     motor_parameters = context.get("motor_parameters") or {}
     surround_parameters = context.get("surround_parameters") or {}
+    # The PCB retaining screw is a distinct fourth receiver, not one of the
+    # three phase-plug/motor-fixing screws. Derive its centre from the paired
+    # PCB builder and transform it through the actual case and motor placements.
+    terminal_layout = terminal_pcb_builder.resolve_parameters(
+        context.get("terminal_pcb_parameters") or {},
+        front_case_parameters or {},
+    )
+    terminal_board_centre = App.Vector(*terminal_layout["board_centre"])
+    terminal_screw_global = case_placements["front_case"].multVec(terminal_board_centre)
+    terminal_screw_motor_local = motor_placement.inverse().multVec(terminal_screw_global)
+    terminal_screw_xy = (terminal_screw_motor_local.x, terminal_screw_motor_local.y)
     motor_handle = motor_builder.build(
         doc, parameters=motor_parameters,
-        context={"parent": parent, "placement": motor_placement},
+        context={
+            "parent": parent, "placement": motor_placement,
+            "terminal_retaining_screw_centre_xy": terminal_screw_xy,
+        },
     )
     surround_handle = surround_builder.build(
         doc, parameters=surround_parameters,

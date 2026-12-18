@@ -72,6 +72,7 @@ def build(doc, parameters=None, context=None):
     acoustic_context.setdefault("motor_parameters", component_parameters("motor"))
     acoustic_context.setdefault("surround_parameters", component_parameters("carrier_surround"))
     acoustic_context.setdefault("voice_coil_parameters", component_parameters("voice_coil"))
+    acoustic_context.setdefault("terminal_pcb_parameters", component_parameters("terminal_pcb"))
 
     # The drawing-defined 49.5 mm horn-mouth-to-rear-case distance governs.
     # The horn-mouth station is derived from the established rear-case datum;

@@ -47,6 +47,10 @@ DEFAULT_PARAMETERS = {
         "provenance": "Nominal M2.5 candidate shank diameter; thread form not modelled"},
     "hidden_screw_length": {"value": 8.0, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Provisional under-head length; substrate engagement remains unresolved"},
+    "terminal_retaining_thread_minor_diameter": {"value": 2.05, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Separate PCB central retaining-screw pilot seed; M2.5 tap-drill-scale candidate only, not an identification or measurement of the photographed screw"},
+    "terminal_retaining_thread_engagement": {"value": 2.0, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Separate PCB retaining-screw blind engagement seed within the 3 mm motor front plate; actual screw length and thread remain unresolved"},
     "carrier_recess_inner_radius": {"value": 11.5, "unit": "mm", "status": "preliminary",
         "provenance": "Legacy integrated macro CARRIER_R_OUT; shared locating interface with carrier surround"},
     "carrier_recess_outer_radius": {"value": 12.5, "unit": "mm", "status": "preliminary",
@@ -153,6 +157,9 @@ def validate_parameters(v):
         raise ValueError("Concealed motor-front counterbores exceed the front-plate outer envelope")
     if v["registration_feature_count"] != 3 or v["registration_feature_radius"] <= 0:
         raise ValueError("Three concealed motor-front screw locations are required")
+    if not (0 < v["terminal_retaining_thread_minor_diameter"] < v["hidden_screw_clearance_bore_diameter"]
+            and 0 < v["terminal_retaining_thread_engagement"] <= v["front_plate_depth"]):
+        raise ValueError("PCB retaining-screw pilot dimensions must fit within the motor front plate")
     if not (0 < v["hidden_screw_thread_minor_diameter"] < v["hidden_screw_shank_diameter"]
             and v["hidden_screw_shank_diameter"] < v["hidden_screw_clearance_bore_diameter"]
             and v["hidden_screw_head_diameter"] < v["hidden_screw_counterbore_diameter"]
@@ -266,6 +273,26 @@ def build(doc, parameters=None, context=None):
             App.Vector(x, y, 0.0)
         )
         plate_shape = plate_shape.cut(threaded_pilot)
+    # The PCB has a separate central retaining screw, visible in the terminal
+    # close-up. Its XY centre is supplied by the assembled PCB reference after
+    # transforming that case-owned point into motor-local coordinates.
+    terminal_hole_xy = context.get("terminal_retaining_screw_centre_xy")
+    if terminal_hole_xy is not None:
+        terminal_x, terminal_y = (float(terminal_hole_xy[0]), float(terminal_hole_xy[1]))
+        if math.hypot(terminal_x, terminal_y) + v["terminal_retaining_thread_minor_diameter"] / 2.0 >= v["front_plate_radius"]:
+            raise ValueError("PCB retaining-screw pilot lies outside the motor front plate")
+        if math.hypot(terminal_x, terminal_y) - v["terminal_retaining_thread_minor_diameter"] / 2.0 <= v["gap_outer_id"] / 2.0:
+            raise ValueError("PCB retaining-screw pilot intersects the magnetic-gap opening")
+        if any(math.hypot(terminal_x - x, terminal_y - y) <=
+               (v["terminal_retaining_thread_minor_diameter"] + v["hidden_screw_thread_minor_diameter"]) / 2.0
+               for x, y in hidden_screw_centres(v)):
+            raise ValueError("PCB retaining-screw pilot overlaps a concealed motor-fixing receiver")
+        terminal_pilot = Part.makeCylinder(
+            v["terminal_retaining_thread_minor_diameter"] / 2.0,
+            v["terminal_retaining_thread_engagement"],
+            App.Vector(terminal_x, terminal_y, 0.0)
+        )
+        plate_shape = plate_shape.cut(terminal_pilot)
     # C and D are outward-facing semicircular wire reliefs cut from B's floor.
     # Each angle is the ray from A's centre through the relief's farthest
     # radial tangent point, which lies on A's outer circumference.
@@ -382,6 +409,11 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Status", rec.get("status", ""))
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
+    if terminal_hole_xy is not None:
+        _set_string_property(plate, "TerminalCarrierRetainingPilotStatus",
+            "Separate blind threaded pilot for the PCB central retaining screw observed in fostex_ft17h-terminals.jpg; centre is derived from the paired PCB carrier reference transformed into motor-local XY. Screw size and engagement remain provisional.")
+        _set_string_property(plate, "TerminalCarrierRetainingPilotCentreXY",
+            "(%.4f, %.4f) mm motor-local" % (terminal_x, terminal_y))
     _set_string_property(plate, "HiddenFastenerSeatStatus",
         "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. MotorFrontPlate owns blind threaded pilot representations only; head counterbores are owned by the front-case cone. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
@@ -426,6 +458,9 @@ def build(doc, parameters=None, context=None):
             "lead_relief_angles": lead_relief_angles(v),
             "lead_relief_tangent_points_on_A": tangent_points,
             "motor_fixing_centres": fixing_pattern_centres(v),
+            "terminal_retaining_hole_centre_xy": (terminal_x, terminal_y) if terminal_hole_xy is not None else None,
+            "terminal_retaining_hole_diameter": v["terminal_retaining_thread_minor_diameter"] if terminal_hole_xy is not None else None,
+            "terminal_retaining_hole_engagement": v["terminal_retaining_thread_engagement"] if terminal_hole_xy is not None else None,
         },
         "parameters": v,
     }

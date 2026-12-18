@@ -31,26 +31,26 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["board_edge_notch_depth"], 1.4)
         self.assertEqual(resolved["board_notch_corner_radius"], 0.35)
         self.assertEqual(resolved["carrier_rotation_deg"], 180.0)
-        self.assertAlmostEqual(resolved["opening"]["azimuth_deg"], 270.0)
-        self.assertAlmostEqual(resolved["opening"]["centre_x"], -30.0)
-        self.assertAlmostEqual(resolved["opening"]["centre_y"], 0.0)
-        self.assertAlmostEqual(resolved["board_centre"][0], -26.0)
-        self.assertAlmostEqual(resolved["board_centre"][1], 0.0)
+        self.assertAlmostEqual(resolved["opening"]["azimuth_deg"], 0.0)
+        self.assertAlmostEqual(resolved["opening"]["centre_x"], 0.0)
+        self.assertAlmostEqual(resolved["opening"]["centre_y"], -30.0)
+        self.assertAlmostEqual(resolved["board_centre"][0], 0.0)
+        self.assertAlmostEqual(resolved["board_centre"][1], -26.0)
         self.assertEqual(resolved["board_centre"][2], 16.5)
-        self.assertAlmostEqual(resolved["board_entry_edge_y"], 0.0)
-        self.assertAlmostEqual(resolved["combined_rotation_deg"], 450.0)
-        # The opening is on -X. The PCB width axis is tangent (+Y), and its
-        # depth axis is radial (-X). This is the paired 180-degree correction
-        # from the previous +X registration, not an independent board move.
+        self.assertAlmostEqual(resolved["board_entry_edge_y"], -30.0)
+        self.assertAlmostEqual(resolved["combined_rotation_deg"], 180.0)
+        # The photographs place the board at the lower (-Y) motor-front side.
+        # The 180-degree carrier turn makes width horizontal (-X) and depth
+        # radial/outward (-Y), with the entry notch on the lower edge.
         width_axis = (
             math.cos(math.radians(resolved["combined_rotation_deg"])),
             math.sin(math.radians(resolved["combined_rotation_deg"])),
         )
         depth_axis = (-width_axis[1], width_axis[0])
-        self.assertAlmostEqual(abs(width_axis[1]), 1.0)
-        self.assertAlmostEqual(width_axis[0], 0.0, places=7)
-        self.assertAlmostEqual(depth_axis[0], -1.0)
-        self.assertAlmostEqual(depth_axis[1], 0.0, places=7)
+        self.assertAlmostEqual(width_axis[0], -1.0)
+        self.assertAlmostEqual(width_axis[1], 0.0, places=7)
+        self.assertAlmostEqual(depth_axis[0], 0.0, places=7)
+        self.assertAlmostEqual(depth_axis[1], -1.0)
         self.assertEqual(resolved["terminal_depth_offset"], 0.0)
         self.assertEqual(DEFAULT_PARAMETERS["terminal_depth_offset"]["status"], "preliminary")
         self.assertEqual(resolved["terminal_attachment_width"], 4.0)
@@ -81,12 +81,12 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(points[4], (4.25, 2.6))
         self.assertEqual(points[5], (-4.25, 2.6))
         self.assertEqual(points[6], (-4.25, 4.0))
-        # The 180-degree local carrier turn plus the shared +90-degree
-        # case azimuth places the relief on the +X case-entry edge.
-        rotated = tuple((y, -x) for x, y in points)
-        self.assertEqual(rotated[3], (4.0, -4.25))
-        self.assertEqual(rotated[4], (2.6, -4.25))
-        self.assertEqual(rotated[5], (2.6, 4.25))
+        # The 180-degree local carrier turn keeps the relief on the lower (-Y)
+        # case-entry edge shown in the bare-drive photograph.
+        rotated = tuple((-x, -y) for x, y in points)
+        self.assertEqual(rotated[3], (-4.25, -4.0))
+        self.assertEqual(rotated[4], (-4.25, -2.6))
+        self.assertEqual(rotated[5], (4.25, -2.6))
 
     def test_board_outline_rejects_notch_outside_carrier(self):
         with self.assertRaises(ValueError):
@@ -179,11 +179,10 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
 
     def test_case_opening_remains_case_owned(self):
         opening = terminal_cutout_interface()
-        self.assertAlmostEqual(opening["centre_x"], -30.0)
-        self.assertAlmostEqual(opening["centre_y"], 0.0)
+        self.assertAlmostEqual(opening["centre_x"], 0.0)
+        self.assertAlmostEqual(opening["centre_y"], -30.0)
         self.assertEqual(opening["centre_z"], 16.5)
-        self.assertAlmostEqual(opening["azimuth_deg"], 270.0)
-        self.assertAlmostEqual((opening["azimuth_deg"] - 90.0) % 360.0, 180.0)
+        self.assertAlmostEqual(opening["azimuth_deg"], 0.0)
         self.assertEqual(opening["centre_from_rear"], 22.0)
 
 

@@ -332,25 +332,25 @@ if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
 # The PCB face remains parallel to the motor-front XY plane (normal +Z).
-# The case-owned opening and carrier share the corrected 270-degree azimuth:
-# the former +X registration is reversed to the -X wall. The local 180-degree
-# carrier orientation remains independent and unchanged.
+# The two Library photographs place its long axis horizontally and its entry
+# edge at the lower (-Y) motor-front wall; the local 180-degree carrier turn
+# leaves the board width on X and its 8 mm depth on Y.
 opening = terminal_cutout_interface()
 pcb_bounds = pcb_obj.Shape.BoundBox
 case_placement = case_obj.Placement
 azimuth_rad = math.radians(float(opening["azimuth_deg"]))
-radial_half_depth = pcb_bounds.XLength / 2.0
+local_centre_y = -opening["case_radius"] + pcb_bounds.YLength / 2.0
 expected_global_centre = (
-    opening["centre_x"] - radial_half_depth * math.sin(azimuth_rad) + case_placement.Base.x,
-    opening["centre_y"] + radial_half_depth * math.cos(azimuth_rad) + case_placement.Base.y,
+    -local_centre_y * math.sin(azimuth_rad) + case_placement.Base.x,
+    local_centre_y * math.cos(azimuth_rad) + case_placement.Base.y,
     opening["centre_z"] + case_placement.Base.z,
 )
-if abs(float(opening["azimuth_deg"]) - 270.0) > 1e-7:
-    raise AssertionError("Terminal cutout azimuth is not the user-directed 180-degree reversal to the -X wall")
+if abs(float(opening["azimuth_deg"])) > 1e-7:
+    raise AssertionError("Terminal cutout is not at the photographed lower (-Y) motor-front position")
 if abs(pcb_bounds.Center.x - expected_global_centre[0]) > 1e-7:
-    raise AssertionError("Terminal PCB X centre is not aligned with the rotated case opening")
+    raise AssertionError("Terminal PCB X centre is not aligned with the photographed case opening")
 if abs(pcb_bounds.Center.y - expected_global_centre[1]) > 1e-7:
-    raise AssertionError("Terminal PCB Y centre does not follow the rotated insertion datum")
+    raise AssertionError("Terminal PCB Y centre does not follow the lower-wall insertion datum")
 radial_x = math.sin(azimuth_rad)
 radial_y = -math.cos(azimuth_rad)
 if abs(radial_x) >= abs(radial_y):
@@ -360,13 +360,13 @@ else:
     entry_edge = pcb_bounds.YMax if radial_y > 0.0 else pcb_bounds.YMin
     expected_entry_edge = opening["centre_y"] + case_placement.Base.y
 if abs(entry_edge - expected_entry_edge) > 1e-7:
-    raise AssertionError("Terminal PCB entry edge is not registered to the rotated case opening")
+    raise AssertionError("Terminal PCB entry edge is not registered to the photographed lower-wall opening")
 if abs(pcb_bounds.Center.z - expected_global_centre[2]) > 1e-7:
     raise AssertionError("Terminal PCB axial centre is not aligned with the rear-datum case opening")
-if abs(pcb_bounds.XLength - 8.0) > 1e-7:
-    raise AssertionError("Terminal PCB depth is not rotated onto the X axis")
-if abs(pcb_bounds.YLength - 29.2) > 1e-7:
-    raise AssertionError("Terminal PCB width is not rotated onto the Y axis")
+if abs(pcb_bounds.XLength - 29.2) > 1e-7:
+    raise AssertionError("Terminal PCB width is not horizontal along X as photographed")
+if abs(pcb_bounds.YLength - 8.0) > 1e-7:
+    raise AssertionError("Terminal PCB depth is not radial along Y as photographed")
 if abs(pcb_bounds.ZLength - 1.0) > 1e-7:
     raise AssertionError("Terminal PCB thickness is not oriented along assembly Z")
 if (terminal_contacts_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
@@ -394,17 +394,41 @@ if not terminal_rivets_obj.Shape.isValid():
     raise AssertionError("Terminal rivet geometry is invalid")
 if len(retaining_screw_ref.Shape.Vertexes) != 1:
     raise AssertionError("PCB retaining screw centre reference must remain a distinct point")
+# This central PCB screw has its own fourth receiver in the motor face; it is
+# not part of the three phase-plug/motor-fixing screw pattern.
+motor_handle = handle["components"]["front_acoustic_stack"]["components"]["motor"]
+motor_placement = handle["components"]["front_acoustic_stack"]["motor_placement"]
+motor_plate = motor_handle["objects"]["front_plate"].Shape
+retaining_point_global = retaining_screw_ref.Placement.multVec(
+    retaining_screw_ref.Shape.Vertexes[0].Point
+)
+retaining_point_motor = motor_placement.inverse().multVec(retaining_point_global)
+retaining_hole_xy = motor_handle["references"]["terminal_retaining_hole_centre_xy"]
+if retaining_hole_xy is None:
+    raise AssertionError("Motor builder did not create the separate PCB retaining-screw receiver")
+if math.hypot(retaining_point_motor.x - retaining_hole_xy[0],
+               retaining_point_motor.y - retaining_hole_xy[1]) > 1e-7:
+    raise AssertionError("PCB retaining-screw reference is not registered to its motor-front threaded receiver")
+retaining_hole_diameter = motor_handle["references"]["terminal_retaining_hole_diameter"]
+retaining_hole_depth = motor_handle["references"]["terminal_retaining_hole_engagement"]
+for z in (0.1, retaining_hole_depth - 0.1):
+    if motor_plate.isInside(App.Vector(retaining_hole_xy[0], retaining_hole_xy[1], z), 1e-7, True):
+        raise AssertionError("Separate PCB retaining-screw threaded receiver is obstructed")
+if not motor_plate.isInside(App.Vector(retaining_hole_xy[0], retaining_hole_xy[1], retaining_hole_depth + 0.1), 1e-7, True):
+    raise AssertionError("PCB retaining-screw threaded receiver is not blind at its specified engagement depth")
+if not motor_plate.isInside(App.Vector(retaining_hole_xy[0] + retaining_hole_diameter * 0.6,
+                                       retaining_hole_xy[1], retaining_hole_depth / 2.0), 1e-7, True):
+    raise AssertionError("PCB retaining-screw receiver exceeds its provisional pilot diameter")
 rivet_bounds = sorted(
     (solid.BoundBox for solid in terminal_rivets_obj.Shape.Solids),
-    key=lambda bounds: bounds.Center.y,
+    key=lambda bounds: bounds.Center.x,
 )
-expected_rivet_y = (pcb_bounds.Center.y - 8.2, pcb_bounds.Center.y + 8.2)
-terminal_depth_offset = terminal_refs["terminal_depth_offset"]
-expected_rivet_x = pcb_bounds.Center.x - terminal_depth_offset
-for bounds, expected_y in zip(rivet_bounds, expected_rivet_y):
-    if abs(bounds.Center.y - expected_y) > 1e-7:
-        raise AssertionError("Terminal rivet centre does not match the rotated side-elevation carrier registration")
-    if abs(bounds.Center.x - expected_rivet_x) > 1e-7:
+expected_rivet_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
+expected_rivet_y = pcb_bounds.Center.y - terminal_refs["terminal_depth_offset"]
+for bounds, expected_x in zip(rivet_bounds, expected_rivet_x):
+    if abs(bounds.Center.x - expected_x) > 1e-7:
+        raise AssertionError("Terminal rivet centre does not match the horizontal side-elevation carrier registration")
+    if abs(bounds.Center.y - expected_rivet_y) > 1e-7:
         raise AssertionError("Terminal rivet centre differs from the rotated editable carrier-depth offset")
     if abs(bounds.XLength - 2.4) > 1e-7 or abs(bounds.YLength - 2.4) > 1e-7:
         raise AssertionError("Provisional rivet head diameter differs from its editable 2.4 mm seed")
@@ -414,33 +438,33 @@ if float(terminal_pcb_common.Volume) > 1e-7:
 if not pcb_obj.Shape.isValid():
     raise AssertionError("Shaped terminal PCB outline is not a valid BRep")
 # The carrier's central edge relief is authored on +Y, then transformed
-# by the local 180-degree carrier orientation plus the shared +90-degree
-# case azimuth onto the terminal-facing +X edge.
+# by the local 180-degree carrier orientation onto the photographed lower (-Y)
+# terminal-facing edge.
 notch_width = float(terminal_refs["board_edge_notch_width"])
 notch_depth = float(terminal_refs["board_edge_notch_depth"])
 notch_radius = float(terminal_refs["board_notch_corner_radius"])
 notch_probe = Part.makeBox(
-    notch_depth * 0.5,
     notch_width - 2.0 * notch_radius,
+    notch_depth * 0.5,
     float(terminal_refs["board_thickness"]) * 0.8,
     App.Vector(
-        pcb_bounds.XMax - notch_depth * 0.9,
-        pcb_bounds.Center.y - notch_width / 2.0 + notch_radius,
+        pcb_bounds.Center.x - notch_width / 2.0 + notch_radius,
+        pcb_bounds.YMin + notch_depth * 0.1,
         pcb_bounds.ZMin + float(terminal_refs["board_thickness"]) * 0.1,
     ),
 )
 notch_intersection = pcb_obj.Shape.common(notch_probe)
 if float(notch_intersection.Volume) > 1e-7:
     raise AssertionError(
-        "PCB central edge relief is not present on the rotated +X terminal-facing edge; "
+        "PCB central edge relief is not present on the photographed lower (-Y) terminal-facing edge; "
         "probe volume=%s bounds=%s" %
         (notch_intersection.Volume, pcb_bounds)
     )
-if terminal_contacts_obj.Shape.BoundBox.XMax <= expected_rivet_x + 2.0:
+if terminal_contacts_obj.Shape.BoundBox.YMin >= pcb_bounds.YMin - 2.0:
     raise AssertionError(
-        "Male spade tabs do not project outward from the rotated +X PCB carrier; "
-        "contacts=%s rivet_x=%s board=%s" %
-        (terminal_contacts_obj.Shape.BoundBox, expected_rivet_x, pcb_bounds)
+        "Male spade tabs do not project outward from the photographed lower (-Y) PCB edge; "
+        "contacts=%s board=%s" %
+        (terminal_contacts_obj.Shape.BoundBox, pcb_bounds)
     )
 if "male flat spade quick-connect tab" not in terminal_contacts_obj.TerminalType.lower():
     raise AssertionError("Terminal geometry is not identified as the male spade-tab representation")
