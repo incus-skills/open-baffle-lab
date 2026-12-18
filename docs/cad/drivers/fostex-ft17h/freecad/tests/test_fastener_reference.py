@@ -99,14 +99,16 @@ def test_candidate_head_faces_cone_and_shank_runs_rearward_through_motor():
     p = result["motor_parameters"]
     assert p["hidden_screw_head_diameter"] < p["hidden_screw_counterbore_diameter"]
     assert p["hidden_screw_head_height"] <= p["hidden_screw_counterbore_depth"]
+    assert p["hidden_screw_thread_minor_diameter"] < p["hidden_screw_shank_diameter"]
+    assert p["hidden_screw_thread_engagement"] <= p["front_plate_depth"]
     assert p["hidden_screw_clearance_bore_diameter"] < p["hidden_screw_counterbore_diameter"]
     assert result["pattern_radius"] + p["hidden_screw_counterbore_diameter"] / 2.0 < p["front_plate_radius"]
-    assert result["length"] == 8.0  # Under-head length, independent of head height.
-    assert result["head_entry_face"] == "front/cone-facing motor side, local Z=0"
-    assert result["shank_axis_direction"] == "+Z rearward through motor face"
-    assert result["head_z_interval"] == pytest.approx((-1.8, 0.0))
-    assert result["counterbore_z_interval"] == pytest.approx((-1.8, 0.0))
-    assert result["shank_z_interval"] == pytest.approx((0.0, 8.0))
+    assert result["length"] == 8.0  # Standalone seed; assembly derives installed length.
+    assert result["head_entry_face"] == "front-case conical surface, local cone Z datum"
+    assert result["shank_axis_direction"] == "+Z rearward from cone into motor face"
+    assert result["head_z_interval"] == pytest.approx((0.0, 1.8))
+    assert result["counterbore_z_interval"] == pytest.approx((0.0, 1.8))
+    assert result["shank_z_interval"] == pytest.approx((1.8, 9.8))
 
 
 def test_inconsistent_candidate_seat_parameters_are_rejected():
@@ -128,3 +130,26 @@ def test_motor_case_joint_records_provisional_registered_fastener_geometry():
 if __name__ == "__main__":
     import unittest
     unittest.main()
+
+
+
+def test_motor_thread_pilot_is_blind_and_smaller_than_candidate_shank():
+    from ft17h.components.motor import resolve_parameters as resolve_motor
+    p = resolve_motor()
+    assert p["hidden_screw_thread_minor_diameter"] == pytest.approx(2.05)
+    assert p["hidden_screw_thread_engagement"] == pytest.approx(2.5)
+    assert p["hidden_screw_thread_engagement"] < p["front_plate_depth"]
+    assert p["hidden_screw_thread_minor_diameter"] < p["hidden_screw_shank_diameter"]
+
+
+def test_conical_head_seat_datum_and_assembled_underhead_length():
+    motor = resolve_parameters()["motor_parameters"]
+    inner_radius, outer_radius, cone_height = 20.75, 32.5, 7.5
+    radius = motor["fixing_pattern_radius"]
+    cone_z = -cone_height + ((radius - inner_radius) / (outer_radius - inner_radius)) * cone_height
+    assert cone_z == pytest.approx(-4.9787234043)
+    head_bearing_z = cone_z + motor["hidden_screw_head_height"]
+    motor_front_z = 10.8
+    length = motor_front_z + motor["hidden_screw_thread_engagement"] - head_bearing_z
+    assert length == pytest.approx(16.4787234043)
+    assert length > motor["hidden_screw_length"]
