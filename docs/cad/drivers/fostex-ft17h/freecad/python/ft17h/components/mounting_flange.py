@@ -126,7 +126,7 @@ def conical_transition_profile(parameters=None):
     rim_z = float(_value(parameters, "front_cone_rim_station_z"))
     thickness = float(_value(parameters, "flange_thickness"))
     cone_height = float(_value(parameters, "front_cone_height"))
-    if min(inner_radius, cover_radius, rim_radius, thickness, cone_height) <= 0:
+    if min(inner_radius, rim_radius, thickness, cone_height) <= 0:
         raise ValueError("Flange and conical-transition dimensions must be positive")
     if inner_radius >= rim_radius:
         raise ValueError("Central land radius must be smaller than horn-rim radius")
@@ -156,7 +156,7 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     parameters = parameters or {}
     motor_values = motor_builder.resolve_parameters(motor_parameters or {})
     inner_radius = float(_value(parameters, "cover_id")) / 2.0
-    outer_radius = float(_value(parameters, "cover_od")) / 2.0
+    outer_radius = float(_value(parameters, "front_cone_rim_radius"))
     cone_height = float(_value(parameters, "front_cone_height"))
     rim_z = float(_value(parameters, "front_cone_rim_station_z"))
     screw_radius = float(motor_values["fixing_pattern_radius"])
