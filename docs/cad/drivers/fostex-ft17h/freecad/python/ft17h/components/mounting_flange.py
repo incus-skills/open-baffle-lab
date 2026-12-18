@@ -92,6 +92,30 @@ def _profile(sketch, points, App, Part):
         )
 
 
+def section_profile(parameters=None):
+    """Return the flange/conical-transition meridian in component-local XZ."""
+    parameters = parameters or {}
+    inner_radius = float(_value(parameters, "cover_id")) / 2.0
+    cover_radius = float(_value(parameters, "cover_od")) / 2.0
+    outer_radius = float(_value(parameters, "flange_od")) / 2.0
+    thickness = float(_value(parameters, "flange_thickness"))
+    bevel_height = float(_value(parameters, "bevel_height"))
+    cone_height = float(_value(parameters, "front_cone_height"))
+    if min(inner_radius, cover_radius, outer_radius, thickness,
+           bevel_height, cone_height) <= 0:
+        raise ValueError("Flange and conical-transition dimensions must be positive")
+    if not inner_radius < cover_radius < outer_radius:
+        raise ValueError("Expected central land radius < cone base radius < flange radius")
+    return [
+        (inner_radius, -cone_height),
+        (cover_radius, 0.0),
+        (cover_radius, -bevel_height),
+        (outer_radius, 0.0),
+        (outer_radius, thickness),
+        (inner_radius, thickness),
+    ]
+
+
 def build(doc, parameters=None, context=None):
     """Create/update the flange in doc and return its component handle.
 
@@ -149,18 +173,7 @@ def build(doc, parameters=None, context=None):
         body, "FlangeSection",
         "Flange section — full OD plate and front-face bevel", App
     )
-    section_points = [
-        # The exposed conical transition is an integral continuation of the
-        # flange section. Its base is the drawing-defined Ø65 shoulder and
-        # its central land is the provisional Ø41.5 cover/horn interface.
-        # The cone height is image-derived and remains explicitly provisional.
-        (inner_radius, -cone_height),
-        (cover_radius, 0.0),
-        (cover_radius, -bevel_height),
-        (outer_radius, 0.0),
-        (outer_radius, thickness),
-        (inner_radius, thickness),
-    ]
+    section_points = section_profile(parameters)
     _profile(section, section_points, App, Part)
     doc.recompute()
 
