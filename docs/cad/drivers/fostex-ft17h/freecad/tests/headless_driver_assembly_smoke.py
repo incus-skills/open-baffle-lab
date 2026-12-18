@@ -276,15 +276,13 @@ if abs(under_head_length - expected_under_head) > 1e-7:
 if abs(counterbore_depth - head_height) > 1e-7:
     raise AssertionError("Candidate counterbore depth does not contain the candidate head height")
 
-def _placed_shape(obj):
-    shape = obj.Shape.copy()
-    shape.transformShape(obj.Placement.toMatrix(), True)
-    return shape
-
-screws_world = _placed_shape(screw_object)
-flange_world = _placed_shape(flange_body)
+# FreeCAD's object Shape accessor includes its document-object placement in
+# the assembled BRep. Use those world-coordinate shapes directly; applying
+# the placements a second time would invalidate the intersection test.
+screws_world = screw_object.Shape
+flange_world = flange_body.Shape
 cover_body = handle["components"]["aluminium_cover"]["body"]
-cover_world = _placed_shape(cover_body)
+cover_world = cover_body.Shape
 if float(screws_world.common(flange_world).Volume) > 1e-7:
     raise AssertionError("Recessed motor screw head/shank envelopes intersect the flange/conical host")
 if float(screws_world.common(cover_world).Volume) > 1e-7:
