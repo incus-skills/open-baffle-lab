@@ -146,9 +146,9 @@ def build(doc, parameters=None, context=None):
     screw_radius = float(motor_values["fixing_pattern_radius"])
     cone_height = float(flange_values["front_cone_height"])
     cone_surface_z = -cone_height + ((screw_radius - cone_inner_radius) / (cone_outer_radius - cone_inner_radius)) * cone_height
-    head_height = float(motor_values["hidden_screw_head_height"])
+    head_seat_depth = float(motor_values["hidden_screw_counterbore_depth"])
     thread_engagement = float(motor_values["hidden_screw_thread_engagement"])
-    under_head_length = float(motor_placement.Base.z) + thread_engagement - (cone_surface_z + head_height)
+    under_head_length = float(motor_placement.Base.z) + thread_engagement - (cone_surface_z + head_seat_depth)
     if under_head_length <= 0:
         raise ValueError("Motor screw receiving pilot lies forward of the cone head-bearing plane")
     fastener_motor_parameters = dict(component_parameters("motor"))
