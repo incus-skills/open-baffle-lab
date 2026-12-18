@@ -411,13 +411,17 @@ if math.hypot(retaining_point_motor.x - retaining_hole_xy[0],
     raise AssertionError("PCB retaining-screw reference is not registered to its motor-front threaded receiver")
 retaining_hole_diameter = motor_handle["references"]["terminal_retaining_hole_diameter"]
 retaining_hole_depth = motor_handle["references"]["terminal_retaining_hole_engagement"]
+def motor_local_probe(x, y, z):
+    return motor_placement.multVec(App.Vector(x, y, z))
 for z in (0.1, retaining_hole_depth - 0.1):
-    if motor_plate.isInside(App.Vector(retaining_hole_xy[0], retaining_hole_xy[1], z), 1e-7, True):
+    if motor_plate.isInside(motor_local_probe(retaining_hole_xy[0], retaining_hole_xy[1], z), 1e-7, True):
         raise AssertionError("Separate PCB retaining-screw threaded receiver is obstructed")
-if not motor_plate.isInside(App.Vector(retaining_hole_xy[0], retaining_hole_xy[1], retaining_hole_depth + 0.1), 1e-7, True):
+if not motor_plate.isInside(motor_local_probe(
+        retaining_hole_xy[0], retaining_hole_xy[1], retaining_hole_depth + 0.1), 1e-7, True):
     raise AssertionError("PCB retaining-screw threaded receiver is not blind at its specified engagement depth")
-if not motor_plate.isInside(App.Vector(retaining_hole_xy[0] + retaining_hole_diameter * 0.6,
-                                       retaining_hole_xy[1], retaining_hole_depth / 2.0), 1e-7, True):
+if not motor_plate.isInside(motor_local_probe(
+        retaining_hole_xy[0] + retaining_hole_diameter * 0.6,
+        retaining_hole_xy[1], retaining_hole_depth / 2.0), 1e-7, True):
     raise AssertionError("PCB retaining-screw receiver exceeds its provisional pilot diameter")
 rivet_bounds = sorted(
     (solid.BoundBox for solid in terminal_rivets_obj.Shape.Solids),
