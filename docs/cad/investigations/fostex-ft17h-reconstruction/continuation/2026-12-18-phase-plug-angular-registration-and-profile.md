@@ -31,7 +31,8 @@ The two images have distinct roles: the JPG establishes the required angular cor
 
 - Added `test_phase_plug_angular_registration.py` for 12-o'clock phase, threefold arm/screw angular correspondence, rejection of independent conflicting motor phase, and bullet profile station ordering.
 - Updated existing fastener-reference and FreeCAD smoke expectations from 0° to 90°.
-- Exact source/test head at time of writing: `5b04ef5228b427fcae13227121a64a7c384cf103`. The earlier CI run [#50397851317](https://github.com/incus-skills/open-baffle-lab/actions/runs/50397851317) was cancelled on superseded head `307ca35cf11afef5ce7cbbd89e072e60d0fd1a9b`; it is not validation of this change. A passing exact-head run has not yet been observed.
+- Exact source/test head `5b04ef5228b427fcae13227121a64a7c384cf103`, run [#50397881326](https://github.com/incus-skills/open-baffle-lab/actions/runs/50397881326), failed its pure-Python test stage (75 passed, 4 failed, 2 subtests passed). The failures were stale expected screw angles/centres, a stale bullet-tip radius expectation, and a report lookup that assumed a test-double motor builder returned the phase field. All four were corrected: expected centres are now 90°/210°/330°, tip radius is 0.25 mm, and the report safely falls back to the assembly-resolved phase for test doubles.
+- Follow-up exact source/test head `d23424206f0508feb877f8247e3377331de83b36`, run [#50398083795](https://github.com/incus-skills/open-baffle-lab/actions/runs/50398083795), is queued. No passing result is claimed yet.
 - No local FreeCAD GUI/Neko visual inspection is claimed. The regenerated angled view still needs inspection against both images, especially whether the arm and screw at +Y are visually registered and whether the nose/barrel silhouette is improved.
 
 ## Next action
