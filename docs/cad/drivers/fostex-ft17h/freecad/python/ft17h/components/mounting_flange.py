@@ -318,12 +318,51 @@ def build(doc, parameters=None, context=None):
     cone_revolution.Visibility = False
     holes.Visibility = False
 
+    # Three motor-fixing head recesses belong to the integral front cone.
+    # Cylindrical cutters stay parallel to the motor axis; the openings are
+    # consequently oblique to the sloped conical surface.
+    from ft17h.components import motor as motor_builder
+    motor_values = motor_builder.resolve_parameters(context.get("motor_parameters") or {})
+    motor_centres = motor_builder.hidden_screw_centres(motor_values)
+    head_diameter = motor_values["hidden_screw_counterbore_diameter"]
+    head_depth = motor_values["hidden_screw_head_height"]
+    inner_cone_radius = cover_id / 2.0
+    outer_cone_radius = cover_od / 2.0
+    screw_radius = motor_values["fixing_pattern_radius"]
+    if not inner_cone_radius < screw_radius < outer_cone_radius:
+        raise ValueError("Motor screw centres must intersect the front conical transition")
+    cone_surface_z = -cone_height + (
+        (screw_radius - inner_cone_radius) /
+        (outer_cone_radius - inner_cone_radius)
+    ) * cone_height
+    motor_seat_sketch = body.newObject("Sketcher::SketchObject", "MotorScrewHeadSeats")
+    motor_seat_sketch.Label = "3 × Ø%.3g axial head-seat profiles on motor fixing pattern" % head_diameter
+    # Sketch at the blind seat floor; Pocket removes -Z to the cone surface.
+    motor_seat_sketch.Placement.Base = App.Vector(0, 0, cone_surface_z + head_depth)
+    for x, y in motor_centres:
+        motor_seat_sketch.addGeometry(
+            Part.Circle(App.Vector(x, y, 0), App.Vector(0, 0, 1), head_diameter / 2.0),
+            False
+        )
+    doc.recompute()
+    motor_seats = body.newObject("PartDesign::Pocket", "MotorScrewHeadSeatPocket")
+    motor_seats.Label = "3 × Ø%.3g × %.3g axial cylindrical recesses — front cone" % (head_diameter, head_depth)
+    motor_seats.Profile = motor_seat_sketch
+    motor_seats.Length = head_depth
+    motor_seats.Reversed = False
+    doc.recompute()
+    if motor_seats.Shape.isNull() or not motor_seats.Shape.isValid() or len(motor_seats.Shape.Solids) != 1:
+        raise RuntimeError("Motor screw head recesses must preserve one valid flange/cone solid")
+    motor_seat_sketch.Visibility = False
+    counterbores.Visibility = False
+
     metadata = {
         "PlanEvidence": "Ø%.3f OD; %d × Ø%.3f through-holes on Ø%.3f PCD: drawing-stated"
             % (flange_od, hole_count, hole_diameter, outer_pcd),
         "FastenerDefinitionStatus": "Provisional %s Phillips pan-head envelope; not confirmed original FT17H hardware" % counterbore_standard,
         "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter through the full flange and bevel; a separate shallow PartDesign Pocket creates the user-confirmed 0.8 mm bevel-zone counterbore",
-        "CounterboreEntrySide": "Separate PartDesign Pocket from the lowest bevel axial datum; through-hole and counterbore axes parallel to global Z; both patterns cross the full conical bevel footprint",
+        "CounterboreEntrySide": "Flange mounting counterbores remain on bevel side. Motor screw head seats are axial cylindrical pockets opening through the sloped front cone; axes are parallel to the motor axis.",
+        "MotorScrewHeadSeatStatus": "Three axial cylindrical recesses in the integral front cone; centres and provisional head diameter/depth are sourced from the motor builder. Aluminium-cover clearance requires geometric validation.",
         "CounterboreSeatStatus": "User-confirmed %.3f mm counterbore pocket depth, limited to the %.3f mm bevel-height envelope and ending at or below the z=0 front-face datum; it does not pass through the %.3f mm flange plate. Counterbore diameter and fastener head clearance remain provisional."
             % (counterbore_depth, bevel_height, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
@@ -363,7 +402,7 @@ def build(doc, parameters=None, context=None):
     return {
         "component_id": COMPONENT_ID,
         "body": body,
-        "shape": counterbores,
+        "shape": motor_seats,
         "interfaces": ("flange_cover_mating", "flange_mounting_fasteners"),
         "references": {
             "section_sketch": section,
@@ -371,6 +410,11 @@ def build(doc, parameters=None, context=None):
             "conical_transition_feature": cone_revolution,
             "mounting_hole_sketch": holes_sketch,
             "counterbore_sketch": counterbore_sketch,
+            "motor_screw_head_seat_sketch": motor_seat_sketch,
+            "motor_screw_head_seat_feature": motor_seats,
+            "motor_screw_centres": tuple(motor_centres),
+            "motor_screw_cone_surface_z": cone_surface_z,
+            "motor_screw_head_seat_plane_z": cone_surface_z + head_depth,
             "mounting_hole_centres": tuple(centres),
         },
         "parameters": dict((key, _value(parameters, key))
