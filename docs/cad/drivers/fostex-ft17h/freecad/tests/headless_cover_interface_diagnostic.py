@@ -15,6 +15,7 @@ if ROOT not in sys.path:
 
 import FreeCAD as App
 import Part
+from ft17h.components import motor
 from ft17h.assembly.driver import build
 
 
