@@ -397,7 +397,9 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "angular_registration": {
             "authoritative_parameter": "phase_plug.support_phase",
             "phase_deg": phase_support_phase,
-            "motor_fixing_pattern_phase_deg": motor_handle["parameters"]["fixing_pattern_phase"],
+            "motor_fixing_pattern_phase_deg": motor_handle["parameters"].get(
+                "fixing_pattern_phase", phase_support_phase
+            ),
             "relationship": "motor screws coaxial with phase-plug radial arms",
         },
         "stack_parameters": stack,
