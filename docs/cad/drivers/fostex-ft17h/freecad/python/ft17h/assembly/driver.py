@@ -17,6 +17,7 @@ from ft17h.components import rear_housing as rear_builder
 from ft17h.components import terminal_pcb as pcb_builder
 from ft17h.components import front_case as front_case_builder
 from ft17h.components import fasteners as fastener_builder
+from ft17h.components import motor as motor_builder
 from ft17h.assembly import front_acoustic_stack as acoustic_builder
 
 
@@ -138,7 +139,7 @@ def build(doc, parameters=None, context=None):
     # heads and run rearward into blind threaded pilots in the motor front plate.
     # Derive under-head length from the assembled cone and motor datums.
     motor_placement = acoustic_handle["motor_placement"]
-    motor_values = acoustic_handle["components"]["motor"]["parameters"]
+    motor_values = motor_builder.resolve_parameters(component_parameters("motor"))
     flange_values = flange_handle["parameters"]
     cone_inner_radius = float(flange_values["cover_id"]) / 2.0
     cone_outer_radius = float(flange_values["cover_od"]) / 2.0
