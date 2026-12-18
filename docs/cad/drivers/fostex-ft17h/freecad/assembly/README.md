@@ -62,6 +62,8 @@ The `front_case` and `mounting_flange` builders retain separate ownership of the
 
 The visible external slope begins at the horn passage's actual outer rim; it does not begin at the cover ID or carry a separate projecting lip. A small positive-volume construction overlap is buried inside the horn mouth land so the Boolean union yields one valid solid. This overlap is a provisional CAD robustness allowance, not a physical dimension or tolerance. The source `MountingFlange` and `TractrixHorn` Bodies remain in the document as hidden builder-owned construction sources; the assembly-level fused object is the single visible physical-member representation. It is regenerated from the source builders on each assembly build and is not a replacement source of truth. The aluminium cover remains a separate removable component.
 
+Pinned headless validation: exact source/test head `725b88e1c96a94ea03355f4e16c7eff8216c2df4` passed Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#50390935895](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390935895). The joined source BReps have 16.849932198 mm³ common volume and produce one valid solid (22,601.768069202 mm³). Assembly save/reopen and exploded restore/save/reopen passed. This does not establish local GUI appearance or physical continuity/dimensions.
+
 This is a physical-component classification, not a merger of builder ownership. The horn passage and mounting flange are not represented as independently replaceable physical parts in the assembled presentation, even though their source geometry remains separately inspectable and editable through its builders.
 
 ## Governing modelling rule
