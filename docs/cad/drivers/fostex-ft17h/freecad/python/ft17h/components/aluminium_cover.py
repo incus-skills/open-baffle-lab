@@ -85,6 +85,7 @@ def build(doc, parameters=None, context=None):
     import Part
     import Sketcher  # noqa: F401 - native FreeCAD sketch support
     import math
+    from ft17h.components import motor as motor_builder
 
     parameters = parameters or {}
     context = context or {}
@@ -190,7 +191,44 @@ def build(doc, parameters=None, context=None):
     revolution.Angle = 360.0
     doc.recompute()
     sketch.Visibility = False
-    revolution.Visibility = True
+    revolution.Visibility = False
+
+    # The screw heads are recessed in the structural cone; their rearward
+    # shanks pass through the cover's thin annular top land on the way to the
+    # motor. Provide three coaxial clearance holes in this separate cover.
+    # These are not head counterbores and do not alter the flange-owned seats.
+    motor_values = motor_builder.resolve_parameters(context.get("motor_parameters"))
+    screw_centres = motor_builder.fixing_pattern_centres(motor_values)
+    shank_clearance_diameter = float(
+        motor_values["hidden_screw_clearance_bore_diameter"]
+    )
+    shank_sketch = body.newObject(
+        "Sketcher::SketchObject", "MotorScrewShankClearance"
+    )
+    shank_sketch.Label = "3 × Ø%.3g shank-clearance holes in cover top land" % shank_clearance_diameter
+    shank_sketch.Placement.Base = App.Vector(0, 0, 0)
+    for x, y in screw_centres:
+        shank_sketch.addGeometry(
+            Part.Circle(
+                App.Vector(x, y, 0), App.Vector(0, 0, 1),
+                shank_clearance_diameter / 2.0
+            ), False
+        )
+    doc.recompute()
+    shank_pocket = body.newObject(
+        "PartDesign::Pocket", "MotorScrewShankClearancePocket"
+    )
+    shank_pocket.Label = "3 × Ø%.3g through-holes for rearward motor screw shanks" % shank_clearance_diameter
+    shank_pocket.Profile = shank_sketch
+    shank_pocket.Length = wall
+    shank_pocket.Reversed = False
+    doc.recompute()
+    if (shank_pocket.Shape.isNull() or
+            not shank_pocket.Shape.isValid() or
+            len(shank_pocket.Shape.Solids) != 1):
+        raise RuntimeError("Aluminium cover screw-clearance holes must preserve one valid solid")
+    shank_sketch.Visibility = False
+    shank_pocket.Visibility = True
 
     if "placement" in context:
         body.Placement = context["placement"]
@@ -206,9 +244,9 @@ def build(doc, parameters=None, context=None):
     _set_string_property(body, "TopLandStatus",
                          "%.3f mm radial width is raster-derived provisional" % top_land)
     _set_string_property(body, "ModelBoundary",
-                         "Thin annular cap; underside is the bonded flange/horn mating interface; no cup wall or independent base")
+                         "Thin annular cap; underside is the bonded flange/horn mating interface; no cup wall or independent base; three axial shank-clearance holes pass through the top land")
     _set_string_property(body, "MatingPositionStatus",
-                         "Underside bond face mates to the mounting-flange/bevel surface belonging to the separately built horn; assembly placement is external")
+                         "Underside bond face mates to the mounting-flange/bevel surface belonging to the separately built horn; three motor-pattern holes clear the rearward screw shanks; assembly placement is external")
 
     for key in DEFAULT_PARAMETERS:
         record = _record(parameters, key)
@@ -231,9 +269,13 @@ def build(doc, parameters=None, context=None):
     return {
         "component_id": COMPONENT_ID,
         "body": body,
-        "shape": revolution,
+        "shape": shank_pocket,
         "interfaces": ("flange_cover_mating", "cover_horn_case_relationship"),
-        "references": {"section_sketch": sketch},
+        "references": {"section_sketch": sketch,
+                       "screw_clearance_sketch": shank_sketch,
+                       "screw_clearance_feature": shank_pocket,
+                       "screw_centres": tuple(screw_centres),
+                       "screw_clearance_diameter": shank_clearance_diameter},
         "reference_placement": reference_placement,
         "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
         "section_profile": tuple(points),
