@@ -289,10 +289,36 @@ screws_world = _global_shape(screw_object)
 flange_world = _global_shape(flange_body)
 cover_body = handle["components"]["aluminium_cover"]["body"]
 cover_world = _global_shape(cover_body)
-if float(screws_world.common(flange_world).Volume) > 1e-7:
-    raise AssertionError("Recessed motor screw head/shank envelopes intersect the flange/conical host")
-if float(screws_world.common(cover_world).Volume) > 1e-7:
-    raise AssertionError("Recessed motor screw heads still interfere with the separate aluminium cover")
+head_probes = []
+shank_probes = []
+for x, y in fastener_handle["references"]["centres"]:
+    head_probes.append(Part.makeCylinder(
+        head_diameter / 2.0, head_height,
+        App.Vector(x, y, seat_top_z), App.Vector(0, 0, 1)
+    ))
+    shank_probes.append(Part.makeCylinder(
+        float(motor_values["hidden_screw_shank_diameter"]),
+        under_head_length,
+        App.Vector(x, y, seat_top_z + head_height),
+        App.Vector(0, 0, 1)
+    ))
+head_probe_shape = Part.makeCompound(head_probes)
+shank_probe_shape = Part.makeCompound(shank_probes)
+head_host_common = float(head_probe_shape.common(flange_world).Volume)
+shank_host_common = float(shank_probe_shape.common(flange_world).Volume)
+screw_host_common = float(screws_world.common(flange_world).Volume)
+screw_cover_common = float(screws_world.common(cover_world).Volume)
+if screw_host_common > 1e-7:
+    raise AssertionError(
+        "Screw/cone interference: head common=%.9g mm3, shank common=%.9g mm3, "
+        "combined common=%.9g mm3" %
+        (head_host_common, shank_host_common, screw_host_common)
+    )
+if screw_cover_common > 1e-7:
+    raise AssertionError(
+        "Screw/cover interference: combined common=%.9g mm3" %
+        screw_cover_common
+    )
 if screw_object.Shape.BoundBox.ZLength <= under_head_length:
     raise AssertionError("Screw solids do not include the derived rearward shank engagement")
 
