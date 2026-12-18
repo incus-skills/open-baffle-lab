@@ -158,18 +158,19 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     inner_radius = float(_value(parameters, "cover_id")) / 2.0
     outer_radius = float(_value(parameters, "cover_od")) / 2.0
     cone_height = float(_value(parameters, "front_cone_height"))
+    rim_z = float(_value(parameters, "front_cone_rim_station_z"))
     screw_radius = float(motor_values["fixing_pattern_radius"])
     seat_radius = float(motor_values["hidden_screw_counterbore_diameter"]) / 2.0
     seat_outer_radius = screw_radius + seat_radius
     if not inner_radius < seat_outer_radius < outer_radius:
         raise ValueError("Motor screw head seat must remain on the conical transition")
     slope = cone_height / (outer_radius - inner_radius)
-    centre_z = -cone_height + (screw_radius - inner_radius) * slope
-    seat_top_z = -cone_height + (seat_outer_radius - inner_radius) * slope
+    centre_z = rim_z - cone_height + (screw_radius - inner_radius) * slope
+    seat_top_z = rim_z - cone_height + (seat_outer_radius - inner_radius) * slope
     seat_inner_radius = screw_radius - seat_radius
     if seat_inner_radius <= inner_radius:
         raise ValueError("Motor screw head seat extends inside the conical transition")
-    seat_opening_surface_z = -cone_height + (seat_inner_radius - inner_radius) * slope
+    seat_opening_surface_z = rim_z - cone_height + (seat_inner_radius - inner_radius) * slope
     # A cylindrical cutter parallel to the motor axis must cross the complete
     # sloped outer surface. The head itself occupies [seat_top_z,
     # seat_top_z + head_depth]; the cutter must additionally extend outward
