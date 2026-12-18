@@ -3,17 +3,10 @@
 - Re-inspected `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` as the exposed conical section, corroborated by `fostex_ft17h-ldsound.ru-4.jpg`: the dark conical annulus remains with the main front assembly when the bright annular aluminium cover is removed.
 - Registered the feature against the lateral elevation in `fostex_FT17H.png`: Ø65 mm base is drawing-defined; central Ø41.5 mm land is the current provisional mating interface. A 47 px rise at 6.2266 px/mm gives 7.55 mm; the builder uses 7.5 mm as an image-derived estimate, not a drawing callout.
 - Added a solid annular-frustum `PartDesign::Revolution` inside the existing `MountingFlange` Body. It overlaps the flange plate through its thickness and is guarded by a one-valid-solid postcondition before the hole features are built. The original flange/shoulder profile is unchanged. The horn tractrix/mouth and the separate aluminium cover are unchanged.
-- Added pure-Python tests for both the preserved flange section and new frustum profile, parameter override and invalid height. Exact-head Debian Testing / FreeCAD 1.1.3 run #949 is in progress on `7df579dde54d884db937763055072decb09111b1` (run ID `50273576847`); no pass is claimed yet.
-- No local GUI/Neko inspection or physical measurement. PR #64 remains open/draft/unmerged. See `2026-12-18-integral-conical-front-transition.md`.
+- Added pure-Python tests for both the preserved flange section and new frustum profile, parameter override and invalid height. Exact code/test head `7df579dde54d884db937763055072decb09111b1` passed Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#949](https://github.com/incus-skills/open-baffle-lab/actions/runs/50273576847). All test and CAD smoke steps passed; Devuan-only install was skipped. Artifact #17216895071 (SHA-256 `2df96cea4bed535b2c5c4b1b090928fd54fc460e1e17eef40bf53dd9c5299a4d`) inspected; it contains the new transition sketch/feature, and the assembly report confirms validation, save/reopen and exploded restore/save/reopen.
+- The run does not independently report cone volume or flange/horn common volume. The cone-to-flange one-solid union is enforced by the builder; the horn/cone overlap remains a calculated interface, not physical fit evidence. No local GUI/Neko inspection or physical measurement.
+- Documentation-only commits followed the passing code/test head. Latest docs head `da05c73c66268d9e77234490ff88b1d85b0795fb` has run #953 queued. PR #64 remains open/draft/unmerged. See `2026-12-18-integral-conical-front-transition.md`.
 
-## 2026-12-18 — FT17H integral conical front transition
-
-- Re-inspected `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` as the exposed conical section, corroborated by `fostex_ft17h-ldsound.ru-4.jpg`: the dark conical annulus belongs to the main front assembly; the bright annular aluminium cover is separate and removable.
-- Registered the conical feature against the lateral elevation in `fostex_FT17H.png`: Ø65 mm base is drawing-defined; central Ø41.5 mm land is the existing provisional mating interface. The 47 px base-to-top rise at 6.2266 px/mm gives 7.55 mm; the builder uses 7.5 mm as an image-derived estimate, not a drawing callout.
-- Added the conical transition to the existing flange-owned PartDesign revolution profile in `components/mounting_flange.py`. It remains part of the flange/horn structural assembly, not an independent component. Cover geometry, horn tractrix/mouth profile, fasteners and exploded placements were not changed.
-- Added pure-Python profile tests for the conical endpoints, retained shoulder/flange section, parameter override and invalid height.
-- Exact-head Debian Testing / FreeCAD 1.1.3 CI run #942 is queued on code/test head `7094a15c3f1e3adb7831df5142736c07429cd41f` (run ID `50273208781`). No pass is claimed yet; inspect its result/artifact before accepting the BRep.
-- No local GUI/Neko inspection or physical measurement. PR #64 remains open/draft/unmerged. See `2026-12-18-integral-conical-front-transition.md`.
 
 ## 2026-12-17 — FT17H exact-head assembly CI and artifact closure
 
