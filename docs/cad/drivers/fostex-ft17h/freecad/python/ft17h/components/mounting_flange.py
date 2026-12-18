@@ -128,6 +128,8 @@ def conical_transition_profile(parameters=None):
     cone_height = float(_value(parameters, "front_cone_height"))
     if min(rim_radius, base_radius, thickness, cone_height) <= 0:
         raise ValueError("Flange and conical-transition dimensions must be positive")
+    if abs(rim_radius - inner_radius) > 1e-7:
+        raise ValueError("Horn-rim radius must coincide with the central cover-ID interface")
     if rim_radius >= base_radius:
         raise ValueError("Horn-rim radius must be smaller than the cone base radius")
     if base_z < -1e-9 or base_z > thickness + 1e-9:
@@ -224,6 +226,8 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Invalid flange mounting-hole pattern")
     if cover_id >= cover_od or cover_od >= flange_od:
         raise ValueError("Expected cover ID < cover OD < flange OD")
+    if abs(cone_rim_radius - cover_id / 2.0) > 1e-7:
+        raise ValueError("Horn-rim radius must coincide with the central cover-ID interface")
     if cone_base_z < -1e-9 or cone_base_z > thickness + 1e-9:
         raise ValueError("Cone-base station must meet the flange-front datum envelope")
 
