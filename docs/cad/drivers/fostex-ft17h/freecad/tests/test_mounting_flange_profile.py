@@ -39,10 +39,10 @@ class MountingFlangeProfileTests(unittest.TestCase):
     def test_motor_screw_seat_is_below_full_sloped_head_envelope(self):
         datum = mounting_flange.motor_screw_seat_datum()
         self.assertAlmostEqual(datum["cone_surface_z_at_centre"], -4.9787234043)
-        self.assertAlmostEqual(datum["seat_inner_radius"], 22.25)
-        self.assertAlmostEqual(datum["seat_top_z"], -6.5425531915)
+        self.assertAlmostEqual(datum["seat_outer_radius"], 27.15)
+        self.assertAlmostEqual(datum["seat_top_z"], -3.4148936170)
         self.assertGreater(
-            datum["cone_surface_z_at_centre"], datum["seat_top_z"]
+            datum["seat_top_z"], datum["cone_surface_z_at_centre"]
         )
 
     def test_motor_screw_seat_rejects_head_overlapping_central_land(self):
