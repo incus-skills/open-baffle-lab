@@ -66,6 +66,7 @@ class MountingFlangeProfileTests(unittest.TestCase):
 
     def test_screw_seat_uses_the_named_upper_horn_rim_radius(self):
         parameters = {
+            "cover_id": {"value": 42.0, "unit": "mm"},
             "front_cone_rim_radius": {
                 "value": 21.0, "unit": "mm",
                 "status": "provisional_parameter",
