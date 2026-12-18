@@ -466,7 +466,7 @@ def build(doc, parameters=None, context=None):
     return {
         "component_id": COMPONENT_ID,
         "body": body,
-        "shape": motor_seats,
+        "shape": shank_clearance,
         "interfaces": ("flange_cover_mating", "flange_mounting_fasteners"),
         "references": {
             "section_sketch": section,
