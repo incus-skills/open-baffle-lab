@@ -297,7 +297,7 @@ for x, y in fastener_handle["references"]["centres"]:
         App.Vector(x, y, seat_top_z), App.Vector(0, 0, 1)
     ))
     shank_probes.append(Part.makeCylinder(
-        float(motor_values["hidden_screw_shank_diameter"]),
+        float(motor_values["hidden_screw_shank_diameter"]) / 2.0,
         under_head_length,
         App.Vector(x, y, seat_top_z + head_height),
         App.Vector(0, 0, 1)
