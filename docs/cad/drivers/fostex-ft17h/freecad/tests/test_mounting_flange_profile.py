@@ -45,10 +45,10 @@ class MountingFlangeProfileTests(unittest.TestCase):
             datum["seat_top_z"], datum["cone_surface_z_at_centre"]
         )
 
-    def test_motor_screw_seat_rejects_head_overlapping_central_land(self):
+    def test_motor_screw_seat_rejects_counterbore_outside_conical_transition(self):
         with self.assertRaisesRegex(ValueError, "conical transition"):
             mounting_flange.motor_screw_seat_datum(
-                {"cover_id": 45.0},
+                {"cover_id": 60.0},
                 {"fixing_pattern_radius": 24.7,
                  "hidden_screw_head_diameter": 4.7},
             )
