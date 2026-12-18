@@ -281,7 +281,8 @@ if abs(counterbore_depth - head_height) > 1e-7:
 # through their document-object placements before checking assembly contacts.
 def _global_shape(obj):
     shape = obj.Shape.copy()
-    shape.transformShape(obj.Placement.toMatrix(), True)
+    if obj.TypeId != "PartDesign::Body":
+        shape.transformShape(obj.Placement.toMatrix(), True)
     return shape
 
 screws_world = _global_shape(screw_object)
