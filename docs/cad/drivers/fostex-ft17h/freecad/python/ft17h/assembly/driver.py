@@ -234,7 +234,12 @@ def build(doc, parameters=None, context=None):
     under_head_length = float(motor_placement.Base.z) + thread_engagement - (seat_top_z + head_seat_depth)
     if under_head_length <= 0:
         raise ValueError("Motor screw receiving pilot lies forward of the cone head-bearing plane")
-    fastener_motor_parameters = dict(component_parameters("motor"))
+    # Reuse the motor builder's resolved phase, which the front acoustic
+    # stack derives from phase_plug.support_phase. Do not independently reset
+    # the visible screw solids to the motor component's raw input dictionary.
+    fastener_motor_parameters = dict(
+        acoustic_handle["components"]["motor"]["parameters"]
+    )
     fastener_motor_parameters["hidden_screw_length"] = under_head_length
     fastener_handle = fastener_builder.build(
         doc,
