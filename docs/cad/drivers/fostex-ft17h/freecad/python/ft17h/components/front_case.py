@@ -20,6 +20,8 @@ DEFAULT_PARAMETERS = {
                                "provenance": "User-specified terminal-board case opening"},
     "terminal_cutout_centre_from_rear": {"value": 22.0, "unit": "mm", "status": "user_confirmed",
                                          "provenance": "User-confirmed centreline distance from rear datum"},
+    "terminal_cutout_azimuth_deg": {"value": 90.0, "unit": "deg", "status": "user_confirmed",
+                                   "provenance": "User instruction 2026-12-18: rotate the terminal-carrier PCB and its case cutout together by 90 degrees from the previous lower (-Y) wall orientation; +90 degrees in the +Z direction moves the opening to the +X wall. This is an orientation correction, not a dimensional inference."},
     "rear_depth_from_flange_rear": {"value": 38.5, "unit": "mm", "status": "drawing_specified",
                                     "provenance": "Integrated macro drawing-stated rear depth"},
     "overall_depth_drawing": {"value": 49.5, "unit": "mm", "status": "drawing_specified",
@@ -66,6 +68,7 @@ def terminal_cutout_interface(parameters=None):
     height = float(_value(parameters, "terminal_cutout_height"))
     rear_depth = float(_value(parameters, "rear_depth_from_flange_rear"))
     from_rear = float(_value(parameters, "terminal_cutout_centre_from_rear"))
+    azimuth = float(_value(parameters, "terminal_cutout_azimuth_deg"))
     if min(radius, width, height) <= 0:
         raise ValueError("Terminal cutout dimensions and case radius must be positive")
     if width >= 2.0 * radius or height >= float(_value(parameters, "front_case_length")):
@@ -74,10 +77,11 @@ def terminal_cutout_interface(parameters=None):
         "case_radius": radius,
         "opening_width": width,
         "opening_height": height,
-        "centre_x": 0.0,
-        "centre_y": -radius,
+        "centre_x": radius * math.sin(math.radians(azimuth)),
+        "centre_y": -radius * math.cos(math.radians(azimuth)),
         "centre_z": rear_depth - from_rear,
         "centre_from_rear": from_rear,
+        "azimuth_deg": azimuth,
     }
 
 
@@ -236,6 +240,10 @@ def build(doc, parameters=None, context=None):
         App.Vector(-slot_width / 2.0, slot_start_y,
                    slot_centre_local_z - slot_height / 2.0)
     )
+    slot.rotate(
+        App.Vector(0, 0, 0), App.Vector(0, 0, 1),
+        float(_value(parameters, "terminal_cutout_azimuth_deg"))
+    )
     shell = shell.cut(slot)
 
     case = doc.getObject("FrontCaseOuterEnvelope")
@@ -339,7 +347,7 @@ def build(doc, parameters=None, context=None):
         "BuilderSource": "build_ft17h_component_assembly.FCMacro / FrontCaseOuterEnvelope",
         "EvidenceStatus": "Outer radius and axial stations raster-derived; wall thickness preliminary",
         "WallThicknessStatus": "%.3f mm parameterised placeholder; not measured" % case_wall,
-        "TerminalCutoutStatus": "%.1f × %.1f mm; horizontally centred; centreline %.1f mm from rear datum; lower (-Y) orientation is a photo-based placeholder" % (slot_width, slot_height, slot_from_rear),
+        "TerminalCutoutStatus": "%.1f × %.1f mm; centreline %.1f mm from rear datum; azimuth %.1f° is user-directed 90° correction from former -Y wall to +X wall" % (slot_width, slot_height, slot_from_rear, float(_value(parameters, "terminal_cutout_azimuth_deg"))),
         "TerminalCutoutRadialDepthStatus": "%.3f mm calculated through-cut depth to clear the curved inner wall at the opening's lateral edge; opening width, height and centre unchanged" % slot_depth,
         "ModelBoundary": "Visible hollow shell with terminal opening; inner features remain visual approximations",
         "LocalDatum": "Local Z=0 at front shell start; reference assembly placement Z=3.0 mm",
