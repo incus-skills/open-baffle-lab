@@ -74,10 +74,12 @@ def _join_front_horn_flange(doc, parent, flange_body, horn_body, App):
         "remain provisional where recorded and this is not physical validation"
     )
     for source in (flange_body, horn_body):
-        if hasattr(source, "ViewObject"):
-            source.ViewObject.Visibility = False
-    if hasattr(joined, "ViewObject"):
-        joined.ViewObject.Visibility = True
+        view = getattr(source, "ViewObject", None)
+        if view is not None:
+            view.Visibility = False
+    joined_view = getattr(joined, "ViewObject", None)
+    if joined_view is not None:
+        joined_view.Visibility = True
     return joined
 
 
