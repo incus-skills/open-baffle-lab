@@ -177,9 +177,45 @@ solid_objects = [r for r in records if r["solid_count"] > 0]
 if not solid_objects:
     raise AssertionError("Assembly contains no solid component geometry")
 
-stage("validate flange through-holes and shallow bevel counterbores")
+stage("validate integral horn-passage / mounting-flange join")
 flange_handle = handle["components"]["mounting_flange"]
 flange_body = flange_handle["body"]
+joined_front = flange_handle["joined_object"]
+horn_source = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["objects"]["horn_passage"]
+join_common = flange_body.Shape.common(horn_source.Shape)
+joined_shape = joined_front.Shape
+if join_common.isNull() or float(join_common.Volume) <= 1e-7:
+    raise AssertionError("Horn passage and flange do not have the required positive-volume construction overlap")
+if joined_shape.isNull() or not joined_shape.isValid() or len(joined_shape.Solids) != 1:
+    raise AssertionError("Visible integral horn/flange assembly is not one valid solid")
+expected_union_volume = (
+    float(flange_body.Shape.Volume) + float(horn_source.Shape.Volume)
+    - float(join_common.Volume)
+)
+if abs(float(joined_shape.Volume) - expected_union_volume) > max(1e-5, expected_union_volume * 1e-8):
+    raise AssertionError("Joined horn/flange volume does not equal the source BRep union")
+if flange_body.ViewObject.Visibility or horn_source.ViewObject.Visibility:
+    raise AssertionError("Separate horn/flange source Bodies must remain hidden behind the joined physical representation")
+if not joined_front.ViewObject.Visibility:
+    raise AssertionError("Joined horn/flange BRep is not the visible assembly representation")
+cone_interface = flange_handle["references"]["front_cone_interface"]
+if abs(float(cone_interface["front_cone_rim_radius"]) - float(cone_interface["horn_mouth_outer_rim_radius"])) > 1e-7:
+    raise AssertionError("External cone slope does not start at the horn passage outer rim")
+if abs(float(cone_interface["front_cone_rim_station_z"]) - float(cone_interface["horn_mouth_outer_rim_station_z"])) > 1e-7:
+    raise AssertionError("External cone slope station does not match the horn passage outer rim")
+front_horn_flange_join = {
+    "common_volume_mm3": float(join_common.Volume),
+    "joined_shape": shape_record(joined_front, "integral horn/flange BRep"),
+    "source_flange_shape": shape_record(flange_body, "hidden source flange BRep"),
+    "source_horn_shape": shape_record(horn_source, "hidden source horn BRep"),
+    "visible_slope_rim_radius_mm": float(cone_interface["front_cone_rim_radius"]),
+    "visible_slope_rim_station_z_mm": float(cone_interface["front_cone_rim_station_z"]),
+    "construction_overlap_depth_mm": float(cone_interface["join_overlap_depth"]),
+    "image_derived_height_reference_mm": float(cone_interface["image_derived_height_reference"]),
+    "visible_slope_height_mm": float(cone_interface["front_cone_height"]),
+    "one_valid_solid": True,
+    "source_bodies_hidden": True,
+}
 flange_hole = doc.getObject("FlangeMountingHole")
 flange_counterbore = doc.getObject("FlangeCounterborePocket")
 flange_hole_sketch = flange_handle["references"]["mounting_hole_sketch"]
@@ -1223,6 +1259,7 @@ report = {
     "pcb_terminal_blade_projection_mm": 4.2,
     "pcb_terminal_depth_offset_mm": validation_metrics["pcb_terminal_depth_offset_mm"],
     "pcb_terminal_positions_reference": "Library fostex_FT17H.png side elevation and fostex_ft17h-terminals.jpg; 4 mm attachment land, 3 mm spade, 45 degree side bend and 35 degree rivet-centred top splay; rivet diameter remains preliminary",
+    "front_horn_flange_join": front_horn_flange_join,
     "flange_through_holes_open_through_bevel_and_plate": True,
     "flange_mounting_hole_count": validation_metrics["flange_mounting_hole_count"],
     "motor_hidden_fastener_count": fastener_report_metrics["count"],
@@ -1298,7 +1335,7 @@ report = {
     "save_reopen": "passed",
     "validation": "passed",
     "scope": (
-        "top-level builder composition, valid BReps, assembly grouping, flange through-hole/counterbore geometry, "
+        "top-level builder composition, valid BReps, integral horn-passage/flange fusion, assembly grouping, flange through-hole/counterbore geometry, "
         "PCB/case placement, riveted terminal topology, rear concentric projection, horn-mouth flat edge, axial datum diagnostics, orientation, BRep clearance and FCStd persistence; not physical "
         "fit, collision, acoustic, thermal, magnetic or electrical validation"
     ),
