@@ -260,7 +260,7 @@ inner_radius = float(flange_values["cover_id"]) / 2.0
 outer_radius = float(flange_values["cover_od"]) / 2.0
 cone_height = float(flange_values["front_cone_height"])
 screw_radius = float(motor_values["fixing_pattern_radius"])
-seat_inner_radius = screw_radius - head_diameter / 2.0
+seat_inner_radius = screw_radius - counterbore_diameter / 2.0
 seat_top_z = -cone_height + (
     (seat_inner_radius - inner_radius) / (outer_radius - inner_radius)
 ) * cone_height
