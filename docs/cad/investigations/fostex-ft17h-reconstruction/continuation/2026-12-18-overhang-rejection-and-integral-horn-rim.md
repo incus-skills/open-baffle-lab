@@ -114,7 +114,9 @@ Updated `freecad/python/ft17h/assembly/driver.py`:
 
 - Commit `7ac482a5de3cffcf6476397dfe2f963b358d6cf8`, run [#50389725617](https://github.com/incus-skills/open-baffle-lab/actions/runs/50389725617): failed in the top-level assembly smoke because headless FreeCAD exposes `ViewObject` as `None`. The implementation now checks for an actual view object before setting or asserting visibility; geometry assertions were not relaxed.
 - Commit `615d37c6f4bf42f50d7a882ac9703c1309be598c`, run [#50390053237](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390053237): passed the positive-overlap and one-solid checks but failed an overly strict floating-point inclusion/exclusion equality for OCCT `common` and `fuse` volumes. The check was replaced with topological/volume-bound assertions (union contains material from both sources and removes the positive-volume duplicate intersection), while the residual is retained in the report for inspection.
-- Current source/test head: `3818f5c423da12c23b68b6c4114c6dd2b70066d4`. Exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#50390313189](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390313189) is in progress. No pass is claimed yet.
+- Commit `3818f5c423da12c23b68b6c4114c6dd2b70066d4`, run [#50390313189](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390313189), was cancelled when the follow-up assembly-handle and registry commits superseded it; it is not a validation result.
+- The derived physical member is now registered as `front_horn_flange`, exposed in the top-level assembly handle and presentation-object map, and documented in the assembly architecture/inventory. The exploded presentations retain it as a fixed reference member; they do not split the integral part into separate flange and horn steps.
+- Current source/test head: `c0fd315ed3b8dee19d408115cefbee502f934107`. Exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#50390712528](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390712528) is queued/in progress. No pass is claimed yet.
 
 ### Evidence boundary and resume point
 
