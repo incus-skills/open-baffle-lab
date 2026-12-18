@@ -25,20 +25,11 @@ def resolve_parameters(parameters=None):
         "shank_diameter": v["hidden_screw_shank_diameter"],
         "length": v["hidden_screw_length"],
         "counterbore_depth": v["hidden_screw_counterbore_depth"],
-        "counterbore_z_interval": (
-            v["front_plate_depth"] - v["hidden_screw_counterbore_depth"],
-            v["front_plate_depth"],
-        ),
-        "head_entry_face": "rear-facing motor-plate plane, local Z=front_plate_depth",
-        "shank_axis_direction": "-Z forward through motor face toward horn/front-case stack",
-        "head_z_interval": (
-            v["front_plate_depth"] - v["hidden_screw_head_height"],
-            v["front_plate_depth"],
-        ),
-        "shank_z_interval": (
-            v["front_plate_depth"] - v["hidden_screw_head_height"] - v["hidden_screw_length"],
-            v["front_plate_depth"] - v["hidden_screw_head_height"],
-        ),
+        "counterbore_z_interval": (-v["hidden_screw_counterbore_depth"], 0.0),
+        "head_entry_face": "front/cone-facing motor side, local Z=0",
+        "shank_axis_direction": "+Z rearward through motor face",
+        "head_z_interval": (-v["hidden_screw_head_height"], 0.0),
+        "shank_z_interval": (0.0, v["hidden_screw_length"]),
         "drive": "Phillips crosshead",
         "candidate_standard": "ISO 7045-style pan head, M2.5 candidate",
         "geometry_state": "provisional_parametric_screw_solids",
@@ -46,23 +37,23 @@ def resolve_parameters(parameters=None):
 
 
 def _candidate_screw(Part, App, x, y, v):
-    """Build a rear-entry Phillips screw with its shank running forward (-Z).
+    """Build a cone-entry Phillips screw with its shank running rearward (+Z).
 
-    The screw head bears against the rear-facing motor-plate plane at
-    local Z=front_plate_depth. Its under-head shank extends in -Z through
-    the motor face toward the cardboard carrier / phase-plug / horn stack.
+    The head occupies the negative-Z side of the motor-face datum. Its
+    under-head shank extends in +Z through the motor-face clearance bore.
+    The screw axis remains parallel to the motor axis, not normal to the
+    sloping cone surface.
     """
-    head_front = v["front_plate_depth"] - v["hidden_screw_head_height"]
-    head_back = v["front_plate_depth"]
-    shank_tip = head_front - v["hidden_screw_length"]
+    head_front = -v["hidden_screw_head_height"]
+    head_back = 0.0
+    shank_start = 0.0
 
-    # The parameter is explicitly an under-head length, not total screw length.
-    # Part.makeCylinder extends in +Z from its base, so its base is the
-    # forward tip and its top meets the underside of the rear-facing head.
+    # Part.makeCylinder extends in +Z: the shank starts at the head's
+    # motor-facing bearing plane and runs rearward through the motor face.
     shank = Part.makeCylinder(
         v["hidden_screw_shank_diameter"] / 2.0,
         v["hidden_screw_length"],
-        App.Vector(x, y, shank_tip),
+        App.Vector(x, y, shank_start),
     )
     head = Part.makeCylinder(
         v["hidden_screw_head_diameter"] / 2.0,
@@ -70,7 +61,7 @@ def _candidate_screw(Part, App, x, y, v):
         App.Vector(x, y, head_front),
     )
 
-    # Simplified Phillips cross opens on the rear-facing (+Z) head surface.
+    # Simplified Phillips cross opens on the cone-facing (-Z) head surface.
     # This remains a visual candidate, not a standards-accurate drive profile.
     slot_depth = min(0.55, v["hidden_screw_head_height"] * 0.35)
     slot_width = v["hidden_screw_head_diameter"] * 0.13
@@ -79,7 +70,7 @@ def _candidate_screw(Part, App, x, y, v):
         slot_length, slot_width, slot_depth + 0.02,
         App.Vector(
             x - slot_length / 2.0, y - slot_width / 2.0,
-            head_back - slot_depth,
+            head_front - 0.02,
         ),
     )
     slot_b = Part.makeBox(
@@ -110,7 +101,7 @@ def build(doc, parameters=None, context=None):
     elif obj.TypeId != "Part::Feature":
         raise TypeError("MotorHiddenPhillipsScrews exists but is not a Part::Feature")
     obj.Shape = Part.makeCompound(screws)
-    obj.Label = "Three motor-fixing Phillips screws — heads face motor rear, shanks point forward toward horn (provisional)"
+    obj.Label = "Three motor-fixing Phillips screws — heads face front-case cone, shanks point rearward through motor (provisional)"
     parent = context.get("parent")
     if parent is not None and obj not in parent.Group:
         parent.addObject(obj)
@@ -127,12 +118,12 @@ def build(doc, parameters=None, context=None):
     set_string("GeometryStatus", "Three separate parametric screw solids with simplified Phillips cross recesses; provisional candidate envelopes")
     set_string("FastenerIdentityStatus", "ISO 7045-style Phillips pan-head M2.5 candidate only; Fasteners Workbench catalogue substitution and exact physical identity remain pending")
     set_string("DriveType", "Phillips crosshead — confirmed user requirement")
-    set_string("HostFeatureOwnership", "MotorFrontPlate owns rear-facing Z=front_plate_depth counterbores and through-bores; separate screw solids seat from the motor-rear side")
-    set_string("EngagementStatus", "Head bears on the rear-facing motor-plate plane; shank runs -Z forward through the motor face toward the horn/front-case stack. Under-head length is provisional; receiving thread and engagement remain unresolved")
-    set_string("HeadSeatEntryFace", "rear-facing MotorFrontPlate side, local Z=front_plate_depth")
-    set_string("ScrewAxisDirection", "-Z forward from motor rear toward horn/front-case")
+    set_string("HostFeatureOwnership", "Front-case cone is the intended head-seat host; MotorFrontPlate owns axial clearance through-bores only")
+    set_string("EngagementStatus", "Head faces the front-case cone on the -Z side; shank runs +Z rearward through the motor-face clearance bore. Under-head length is provisional; receiving thread and engagement remain unresolved")
+    set_string("HeadSeatEntryFace", "front-case cone-facing side, local Z=0 datum")
+    set_string("ScrewAxisDirection", "+Z rearward from front-case cone through motor face")
     set_string("PatternRegistrationSource", "Three larger photographed motor fixing points registered relative to four drawing-defined Ø76 PCD flange holes; radius 24.7 mm / phase 84.2 deg +Y-up, image-derived preliminary")
-    set_string("ModelBoundary", "Candidate fastener solids only; rear-facing Phillips head at local Z=front_plate_depth with shank extending -Z toward horn/front-case; no thread helix, standards-accurate recess, or verified catalogue geometry")
+    set_string("ModelBoundary", "Candidate fastener solids only; cone-facing Phillips head on the -Z side with shank extending +Z through the motor face; no thread helix, standards-accurate recess, or verified catalogue geometry")
     for key in ("hidden_screw_clearance_bore_diameter", "hidden_screw_counterbore_diameter",
                 "hidden_screw_counterbore_depth", "hidden_screw_head_diameter",
                 "hidden_screw_head_height", "hidden_screw_shank_diameter", "hidden_screw_length"):
