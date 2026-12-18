@@ -30,8 +30,11 @@ The cone is therefore a provisional structural reconstruction of the exposed ann
 ## Tests and validation
 
 - Added pure-Python profile regression tests that separately verify the unchanged flange/shoulder meridian and the new solid annular-frustum profile, including parameter override and rejection of non-positive cone height.
-- The FreeCAD builder creates an additive PartDesign Revolution inside the flange Body and stops if its result is not one valid solid. The existing headless assembly workflow then rebuilds the actual flange BRep and runs assembly/persistence checks.
-- Initial runs on intermediate commits were cancelled as source and test corrections landed. Exact-head Debian Testing / FreeCAD 1.1.3 run #949 is in progress on code/test head `7df579dde54d884db937763055072decb09111b1` (workflow run ID `50273576847`). Its result must be checked before claiming CAD/BRep validation.
+- The additive PartDesign Revolution has a build-time postcondition requiring a valid single-solid flange Body before mounting-hole features are built.
+- Exact code/test head `7df579dde54d884db937763055072decb09111b1` passed Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#949](https://github.com/incus-skills/open-baffle-lab/actions/runs/50273576847). All workflow steps passed: pure-Python tests, motor, aluminium-cover, horn/phase-plug, complete-driver assembly, cover-interface diagnostic and artifact upload. The Devuan-only package-install step was skipped by design.
+- Downloaded and inspected artifact #17216895071, SHA-256 `2df96cea4bed535b2c5c4b1b090928fd54fc460e1e17eef40bf53dd9c5299a4d`. The assembled FCStd contains `FrontConicalTransitionSection` and `FrontConicalTransition` within the existing MountingFlange Body. The builder's one-valid-solid postcondition passed; the assembly report records `validation=passed`, `save_reopen=passed`, `exploded_restore_save_reopen=passed`, 20 exploded moves and open flange through-holes.
+- The assembly report does not yet serialize a separate cone volume or flange/horn common-volume metric. The cone-to-flange union is directly guarded by the one-solid postcondition; the horn/cone overlap remains a profile/placement-derived interface, not a separately accepted physical bond or fit.
+- Documentation-only continuation/index/progress/inventory commits followed the passing code/test head. Latest branch documentation head `da05c73c66268d9e77234490ff88b1d85b0795fb` has Debian run #953 queued (run ID `50273727621`); no additional executable source or test changes followed the passing run.
 - No local FreeCAD GUI/Neko RPC inspection or physical measurement was available. PR #64 remains open/draft and unmerged.
 
 ## Source and provenance
