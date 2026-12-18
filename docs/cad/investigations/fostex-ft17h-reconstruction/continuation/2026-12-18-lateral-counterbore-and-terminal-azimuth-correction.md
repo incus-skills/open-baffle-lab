@@ -23,13 +23,14 @@ The flange builder now owns one shared datum calculation, `motor_screw_seat_datu
 - The flat head outer face is placed at that station.
 - The head counterbore remains a cylindrical axial pocket parallel to motor Z, not a countersink normal to the cone.
 - A second, coaxial axial clearance passage is cut through the remainder of the integral conical transition. This was missing from the previous implementation; without it the rearward screw shank would intersect the cone after leaving the head counterbore.
+- The separate aluminium cover now has three Ø2.7 mm axial shank-clearance holes through its 0.5 mm top land. The head remains behind the cover underside; the shank passes through these cover holes and the cone clearance passages to the motor.
 - The motor front plate remains the owner of blind threaded-pilot representations. The assembly composition layer uses the flange-owned seat datum and motor placement to derive installed under-head length.
 
-The present candidate inputs remain provisional: Ø4.7 mm head, Ø4.9 mm counterbore, 1.8 mm head/recess depth, Ø2.7 mm cone shank-clearance passage, Ø2.05 mm motor pilot and 2.5 mm candidate engagement. No physical thread or screw identity is promoted.
+The present candidate inputs remain provisional: Ø4.7 mm head, Ø4.9 mm counterbore, 1.8 mm head/recess depth, Ø2.7 mm cone and cover shank-clearance passages, Ø2.05 mm motor pilot and 2.5 mm candidate engagement. With the current cover placement and 0.5 mm top-land profile, the derived head-to-cover underside clearance is approximately 0.315 mm; this is a geometric candidate, not a physical tolerance. No physical thread or screw identity is promoted.
 
 At the current provisional geometry the derived values are:
 - Cone centreline surface station at screw radius 24.7 mm: approximately -4.9787 mm.
-- Head outer-face seat datum using the candidate 4.7 mm head diameter: approximately -3.4149 mm.
+- Head outer-face seat datum using the candidate 4.9 mm counterbore diameter: approximately -3.4149 mm.
 - Installed under-head length at the current motor-front datum: approximately 14.9149 mm.
 
 These are calculations from provisional geometry, not measured dimensions.
@@ -52,6 +53,6 @@ The FreeCAD Scripts skill was loaded through Skillselion MCP using `skill:github
 
 ## Validation boundary and resume point
 
-The source edits and test definitions are committed on `investigation/ft17h-modular-assembly`. The latest exact branch head and corresponding push workflow must be checked before claiming execution success. The headless smoke now fails if the screw solids intersect either the flange/cone host or the separate aluminium cover, and verifies the PCB/case 90° azimuth and transformed bounds. This is geometric BRep validation only; it does not establish physical fit, original fastener identity, thread suitability or physical PCB dimensions.
+The source edits and test definitions are committed on `investigation/ft17h-modular-assembly`. The latest exact branch head and corresponding push workflow must be checked before claiming execution success. The headless smoke now fails if the screw solids intersect either the flange/cone host or the separate aluminium cover, verifies the cover's three shank-clearance holes, and checks the PCB/case 90° azimuth and transformed bounds. This is geometric BRep validation only; it does not establish physical fit, original fastener identity, thread suitability or physical PCB dimensions.
 
 No local GUI/Neko session was available or inspected. PR #64 remains open, draft and unmerged. Do not merge. Next action: inspect exact-head Debian Testing / FreeCAD 1.1.3 CI logs and the generated assembly report; correct any real geometry failures without weakening the assertions. Then the user can rerun the assembly macro and visually confirm the corrected side and front views.
