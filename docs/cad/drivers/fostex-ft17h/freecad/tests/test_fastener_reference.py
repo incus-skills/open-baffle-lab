@@ -44,8 +44,8 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     assert angles == pytest.approx([0.0, 120.0, 240.0], abs=1e-6)
     expected_centres = (
         (24.7, 0.0),
-        (-12.35, 21.390635),
-        (-12.35, -21.390635),
+        (-12.35, 21.3908274735),
+        (-12.35, -21.3908274735),
     )
     for actual, expected in zip(result["centres"], expected_centres):
         assert actual == pytest.approx(expected, abs=1e-5)
