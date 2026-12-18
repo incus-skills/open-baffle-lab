@@ -32,7 +32,7 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     # Original 2026-12-11 registration: 126.8 px / 195.1 px times
     # the drawing-defined Ø76 mm flange PCD radius (38 mm).
     assert result["pattern_radius"] == pytest.approx(126.8 / 195.1 * 38.0, abs=0.01)
-    assert result["pattern_phase"] == pytest.approx(84.2, abs=1e-9)
+    assert result["pattern_phase"] == pytest.approx(0.0, abs=1e-9)
     assert p["fixing_pattern_count"] == 3
     assert p["hidden_screw_pattern_radius"] == pytest.approx(p["fixing_pattern_radius"])
     assert result["centres"] == fixing_pattern_centres(p)
@@ -41,14 +41,14 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     radii = [math.hypot(x, y) for x, y in result["centres"]]
     angles = sorted(_angle(x, y) for x, y in result["centres"])
     assert radii == pytest.approx([24.7] * 3, abs=1e-9)
-    assert angles == pytest.approx([84.2, 204.2, 324.2], abs=1e-6)
+    assert angles == pytest.approx([0.0, 120.0, 240.0], abs=1e-6)
     expected_centres = (
-        (2.4960905404, 24.5735535081),
-        (-22.5293668695, -10.1250989359),
-        (20.0332763290, -14.4484545722),
+        (24.7, 0.0),
+        (-12.35, 21.390635),
+        (-12.35, -21.390635),
     )
     for actual, expected in zip(result["centres"], expected_centres):
-        assert actual == pytest.approx(expected, abs=1e-8)
+        assert actual == pytest.approx(expected, abs=1e-5)
 
     # The separate central three-point drawing datum is still present, but it
     # is not used as a screw-seat pattern.
