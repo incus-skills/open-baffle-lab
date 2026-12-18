@@ -123,7 +123,7 @@ def build(doc, parameters=None, context=None):
     set_string("EngagementStatus", "Head is recessed in the front-case cone; shank runs +Z rearward into a blind motor-face threaded pilot. Under-head length is derived from assembled datums; thread form and material engagement remain provisional")
     set_string("HeadSeatEntryFace", "front-case cone-facing outer head surface, local Z=0")
     set_string("ScrewAxisDirection", "+Z rearward from front-case cone into motor-face threaded receiver")
-    set_string("PatternRegistrationSource", "Three larger photographed motor fixing points registered relative to four drawing-defined Ø76 PCD flange holes; radius 24.7 mm / phase 0 deg +X, user-constrained registration to unchanged phase-plug arms and flange-hole bisectors")
+    set_string("PatternRegistrationSource", "Three larger photographed motor fixing points; radius 24.7 mm provisional. Angular phase is derived from phase_plug.support_phase so each screw is coaxial with a radial arm; current user-directed phase is 90 deg (+Y / 12 o'clock), with 120 deg spacing. Four outer flange holes remain a separate pattern.")
     set_string("ModelBoundary", "Candidate fastener solids only; head recessed in front-case cone, shank extends +Z into blind motor-face threaded pilot; no thread helix, verified catalogue geometry, or validated material engagement")
     for key in ("hidden_screw_clearance_bore_diameter", "hidden_screw_counterbore_diameter",
                 "hidden_screw_counterbore_depth", "hidden_screw_thread_minor_diameter",
