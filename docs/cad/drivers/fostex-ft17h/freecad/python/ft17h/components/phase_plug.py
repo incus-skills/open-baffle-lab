@@ -18,15 +18,15 @@ DEFAULT_PARAMETERS = {
                       "provenance": "Derived provisional total from 2.0 mm tip transition plus 4.0 mm cylindrical barrel"},
     "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
                           "provenance": "Generic scaffold maximum radius; not a physical estimate"},
-    "bullet_stations": {"value": ((0.35, 0.0), (0.5, 0.15), (1.0, 0.5),
-                                  (2.0, 1.0), (3.2, 1.5), (4.2, 2.0),
-                                  (4.2, 6.0)),
+    "bullet_stations": {"value": ((0.25, 0.0), (0.35, 0.08), (0.55, 0.2),
+                                  (1.1, 0.5), (2.1, 1.0), (3.2, 1.5),
+                                  (4.2, 2.0), (4.2, 6.0)),
                         "unit": "mm (radius, axial station)", "status": "preliminary",
-                        "provenance": "Provisional rounded tip transition followed by a 4.0 mm constant-diameter barrel; qualitative form guided by fostex_ft17h-phase-plug.jpg, not calibrated"},
+                        "provenance": "Qualitative revision from fostex_ft17h_angled-left_1.png: a more nearly conical nose with a short rounded tip, reaching the provisional full-radius cylindrical barrel at the existing 2.0 mm transition station; perspective image is not dimension-calibrated"},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
-    "support_phase": {"value": 0.0, "unit": "deg", "status": "preliminary",
-                      "provenance": "Integrated macro scaffold orientation; not image-registered"},
+    "support_phase": {"value": 90.0, "unit": "deg", "status": "user_confirmed_geometric_registration",
+                      "provenance": "User direction 2026-12-18 from fostex_ft17h_angled-left_1.jpg: rotate the three radial arms anticlockwise so one arm lies on the +Y / 12-o'clock centreline. The same phase is the authoritative datum for the three motor fixing screws; 90 + 120k degrees. This is an angular registration, not a dimensional measurement."},
     "support_inner_radius": {"value": 3.2, "unit": "mm", "status": "preliminary",
                              "provenance": "Generic scaffold only"},
     "support_outer_radius": {"value": 9.3, "unit": "mm", "status": "preliminary",
@@ -75,6 +75,20 @@ def profile_radius_at_station(stations, axial_station):
             ratio = (z - z0) / (z1 - z0)
             return r0 + ratio * (r1 - r0)
     return points[-1][1]
+
+
+def support_centres(parameters=None):
+    """Return radial-arm centres in the component-local +X-right / +Y-up frame."""
+    parameters = parameters or {}
+    count = int(_value(parameters, "support_count"))
+    phase = float(_value(parameters, "support_phase"))
+    radius = (float(_value(parameters, "support_inner_radius")) +
+              float(_value(parameters, "support_outer_radius"))) / 2.0
+    return tuple(
+        (radius * math.cos(math.radians(phase + 360.0 * index / count)),
+         radius * math.sin(math.radians(phase + 360.0 * index / count)))
+        for index in range(count)
+    )
 
 
 def _set_string_property(obj, name, value, group="Evidence"):
@@ -194,7 +208,7 @@ def build(doc, parameters=None, context=None):
     # Supports: preserve the integrated macro's three separate box solids in
     # a compound. The support set remains a distinct assembly participant.
     support_shapes = []
-    support_centres = []
+    support_centres = list(support_centres(parameters))
     for index in range(support_count):
         angle_deg = support_phase + index * 360.0 / support_count
         shape = Part.makeBox(
@@ -203,11 +217,6 @@ def build(doc, parameters=None, context=None):
         )
         shape.rotate(App.Vector(0, 0, 0), App.Vector(0, 0, 1), angle_deg)
         support_shapes.append(shape)
-        angle = math.radians(angle_deg)
-        support_centres.append((
-            (r_in + r_out) / 2.0 * math.cos(angle),
-            (r_in + r_out) / 2.0 * math.sin(angle),
-        ))
     supports = doc.getObject("PhasePlugSupports")
     if supports is None:
         supports = doc.addObject("Part::Feature", "PhasePlugSupports")
