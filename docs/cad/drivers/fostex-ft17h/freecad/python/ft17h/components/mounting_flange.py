@@ -134,6 +134,37 @@ def conical_transition_profile(parameters=None):
         (inner_radius, thickness),
     ]
 
+def motor_screw_seat_datum(parameters=None, motor_parameters=None):
+    """Return the axial screw-head seat datum against the sloped cone.
+
+    The screw axis is parallel to motor Z. A flat head face must sit below
+    the cone surface at the innermost point of its full head diameter; using
+    the cone centreline station leaves part of the head proud of the mating
+    envelope. This is a derived placement from provisional cone/head inputs.
+    """
+    from ft17h.components import motor as motor_builder
+    parameters = parameters or {}
+    motor_values = motor_builder.resolve_parameters(motor_parameters or {})
+    inner_radius = float(_value(parameters, "cover_id")) / 2.0
+    outer_radius = float(_value(parameters, "cover_od")) / 2.0
+    cone_height = float(_value(parameters, "front_cone_height"))
+    screw_radius = float(motor_values["fixing_pattern_radius"])
+    head_radius = float(motor_values["hidden_screw_head_diameter"]) / 2.0
+    seat_inner_radius = screw_radius - head_radius
+    if not inner_radius < seat_inner_radius < outer_radius:
+        raise ValueError("Motor screw head seat must remain on the conical transition")
+    slope = cone_height / (outer_radius - inner_radius)
+    centre_z = -cone_height + (screw_radius - inner_radius) * slope
+    seat_top_z = -cone_height + (seat_inner_radius - inner_radius) * slope
+    return {
+        "cone_surface_z_at_centre": centre_z,
+        "seat_top_z": seat_top_z,
+        "seat_inner_radius": seat_inner_radius,
+        "cone_radial_slope": slope,
+        "head_radius": head_radius,
+    }
+
+
 def build(doc, parameters=None, context=None):
     """Create/update the flange in doc and return its component handle.
 
@@ -331,21 +362,10 @@ def build(doc, parameters=None, context=None):
     screw_radius = motor_values["fixing_pattern_radius"]
     if not inner_cone_radius < screw_radius < outer_cone_radius:
         raise ValueError("Motor screw centres must intersect the front conical transition")
-    cone_surface_z = -cone_height + (
-        (screw_radius - inner_cone_radius) /
-        (outer_cone_radius - inner_cone_radius)
-    ) * cone_height
-    # A motor-axis-parallel counterbore intersects the sloped cone obliquely.
-    # Set the head's outer face below the lowest cone-surface station across
-    # the full counterbore radius, not at the centreline surface station.
-    # This keeps the complete flat head face behind the cover-mating envelope.
-    seat_inner_radius = screw_radius - head_diameter / 2.0
-    if seat_inner_radius <= inner_cone_radius:
-        raise ValueError("Motor screw head seat overlaps the cone's central land")
-    seat_top_z = -cone_height + (
-        (seat_inner_radius - inner_cone_radius) /
-        (outer_cone_radius - inner_cone_radius)
-    ) * cone_height
+    seat_datum = motor_screw_seat_datum(parameters, motor_values)
+    cone_surface_z = seat_datum["cone_surface_z_at_centre"]
+    seat_top_z = seat_datum["seat_top_z"]
+    seat_inner_radius = seat_datum["seat_inner_radius"]
     motor_seat_sketch = body.newObject("Sketcher::SketchObject", "MotorScrewHeadSeats")
     motor_seat_sketch.Label = "3 × Ø%.3g axial head-seat profiles on motor fixing pattern" % head_diameter
     # Sketch at the blind seat floor; Pocket removes -Z to the cone surface.
