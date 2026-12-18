@@ -250,9 +250,8 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("Terminal blade envelope lies outside the PCB carrier width")
     if abs(terminal_depth_offset) + terminal_blade_thickness / 2.0 >= depth / 2.0:
         raise ValueError("Terminal depth offset places the blade outside the PCB carrier depth")
-    local_board_centre = (opening["centre_x"],
-                          opening["centre_y"] + depth / 2.0)
     azimuth_rad = math.radians(azimuth)
+    local_board_centre = (0.0, -opening["case_radius"] + depth / 2.0)
     board_centre = (
         local_board_centre[0] * math.cos(azimuth_rad) -
         local_board_centre[1] * math.sin(azimuth_rad),
@@ -412,10 +411,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_blade_projection = resolved["terminal_blade_projection"]
     terminal_blade_thickness = resolved["terminal_blade_thickness"]
     terminal_depth_offset = resolved["terminal_depth_offset"]
-    azimuth_rad = math.radians(resolved["case_azimuth_deg"])
-    terminal_y_offset = terminal_depth_offset * math.cos(azimuth_rad)
-    terminal_x_offset = -terminal_depth_offset * math.sin(azimuth_rad)
-    terminal_y = centre_y + terminal_y_offset
+    terminal_y = centre_y + terminal_depth_offset
     terminal_shapes = []
     rivet_shapes = []
     attachment_width = resolved["terminal_attachment_width"]
@@ -431,9 +427,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     lower_board_face_z = centre_z - thickness / 2.0
     for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
         rivet_centre = App.Vector(
-            centre_x + terminal_x * math.cos(azimuth_rad) + terminal_x_offset,
-            terminal_y + terminal_x * math.sin(azimuth_rad),
-            lower_board_face_z,
+            centre_x + terminal_x, terminal_y, lower_board_face_z
         )
         # Flat 4 mm PCB attachment land and 3 mm spade blade are separate
         # portions of one stamped terminal. The blade is rotated 45 degrees
