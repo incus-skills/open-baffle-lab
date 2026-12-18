@@ -303,8 +303,13 @@ class DriverAssemblyTests(unittest.TestCase):
         self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 15.0340151607)
         self.assertAlmostEqual(calls["flange"][1]["horn_placement_z"], -8.0)
         self.assertIs(calls["flange"][1]["horn_parameters"], parameters["front_case"])
-        joined = result["components"]["mounting_flange"]["joined_object"]
+        joined = result["components"]["front_horn_flange"]["body"]
         self.assertEqual(joined.Name, "FrontHornFlangeIntegral")
+        self.assertEqual(
+            result["components"]["front_horn_flange"]["geometry_state"],
+            "derived_assembly_representation",
+        )
+        self.assertIn("front_horn_flange", result["presentation_objects"])
         self.assertEqual(len(joined.Shape.Solids), 1)
         self.assertTrue(joined.ViewObject.Visibility)
         self.assertAlmostEqual(result["placements"]["terminal_cutout_azimuth_deg"], 90.0)
