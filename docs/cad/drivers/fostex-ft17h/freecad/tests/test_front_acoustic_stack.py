@@ -17,6 +17,15 @@ class FakePlacement:
     def __init__(self, base, rotation):
         self.Base, self.Rotation = base, rotation
 
+    def multVec(self, vector):
+        return FakeVector(vector.x + self.Base.x,
+                          vector.y + self.Base.y,
+                          vector.z + self.Base.z)
+
+    def inverse(self):
+        return FakePlacement(FakeVector(-self.Base.x, -self.Base.y, -self.Base.z),
+                             self.Rotation)
+
 
 class FakeObject:
     def __init__(self, name):
@@ -126,6 +135,8 @@ class FrontAcousticStackTests(unittest.TestCase):
             "provisional_placeholder",
         )
         self.assertIs(captured["motor"]["placement"], captured["surround"]["placement"])
+        self.assertAlmostEqual(captured["motor"]["terminal_retaining_screw_centre_xy"][0], 0.0)
+        self.assertAlmostEqual(captured["motor"]["terminal_retaining_screw_centre_xy"][1], -26.0)
         self.assertEqual(captured["voice_coil"]["pole_piece_od"], 13.3)
         self.assertEqual(captured["voice_coil"]["gap_outer_id"], 16.2)
         self.assertEqual(captured["voice_coil"]["gap_axial_start"], -1.0)
