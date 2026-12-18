@@ -57,3 +57,16 @@ The branch head at the time of this record is expected to be refreshed after thi
 - save/reopen and assembled/exploded persistence remain passing.
 
 Do not claim local GUI inspection. The user should rerun `build_ft17h_driver_assembly.FCMacro` after pulling the exact validated head to confirm the visible lateral counterbores and PCB/cutout orientation. PR #64 remains open, draft and unmerged.
+
+## Exact-head validation result
+
+- Branch head: `5a99b272fc8abb2878ca2ba177fe7316fe739f08`.
+- Workflow: [Debian Testing / FreeCAD 1.1.3 run 50325189198](https://github.com/incus-skills/open-baffle-lab/actions/runs/50325189198).
+- Result: completed successfully; pure-Python suite reported 72 passed and 2 subtests passed. Motor, aluminium-cover, horn/phase-plug and top-level assembly smoke stages all passed. The cover-interface diagnostic also passed.
+- Artifact: `freecad-1.1.3-motor-validation`, artifact ID `17237654504`; includes the assembled and exploded FCStd files and JSON validation reports.
+- Full assembly report: `validation=passed`, `save_reopen=passed`, 26 persisted objects, 23 solid-bearing objects, 20 exploded moves.
+- Concealed screws: three valid separate solids at the unchanged 24.7 mm / 0° registration; report records the axial head seats, rearward +Z shanks and successful screw/host plus screw/cover BRep intersection checks.
+- Terminal interface: `pcb_case_opening_brep_clearance=true`, `pcb_case_placement_match=true`, `pcb_centre_matches_case_opening=true`; the carrier's X extent is 8.0 mm and Y extent is 29.2 mm, with its entry edge registered at +X. This confirms the existing shared +90° case azimuth in the generated headless assembly.
+- The local screenshot defect is therefore addressed in the source and the exact-head generated assembly. Local GUI inspection remains outstanding; the user should pull this exact head and rerun `build_ft17h_driver_assembly.FCMacro`. If the local file still differs, first verify it is the newly regenerated document rather than an older FCStd, then compare its case/PCB placements and BRep bounds to the artifact report.
+
+No physical fastener identity, thread strength, material engagement, dimensional conformance or real-hardware fit is established by this CAD validation. PR #64 remains open, draft and unmerged.
