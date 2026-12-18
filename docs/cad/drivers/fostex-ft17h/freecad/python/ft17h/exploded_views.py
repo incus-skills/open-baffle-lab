@@ -57,9 +57,10 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         ),
         "assembly",
         status="provisional_presentation",
-        notes=("Illustrative presentation only. The front case/horn remains the "
-               "reference body; offsets do not represent a physical removal "
-               "sequence, service clearance or measured separation."),
+        notes=("Illustrative presentation only. The integral front_horn_flange "
+               "physical member and front-case shell remain reference bodies; the "
+               "removable aluminium cover is separate. Offsets do not represent a "
+               "physical removal sequence, service clearance or measured separation."),
     ),
     ExplodedView(
         "motor_phase_plug_detail",
@@ -90,9 +91,10 @@ EXPLODED_VIEWS: Tuple[ExplodedView, ...] = (
         status="provisional_presentation",
         notes=("The detailed display follows the user's horn-to-motor stack/retention order: "
                "phase-plug ring, cardboard dome/voice-coil carrier, dome, voice coil, "
-               "motor face and its rear-entry screws (heads behind the face, shanks projecting forward). Offsets intentionally separate nested "
-               "interfaces for inspection; they do not alter assembled contact/placement "
-               "or represent measured removal travel."),
+               "motor face and its rear-entry screws (heads behind the face, shanks projecting forward). "
+               "The integral front_horn_flange remains the fixed reference physical member. "
+               "Offsets intentionally separate nested interfaces for inspection; they do not "
+               "alter assembled contact/placement or represent measured removal travel."),
     ),
 )
 
