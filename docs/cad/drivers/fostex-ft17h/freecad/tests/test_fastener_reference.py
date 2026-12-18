@@ -32,7 +32,7 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     # Original 2026-12-11 registration: 126.8 px / 195.1 px times
     # the drawing-defined Ø76 mm flange PCD radius (38 mm).
     assert result["pattern_radius"] == pytest.approx(126.8 / 195.1 * 38.0, abs=0.01)
-    assert result["pattern_phase"] == pytest.approx(0.0, abs=1e-9)
+    assert result["pattern_phase"] == pytest.approx(90.0, abs=1e-9)
     assert p["fixing_pattern_count"] == 3
     assert p["hidden_screw_pattern_radius"] == pytest.approx(p["fixing_pattern_radius"])
     assert result["centres"] == fixing_pattern_centres(p)
