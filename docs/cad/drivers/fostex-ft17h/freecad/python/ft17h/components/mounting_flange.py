@@ -417,6 +417,13 @@ def build(doc, parameters=None, context=None):
             not shank_clearance.Shape.isValid() or
             len(shank_clearance.Shape.Solids) != 1):
         raise RuntimeError("Motor screw shank clearances must preserve one valid flange/cone solid")
+    if float(shank_clearance.Shape.Volume) >= float(motor_seats.Shape.Volume) - 1e-7:
+        raise RuntimeError("Motor screw shank-clearance pocket did not remove material from the cone/flange")
+    for x, y in motor_centres:
+        if shank_clearance.Shape.isInside(
+            App.Vector(x, y, thickness / 2.0), 1e-7, True
+        ):
+            raise RuntimeError("Motor screw shank-clearance passage is obstructed within the flange plate")
     shank_sketch.Visibility = False
     motor_seats.Visibility = False
     counterbores.Visibility = False
