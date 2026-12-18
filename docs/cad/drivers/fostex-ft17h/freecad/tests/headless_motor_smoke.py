@@ -198,11 +198,17 @@ for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticG
 # document wrappers are invalid after closeDocument() and must not be reused.
 persisted_front_plate = persisted_objects['MotorFrontPlate'].Shape
 persisted_pole_piece = persisted_objects['MotorPolePieceEnvelope'].Shape
+pilot_probe_x, pilot_probe_y = concealed_centres[0]
 for pilot_probe_z in (0.1, handle['parameters']['hidden_screw_thread_engagement'] - 0.1):
-    if persisted_front_plate.isInside(App.Vector(24.7, 0, pilot_probe_z), 1e-7, True):
+    if persisted_front_plate.isInside(
+        App.Vector(pilot_probe_x, pilot_probe_y, pilot_probe_z), 1e-7, True
+    ):
         raise AssertionError('Reopened motor-front blind threaded pilot is obstructed')
 if not persisted_front_plate.isInside(
-    App.Vector(24.7, 0, handle['parameters']['hidden_screw_thread_engagement'] + 0.1),
+    App.Vector(
+        pilot_probe_x, pilot_probe_y,
+        handle['parameters']['hidden_screw_thread_engagement'] + 0.1
+    ),
     1e-7, True
 ):
     raise AssertionError('Reopened motor-front pilot is not blind at its specified depth')
