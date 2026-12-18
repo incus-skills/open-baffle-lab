@@ -131,14 +131,14 @@ if not supports.Shape.isValid() or len(supports.Shape.Solids) != 3:
 if not carrier.Shape.isValid() or len(carrier.Shape.Solids) != 1:
     raise AssertionError("Phase-plug carrier ring must be one valid solid")
 bullet_bounds = bullet.Shape.BoundBox
-if abs(float(bullet_bounds.ZLength) - 6.0) > 1e-7:
+if abs(float(bullet_bounds.ZLength) - 7.0) > 1e-7:
     raise AssertionError("Phase-plug overall bullet length is not 6 mm")
 if abs(float(bullet_bounds.ZMax - bullet_bounds.ZMin) - (
     float(phase_parameters.get("bullet_tip_length", 2.0)) +
     float(phase_parameters.get("bullet_barrel_height", 4.0))
 )) > 1e-7:
     raise AssertionError("Bullet tip plus barrel axial stack does not match total length")
-barrel_start = float(phase_parameters.get("bullet_tip_length", 2.0))
+barrel_start = float(phase_parameters.get("bullet_tip_length", 3.0))
 barrel_end = barrel_start + float(phase_parameters.get("bullet_barrel_height", 4.0))
 barrel_r0 = phase_plug_builder.profile_radius_at_station(
     phase_parameters.get("bullet_stations", phase_plug_builder.DEFAULT_PARAMETERS["bullet_stations"]["value"]),
@@ -201,11 +201,12 @@ report = {
     "horn_normal_offset_wall_reference_diameter_mm": 2.0 * wall_outer_radius,
     "horn_square_outer_wall_expected_radius_mm": land_outer_radius,
     "horn_brep_valid": True,
-    "phase_plug_tip_transition_height_mm": float(phase_parameters.get("bullet_tip_length", 2.0)),
+    "phase_plug_tip_transition_height_mm": float(phase_parameters.get("bullet_tip_length", 3.0)),
     "phase_plug_barrel_height_mm": float(phase_parameters.get("bullet_barrel_height", 4.0)),
     "phase_plug_barrel_start_radius_mm": barrel_r0,
     "phase_plug_barrel_end_radius_mm": barrel_r1,
     "phase_plug_bullet_solid_count": bullet_solid_count,
+    "phase_plug_bullet_profile_curve": "interpolated B-spline nose and flank",
     "phase_plug_support_solid_count": support_solid_count,
     "phase_plug_bullet_support_common_volume_mm3": float(bullet_support_common.Volume),
     "phase_plug_support_carrier_common_volume_mm3": float(support_carrier_common.Volume),
@@ -214,7 +215,7 @@ report = {
     "save_reopen": "passed",
     "reopened_unified_solid_count": persisted_solids,
     "validation": "passed",
-    "evidence_boundary": "40 mm horn ID is preliminary/raster-derived; 4 mm barrel height is user-requested provisional; 2 mm tip transition and bullet diameter remain provisional; BRep checks establish construction validity only.",
+    "evidence_boundary": "40 mm horn ID is preliminary/raster-derived; 4 mm barrel height and 3 mm rounded-nose transition are provisional; bullet diameter and smooth meridian stations remain provisional; BRep checks establish construction validity only.",
 }
 with open(report_path, "w") as stream:
     json.dump(report, stream, indent=2, sort_keys=True)
