@@ -65,8 +65,8 @@ DEFAULT_PARAMETERS = {
         "provenance": "Three concealed motor-front screw heads in the bare-drive photograph, registered to the three larger motor-to-front-case apertures and the four drawing-defined Ø4.5 holes on Ø76 PCD"},
     "fixing_pattern_radius": {"value": 24.7, "unit": "mm", "status": "image_derived_preliminary",
         "provenance": "2026-12-11 registration: ratio of the three larger motor-to-front-case fixing-aperture circumradius (126.8 px) to the four outer flange-hole circumradius (195.1 px), multiplied by the drawing-defined Ø76 PCD radius (38 mm): 126.8/195.1*38 ≈ 24.7 mm. Manual image picks and perspective residual; provisional, not physical metrology."},
-    "fixing_pattern_phase": {"value": 84.2, "unit": "deg", "status": "image_derived_preliminary",
-        "provenance": "Three larger front-case fixing-aperture centres fitted in the flange-centred FreeCAD +X-right/+Y-up frame; current registration fit phase ≈84.2 degrees, giving one upper and two lower screw locations as in the bare-drive photograph. The older 281-degree value is retained in the 2026-12-11 record as a screen-angle/sign-convention ambiguity and is superseded for this Cartesian placement. Manual image registration; provisional, not metrology."},
+    "fixing_pattern_phase": {"value": 90.0, "unit": "deg", "status": "user_constrained_geometric_registration",
+        "provenance": "User-defined angular relationship 2026-12-18: one of the three equally spaced motor-to-front-case screws lies on the angular bisector between two adjacent flange mounting holes and is collinear with one phase-plug radial arm. Four flange holes are at 45 + 90k degrees, so the bisector is 90 degrees in the FreeCAD +X-right/+Y-up frame. Supersedes the earlier 84.2-degree image-fit estimate for the active assembly datum; retain that estimate only as historical image-registration evidence."},
 }
 
 
