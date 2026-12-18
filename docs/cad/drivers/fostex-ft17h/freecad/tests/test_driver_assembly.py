@@ -178,7 +178,7 @@ class DriverAssemblyTests(unittest.TestCase):
             return {"objects": {
                 "terminal_pcb": pcb_object,
                 "terminal_contacts": contacts_object,
-            }}
+            }, "references": {"opening": {"azimuth_deg": 90.0}}}
 
         def fastener_build(doc, parameters=None, context=None):
             calls["fasteners"] = (parameters, context)
@@ -256,8 +256,9 @@ class DriverAssemblyTests(unittest.TestCase):
             3.0,
         )
         screw_placement = calls["fasteners"][1]["placement"]
-        self.assertAlmostEqual(screw_placement.Base.z, -4.9787234043)
-        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 16.4787234043)
+        self.assertAlmostEqual(screw_placement.Base.z, -6.4787234043)
+        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 17.9787234043)
+        self.assertAlmostEqual(result["placements"]["terminal_cutout_azimuth_deg"], 90.0)
         self.assertEqual(result["component_id"], "ft17h_driver_assembly")
         self.assertIn("rear_motor_magnet_backplate_and_magnetic_circuit",
                       result["unresolved_interfaces"])
