@@ -30,10 +30,10 @@ DEFAULT_PARAMETERS = {
                      "provenance": "User-confirmed axial height of flange-to-cover bevel"},
     "front_cone_height": {"value": 7.5, "unit": "mm", "status": "image_derived_estimate",
                           "provenance": "Provisional vertical height from the Ø65 rim plane to the Ø41.5 central land, estimated from the calibrated lateral elevation in Library image fostex_FT17H.png (approximately 47 px at 6.2266 px/mm); exposed conical section is directly visible in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg. Not a labelled dimension or physical measurement."},
-    "front_cone_rim_radius": {"value": 32.5, "unit": "mm", "status": "calculated_relationship",
-                              "provenance": "Named horn-rim/external-slope junction radius, initially derived as cover_od / 2 from the Ø65 interface. The sloping external profile terminates at this rim station; it is not a separate lip or projecting ledge."},
-    "front_cone_rim_station_z": {"value": 0.0, "unit": "mm", "status": "datum",
-                                 "provenance": "Named axial station of the horn-rim/external-slope junction, coincident with the established flange-front datum. This is a coordinate relationship, not a measured axial dimension."},
+    "front_cone_rim_radius": {"value": 20.75, "unit": "mm", "status": "preliminary",
+                              "provenance": "Named upper horn-rim radius, initially derived as cover_id / 2 from the provisional Ø41.5 central interface. The external slope begins directly at this rim; it is not a separate projecting lip."},
+    "front_cone_base_station_z": {"value": 0.0, "unit": "mm", "status": "datum",
+                                  "provenance": "Named axial station where the external cone meets the Ø65 base/interface, coincident with the established flange-front datum."},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
                          "provenance": "Raster-derived placeholder; not dimensioned"},
     "counterbore_standard": {"value": "ISO 7045 M3.5 Phillips pan head", "unit": "standard",
@@ -121,26 +121,26 @@ def section_profile(parameters=None):
 def conical_transition_profile(parameters=None):
     """Return a solid annular frustum that fuses into the flange plate."""
     parameters = parameters or {}
-    inner_radius = float(_value(parameters, "cover_id")) / 2.0
     rim_radius = float(_value(parameters, "front_cone_rim_radius"))
-    rim_z = float(_value(parameters, "front_cone_rim_station_z"))
+    base_radius = float(_value(parameters, "cover_od")) / 2.0
+    base_z = float(_value(parameters, "front_cone_base_station_z"))
     thickness = float(_value(parameters, "flange_thickness"))
     cone_height = float(_value(parameters, "front_cone_height"))
-    if min(inner_radius, rim_radius, thickness, cone_height) <= 0:
+    if min(rim_radius, base_radius, thickness, cone_height) <= 0:
         raise ValueError("Flange and conical-transition dimensions must be positive")
-    if inner_radius >= rim_radius:
-        raise ValueError("Central land radius must be smaller than horn-rim radius")
-    if rim_z < -1e-9 or rim_z > thickness + 1e-9:
-        raise ValueError("Horn-rim station must meet the flange-front datum envelope")
-    # The horn rim is the endpoint of the external cone itself. Keep this
-    # junction explicit: no extra radial ledge, overhanging lip or separate
-    # rim segment is inserted between the slope and its rim. The annular
-    # continuation rearward overlaps the flange plate and remains one Body.
+    if rim_radius >= base_radius:
+        raise ValueError("Horn-rim radius must be smaller than the cone base radius")
+    if base_z < -1e-9 or base_z > thickness + 1e-9:
+        raise ValueError("Cone-base station must meet the flange-front datum envelope")
+    # The external slope starts directly at the named upper horn rim and
+    # reaches the cone base without an intermediate radial lip or ledge.
+    # The rearward annular continuation overlaps the flange plate and remains
+    # within the same physical MountingFlange Body.
     return [
-        (inner_radius, rim_z - cone_height),
-        (rim_radius, rim_z),
+        (rim_radius, base_z - cone_height),
+        (base_radius, base_z),
+        (base_radius, thickness),
         (rim_radius, thickness),
-        (inner_radius, thickness),
     ]
 
 def motor_screw_seat_datum(parameters=None, motor_parameters=None):
@@ -155,22 +155,22 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     from ft17h.components import motor as motor_builder
     parameters = parameters or {}
     motor_values = motor_builder.resolve_parameters(motor_parameters or {})
-    inner_radius = float(_value(parameters, "cover_id")) / 2.0
-    outer_radius = float(_value(parameters, "front_cone_rim_radius"))
+    inner_radius = float(_value(parameters, "front_cone_rim_radius"))
+    outer_radius = float(_value(parameters, "cover_od")) / 2.0
     cone_height = float(_value(parameters, "front_cone_height"))
-    rim_z = float(_value(parameters, "front_cone_rim_station_z"))
+    base_z = float(_value(parameters, "front_cone_base_station_z"))
     screw_radius = float(motor_values["fixing_pattern_radius"])
     seat_radius = float(motor_values["hidden_screw_counterbore_diameter"]) / 2.0
     seat_outer_radius = screw_radius + seat_radius
     if not inner_radius < seat_outer_radius < outer_radius:
         raise ValueError("Motor screw head seat must remain on the conical transition")
     slope = cone_height / (outer_radius - inner_radius)
-    centre_z = rim_z - cone_height + (screw_radius - inner_radius) * slope
-    seat_top_z = rim_z - cone_height + (seat_outer_radius - inner_radius) * slope
+    centre_z = base_z - cone_height + (screw_radius - inner_radius) * slope
+    seat_top_z = base_z - cone_height + (seat_outer_radius - inner_radius) * slope
     seat_inner_radius = screw_radius - seat_radius
     if seat_inner_radius <= inner_radius:
         raise ValueError("Motor screw head seat extends inside the conical transition")
-    seat_opening_surface_z = rim_z - cone_height + (seat_inner_radius - inner_radius) * slope
+    seat_opening_surface_z = base_z - cone_height + (seat_inner_radius - inner_radius) * slope
     # A cylindrical cutter parallel to the motor axis must cross the complete
     # sloped outer surface. The head itself occupies [seat_top_z,
     # seat_top_z + head_depth]; the cutter must additionally extend outward
@@ -214,7 +214,7 @@ def build(doc, parameters=None, context=None):
     bevel_height = float(_value(parameters, "bevel_height"))
     cone_height = float(_value(parameters, "front_cone_height"))
     cone_rim_radius = float(_value(parameters, "front_cone_rim_radius"))
-    cone_rim_z = float(_value(parameters, "front_cone_rim_station_z"))
+    cone_base_z = float(_value(parameters, "front_cone_base_station_z"))
     thickness = float(_value(parameters, "flange_thickness"))
 
     if min(flange_od, outer_pcd, hole_diameter, cover_od, cover_id,
@@ -224,8 +224,8 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Invalid flange mounting-hole pattern")
     if cover_id >= cover_od or cover_od >= flange_od:
         raise ValueError("Expected cover ID < cover OD < flange OD")
-    if cone_rim_z < -1e-9 or cone_rim_z > thickness + 1e-9:
-        raise ValueError("Horn-rim station must meet the flange-front datum envelope")
+    if cone_base_z < -1e-9 or cone_base_z > thickness + 1e-9:
+        raise ValueError("Cone-base station must meet the flange-front datum envelope")
 
     body = doc.getObject(BODY_NAME)
     if body is None:
@@ -387,7 +387,7 @@ def build(doc, parameters=None, context=None):
     head_diameter = motor_values["hidden_screw_counterbore_diameter"]
     head_depth = motor_values["hidden_screw_counterbore_depth"]
     inner_cone_radius = cover_id / 2.0
-    outer_cone_radius = cone_rim_radius
+    outer_cone_radius = cover_od / 2.0
     screw_radius = motor_values["fixing_pattern_radius"]
     if not inner_cone_radius < screw_radius < outer_cone_radius:
         raise ValueError("Motor screw centres must intersect the front conical transition")
@@ -482,7 +482,7 @@ def build(doc, parameters=None, context=None):
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
-        "FrontConicalTransitionStatus": "Additive PartDesign Revolution within the flange Body; one-solid union with flange plate. The external slope terminates directly at the named horn-rim station (radius %.3f mm, z=%.3f mm); no intermediate projecting lip/ledge is modelled. Rim radius is a calculated relationship; central land Ø%.3f mm is a provisional interface; axial rise %.3f mm is image-derived, not a labelled dimension or physical measurement." % (cone_rim_radius, cone_rim_z, cover_id, cone_height),
+        "FrontConicalTransitionStatus": "Additive PartDesign Revolution within the flange Body; one-solid union with flange plate. The external slope begins directly at the named upper horn rim (radius %.3f mm, z=%.3f mm) and reaches the Ø%.3f base at z=%.3f mm; no intermediate projecting lip/ledge is inserted. Rim radius is a provisional interface relationship; axial rise %.3f mm is image-derived, not a labelled dimension or physical measurement." % (cone_rim_radius, cone_base_z-cone_height, cover_od, cone_base_z, cone_height),
         "CoverMatingBevelRadialRun": "%.3f mm derived from (OD - cover OD) / 2" % ((flange_od-cover_od)/2.0),
         "ModelBoundary": "Full-OD flange plate plus integral external cone terminating directly at the horn rim; no separate rim component or slope-to-rim overhang. Ø%.3f outside edge is retained" % flange_od,
         "BuilderSource": "Extracted from build_ft17h_component_assembly.FCMacro / MountingFlange",
