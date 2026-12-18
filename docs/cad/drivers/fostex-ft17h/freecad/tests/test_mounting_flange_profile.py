@@ -1,4 +1,4 @@
-"""Pure-Python tests for the FT17H flange and conical-transition meridian."""
+"""Pure-Python tests for the FT17H horn-coupled flange meridian."""
 import sys
 import unittest
 from pathlib import Path
@@ -17,86 +17,111 @@ class MountingFlangeProfileTests(unittest.TestCase):
             (43.5, 0.0), (43.5, 3.0), (20.75, 3.0),
         ])
 
-    def test_integral_conical_transition_is_a_solid_annular_frustum(self):
+    def test_cone_visible_rim_is_derived_from_horn_outer_land(self):
+        interface = mounting_flange.resolve_conical_interface()
+        self.assertAlmostEqual(interface["horn_mouth_outer_rim_radius"], 21.6)
+        self.assertAlmostEqual(
+            interface["horn_mouth_outer_rim_station_z"], -7.20014303768963
+        )
+        self.assertAlmostEqual(interface["front_cone_height"], 7.20014303768963)
+        self.assertAlmostEqual(interface["image_derived_height_reference"], 7.5)
+
+    def test_profile_contains_hidden_overlap_then_direct_external_slope(self):
+        interface = mounting_flange.resolve_conical_interface()
         points = mounting_flange.conical_transition_profile()
-        self.assertEqual(points, [
-            (20.75, -7.5), (32.5, 0.0),
-            (32.5, 3.0), (20.75, 3.0),
-        ])
+        self.assertEqual(len(points), 5)
+        self.assertAlmostEqual(points[0][0], 20.75)  # central interface/root
+        self.assertAlmostEqual(points[0][1], -7.50014303768963)
+        self.assertAlmostEqual(points[1][0], 21.6)   # actual horn outer rim
+        self.assertAlmostEqual(points[1][1], -7.20014303768963)
+        self.assertEqual(points[2], (32.5, 0.0))
+        self.assertEqual(points[3], (32.5, 3.0))
+        self.assertEqual(points[4], (20.75, 3.0))
+        # The visible slope starts at the horn land's outer edge; the first
+        # segment is a construction overlap buried inside the horn BRep.
+        self.assertEqual(
+            points[1],
+            (interface["horn_mouth_outer_rim_radius"],
+             interface["horn_mouth_outer_rim_station_z"]),
+        )
 
-    def test_cone_height_can_be_overridden_without_changing_interfaces(self):
-        points = mounting_flange.conical_transition_profile({
-            "front_cone_height": {
-                "value": 8.0,
-                "unit": "mm",
-                "status": "provisional_parameter",
-                "provenance": "test override",
-            }
-        })
-        self.assertEqual(points[0], (20.75, -8.0))
-        self.assertEqual(points[1], (32.5, 0.0))
-
-    def test_external_slope_starts_at_upper_horn_rim_without_intermediate_lip(self):
-        points = mounting_flange.conical_transition_profile()
-        # One sloping segment starts at the rim and reaches the Ø65 base.
-        # No separate radial step or projecting lip is inserted at the rim.
-        self.assertEqual(points[0], (20.75, -7.5))
-        self.assertEqual(points[1], (32.5, 0.0))
-        self.assertEqual(points[2], (32.5, 3.0))
-        self.assertEqual(len(points), 4)
-
-    def test_rim_radius_and_base_station_are_editable_parameters(self):
-        parameters = {
-            "cover_id": {"value": 42.0, "unit": "mm"},
-            "front_cone_rim_radius": {
-                "value": 21.0, "unit": "mm",
-                "status": "provisional_parameter",
-                "provenance": "test perturbation",
-            },
-            "front_cone_base_station_z": {
-                "value": 0.25, "unit": "mm",
-                "status": "provisional_parameter",
-                "provenance": "test perturbation",
-            },
+    def test_horn_and_placement_parameter_changes_propagate_to_rim(self):
+        parameters = {"cover_id": {"value": 44.0, "unit": "mm"}}
+        horn_parameters = {
+            "horn_mouth_id": {"value": 42.0, "unit": "mm"},
+            "horn_wall_thickness": {"value": 0.9, "unit": "mm"},
+            "horn_mouth_flat_width": {"value": 1.0, "unit": "mm"},
         }
-        points = mounting_flange.conical_transition_profile(parameters)
-        self.assertEqual(points[0], (21.0, -7.25))
-        self.assertEqual(points[1], (32.5, 0.25))
-        self.assertEqual(points[2], (32.5, 3.0))
+        interface = mounting_flange.resolve_conical_interface(
+            parameters, horn_parameters, horn_placement_z=-8.1
+        )
+        self.assertAlmostEqual(interface["front_cone_root_radius"], 22.0)
+        self.assertAlmostEqual(interface["front_cone_rim_radius"], 22.9)
+        self.assertAlmostEqual(
+            interface["front_cone_rim_station_z"],
+            -8.1 + interface["horn_mouth_outer_rim_local_z"],
+        )
+        self.assertAlmostEqual(
+            interface["front_cone_height"],
+            -interface["front_cone_rim_station_z"],
+        )
 
-    def test_screw_seat_uses_the_named_upper_horn_rim_radius(self):
-        parameters = {
-            "cover_id": {"value": 42.0, "unit": "mm"},
-            "front_cone_rim_radius": {
-                "value": 21.0, "unit": "mm",
-                "status": "provisional_parameter",
-                "provenance": "test perturbation",
-            }
+    def test_derived_rim_cannot_be_overridden_independently(self):
+        with self.assertRaisesRegex(ValueError, "cannot be overridden independently"):
+            mounting_flange.conical_transition_profile({
+                "front_cone_rim_radius": {"value": 21.0, "unit": "mm"}
+            })
+
+    def test_screw_seat_uses_the_same_resolved_horn_rim_and_slope(self):
+        horn_parameters = {
+            "horn_mouth_id": {"value": 42.0, "unit": "mm"},
+            "horn_wall_thickness": {"value": 0.9, "unit": "mm"},
+            "horn_mouth_flat_width": {"value": 1.0, "unit": "mm"},
         }
-        datum = mounting_flange.motor_screw_seat_datum(parameters)
-        expected_slope = 7.5 / (32.5 - 21.0)
+        parameters = {"cover_id": {"value": 44.0, "unit": "mm"}}
+        interface = mounting_flange.resolve_conical_interface(
+            parameters, horn_parameters, -8.1
+        )
+        datum = mounting_flange.motor_screw_seat_datum(
+            parameters, {}, horn_parameters, -8.1
+        )
+        expected_slope = (
+            interface["front_cone_base_station_z"]
+            - interface["front_cone_rim_station_z"]
+        ) / (
+            interface["front_cone_base_radius"]
+            - interface["front_cone_rim_radius"]
+        )
         self.assertAlmostEqual(datum["cone_radial_slope"], expected_slope)
+        self.assertAlmostEqual(
+            datum["cone_rim_radius"], interface["front_cone_rim_radius"]
+        )
+        self.assertAlmostEqual(
+            datum["cone_rim_station_z"], interface["front_cone_rim_station_z"]
+        )
 
     def test_motor_screw_seat_is_below_full_sloped_head_envelope(self):
         datum = mounting_flange.motor_screw_seat_datum()
-        self.assertAlmostEqual(datum["cone_surface_z_at_centre"], -4.9787234043)
+        self.assertAlmostEqual(datum["cone_surface_z_at_centre"], -5.1523959352)
         self.assertAlmostEqual(datum["seat_outer_radius"], 27.15)
-        self.assertAlmostEqual(datum["seat_top_z"], -3.4148936170)
+        self.assertAlmostEqual(datum["seat_top_z"], -3.5340151607)
         self.assertGreater(
             datum["seat_top_z"], datum["cone_surface_z_at_centre"]
         )
 
-    def test_motor_screw_seat_rejects_counterbore_outside_conical_transition(self):
-        with self.assertRaisesRegex(ValueError, "conical transition"):
-            mounting_flange.motor_screw_seat_datum(
-                {"cover_id": 60.0},
-                {"fixing_pattern_radius": 24.7,
-                 "hidden_screw_head_diameter": 4.7},
-            )
+    def test_motor_screw_seat_rejects_central_root_outside_transition(self):
+        with self.assertRaisesRegex(ValueError, "mouth ID radius"):
+            mounting_flange.motor_screw_seat_datum({"cover_id": 60.0})
+
+    def test_join_overlap_must_remain_inside_horn_mouth_land(self):
+        with self.assertRaisesRegex(ValueError, "remain inside the horn"):
+            mounting_flange.conical_transition_profile({
+                "front_cone_join_overlap_depth": {"value": 1.0, "unit": "mm"}
+            })
 
     def test_rejects_non_positive_cone_height(self):
         with self.assertRaisesRegex(ValueError, "must be positive"):
-            mounting_flange.conical_transition_profile({"front_cone_height": 0.0})
+            mounting_flange.resolve_conical_interface(horn_placement_z=1.0)
 
 
 if __name__ == "__main__":
