@@ -117,8 +117,8 @@ if len(concealed_centres) != 3 or concealed_centres != registered_centres:
     raise AssertionError("Concealed screws do not use the authoritative three-point flange-registered pattern")
 if abs(motor_values["hidden_screw_pattern_radius"] - 24.7) > 1e-9:
     raise AssertionError("Concealed motor screws are not on the original 24.7 mm flange-referenced image radius")
-if abs(motor_values["fixing_pattern_phase"] - 0.0) > 1e-9:
-    raise AssertionError("Motor screw phase no longer matches the user-constrained phase-plug arm registration")
+if abs(motor_values["fixing_pattern_phase"] - 90.0) > 1e-9:
+    raise AssertionError("Motor screws must align with the phase-plug arm at +Y / 12 o'clock")
 front_plate_depth = float(motor_values["front_plate_depth"])
 pilot_diameter = float(motor_values["hidden_screw_thread_minor_diameter"])
 thread_engagement = float(motor_values["hidden_screw_thread_engagement"])
