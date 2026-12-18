@@ -219,6 +219,7 @@ def resolve_parameters(parameters=None, case_parameters=None):
     notch_depth = float(_record(parameters, "board_edge_notch_depth")["value"])
     notch_radius = float(_record(parameters, "board_notch_corner_radius")["value"])
     carrier_rotation = float(_record(parameters, "carrier_rotation_deg")["value"])
+    azimuth = float(opening["azimuth_deg"])
     if corner_radius <= 0 or corner_radius >= min(depth, width) / 2.0:
         raise ValueError("PCB corner radius must be positive and smaller than half its outline")
     if (notch_width <= 0 or notch_width >= width or
@@ -249,6 +250,16 @@ def resolve_parameters(parameters=None, case_parameters=None):
         raise ValueError("Terminal blade envelope lies outside the PCB carrier width")
     if abs(terminal_depth_offset) + terminal_blade_thickness / 2.0 >= depth / 2.0:
         raise ValueError("Terminal depth offset places the blade outside the PCB carrier depth")
+    local_board_centre = (opening["centre_x"],
+                          opening["centre_y"] + depth / 2.0)
+    azimuth_rad = math.radians(azimuth)
+    board_centre = (
+        local_board_centre[0] * math.cos(azimuth_rad) -
+        local_board_centre[1] * math.sin(azimuth_rad),
+        local_board_centre[0] * math.sin(azimuth_rad) +
+        local_board_centre[1] * math.cos(azimuth_rad),
+        opening["centre_z"],
+    )
     return {
         "opening": opening,
         "edge_clearance": clearance,
@@ -261,12 +272,10 @@ def resolve_parameters(parameters=None, case_parameters=None):
         "board_notch_corner_radius": notch_radius,
         "board_outline_points": board_outline_points(width, depth, notch_width, notch_depth),
         "carrier_rotation_deg": carrier_rotation,
+        "case_azimuth_deg": azimuth,
+        "combined_rotation_deg": carrier_rotation + azimuth,
         "board_entry_edge_y": opening["centre_y"],
-        "board_centre": (
-            opening["centre_x"],
-            opening["centre_y"] + depth / 2.0,
-            opening["centre_z"],
-        ),
+        "board_centre": board_centre,
         "clearance_record": clearance_record,
         "depth_record": depth_record,
         "thickness_record": thickness_record,
@@ -317,7 +326,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     # rear-datum-derived centre, so the board passes through the opening edge-on.
     board_bottom_z = centre_z - thickness / 2.0
     local_outline = resolved["board_outline_points"]
-    rotation = math.radians(resolved["carrier_rotation_deg"])
+    rotation = math.radians(resolved["combined_rotation_deg"])
     cos_rotation, sin_rotation = math.cos(rotation), math.sin(rotation)
 
     def rotate_outline_point(x, y):
@@ -403,7 +412,10 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     terminal_blade_projection = resolved["terminal_blade_projection"]
     terminal_blade_thickness = resolved["terminal_blade_thickness"]
     terminal_depth_offset = resolved["terminal_depth_offset"]
-    terminal_y = centre_y + terminal_depth_offset
+    azimuth_rad = math.radians(resolved["case_azimuth_deg"])
+    terminal_y_offset = terminal_depth_offset * math.cos(azimuth_rad)
+    terminal_x_offset = -terminal_depth_offset * math.sin(azimuth_rad)
+    terminal_y = centre_y + terminal_y_offset
     terminal_shapes = []
     rivet_shapes = []
     attachment_width = resolved["terminal_attachment_width"]
@@ -418,8 +430,11 @@ def build(doc, parameters=None, case_parameters=None, context=None):
     rivet_head_height = resolved["terminal_rivet_head_height"]
     lower_board_face_z = centre_z - thickness / 2.0
     for terminal_x in (-terminal_half_spacing, terminal_half_spacing):
-        rivet_centre = App.Vector(centre_x + terminal_x, terminal_y,
-                                  lower_board_face_z)
+        rivet_centre = App.Vector(
+            centre_x + terminal_x * math.cos(azimuth_rad) + terminal_x_offset,
+            terminal_y + terminal_x * math.sin(azimuth_rad),
+            lower_board_face_z,
+        )
         # Flat 4 mm PCB attachment land and 3 mm spade blade are separate
         # portions of one stamped terminal. The blade is rotated 45 degrees
         # in side elevation, then splayed 35 degrees about the rivet centre.
@@ -479,7 +494,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             raise RuntimeError("Bent male spade tab must resolve to one valid solid")
         terminal = _rotate_shape(
             terminal, carrier_centre, App.Vector(0, 0, 1),
-            resolved["carrier_rotation_deg"],
+            resolved["combined_rotation_deg"],
         )
         terminal_shapes.append(terminal)
         rivet_shank = Part.makeCylinder(
@@ -499,7 +514,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             raise RuntimeError("PCB rivet shank and head must form one valid solid")
         rivet = _rotate_shape(
             rivet, carrier_centre, App.Vector(0, 0, 1),
-            resolved["carrier_rotation_deg"],
+            resolved["combined_rotation_deg"],
         )
         rivet_shapes.append(rivet)
     contacts_obj = doc.getObject("TerminalMetalContacts")
@@ -561,7 +576,7 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "DepthPlacementStatus": "Y offset %.3f mm from carrier mid-depth remains a projection-only assumption because the side elevation does not resolve terminal depth." % terminal_depth_offset,
         "GeometryBoundary": "Two male flat quick-connect spade-tab solids with a 4 mm riveted land, tapered shoulder, constant-width 3 mm blade and clipped nose; two separate rivets have explicit provisional shanks and low-profile heads. Stamped radii, metal gauge, exact head profile and mating receptacle fit remain unresolved.",
         "TerminalType": "Male flat spade quick-connect tab; 3 mm blade width is user-confirmed. Tapered shoulder and clipped nose are explicit editable geometry; their lengths, 0.5 mm sheet gauge and rivet-head dimensions remain provisional.",
-        "CarrierOrientation": "PCB, terminal tabs, rivets and retaining-screw reference rotated %.3f degrees in-plane so the tabs point outward." % resolved["carrier_rotation_deg"],
+        "CarrierOrientation": "Local PCB/tab orientation %.3f° plus shared case azimuth %.3f° = %.3f° total; case opening, PCB, tabs, rivets and retaining-screw reference remain registered." % (resolved["carrier_rotation_deg"], resolved["case_azimuth_deg"], resolved["combined_rotation_deg"]),
     }
     for key, value in terminal_properties.items():
         if key not in contacts_obj.PropertiesList:
@@ -584,13 +599,14 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "ComponentID": COMPONENT_ID,
         "BuilderSource": "ft17h.components.terminal_pcb",
         "EvidenceStatus": "Carrier-board topology and XY orientation are image-observed in fostex_ft17h-bare-drive-with-phase-plug.jpg; two metal terminal positions are observed in the side elevation of Library image fostex_FT17H.png. Board depth, laminate thickness and terminal envelope dimensions retain explicit provisional status.",
-        "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its X/Z centre aligns with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and the board extends inward along +Y. Its X width is derived from opening width. This PCB builder does not infer or change the motor's axial placement.",
+        "MechanicalRelationship": "Board face is parallel to the motor-front XY plane with normal +Z. Its centre and in-plane orientation are transformed by the same case-owned azimuth as the opening; its local entry edge remains registered to the opening and the board extends inward from the case wall. Its local width is derived from opening width. This PCB builder does not infer or change the motor's axial placement.",
         "ElectricalRelationship": "Two bent/splayed 3 mm spade terminals are separate from the carrier and riveted through 4 mm attachment lands; a separate PCB retaining-screw centre reference is provided. Copper pads, solder joints, contact metallurgy and voice-coil lead routing remain unresolved.",
         "ModelBoundary": "This object is the carrier plate only. Two bent terminal solids, two rivet solids and a retaining-screw centre reference are returned separately; no copper pads, solder joints, conductor routing or exact PCB laminate specification is inferred.",
         "BoardPlane": "XY (parallel to motor-front datum)",
         "BoardNormal": "+Z",
         "BoardCentreLocal": "(%.3f, %.3f, %.3f) mm" % (centre_x, centre_y, centre_z),
-        "BoardEntryEdgeLocalY": "%.3f mm" % entry_edge_y,
+        "BoardEntryEdgeLocalY": "%.3f mm (pre-rotation local datum)" % entry_edge_y,
+        "BoardAzimuthDeg": "%.3f" % resolved["case_azimuth_deg"],
         "BoardOutlineLocal": "%.3f x %.3f mm (X width x Y depth), %.3f mm external corner radius, central %.3f x %.3f mm terminal-edge relief" % (width, depth, resolved["board_corner_radius"], resolved["board_edge_notch_width"], resolved["board_edge_notch_depth"]),
         "Parameter_board_corner_radius_Value": resolved["board_corner_radius"],
         "Parameter_board_corner_radius_Unit": "mm",
@@ -616,10 +632,10 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "Parameter_board_thickness_Provenance": resolved["thickness_record"].get("provenance", ""),
         "PairedCaseOpening": "%.3f x %.3f mm" % (
             opening["opening_width"], opening["opening_height"]),
-        "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; lower (-Y) face orientation remains photo-based.",
+        "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; 90° azimuth from former -Y to +X wall user-directed and shared with PCB.",
         "BoardOutlineStatus": "Rounded perimeter with central terminal-edge relief is a provisional visual reconstruction from the low-resolution terminal photograph; X width is derived from the case opening while Y depth, Z thickness, relief size and corner radii remain provisional.",
         "TerminalPositionEvidence": "Two terminal positions are observed in Library image fostex_FT17H.png; terminal/carrier topology and the retaining screw are additionally visible in Library image fostex_ft17h-terminals.jpg. User-confirmed width and angular constraints are parameterised separately from provisional rivet dimensions.",
-        "CentreAlignmentStatus": "Board X/Z centre coincides with the case-owned opening centre; its outer Y entry edge is registered to the lower-wall opening reference plane and extends inward +Y. The opening geometry and rear-datum measurement are unchanged.",
+        "CentreAlignmentStatus": "Board entry edge and case-owned opening are registered after the same 90° azimuth transform; board width/depth axes rotate together. Opening dimensions and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
         if name not in obj.PropertiesList:
@@ -645,6 +661,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
             "board_notch_corner_radius": resolved["board_notch_corner_radius"],
             "board_outline_points": resolved["board_outline_points"],
             "carrier_rotation_deg": resolved["carrier_rotation_deg"],
+            "case_azimuth_deg": resolved["case_azimuth_deg"],
+            "combined_rotation_deg": resolved["combined_rotation_deg"],
             "board_centre": resolved["board_centre"],
             "board_entry_edge_y": resolved["board_entry_edge_y"],
             "edge_clearance": resolved["edge_clearance"],
