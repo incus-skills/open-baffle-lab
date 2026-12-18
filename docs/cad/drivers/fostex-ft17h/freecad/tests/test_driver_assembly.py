@@ -103,7 +103,8 @@ class DriverAssemblyTests(unittest.TestCase):
         def flange_build(doc, parameters=None, context=None):
             calls["flange"] = (parameters, context)
             return {"component_id": "mounting_flange", "body": SimpleNamespace(
-                Name="MountingFlange", Placement=object())}
+                Name="MountingFlange", Placement=object()),
+                    "parameters": {"cover_id": 41.5, "cover_od": 65.0, "front_cone_height": 7.5}}
 
         def cover_build(doc, parameters=None, context=None):
             calls["cover"] = (parameters, context)
@@ -197,7 +198,7 @@ class DriverAssemblyTests(unittest.TestCase):
     def test_composes_builders_and_reuses_the_single_front_case(self):
         doc = FakeDocument()
         case_placement = object()
-        motor_placement = object()
+        motor_placement = FakePlacement(FakeVector(0, 0, 10.8), FakeRotation())
         cover_reference = FakePlacement(FakeVector(0, 0, -0.8), FakeRotation())
         rear_reference = object()
         case_object = SimpleNamespace(Name="FrontCaseOuterEnvelope", Placement=case_placement)
@@ -254,7 +255,9 @@ class DriverAssemblyTests(unittest.TestCase):
             calls["acoustic"]["context"]["front_case_placements"]["front_case"].Base.z,
             3.0,
         )
-        self.assertIs(calls["fasteners"][1]["placement"], motor_placement)
+        screw_placement = calls["fasteners"][1]["placement"]
+        self.assertAlmostEqual(screw_placement.Base.z, -4.9787234043)
+        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 16.4787234043)
         self.assertEqual(result["component_id"], "ft17h_driver_assembly")
         self.assertIn("rear_motor_magnet_backplate_and_magnetic_circuit",
                       result["unresolved_interfaces"])
@@ -279,7 +282,7 @@ class DriverAssemblyTests(unittest.TestCase):
             }))
             self._install_builders(
                 stack, calls, case_object, pcb_object, cover_object,
-                rear_object, object(), object(), object(),
+                rear_object, FakePlacement(FakeVector(0, 0, 10.8), FakeRotation()), object(), object(),
             )
             result = driver.build(doc, context={"placements": {
                 "aluminium_cover": explicit_cover,
