@@ -36,6 +36,44 @@ class MountingFlangeProfileTests(unittest.TestCase):
         self.assertEqual(points[0], (20.75, -8.0))
         self.assertEqual(points[1], (32.5, 0.0))
 
+    def test_horn_rim_is_the_direct_endpoint_of_the_external_slope(self):
+        points = mounting_flange.conical_transition_profile()
+        # The external meridian has one slope ending at the named rim.
+        # There is no extra radial step or projecting lip between them.
+        self.assertEqual(points[0], (20.75, -7.5))
+        self.assertEqual(points[1], (32.5, 0.0))
+        self.assertEqual(points[2], (32.5, 3.0))
+        self.assertEqual(len(points), 4)
+
+    def test_rim_radius_and_axial_station_are_editable_parameters(self):
+        parameters = {
+            "front_cone_rim_radius": {
+                "value": 33.0, "unit": "mm",
+                "status": "provisional_parameter",
+                "provenance": "test perturbation",
+            },
+            "front_cone_rim_station_z": {
+                "value": 0.25, "unit": "mm",
+                "status": "provisional_parameter",
+                "provenance": "test perturbation",
+            },
+        }
+        points = mounting_flange.conical_transition_profile(parameters)
+        self.assertEqual(points[1], (33.0, 0.25))
+        self.assertEqual(points[2], (33.0, 3.0))
+
+    def test_screw_seat_uses_the_named_horn_rim_radius(self):
+        parameters = {
+            "front_cone_rim_radius": {
+                "value": 34.0, "unit": "mm",
+                "status": "provisional_parameter",
+                "provenance": "test perturbation",
+            }
+        }
+        datum = mounting_flange.motor_screw_seat_datum(parameters)
+        expected_slope = 7.5 / (34.0 - 20.75)
+        self.assertAlmostEqual(datum["cone_radial_slope"], expected_slope)
+
     def test_motor_screw_seat_is_below_full_sloped_head_envelope(self):
         datum = mounting_flange.motor_screw_seat_datum()
         self.assertAlmostEqual(datum["cone_surface_z_at_centre"], -4.9787234043)
