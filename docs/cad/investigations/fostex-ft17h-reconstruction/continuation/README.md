@@ -137,3 +137,6 @@ The current working position remains in INVESTIGATION-STATE.md, read together wi
 
 
 - [2026-12-18 — Cone-recessed motor fastener interface](2026-12-18-cone-recessed-motor-fastener-interface.md): moves head recesses to the integral front cone, makes motor-face receivers blind threaded-pilot candidates, and derives installed screw length from assembled datums; exact thread, engagement suitability and aluminium-cover clearance remain unverified.
+
+
+- [2026-12-18 — Lateral counterbore and terminal azimuth correction](2026-12-18-lateral-counterbore-and-terminal-azimuth-correction.md): diagnoses the oblique cone/head datum error, adds a cone shank-clearance passage, derives the head plane below the full head envelope, and rotates the case opening and PCB together by +90°; exact-head BRep/cover-clearance CI is pending.
