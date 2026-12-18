@@ -28,6 +28,8 @@ DEFAULT_PARAMETERS = {
                  "provenance": "Integrated macro; provisional mating interface derived from cover ID"},
     "bevel_height": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
                      "provenance": "User-confirmed axial height of flange-to-cover bevel"},
+    "front_cone_height": {"value": 7.5, "unit": "mm", "status": "image_derived_estimate",
+                          "provenance": "Provisional vertical height from the Ø65 base plane to the Ø41.5 central land, estimated from the calibrated lateral elevation in Library image fostex_FT17H.png (approximately 47 px at 6.2266 px/mm); exposed conical section is directly visible in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg. Not a labelled dimension or physical measurement."},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
                          "provenance": "Raster-derived placeholder; not dimensioned"},
     "counterbore_standard": {"value": "ISO 7045 M3.5 Phillips pan head", "unit": "standard",
@@ -112,10 +114,11 @@ def build(doc, parameters=None, context=None):
     cover_od = float(_value(parameters, "cover_od"))
     cover_id = float(_value(parameters, "cover_id"))
     bevel_height = float(_value(parameters, "bevel_height"))
+    cone_height = float(_value(parameters, "front_cone_height"))
     thickness = float(_value(parameters, "flange_thickness"))
 
     if min(flange_od, outer_pcd, hole_diameter, cover_od, cover_id,
-           bevel_height, thickness) <= 0:
+           bevel_height, cone_height, thickness) <= 0:
         raise ValueError("Flange dimensions must be positive")
     if hole_count < 1 or outer_pcd >= flange_od:
         raise ValueError("Invalid flange mounting-hole pattern")
@@ -147,7 +150,11 @@ def build(doc, parameters=None, context=None):
         "Flange section — full OD plate and front-face bevel", App
     )
     section_points = [
-        (inner_radius, 0.0),
+        # The exposed conical transition is an integral continuation of the
+        # flange section. Its base is the drawing-defined Ø65 shoulder and
+        # its central land is the provisional Ø41.5 cover/horn interface.
+        # The cone height is image-derived and remains explicitly provisional.
+        (inner_radius, -cone_height),
         (cover_radius, 0.0),
         (cover_radius, -bevel_height),
         (outer_radius, 0.0),
@@ -263,8 +270,9 @@ def build(doc, parameters=None, context=None):
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
+        "FrontConicalTransitionStatus": "Integral revolved flange/horn transition: base Ø%.3f mm drawing-defined; central land Ø%.3f mm provisional interface; axial height %.3f mm image-derived estimate from calibrated lateral elevation. Photo confirms exposed conical surface; cone height is not a labelled dimension or physical measurement." % (cover_od, cover_id, cone_height),
         "CoverMatingBevelRadialRun": "%.3f mm derived from (OD - cover OD) / 2" % ((flange_od-cover_od)/2.0),
-        "ModelBoundary": "Full-OD flange plate plus integral front-face shoulder; Ø%.3f outside edge is not tapered or reduced" % flange_od,
+        "ModelBoundary": "Full-OD flange plate, integral front conical transition and front-face shoulder; Ø%.3f outside edge is not tapered or reduced" % flange_od,
         "BuilderSource": "Extracted from build_ft17h_component_assembly.FCMacro / MountingFlange",
         "BuilderContract": "Owns this Body and its child features only; repeat execution replaces owned child feature history",
     }
