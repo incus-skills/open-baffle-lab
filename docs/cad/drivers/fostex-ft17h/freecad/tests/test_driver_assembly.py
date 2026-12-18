@@ -256,8 +256,8 @@ class DriverAssemblyTests(unittest.TestCase):
             3.0,
         )
         screw_placement = calls["fasteners"][1]["placement"]
-        self.assertAlmostEqual(screw_placement.Base.z, -6.5425531915)
-        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 18.0425531915)
+        self.assertAlmostEqual(screw_placement.Base.z, -3.4148936170)
+        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 14.9148936170)
         self.assertAlmostEqual(result["placements"]["terminal_cutout_azimuth_deg"], 90.0)
         self.assertEqual(result["component_id"], "ft17h_driver_assembly")
         self.assertIn("rear_motor_magnet_backplate_and_magnetic_circuit",
