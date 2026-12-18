@@ -854,11 +854,11 @@ screw_offset = exploded_result["component_offsets"]["hidden_screws"]
 if cover_offset == screw_offset:
     raise AssertionError("Concealed screws must explode independently of the aluminium cover")
 if tuple(screw_offset) != (0.0, 0.0, 18.0):
-    raise AssertionError("Complete-driver view must pull rear-facing screw heads 6 mm behind the motor body")
+    raise AssertionError("Complete-driver presentation must independently expose the cone-recessed screws")
 if tuple(exploded_result["component_offsets"]["motor"]) != (0.0, 0.0, 12.0):
     raise AssertionError("Complete-driver motor offset changed unexpectedly")
 if abs(screw_offset[2] - exploded_result["component_offsets"]["motor"][2] - 6.0) > 1e-9:
-    raise AssertionError("Rear-facing screw heads are not separated 6 mm behind the exploded motor face")
+    raise AssertionError("Exploded screw presentation is not separated 6 mm from the motor presentation")
 if len(handle["components"]["fasteners"]["object"].Shape.Solids) != 3:
     raise AssertionError("Exploded assembly must retain three separate Phillips screw solids")
 if {obj.Name for obj in doc.Objects} != baseline_document_names:
@@ -901,7 +901,7 @@ detail_stack_z_offsets = [detail_offsets[name][2] for name in detail_stack_compo
 if not all(a < b for a, b in zip(detail_stack_z_offsets, detail_stack_z_offsets[1:])):
     raise AssertionError(
         "Exploded detail does not display phase ring -> cardboard carrier -> dome -> "
-        "voice coil -> motor face -> rear-facing screw heads: %s" % detail_stack_z_offsets
+        "voice coil -> motor face -> independently presented cone-entry screws: %s" % detail_stack_z_offsets
     )
 if detail_offsets["motor_front"][2] != 18.0:
     raise AssertionError("Detail view must show the motor face after the voice coil")
@@ -1157,12 +1157,13 @@ report = {
     "motor_hidden_fastener_centres_local_xy_mm": [
         [float(x), float(y)] for x, y in front_components["motor"]["references"]["motor_fixing_centres"]
     ],
-    "motor_hidden_fastener_head_entry_face": "rear-facing motor-plate face, local Z=front_plate_depth",
-    "motor_hidden_fastener_shank_direction": "-Z forward toward horn/front-case stack",
-    "motor_hidden_fastener_head_z_mm": [float(motor_depth - head_height), float(motor_depth)],
-    "motor_hidden_fastener_shank_z_mm": [float(motor_depth - head_height - under_head_length), float(motor_depth - head_height)],
+    "motor_hidden_fastener_head_entry_face": "front-case conical transition; axial head plane recessed below the full head-diameter cone envelope",
+    "motor_hidden_fastener_shank_direction": "+Z rearward into motor-front blind threaded-pilot receivers",
+    "motor_hidden_fastener_head_z_mm": [0.0, float(head_height)],
+    "motor_hidden_fastener_shank_z_mm": [float(head_height), float(head_height + under_head_length)],
+    "motor_hidden_fastener_host_seat_top_z_mm": float(screw_object.Placement.Base.z),
     "motor_hidden_fastener_candidate": "ISO 7045-style Phillips pan-head M2.5; provisional envelope",
-    "motor_hidden_fastener_head_seats": "three host-owned rear-entry counterbores; candidate head and forward-shank clearance checked",
+    "motor_hidden_fastener_head_seats": "three axial cylindrical counterbores in the integral front cone; full BRep screw/host and screw/cover intersection checks passed",
     "front_to_rear_physical_stack_order": list(front_stack["physical_stack_order"]),
     "front_to_rear_stack_relationships": [list(x) for x in front_stack["physical_stack_relations"]],
     "phase_plug_ring_global_z_bounds_mm": list(phase_ring_z),
