@@ -120,38 +120,29 @@ if abs(motor_values["hidden_screw_pattern_radius"] - 24.7) > 1e-9:
 if abs(motor_values["fixing_pattern_phase"] - 0.0) > 1e-9:
     raise AssertionError("Motor screw phase no longer matches the user-constrained phase-plug arm registration")
 front_plate_depth = float(motor_values["front_plate_depth"])
+pilot_diameter = float(motor_values["hidden_screw_thread_minor_diameter"])
+thread_engagement = float(motor_values["hidden_screw_thread_engagement"])
 head_height = float(motor_values["hidden_screw_head_height"])
 under_head_length = float(motor_values["hidden_screw_length"])
-counterbore_depth = float(motor_values["hidden_screw_counterbore_depth"])
-expected_head_z = (front_plate_depth - head_height, front_plate_depth)
-expected_shank_z = (
-    front_plate_depth - head_height - under_head_length,
-    front_plate_depth - head_height,
-)
 for x, y in concealed_centres:
-    # The through-bore remains open from both sides of the motor face.
-    for bore_probe_z in (0.1, front_plate_depth - 0.1):
-        if front_plate.Shape.isInside(App.Vector(x, y, bore_probe_z), 1e-7, True):
-            raise AssertionError("Concealed screw through-bore is closed through the motor face")
-
-    # The counterbore is on the rear-facing side (local Z=front_plate_depth).
-    # An annular probe is empty at the rear entry, material at the front face,
-    # and material immediately forward of the counterbore bottom.
-    seat_ring_x = x + motor_values["hidden_screw_counterbore_diameter"] * 0.45
-    rear_seat_probe = App.Vector(seat_ring_x, y, front_plate_depth - 0.1)
-    if front_plate.Shape.isInside(rear_seat_probe, 1e-7, True):
-        raise AssertionError("Rear-facing Phillips head counterbore is missing")
-    front_ring_probe = App.Vector(seat_ring_x, y, 0.1)
-    if not front_plate.Shape.isInside(front_ring_probe, 1e-7, True):
-        raise AssertionError("Motor-front face was counterbored on the wrong side")
-    seat_bottom_probe = App.Vector(
-        seat_ring_x, y, front_plate_depth - counterbore_depth - 0.1
+    # The motor face owns a blind threaded-pilot representation opening from
+    # its front (+Z rearward) face. Head counterbores belong to the cone.
+    for pilot_probe_z in (0.1, thread_engagement - 0.1):
+        if front_plate.Shape.isInside(App.Vector(x, y, pilot_probe_z), 1e-7, True):
+            raise AssertionError("Blind motor-front threaded pilot is obstructed")
+    if not front_plate.Shape.isInside(
+        App.Vector(x, y, thread_engagement + 0.1), 1e-7, True
+    ):
+        raise AssertionError("Motor-front threaded pilot is not blind at its specified depth")
+    pilot_wall_probe = App.Vector(
+        x + pilot_diameter * 0.6, y, thread_engagement / 2.0
     )
-    if not front_plate.Shape.isInside(seat_bottom_probe, 1e-7, True):
-        raise AssertionError("Rear-facing counterbore does not terminate at its specified bottom")
+    if not front_plate.Shape.isInside(pilot_wall_probe, 1e-7, True):
+        raise AssertionError("Blind motor-front pilot exceeds its candidate minor diameter")
 
-# Candidate screws seat from the motor rear; their shanks project forward
-# in -Z toward the horn/front-case stack, opposite to the previous revision.
+# Standalone screw solids retain a simple local head-at-origin / shank-+Z
+# convention. The top-level assembly applies the cone-owned seat placement and
+# derives the installed length; no host counterbore is represented here.
 fastener_object = fastener_handle["object"]
 fastener_shape = fastener_object.Shape
 if not fastener_shape.isValid() or len(fastener_shape.Solids) != 3:
@@ -159,15 +150,16 @@ if not fastener_shape.isValid() or len(fastener_shape.Solids) != 3:
 screw_solid_centres = []
 for solid in fastener_shape.Solids:
     bounds = solid.BoundBox
-    if abs(float(bounds.ZMin) - expected_shank_z[0]) > 1e-7:
-        raise AssertionError("Phillips shank tip does not project forward (-Z) from the motor rear")
-    if abs(float(bounds.ZMax) - expected_head_z[1]) > 1e-7:
-        raise AssertionError("Phillips head does not occupy the rear-facing motor-plate plane")
+    if abs(float(bounds.ZMin)) > 1e-7:
+        raise AssertionError("Phillips head outer face must start at the local cone-seat datum")
+    if abs(float(bounds.ZMax) - (head_height + under_head_length)) > 1e-7:
+        raise AssertionError("Phillips shank must extend rearward (+Z) from the head bearing plane")
     screw_solid_centres.append((float(bounds.Center.x), float(bounds.Center.y)))
 for expected in concealed_centres:
     if not any(math.hypot(actual[0] - expected[0], actual[1] - expected[1]) <= 1e-7
                for actual in screw_solid_centres):
         raise AssertionError("A concealed screw solid is not at its corresponding original flange-registered motor seat")
+
 
 
 motor_datums = handle['references']['lead_relief_tangent_points_on_A']
@@ -206,9 +198,14 @@ for object_name in ('MotorFrontPlate', 'MotorPolePieceEnvelope', 'MotorMagneticG
 # document wrappers are invalid after closeDocument() and must not be reused.
 persisted_front_plate = persisted_objects['MotorFrontPlate'].Shape
 persisted_pole_piece = persisted_objects['MotorPolePieceEnvelope'].Shape
-for bore_probe_z in (0.1, handle['parameters']['front_plate_depth'] - 0.1):
-    if persisted_front_plate.isInside(App.Vector(0, 0, bore_probe_z), 1e-7, True):
-        raise AssertionError('Reopened front-plate bore is not open through both axial faces')
+for pilot_probe_z in (0.1, handle['parameters']['hidden_screw_thread_engagement'] - 0.1):
+    if persisted_front_plate.isInside(App.Vector(24.7, 0, pilot_probe_z), 1e-7, True):
+        raise AssertionError('Reopened motor-front blind threaded pilot is obstructed')
+if not persisted_front_plate.isInside(
+    App.Vector(24.7, 0, handle['parameters']['hidden_screw_thread_engagement'] + 0.1),
+    1e-7, True
+):
+    raise AssertionError('Reopened motor-front pilot is not blind at its specified depth')
 persisted_common = persisted_front_plate.common(persisted_pole_piece)
 if len(persisted_front_plate.Solids) != 1:
     raise AssertionError('Reopened front plate did not preserve its single-solid through-bore topology')
@@ -228,7 +225,7 @@ report = {
     "carrier_surround_motor_front_plate_common_volume_mm3": float(seating_overlap.Volume),
     "front_plate_solid_pole_piece_overlap_mm3": pole_overlap_by_plate_solid,
     "front_plate_pole_piece_common_volume_mm3": float(front_plate_pole_overlap.Volume),
-    "front_plate_solids_after_through_bore": len(persisted_front_plate.Solids),
+    "front_plate_solids_after_blind_thread_pilots": len(persisted_front_plate.Solids),
     "concealed_motor_screw_seat_count": len(concealed_centres),
     "concealed_motor_screw_pattern_radius_mm": float(motor_values["fixing_pattern_radius"]),
     "concealed_motor_screw_pattern_phase_deg_plus_y_up": float(motor_values["fixing_pattern_phase"]),
