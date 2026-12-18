@@ -10,19 +10,20 @@ import math
 
 COMPONENT_ID = "phase_plug"
 DEFAULT_PARAMETERS = {
-    "bullet_tip_length": {"value": 2.0, "unit": "mm", "status": "preliminary",
-                          "provenance": "Provisional rounded-tip transition length, qualitatively shaped to fostex_ft17h-phase-plug.jpg; not image-calibrated"},
+    "bullet_tip_length": {"value": 3.0, "unit": "mm", "status": "preliminary",
+                          "provenance": "Extended provisional rounded-nose transition, qualitatively shaped to fostex_ft17h-phase-plug.jpg; not image-calibrated"},
     "bullet_barrel_height": {"value": 4.0, "unit": "mm", "status": "preliminary",
                              "provenance": "User-requested provisional cylindrical barrel height; not a measured physical dimension"},
-    "bullet_length": {"value": 6.0, "unit": "mm", "status": "preliminary",
-                      "provenance": "Derived provisional total from 2.0 mm tip transition plus 4.0 mm cylindrical barrel"},
+    "bullet_length": {"value": 7.0, "unit": "mm", "status": "preliminary",
+                      "provenance": "Derived provisional total from 3.0 mm rounded-nose transition plus 4.0 mm cylindrical barrel"},
     "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
                           "provenance": "Generic scaffold maximum radius; not a physical estimate"},
-    "bullet_stations": {"value": ((0.25, 0.0), (0.35, 0.08), (0.55, 0.2),
-                                  (1.1, 0.5), (2.1, 1.0), (3.2, 1.5),
-                                  (4.2, 2.0), (4.2, 6.0)),
+    "bullet_stations": {"value": ((0.0, 0.0), (0.18, 0.06), (0.42, 0.18),
+                                  (0.78, 0.42), (1.25, 0.82), (1.85, 1.32),
+                                  (2.55, 1.92), (3.25, 2.5), (3.85, 2.88),
+                                  (4.2, 3.0), (4.2, 7.0)),
                         "unit": "mm (radius, axial station)", "status": "preliminary",
-                        "provenance": "Qualitative revision from fostex_ft17h_angled-left_1.png: a more nearly conical nose with a short rounded tip, reaching the provisional full-radius cylindrical barrel at the existing 2.0 mm transition station; perspective image is not dimension-calibrated"},
+                        "provenance": "Qualitative revision from fostex_ft17h-phase-plug.jpg: extended rounded nose with a smooth convex-to-near-conical flank, meeting a constant-radius rear barrel at 3.0 mm; the photograph is not dimension-calibrated"},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
     "support_phase": {"value": 90.0, "unit": "deg", "status": "user_confirmed_geometric_registration",
@@ -31,7 +32,7 @@ DEFAULT_PARAMETERS = {
                              "provenance": "Generic scaffold only"},
     "support_outer_radius": {"value": 9.3, "unit": "mm", "status": "preliminary",
                              "provenance": "Provisional 0.3 mm positive overlap into the carrier annulus"},
-    "support_contact_station": {"value": 5.0, "unit": "mm", "status": "preliminary",
+    "support_contact_station": {"value": 6.0, "unit": "mm", "status": "preliminary",
                                 "provenance": "Provisional contact datum in the constant-radius 4.0 mm barrel section, one millimetre before its rear plane; not a measured dimension"},
     "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold only"},
@@ -176,26 +177,26 @@ def build(doc, parameters=None, context=None):
             parent.addObject(body)
         _clear_body(doc, body)
 
-    # Bullet: preserve integrated macro's closed meridian and Revolution.
+    # Bullet: use one interpolated smooth meridian for the rounded nose and
+    # convex-to-near-conical flank, then a straight constant-radius barrel.
     bullet_sketch = bullet.newObject("Sketcher::SketchObject", "BulletProfile")
-    bullet_sketch.Label = "Bullet meridian — generic scaffold stations"
+    bullet_sketch.Label = "Bullet meridian — smooth provisional nose and barrel"
     bullet_sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    # Close the meridian along the axis at the rear barrel plane. Closing
-    # directly from the last radial station to the tip-axis origin creates an
-    # unintended diagonal internal face and can yield multiple solids.
-    profile = [(0.0, 0.0)] + list(bullet_stations) + [(0.0, bullet_length)]
-    if profile[-2][1] > bullet_length:
-        raise ValueError("Bullet station exceeds bullet_length")
-    for index, point in enumerate(profile):
-        following = profile[(index + 1) % len(profile)]
-        bullet_sketch.addGeometry(
-            Part.LineSegment(
-                App.Vector(point[0], point[1], 0),
-                App.Vector(following[0], following[1], 0)
-            ), False
-        )
+    # Interpolate the rounded nose and convex flank as one smooth B-spline.
+    # The rear barrel and axial closure remain straight, explicit edges.
+    nose_points = [App.Vector(radius, station, 0)
+                   for radius, station in bullet_stations[:-1]]
+    nose_curve = Part.BSplineCurve()
+    nose_curve.interpolate(nose_points)
+    bullet_sketch.addGeometry(nose_curve, False)
+    rear_axis = App.Vector(0, bullet_length, 0)
+    rear_outer = App.Vector(bullet_max_radius, bullet_length, 0)
+    nose_end = nose_points[-1]
+    for start, end in ((nose_end, rear_outer), (rear_outer, rear_axis),
+                       (rear_axis, nose_points[0])):
+        bullet_sketch.addGeometry(Part.LineSegment(start, end), False)
     doc.recompute()
     bullet_revolution = bullet.newObject("PartDesign::Revolution", "BulletRevolution")
     bullet_revolution.Profile = bullet_sketch
@@ -208,7 +209,7 @@ def build(doc, parameters=None, context=None):
     # Supports: preserve the integrated macro's three separate box solids in
     # a compound. The support set remains a distinct assembly participant.
     support_shapes = []
-    support_centres = list(support_centres(parameters))
+    arm_centres = list(support_centres(parameters))
     for index in range(support_count):
         angle_deg = support_phase + index * 360.0 / support_count
         shape = Part.makeBox(
@@ -316,7 +317,7 @@ def build(doc, parameters=None, context=None):
         "interfaces": ("phase_plug_support_stack",),
         "references": {
             "bullet_profile": bullet_sketch,
-            "support_centres": tuple(support_centres),
+            "support_centres": tuple(arm_centres),
             "carrier_annulus": carrier_sketch,
         },
         "local_placement_policy": "Builder creates component-local geometry; assembly supplies placements",
