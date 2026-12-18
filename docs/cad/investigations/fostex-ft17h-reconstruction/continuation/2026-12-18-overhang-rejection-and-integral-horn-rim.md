@@ -43,3 +43,22 @@ This audit does **not** claim the erroneous geometry has already been removed fr
 5. add a regression test for the no-overhang topology and single-part continuity, plus the existing one-valid-solid and screw-seat checks.
 
 The exact geometry correction and its tests remain pending; no CAD source or executable test was changed in this documentation-only record. The Skillselion `freecad-scripts` skill was loaded using `skill:github/awesome-copilot#freecad-scripts`, and its `references/geometry-and-shapes.md` and `references/scripting-fundamentals.md` were consulted. No local FreeCAD GUI/Neko inspection or physical measurement was available.
+
+
+## Parameterized implementation follow-up — 2026-12-18
+
+The user directed that the drawing be constructed with editable provisional values where direct measurements are absent, rather than leaving the geometry unmodelled pending measurements.
+
+Updated `freecad/python/ft17h/components/mounting_flange.py`:
+
+- Added named `front_cone_rim_radius` (20.75 mm default, provisional and constrained to `cover_id / 2`) and `front_cone_base_station_z` (0 mm datum). The Ø65 base radius remains derived from `cover_od / 2`.
+- The external profile is represented as one slope beginning at the upper horn rim (20.75 mm radius, z=-7.5 mm using the existing provisional 7.5 mm rise) and reaching the Ø65 base at z=0. No extra radial lip or separate rim segment is inserted between the upper rim and slope.
+- The upper rim radius is constrained to the central cover-ID interface, so changing that interface requires changing the rim parameter consistently rather than silently creating a discontinuity.
+- Motor screw-seat slope and axial coordinates use the named upper rim radius and cone base. The three axial counterbores and shank-clearance paths therefore follow the same parameterized cone.
+- The removable aluminium cover remains separate. Existing flange OD/PCD/mounting-hole pattern and motor screw angular registration were not changed.
+
+Added pure-Python regression tests in `freecad/tests/test_mounting_flange_profile.py` for the direct rim-to-slope profile, coupled rim/interface perturbation, cone-base datum perturbation and screw-seat slope propagation.
+
+Evidence status is retained: the rim/interface radius is provisional; the 7.5 mm rise is image-derived; z=0 is the flange-front datum. No physical measurement or dimensional certainty is claimed.
+
+The exact-head CI workflow was triggered, but the first run became stale when the profile semantics were corrected from an initially misnamed Ø65 base radius to the actual upper horn rim. The current branch head has a newer exact-head run queued/pending. Do not treat the earlier run as validation of the corrected source. Local FreeCAD GUI inspection and physical conformance remain unverified.
