@@ -289,22 +289,23 @@ full_cap_obj, full_cap_profile, full_cap_offset = full_cap_profile_candidate(
     float(cover_obj.Placement.Base.z), inner_radius, inner_underside_z
 )
 doc.recompute()
-full_cap_shape = global_shape(full_cap_obj)
-# Match the production cover's three motor-shank clearance holes so the
-# diagnostic compares like-for-like BReps rather than an unperforated ideal.
+# Match the production cover's three motor-shank clearance holes in the
+# candidate's local coordinates, then persist the perforated candidate before
+# measuring it. This keeps the save/reopen volume comparison meaningful.
 motor_values = handle["components"]["front_acoustic_stack"]["components"]["motor"]["parameters"]
 screw_centres = motor.fixing_pattern_centres(motor_values)
 clearance_diameter = float(motor_values["hidden_screw_clearance_bore_diameter"])
+full_cap_shape_local = full_cap_obj.Shape.copy()
 for screw_x, screw_y in screw_centres:
     clearance_hole = Part.makeCylinder(
         clearance_diameter / 2.0, wall_thickness,
-        App.Vector(
-            screw_x, screw_y,
-            float(cover_obj.Placement.Base.z) - wall_thickness
-        ),
+        App.Vector(screw_x, screw_y, -wall_thickness),
         App.Vector(0, 0, 1),
     )
-    full_cap_shape = full_cap_shape.cut(clearance_hole)
+    full_cap_shape_local = full_cap_shape_local.cut(clearance_hole)
+full_cap_obj.Shape = full_cap_shape_local
+doc.recompute()
+full_cap_shape = global_shape(full_cap_obj)
 if full_cap_shape.isNull() or not full_cap_shape.isValid():
     raise AssertionError("Complete two-bevel annular-cap candidate is invalid")
 if len(full_cap_shape.Solids) != 1:
