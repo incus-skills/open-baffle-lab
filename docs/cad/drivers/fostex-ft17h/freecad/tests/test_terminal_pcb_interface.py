@@ -39,6 +39,18 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["board_centre"][2], 16.5)
         self.assertAlmostEqual(resolved["board_entry_edge_y"], 0.0)
         self.assertAlmostEqual(resolved["combined_rotation_deg"], 270.0)
+        # The opening is on +X. The PCB width axis must be tangent (-Y)
+        # and its depth axis radial (+X), so the board and opening are a
+        # matched 90-degree case rotation, not merely a moved board centre.
+        width_axis = (
+            math.cos(math.radians(resolved["combined_rotation_deg"])),
+            math.sin(math.radians(resolved["combined_rotation_deg"])),
+        )
+        depth_axis = (-width_axis[1], width_axis[0])
+        self.assertAlmostEqual(abs(width_axis[1]), 1.0)
+        self.assertAlmostEqual(width_axis[0], 0.0, places=7)
+        self.assertAlmostEqual(depth_axis[0], 1.0)
+        self.assertAlmostEqual(depth_axis[1], 0.0, places=7)
         self.assertEqual(resolved["terminal_depth_offset"], 0.0)
         self.assertEqual(DEFAULT_PARAMETERS["terminal_depth_offset"]["status"], "preliminary")
         self.assertEqual(resolved["terminal_attachment_width"], 4.0)
