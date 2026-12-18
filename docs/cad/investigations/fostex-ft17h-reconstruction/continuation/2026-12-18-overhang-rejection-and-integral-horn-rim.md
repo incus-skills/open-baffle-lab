@@ -62,3 +62,18 @@ Added pure-Python regression tests in `freecad/tests/test_mounting_flange_profil
 Evidence status is retained: the rim/interface radius is provisional; the 7.5 mm rise is image-derived; z=0 is the flange-front datum. No physical measurement or dimensional certainty is claimed.
 
 The exact-head CI workflow was triggered, but the first run became stale when the profile semantics were corrected from an initially misnamed Ø65 base radius to the actual upper horn rim. The current branch head has a newer exact-head run queued/pending. Do not treat the earlier run as validation of the corrected source. Local FreeCAD GUI inspection and physical conformance remain unverified.
+
+
+### Parameter semantics correction and exact-head regression repair
+
+A source review caught that the first parameter naming pass had assigned the Ø65 cone base radius to the name `front_cone_rim_radius`. That was incorrect: the horn rim is the upper, central Ø41.5 interface (radius 20.75 mm); the external slope expands outward from that rim to the Ø65 base (radius 32.5 mm).
+
+The current implementation corrects this:
+- `front_cone_rim_radius = 20.75 mm`, provisional and constrained to `cover_id / 2`;
+- `front_cone_base_station_z = 0 mm`, drawing/front-face datum;
+- `front_cone_height = 7.5 mm`, image-derived estimate, so the upper rim station is calculated at z=-7.5 mm;
+- cone base radius remains `cover_od / 2 = 32.5 mm`.
+
+The first exact-head run on the intermediate naming state failed in the pure-Python suite: an undefined local `inner_radius` and a missing guard against cover-ID/rim divergence. Both were corrected; the motor screw-seat helper now rejects a rim radius inconsistent with the central interface. The test perturbations change the cover ID and rim radius together.
+
+Latest source/test head at this update: `57e480c32f09a5f00ecccfedc4c684e37105c07b`. Its exact-head FreeCAD workflow has been queued; no pass is claimed yet. Earlier failed/intermediate runs are not validation of this corrected head.
