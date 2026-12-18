@@ -34,7 +34,11 @@ DEFAULT_PARAMETERS = {
     "hidden_screw_counterbore_diameter": {"value": 4.9, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Provisional recessed head seat around candidate 4.7 mm Phillips pan head"},
     "hidden_screw_counterbore_depth": {"value": 1.8, "unit": "mm", "status": "provisional_candidate",
-        "provenance": "Provisional head-seat depth matching candidate head height; not drawing-defined"},
+        "provenance": "Provisional head recess depth in front-case cone; pending cover-clearance validation"},
+    "hidden_screw_thread_minor_diameter": {"value": 2.05, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "M2.5 tap-drill-scale pilot diameter candidate; thread standard remains unconfirmed"},
+    "hidden_screw_thread_engagement": {"value": 2.5, "unit": "mm", "status": "provisional_candidate",
+        "provenance": "Provisional blind threaded-hole engagement depth within the 3 mm motor front plate"},
     "hidden_screw_head_diameter": {"value": 4.7, "unit": "mm", "status": "provisional_candidate",
         "provenance": "Generic ISO 7045-style M2.5 Phillips pan-head envelope seed; candidate only"},
     "hidden_screw_head_height": {"value": 1.8, "unit": "mm", "status": "provisional_candidate",
@@ -149,14 +153,16 @@ def validate_parameters(v):
         raise ValueError("Concealed motor-front counterbores exceed the front-plate outer envelope")
     if v["registration_feature_count"] != 3 or v["registration_feature_radius"] <= 0:
         raise ValueError("Three concealed motor-front screw locations are required")
-    if not (0 < v["hidden_screw_clearance_bore_diameter"] < v["hidden_screw_counterbore_diameter"]
+    if not (0 < v["hidden_screw_thread_minor_diameter"] < v["hidden_screw_shank_diameter"]
+            and v["hidden_screw_shank_diameter"] < v["hidden_screw_clearance_bore_diameter"]
             and v["hidden_screw_head_diameter"] < v["hidden_screw_counterbore_diameter"]
             and v["hidden_screw_pattern_radius"] - v["hidden_screw_counterbore_diameter"] / 2.0 > v["gap_outer_id"] / 2.0
             and 0 < v["hidden_screw_counterbore_depth"] <= v["front_plate_depth"]
             and v["hidden_screw_head_height"] <= v["hidden_screw_counterbore_depth"]
+            and 0 < v["hidden_screw_thread_engagement"] <= v["front_plate_depth"]
             and v["hidden_screw_shank_diameter"] > 0
-            and v["hidden_screw_length"] > v["hidden_screw_head_height"]):
-        raise ValueError("Concealed Phillips screw and counterbore candidate envelopes are inconsistent")
+            and v["hidden_screw_length"] > 0):
+        raise ValueError("Concealed Phillips screw and motor-face thread candidate envelopes are inconsistent")
 
 
 def lead_relief_angles(v):
@@ -250,27 +256,16 @@ def build(doc, parameters=None, context=None):
     recess_inner = Part.makeCylinder(v["carrier_recess_inner_radius"],
         v["carrier_recess_depth"], App.Vector(0, 0, 0))
     plate_shape = plate_shape.cut(recess_outer.cut(recess_inner))
-    # Three photographed motor-front screw bores and recessed head seats.
-    # The screw heads bear on the REAR-facing side of this plate at local
-    # Z=front_plate_depth. Their shanks project in -Z, forward through the
-    # motor face toward the dome/carrier/phase-ring/horn stack.
-    # Centres remain the original flange-registered pattern (r=24.7 mm,
-    # phase=84.2 deg in +X-right/+Y-up), not the Ø7.1 central datum.
+    # Blind threaded-hole representations receive the rearward screw shanks.
+    # Head counterbores belong to the front-case cone, not this motor plate.
+    # Thread helices are intentionally not modelled.
     for x, y in hidden_screw_centres(v):
-        through_bore = Part.makeCylinder(
-            v["hidden_screw_clearance_bore_diameter"] / 2.0,
-            v["front_plate_depth"] + 0.2,
-            App.Vector(x, y, -0.1)
+        threaded_pilot = Part.makeCylinder(
+            v["hidden_screw_thread_minor_diameter"] / 2.0,
+            v["hidden_screw_thread_engagement"],
+            App.Vector(x, y, 0.0)
         )
-        counterbore_start_z = (
-            v["front_plate_depth"] - v["hidden_screw_counterbore_depth"]
-        )
-        counterbore = Part.makeCylinder(
-            v["hidden_screw_counterbore_diameter"] / 2.0,
-            v["hidden_screw_counterbore_depth"],
-            App.Vector(x, y, counterbore_start_z)
-        )
-        plate_shape = plate_shape.cut(through_bore).cut(counterbore)
+        plate_shape = plate_shape.cut(threaded_pilot)
     # C and D are outward-facing semicircular wire reliefs cut from B's floor.
     # Each angle is the ray from A's centre through the relief's farthest
     # radial tangent point, which lies on A's outer circumference.
@@ -286,7 +281,7 @@ def build(doc, parameters=None, context=None):
     elif plate.TypeId != "Part::Feature":
         raise TypeError("MotorFrontPlate exists but is not a Part::Feature")
     plate.Shape = plate_shape
-    plate.Label = "Motor face — front plate, carrier recess and concealed screw seats"
+    plate.Label = "Motor face — front plate, carrier recess and blind threaded receiving holes"
 
     land_r = v["central_land_outer_diameter"] / 2.0
     land_outer = Part.makeCylinder(land_r, v["central_land_height"],
