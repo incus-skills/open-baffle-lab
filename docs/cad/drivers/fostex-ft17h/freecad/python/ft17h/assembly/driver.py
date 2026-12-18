@@ -43,7 +43,7 @@ def build(doc, parameters=None, context=None):
     # The flange establishes the assembly's front-face axial datum (Z=0).
     flange_handle = flange_builder.build(
         doc, parameters=component_parameters("mounting_flange"),
-        context={"parent": parent},
+        context={"parent": parent, "motor_parameters": component_parameters("motor")},
     )
 
     # The cover builder owns its profile; its own reference placement is the
@@ -134,13 +134,28 @@ def build(doc, parameters=None, context=None):
         context={"parent": parent, "placement": case_placement},
     )
 
-    # Three concealed Phillips screw candidates inherit the motor placement.
-    # Matching through-bores and counterbored seats are owned by MotorFrontPlate.
+    # Three concealed screws start at the outer face of their cone-recessed
+    # heads and run rearward into blind threaded pilots in the motor front plate.
+    # Derive under-head length from the assembled cone and motor datums.
     motor_placement = acoustic_handle["motor_placement"]
+    motor_values = acoustic_handle["components"]["motor"]["parameters"]
+    flange_values = flange_handle["parameters"]
+    cone_inner_radius = float(flange_values["cover_id"]) / 2.0
+    cone_outer_radius = float(flange_values["cover_od"]) / 2.0
+    screw_radius = float(motor_values["fixing_pattern_radius"])
+    cone_height = float(flange_values["front_cone_height"])
+    cone_surface_z = -cone_height + ((screw_radius - cone_inner_radius) / (cone_outer_radius - cone_inner_radius)) * cone_height
+    head_height = float(motor_values["hidden_screw_head_height"])
+    thread_engagement = float(motor_values["hidden_screw_thread_engagement"])
+    under_head_length = float(motor_placement.Base.z) + thread_engagement - (cone_surface_z + head_height)
+    if under_head_length <= 0:
+        raise ValueError("Motor screw receiving pilot lies forward of the cone head-bearing plane")
+    fastener_motor_parameters = dict(component_parameters("motor"))
+    fastener_motor_parameters["hidden_screw_length"] = under_head_length
     fastener_handle = fastener_builder.build(
         doc,
-        parameters={"motor_parameters": component_parameters("motor")},
-        context={"parent": parent, "placement": motor_placement},
+        parameters={"motor_parameters": fastener_motor_parameters},
+        context={"parent": parent, "placement": App.Placement(App.Vector(0, 0, cone_surface_z), App.Rotation())},
     )
 
     doc.recompute()
@@ -243,7 +258,7 @@ def build(doc, parameters=None, context=None):
         "unresolved_interfaces": (
             "rear_motor_magnet_backplate_and_magnetic_circuit",
             "terminal_exact_stamped_profile_gauge_pads_solder_joints_and_lead_routing",
-            "motor_hidden_fastener_exact_catalogue_identity_thread_and_substrate_engagement",
+            "motor_hidden_fastener_exact_catalogue_identity_thread_form_and_material_engagement",
             "flange_counterbore_head_clearance_and_fastener_identity",
             "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
         ),
