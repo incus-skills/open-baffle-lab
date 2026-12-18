@@ -464,9 +464,12 @@ if float(notch_intersection.Volume) > 1e-7:
         "probe volume=%s bounds=%s" %
         (notch_intersection.Volume, pcb_bounds)
     )
-if terminal_contacts_obj.Shape.BoundBox.YMin >= pcb_bounds.YMin - 2.0:
+# The side-elevation source defines a downward-Z projection. Its in-plane
+# Y/depth coordinate is a projection assumption, so do not assert that the
+# metal tabs extend beyond the carrier's lower radial edge.
+if terminal_contacts_obj.Shape.BoundBox.ZMin >= pcb_bounds.ZMin - 2.0:
     raise AssertionError(
-        "Male spade tabs do not project outward from the photographed lower (-Y) PCB edge; "
+        "Male spade tabs do not retain their separate downward-Z side-elevation projection; "
         "contacts=%s board=%s" %
         (terminal_contacts_obj.Shape.BoundBox, pcb_bounds)
     )

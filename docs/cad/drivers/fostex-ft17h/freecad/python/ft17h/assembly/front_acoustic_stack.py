@@ -337,7 +337,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         )
     _set_stack_metadata(
         motor_face_object, 6, "Motor face",
-        "Rear support datum for the voice-coil magnetic gap; owns the carrier recess and three rear-facing counterbored screw seats. Screw shanks project forward (-Z) toward the horn/front case."
+        "Rear support datum for the voice-coil magnetic gap; owns the carrier recess, three rear-facing counterbored motor-fixing screw seats, and the separate central blind threaded receiver for the terminal PCB retaining screw. The three motor-fixing screw shanks project forward (-Z) toward the horn/front case."
     )
     _set_parent_stack_order(parent)
 

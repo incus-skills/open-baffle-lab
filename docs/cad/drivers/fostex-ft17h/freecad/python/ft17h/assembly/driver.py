@@ -240,6 +240,7 @@ def build(doc, parameters=None, context=None):
             "front_case_terminal_cutout",
             "voice_coil_lead_terminal_route",
             "motor_hidden_fastener_joint",
+            "terminal_pcb_motor_retaining_screw_joint",
             "flange_mounting_fasteners",
         ),
         "placements": {
@@ -265,6 +266,7 @@ def build(doc, parameters=None, context=None):
             "rear_motor_magnet_backplate_and_magnetic_circuit",
             "terminal_exact_stamped_profile_gauge_pads_solder_joints_and_lead_routing",
             "motor_hidden_fastener_exact_catalogue_identity_thread_form_and_material_engagement",
+            "terminal_pcb_retaining_screw_exact_identity_thread_form_and_engagement",
             "flange_counterbore_head_clearance_and_fastener_identity",
             "physical_seating_and_clearance_of_front_acoustic_clamp_stack",
         ),
