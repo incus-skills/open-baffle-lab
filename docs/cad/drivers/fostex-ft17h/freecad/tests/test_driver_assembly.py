@@ -39,6 +39,38 @@ class FakePlacement:
         )
 
 
+class FakeShape:
+    def __init__(self):
+        self.Solids = [object()]
+        self.Volume = 1.0
+
+    def isNull(self):
+        return False
+
+    def isValid(self):
+        return True
+
+    def common(self, other):
+        return FakeShape()
+
+    def fuse(self, other):
+        return FakeShape()
+
+
+class FakeFeature:
+    def __init__(self, name, type_id="Part::Feature"):
+        self.Name = name
+        self.TypeId = type_id
+        self.Shape = FakeShape()
+        self.Placement = None
+        self.Label = ""
+        self.ViewObject = SimpleNamespace(Visibility=True)
+        self.PropertiesList = []
+
+    def addProperty(self, property_type, name, group):
+        self.PropertiesList.append(name)
+
+
 class FakeParent:
     def __init__(self):
         self.Group = []
@@ -52,14 +84,21 @@ class FakeParent:
 class FakeDocument:
     def __init__(self):
         self.parent = None
+        self.objects = {}
         self.recompute_count = 0
 
     def getObject(self, name):
-        return self.parent if name == "FT17H_DriverAssembly" else None
+        if name == "FT17H_DriverAssembly":
+            return self.parent
+        return self.objects.get(name)
 
     def addObject(self, type_id, name):
-        self.parent = FakeParent()
-        return self.parent
+        if type_id == "App::Part":
+            self.parent = FakeParent()
+            return self.parent
+        obj = FakeFeature(name, type_id)
+        self.objects[name] = obj
+        return obj
 
     def recompute(self):
         self.recompute_count += 1
@@ -103,8 +142,9 @@ class DriverAssemblyTests(unittest.TestCase):
         def flange_build(doc, parameters=None, context=None):
             calls["flange"] = (parameters, context)
             return {"component_id": "mounting_flange", "body": SimpleNamespace(
-                Name="MountingFlange", Placement=object()),
-                    "parameters": {"cover_id": 41.5, "cover_od": 65.0, "front_cone_height": 7.5}}
+                Name="MountingFlange", Placement=object(), Shape=FakeShape(),
+                ViewObject=SimpleNamespace(Visibility=True)),
+                    "parameters": {"cover_id": 41.5, "cover_od": 65.0, "front_cone_height": 7.200143}}
 
         def cover_build(doc, parameters=None, context=None):
             calls["cover"] = (parameters, context)
@@ -151,7 +191,10 @@ class DriverAssemblyTests(unittest.TestCase):
                     ("winding_envelope", "VoiceCoilWindingEnvelope"),
                 )
             }
-            horn_object = SimpleNamespace(Name="TractrixHorn", Placement=object())
+            horn_object = SimpleNamespace(
+                Name="TractrixHorn", Placement=object(), Shape=FakeShape(),
+                ViewObject=SimpleNamespace(Visibility=True)
+            )
             return {
                 "components": {
                     "front_case": {"objects": {
@@ -256,8 +299,14 @@ class DriverAssemblyTests(unittest.TestCase):
             3.0,
         )
         screw_placement = calls["fasteners"][1]["placement"]
-        self.assertAlmostEqual(screw_placement.Base.z, -3.4148936170)
-        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 14.9148936170)
+        self.assertAlmostEqual(screw_placement.Base.z, -3.5340151607)
+        self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 15.0340151607)
+        self.assertAlmostEqual(calls["flange"][1]["horn_placement_z"], -8.0)
+        self.assertIs(calls["flange"][1]["horn_parameters"], parameters["front_case"])
+        joined = result["components"]["mounting_flange"]["joined_object"]
+        self.assertEqual(joined.Name, "FrontHornFlangeIntegral")
+        self.assertEqual(len(joined.Shape.Solids), 1)
+        self.assertTrue(joined.ViewObject.Visibility)
         self.assertAlmostEqual(result["placements"]["terminal_cutout_azimuth_deg"], 90.0)
         self.assertEqual(result["component_id"], "ft17h_driver_assembly")
         self.assertIn("rear_motor_magnet_backplate_and_magnetic_circuit",
