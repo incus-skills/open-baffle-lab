@@ -15,7 +15,7 @@ if PACKAGE_ROOT not in sys.path:
     sys.path.insert(0, PACKAGE_ROOT)
 
 import FreeCAD as App
-from ft17h.components import aluminium_cover
+from ft17h.components import aluminium_cover, motor
 
 doc = App.newDocument("FT17H_AluminiumCoverSmoke")
 handle = aluminium_cover.build(doc)
@@ -79,6 +79,19 @@ if abs(abs(dr * (miter[1] - first[1]) - dz * (miter[0] - first[0])) / math.hypot
     raise AssertionError("Outer corner miter is not one wall thickness from the bevel")
 if len(body.Shape.Solids) != 1:
     raise AssertionError("Two-bevel annular cover must be one connected solid")
+motor_values = motor.resolve_parameters()
+screw_centres = motor.fixing_pattern_centres(motor_values)
+clearance_diameter = float(motor_values["hidden_screw_clearance_bore_diameter"])
+if len(screw_centres) != 3:
+    raise AssertionError("Cover must inherit the three motor screw-clearance locations")
+for x, y in screw_centres:
+    if body.Shape.isInside(App.Vector(x, y, -wall / 2.0), 1e-7, True):
+        raise AssertionError("Aluminium cover top-land shank-clearance hole is missing")
+    if not body.Shape.isInside(
+        App.Vector(x + clearance_diameter * 0.6, y, -wall / 2.0),
+        1e-7, True
+    ):
+        raise AssertionError("Aluminium cover shank-clearance hole exceeds its candidate diameter")
 if shape.Volume <= 0:
     raise AssertionError("Aluminium cover has no positive material volume")
 
@@ -108,12 +121,15 @@ report = {
     "outer_profile_stations_rz_mm": [[float(r), float(z)] for r, z in outer],
     "normal_offset_stations_rz_mm": [[float(r), float(z)] for r, z in offset],
     "solid_count": len(persisted.Shape.Solids),
+    "motor_screw_clearance_hole_count": len(screw_centres),
+    "motor_screw_clearance_hole_diameter_mm": clearance_diameter,
+    "motor_screw_clearance_hole_pattern_xy_mm": [[float(x), float(y)] for x, y in screw_centres],
     "solid_count_preserved_after_reopen": len(persisted.Shape.Solids) == initial_solid_count,
-    "topology_policy": "one PartDesign Body containing exactly one connected valid solid; section sketch and revolution are feature history, not separate cover pieces",
+    "topology_policy": "one PartDesign Body containing exactly one connected valid solid; section sketch, revolution and three axial shank-clearance pockets are feature history, not separate cover pieces",
     "volume_mm3": float(persisted.Shape.Volume),
     "brep_valid": True,
     "save_reopen": "passed",
-    "bond_interface": "separate flange/horn surface; assembly coincidence not yet asserted",
+    "bond_interface": "separate flange/horn surface; three motor-pattern shank-clearance holes pass through the cover top land; assembly coincidence not yet asserted",
     "evidence_boundary": "0.5 mm is user-requested provisional thickness; cover OD/height are user-scaled drawing values; cover ID and top land remain preliminary.",
     "validation": "passed",
 }
