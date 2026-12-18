@@ -157,10 +157,24 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     slope = cone_height / (outer_radius - inner_radius)
     centre_z = -cone_height + (screw_radius - inner_radius) * slope
     seat_top_z = -cone_height + (seat_outer_radius - inner_radius) * slope
+    seat_inner_radius = screw_radius - seat_radius
+    if seat_inner_radius <= inner_radius:
+        raise ValueError("Motor screw head seat extends inside the conical transition")
+    seat_opening_surface_z = -cone_height + (seat_inner_radius - inner_radius) * slope
+    # A cylindrical cutter parallel to the motor axis must cross the complete
+    # sloped outer surface. The head itself occupies [seat_top_z,
+    # seat_top_z + head_depth]; the cutter must additionally extend outward
+    # below the lowest cone-surface station across the counterbore aperture.
+    # The 0.1 mm extension is a boolean-opening allowance, not a fit tolerance.
+    opening_z = seat_opening_surface_z - 0.1
     return {
         "cone_surface_z_at_centre": centre_z,
         "seat_top_z": seat_top_z,
+        "seat_floor_z": seat_top_z + float(motor_values["hidden_screw_counterbore_depth"]),
+        "seat_inner_radius": seat_inner_radius,
         "seat_outer_radius": seat_outer_radius,
+        "seat_opening_surface_z": seat_opening_surface_z,
+        "seat_opening_z": opening_z,
         "cone_radial_slope": slope,
         "counterbore_radius": seat_radius,
     }
@@ -369,8 +383,13 @@ def build(doc, parameters=None, context=None):
     seat_outer_radius = seat_datum["seat_outer_radius"]
     motor_seat_sketch = body.newObject("Sketcher::SketchObject", "MotorScrewHeadSeats")
     motor_seat_sketch.Label = "3 × Ø%.3g axial head-seat profiles on motor fixing pattern" % head_diameter
-    # Sketch at the blind seat floor; Pocket removes -Z to the cone surface.
-    motor_seat_sketch.Placement.Base = App.Vector(0, 0, seat_top_z + head_depth)
+    # The head occupies [seat_top_z, seat_top_z + head_depth]. Extend the
+    # cylindrical counterbore out through the sloped cone surface across its
+    # full diameter; the previous head-height-only pocket remained buried
+    # beneath the cone and therefore produced no visible opening.
+    seat_opening_z = seat_datum["seat_opening_z"]
+    seat_floor_z = seat_datum["seat_floor_z"]
+    motor_seat_sketch.Placement.Base = App.Vector(0, 0, seat_floor_z)
     for x, y in motor_centres:
         motor_seat_sketch.addGeometry(
             Part.Circle(App.Vector(x, y, 0), App.Vector(0, 0, 1), head_diameter / 2.0),
@@ -380,7 +399,7 @@ def build(doc, parameters=None, context=None):
     motor_seats = body.newObject("PartDesign::Pocket", "MotorScrewHeadSeatPocket")
     motor_seats.Label = "3 × Ø%.3g × %.3g axial cylindrical recesses — front cone" % (head_diameter, head_depth)
     motor_seats.Profile = motor_seat_sketch
-    motor_seats.Length = head_depth
+    motor_seats.Length = seat_floor_z - seat_opening_z
     motor_seats.Reversed = False
     doc.recompute()
     if motor_seats.Shape.isNull() or not motor_seats.Shape.isValid() or len(motor_seats.Shape.Solids) != 1:
