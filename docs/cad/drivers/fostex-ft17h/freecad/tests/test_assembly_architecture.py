@@ -58,9 +58,9 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["status"], "observed")
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "preliminary")
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_barrel_height"]["value"], 4.0)
-        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_tip_length"]["value"], 2.0)
-        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["value"], 6.0)
-        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 5.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_tip_length"]["value"], 3.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["value"], 7.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 6.0)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"], 9.3)
         radius = profile_radius_at_station(
             PHASE_PLUG_DEFAULTS["bullet_stations"]["value"],
@@ -71,13 +71,13 @@ class AssemblyArchitectureTests(unittest.TestCase):
         tip_radius = profile_radius_at_station(
             PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 0.0
         )
-        self.assertAlmostEqual(tip_radius, 0.25)
+        self.assertAlmostEqual(tip_radius, 0.0)
         self.assertAlmostEqual(
-            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 2.0),
+            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 3.0),
             PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
         )
         self.assertAlmostEqual(
-            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 6.0),
+            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 7.0),
             PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
         )
         terminal_radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], PHASE_PLUG_DEFAULTS["bullet_length"]["value"])
