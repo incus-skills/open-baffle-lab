@@ -146,9 +146,17 @@ def build(doc, parameters=None, context=None):
     screw_radius = float(motor_values["fixing_pattern_radius"])
     cone_height = float(flange_values["front_cone_height"])
     cone_surface_z = -cone_height + ((screw_radius - cone_inner_radius) / (cone_outer_radius - cone_inner_radius)) * cone_height
+    head_radius = float(motor_values["hidden_screw_head_diameter"]) / 2.0
+    seat_inner_radius = screw_radius - head_radius
+    if seat_inner_radius <= cone_inner_radius:
+        raise ValueError("Motor screw head seat overlaps the cone's central land")
+    # Match the flange builder: locate the flat head face below the lowest
+    # cone-surface station across the full head radius. The head is then
+    # recessed behind the cover-mating envelope despite the sloped entry face.
+    seat_top_z = -cone_height + ((seat_inner_radius - cone_inner_radius) / (cone_outer_radius - cone_inner_radius)) * cone_height
     head_seat_depth = float(motor_values["hidden_screw_counterbore_depth"])
     thread_engagement = float(motor_values["hidden_screw_thread_engagement"])
-    under_head_length = float(motor_placement.Base.z) + thread_engagement - (cone_surface_z + head_seat_depth)
+    under_head_length = float(motor_placement.Base.z) + thread_engagement - (seat_top_z + head_seat_depth)
     if under_head_length <= 0:
         raise ValueError("Motor screw receiving pilot lies forward of the cone head-bearing plane")
     fastener_motor_parameters = dict(component_parameters("motor"))
@@ -156,7 +164,7 @@ def build(doc, parameters=None, context=None):
     fastener_handle = fastener_builder.build(
         doc,
         parameters={"motor_parameters": fastener_motor_parameters},
-        context={"parent": parent, "placement": App.Placement(App.Vector(0, 0, cone_surface_z), App.Rotation())},
+        context={"parent": parent, "placement": App.Placement(App.Vector(0, 0, seat_top_z), App.Rotation())},
     )
 
     doc.recompute()
@@ -248,6 +256,7 @@ def build(doc, parameters=None, context=None):
             ),
             "motor": motor_placement,
             "terminal_pcb": pcb_handle["objects"]["terminal_pcb"].Placement,
+            "terminal_cutout_azimuth_deg": pcb_handle["references"]["opening"]["azimuth_deg"],
             "terminal_contacts": pcb_handle["objects"]["terminal_contacts"].Placement,
             "terminal_rivets": pcb_handle["objects"].get(
                 "terminal_rivets", pcb_handle["objects"]["terminal_contacts"]
