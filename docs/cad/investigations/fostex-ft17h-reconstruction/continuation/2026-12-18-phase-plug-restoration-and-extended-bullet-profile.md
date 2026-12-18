@@ -65,3 +65,25 @@ Run and inspect exact-head Debian Testing / FreeCAD 1.1.3 validation for the cur
 ## Validation update — 2026-12-18
 
 After the source/test commits, exact code/test head `b296ae05cb93069a56bec96d5f2a372c7e00aaff` triggered Debian Testing / FreeCAD 1.1.3 workflow run [#50400615809](https://github.com/incus-skills/open-baffle-lab/actions/runs/50400615809). At the latest poll, the job was still initializing its container; no test step had executed and no conclusion was available. Subsequent commits `43e449a89df9598cc6e3243cc8134b4d86b5a301` and `6cd402d9450342a6a6ad1506e0337d2becc093cd` add this continuation trace and index entry only. PR #64 remains open/draft/unmerged; current PR head is `6cd402d9450342a6a6ad1506e0337d2becc093cd`.
+
+
+## User clarification and pointed-meridian correction — 2026-12-18
+
+The user clarified the PNG profile interpretation: the phase-plug's visible upper edge is revolved about the centre axis to form a taper ending at a point. The oblique presentation should preserve the same apparent axial length as the PNG; this is not a request to shorten the plug. This clarification supersedes the preceding B-spline interpretation of a rounded nose and convex flank.
+
+The component builder now uses a three-station meridian:
+- pointed centreline apex at axial station 0;
+- straight conical taper to the provisional maximum radius at station 3.0 mm;
+- constant-radius rear barrel to station 7.0 mm.
+
+The 3.0 mm taper length, 4.0 mm barrel length, 4.2 mm radius and 7.0 mm total length remain preliminary construction values. The PNG determines the qualitative pointed/revolved profile and relative visual length only; no raster-derived millimetre dimension is claimed. The three radial arms, annular carrier, support contact station, 90-degree (+Y / 12-o'clock) angular datum and corresponding motor screw orientation are unchanged.
+
+Source/test changes:
+- `components/phase_plug.py`: replaced the interpolated B-spline meridian with an explicit straight line from the axis apex to the full-radius station, followed by the unchanged cylindrical barrel closure. Parameter provenance now records the pointed taper interpretation.
+- `tests/test_phase_plug_angular_registration.py`: replaced the rounded-nose assertions with checks for the three-station pointed taper, linear mid-station radius and full-radius barrel.
+- `tests/test_front_acoustic_stack.py`: corrected stale stack expectations left behind by the earlier 7 mm / 6 mm extension (bullet origin -1.5 mm, support origin +5.5 mm, and explicit placement fixture separation of 7 mm).
+- `tests/headless_horn_phase_plug_smoke.py`: records the pointed conical meridian and its provisional evidence boundary.
+
+Before this correction, exact PR head `57069086f7c74078f6469891049cd3c9b4070eef` failed run [#50400729896](https://github.com/incus-skills/open-baffle-lab/actions/runs/50400729896) in the pure-Python stage. The three failures were stale front-acoustic-stack test expectations for the 7 mm bullet / 6 mm support contact and explicit placement relation; the FreeCAD geometry stages were skipped. Those expectations have been updated. This failure did not validate or invalidate the B-spline geometry.
+
+The source/test commits for this pointed-profile correction are `e78334d5c0a85791acab4fd827186be4da98aeaa`, `a6419699b9065c280beafbaae1a90c7cf1c42d7e`, `f7b54a707e9b385ff3704ad9769c74045f3e3a49` and `dc9847bb72335b96fef45247ad0e490ccac1f4e9`. Exact-head CI for the corrected source/test head is pending; no passing result or local GUI visual inspection is claimed.
