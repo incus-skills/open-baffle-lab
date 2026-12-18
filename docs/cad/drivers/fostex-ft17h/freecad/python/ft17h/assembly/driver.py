@@ -49,7 +49,10 @@ def build(doc, parameters=None, context=None):
 
     # The cover builder owns its profile; its own reference placement is the
     # flange mating datum. An explicit caller placement takes precedence.
-    cover_context = {"parent": parent}
+    cover_context = {
+        "parent": parent,
+        "motor_parameters": component_parameters("motor"),
+    }
     if "aluminium_cover" in (context.get("placements") or {}):
         cover_context["placement"] = context["placements"]["aluminium_cover"]
     cover_handle = cover_builder.build(
