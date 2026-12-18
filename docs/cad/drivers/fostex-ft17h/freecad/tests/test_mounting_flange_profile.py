@@ -36,6 +36,23 @@ class MountingFlangeProfileTests(unittest.TestCase):
         self.assertEqual(points[0], (20.75, -8.0))
         self.assertEqual(points[1], (32.5, 0.0))
 
+    def test_motor_screw_seat_is_below_full_sloped_head_envelope(self):
+        datum = mounting_flange.motor_screw_seat_datum()
+        self.assertAlmostEqual(datum["cone_surface_z_at_centre"], -4.9787234043)
+        self.assertAlmostEqual(datum["seat_inner_radius"], 22.35)
+        self.assertAlmostEqual(datum["seat_top_z"], -6.4787234043)
+        self.assertGreater(
+            datum["cone_surface_z_at_centre"], datum["seat_top_z"]
+        )
+
+    def test_motor_screw_seat_rejects_head_overlapping_central_land(self):
+        with self.assertRaisesRegex(ValueError, "conical transition"):
+            mounting_flange.motor_screw_seat_datum(
+                {"cover_id": 45.0},
+                {"fixing_pattern_radius": 24.7,
+                 "hidden_screw_head_diameter": 4.7},
+            )
+
     def test_rejects_non_positive_cone_height(self):
         with self.assertRaisesRegex(ValueError, "must be positive"):
             mounting_flange.conical_transition_profile({"front_cone_height": 0.0})
