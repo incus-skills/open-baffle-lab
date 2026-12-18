@@ -277,18 +277,13 @@ if abs(under_head_length - expected_under_head) > 1e-7:
 if abs(counterbore_depth - head_height) > 1e-7:
     raise AssertionError("Candidate counterbore depth does not contain the candidate head height")
 
-# BRep shapes are stored in component-local coordinates. Transform copies
-# through their document-object placements before checking assembly contacts.
-def _global_shape(obj):
-    shape = obj.Shape.copy()
-    if obj.TypeId != "PartDesign::Body":
-        shape.transformShape(obj.Placement.toMatrix(), True)
-    return shape
-
-screws_world = _global_shape(screw_object)
-flange_world = _global_shape(flange_body)
+# The assembled document-object Shape accessors include their current
+# placements. The explicit screw/head/shank probes below use the same
+# assembly coordinates; do not apply the placements a second time.
+screws_world = screw_object.Shape
+flange_world = flange_body.Shape
 cover_body = handle["components"]["aluminium_cover"]["body"]
-cover_world = _global_shape(cover_body)
+cover_world = cover_body.Shape
 head_probes = []
 shank_probes = []
 for x, y in fastener_handle["references"]["centres"]:
