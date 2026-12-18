@@ -132,9 +132,9 @@ if not carrier.Shape.isValid() or len(carrier.Shape.Solids) != 1:
     raise AssertionError("Phase-plug carrier ring must be one valid solid")
 bullet_bounds = bullet.Shape.BoundBox
 if abs(float(bullet_bounds.ZLength) - 7.0) > 1e-7:
-    raise AssertionError("Phase-plug overall bullet length is not 6 mm")
+    raise AssertionError("Phase-plug overall bullet length is not 7 mm")
 if abs(float(bullet_bounds.ZMax - bullet_bounds.ZMin) - (
-    float(phase_parameters.get("bullet_tip_length", 2.0)) +
+    float(phase_parameters.get("bullet_tip_length", 3.0)) +
     float(phase_parameters.get("bullet_barrel_height", 4.0))
 )) > 1e-7:
     raise AssertionError("Bullet tip plus barrel axial stack does not match total length")
