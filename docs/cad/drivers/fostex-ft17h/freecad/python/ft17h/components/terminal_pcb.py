@@ -550,11 +550,8 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         raise TypeError("TerminalCarrierRetainingScrewReference exists but is not a Part::Feature")
     screw_ref.Label = "PCB retaining screw centre — reference only"
     screw_position = App.Vector(centre_x, centre_y, centre_z + thickness / 2.0)
-    # The retaining-screw reference belongs to the same registered carrier
-    # interface as the PCB outline, contacts and rivets. Include the case
-    # azimuth as well as the carrier's local 180-degree orientation.
     screw_position = App.Rotation(
-        App.Vector(0, 0, 1), resolved["combined_rotation_deg"]
+        App.Vector(0, 0, 1), resolved["carrier_rotation_deg"]
     ).multVec(screw_position - carrier_centre) + carrier_centre
     screw_ref.Shape = Part.Vertex(screw_position)
     if parent is not None and screw_ref not in parent.Group:
