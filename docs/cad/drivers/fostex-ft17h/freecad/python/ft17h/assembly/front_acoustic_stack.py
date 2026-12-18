@@ -231,25 +231,10 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     if abs((carrier_z + carrier_height) - (supports_z + support_overlap)) > 1e-7:
         raise ValueError("Phase-plug carrier top face must meet the support compound upper BRep face")
 
-    # The three phase-plug radial arms share the motor fixing-pattern angular datum.
-    # The motor builder owns that datum; this assembly layer propagates it rather
-    # than maintaining a second independently editable phase.
-    motor_parameters_for_pattern = context.get("motor_parameters") or {}
-    motor_pattern = motor_builder.resolve_parameters(motor_parameters_for_pattern)
+    # Preserve the phase plug's own established support_phase datum.
+    # The motor fixing pattern is registered to these arms; it must not rotate
+    # the phase plug to accommodate the screw pattern.
     phase_parameters_for_build = dict(phase_plug_parameters or {})
-    supplied_support_phase = phase_parameters_for_build.get("support_phase")
-    if isinstance(supplied_support_phase, dict):
-        supplied_support_phase = supplied_support_phase.get("value")
-    if supplied_support_phase is not None and abs(
-        float(supplied_support_phase) - float(motor_pattern["fixing_pattern_phase"])
-    ) > 1e-9:
-        raise ValueError("Phase-plug radial-arm phase must match the motor fixing-screw pattern")
-    phase_parameters_for_build["support_phase"] = {
-        "value": float(motor_pattern["fixing_pattern_phase"]),
-        "unit": "deg",
-        "status": "derived_from_image_derived_preliminary",
-        "provenance": "Shared assembly angular datum from motor.fixing_pattern_phase; three radial arms align with the three motor-to-front-case fixing screws."
-    }
 
     phase_handle = phase_plug_builder.build(
         doc,
