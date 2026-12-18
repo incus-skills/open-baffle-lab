@@ -19,7 +19,7 @@ The former pocket used the cone surface Z station at the screw centreline as the
 
 The flange builder now owns one shared datum calculation, `motor_screw_seat_datum()`:
 
-- It derives the lowest cone-surface station across the candidate counterbore radius, at radial station `fixing_pattern_radius - counterbore_diameter / 2`.
+- It derives the highest cone-surface station at the outer edge across the candidate counterbore radius, at radial station `fixing_pattern_radius + counterbore_diameter / 2`.
 - The flat head outer face is placed at that station.
 - The head counterbore remains a cylindrical axial pocket parallel to motor Z, not a countersink normal to the cone.
 - A second, coaxial axial clearance passage is cut through the remainder of the integral conical transition. This was missing from the previous implementation; without it the rearward screw shank would intersect the cone after leaving the head counterbore.
@@ -29,8 +29,8 @@ The present candidate inputs remain provisional: Ø4.7 mm head, Ø4.9 mm counter
 
 At the current provisional geometry the derived values are:
 - Cone centreline surface station at screw radius 24.7 mm: approximately -4.9787 mm.
-- Head outer-face seat datum using the candidate 4.7 mm head diameter: approximately -6.5426 mm.
-- Installed under-head length at the current motor-front datum: approximately 18.0426 mm.
+- Head outer-face seat datum using the candidate 4.7 mm head diameter: approximately -3.4149 mm.
+- Installed under-head length at the current motor-front datum: approximately 14.9149 mm.
 
 These are calculations from provisional geometry, not measured dimensions.
 
