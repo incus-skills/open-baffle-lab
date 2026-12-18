@@ -144,7 +144,11 @@ class DriverAssemblyTests(unittest.TestCase):
             return {"component_id": "mounting_flange", "body": SimpleNamespace(
                 Name="MountingFlange", Placement=object(), Shape=FakeShape(),
                 ViewObject=SimpleNamespace(Visibility=True)),
-                    "parameters": {"cover_id": 41.5, "cover_od": 65.0, "front_cone_height": 7.200143}}
+                    "parameters": {"cover_id": 41.5, "cover_od": 65.0, "front_cone_height": 7.200143},
+                    "references": {"front_cone_interface": {
+                        "front_cone_rim_radius": 21.6,
+                        "front_cone_rim_station_z": -7.200143,
+                    }}}
 
         def cover_build(doc, parameters=None, context=None):
             calls["cover"] = (parameters, context)
