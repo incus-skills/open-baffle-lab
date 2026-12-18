@@ -385,6 +385,39 @@ def build(doc, parameters=None, context=None):
     if motor_seats.Shape.isNull() or not motor_seats.Shape.isValid() or len(motor_seats.Shape.Solids) != 1:
         raise RuntimeError("Motor screw head recesses must preserve one valid flange/cone solid")
     motor_seat_sketch.Visibility = False
+
+    # The rearward shanks also need an axial clearance passage through the
+    # integral cone to the motor-front receiving plate. The motor owns the
+    # blind threaded pilots; this flange-owned pocket is only the clearance
+    # path through the front-case structural material.
+    shank_clearance_diameter = float(motor_values["hidden_screw_clearance_bore_diameter"])
+    shank_sketch = body.newObject(
+        "Sketcher::SketchObject", "MotorScrewShankClearance"
+    )
+    shank_sketch.Label = "3 × Ø%.3g axial shank-clearance profiles through front cone" % shank_clearance_diameter
+    shank_sketch.Placement.Base = App.Vector(0, 0, thickness)
+    for x, y in motor_centres:
+        shank_sketch.addGeometry(
+            Part.Circle(
+                App.Vector(x, y, 0), App.Vector(0, 0, 1),
+                shank_clearance_diameter / 2.0
+            ), False
+        )
+    doc.recompute()
+    shank_clearance = body.newObject(
+        "PartDesign::Pocket", "MotorScrewShankClearancePocket"
+    )
+    shank_clearance.Label = "3 × Ø%.3g axial shank-clearance passages through cone" % shank_clearance_diameter
+    shank_clearance.Profile = shank_sketch
+    shank_clearance.Length = thickness - (seat_top_z + head_depth)
+    shank_clearance.Reversed = False
+    doc.recompute()
+    if (shank_clearance.Shape.isNull() or
+            not shank_clearance.Shape.isValid() or
+            len(shank_clearance.Shape.Solids) != 1):
+        raise RuntimeError("Motor screw shank clearances must preserve one valid flange/cone solid")
+    shank_sketch.Visibility = False
+    motor_seats.Visibility = False
     counterbores.Visibility = False
 
     metadata = {
@@ -393,7 +426,7 @@ def build(doc, parameters=None, context=None):
         "FastenerDefinitionStatus": "Provisional %s Phillips pan-head envelope; not confirmed original FT17H hardware" % counterbore_standard,
         "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter through the full flange and bevel; a separate shallow PartDesign Pocket creates the user-confirmed 0.8 mm bevel-zone counterbore",
         "CounterboreEntrySide": "Flange mounting counterbores remain on bevel side. Motor screw head seats are axial cylindrical pockets parallel to the motor axis. Their seat-top datum is offset to clear the sloped cone across the full head diameter; the exposed opening is consequently oblique to the cone surface.",
-        "MotorScrewHeadSeatStatus": "Three axial cylindrical recesses in the integral front cone; the flat head-bearing plane is set from the lowest conical surface station across the full provisional counterbore radius so the head remains below the cone/cover mating envelope. Head dimensions remain provisional; verify the assembled cover/head BRep clearance in pinned CI.",
+        "MotorScrewHeadSeatStatus": "Three axial cylindrical counterbores and coaxial shank-clearance passages in the integral front cone. The flat head-bearing plane is set below the lowest conical surface station across the full provisional head radius so the head remains behind the cover-mating envelope. Head dimensions remain provisional; verify assembled BRep clearance in pinned CI.",
         "CounterboreSeatStatus": "User-confirmed %.3f mm counterbore pocket depth, limited to the %.3f mm bevel-height envelope and ending at or below the z=0 front-face datum; it does not pass through the %.3f mm flange plate. Counterbore diameter and fastener head clearance remain provisional."
             % (counterbore_depth, bevel_height, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
@@ -443,12 +476,15 @@ def build(doc, parameters=None, context=None):
             "counterbore_sketch": counterbore_sketch,
             "motor_screw_head_seat_sketch": motor_seat_sketch,
             "motor_screw_head_seat_feature": motor_seats,
+            "motor_screw_shank_clearance_sketch": shank_sketch,
+            "motor_screw_shank_clearance_feature": shank_clearance,
             "motor_screw_centres": tuple(motor_centres),
             "motor_screw_cone_surface_z": cone_surface_z,
             "motor_screw_head_seat_plane_z": seat_top_z,
             "motor_screw_cone_surface_z_at_centre": cone_surface_z,
             "motor_screw_head_seat_top_z": seat_top_z,
             "motor_screw_head_seat_inner_radius": seat_inner_radius,
+            "motor_screw_shank_clearance_diameter": shank_clearance_diameter,
             "mounting_hole_centres": tuple(centres),
         },
         "parameters": dict((key, _value(parameters, key))
