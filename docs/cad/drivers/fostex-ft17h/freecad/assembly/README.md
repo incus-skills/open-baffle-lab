@@ -19,9 +19,9 @@ Each component has one independently callable builder. The intended builder set 
 
 | Builder | Ownership |
 |---|---|
-| `mounting_flange` | Flange, bevel and its own mounting-hole features |
-| `aluminium_cover` | Cover profile and bevels |
-| `front_case` | Front case, horn passage and their internal reference geometry |
+| `mounting_flange` | Flange, bevel, external cone transition and its own mounting-hole features |
+| `aluminium_cover` | Separate removable cover profile and bevels |
+| `front_case` | Front case, tractrix horn passage and their internal reference geometry; the horn passage source BRep is joined to the flange at assembly composition |
 | `rear_housing` | Rear shell and its interfaces |
 | `phase_plug` | Bullet, supports and carrier as separately identifiable outputs |
 | `motor` | Motor, pole piece and registration/relief geometry |
@@ -55,6 +55,14 @@ Builder requirements:
 - explicit failure if a safe in-place update is not possible, rather than destructive fallback.
 
 For fasteners, the screw solids and common fastener dimensions are owned by the `fasteners` builder. A host component owns its own hole/counterbore features. The builders exchange an explicit interface/cutter specification; one builder must not directly modify another builder's Body.
+
+## Integral horn-passage / mounting-flange physical member
+
+The `front_case` and `mounting_flange` builders retain separate ownership of their editable source geometry and parameter/evidence records. At top-level assembly composition, `driver.build` resolves the flange's external cone from the placed horn passage's outer mouth-land endpoint, then fuses the two source BReps into the derived `FrontHornFlangeIntegral` (`ComponentID=front_horn_flange`) representation.
+
+The visible external slope begins at the horn passage's actual outer rim; it does not begin at the cover ID or carry a separate projecting lip. A small positive-volume construction overlap is buried inside the horn mouth land so the Boolean union yields one valid solid. This overlap is a provisional CAD robustness allowance, not a physical dimension or tolerance. The source `MountingFlange` and `TractrixHorn` Bodies remain in the document as hidden builder-owned construction sources; the assembly-level fused object is the single visible physical-member representation. It is regenerated from the source builders on each assembly build and is not a replacement source of truth. The aluminium cover remains a separate removable component.
+
+This is a physical-component classification, not a merger of builder ownership. The horn passage and mounting flange are not represented as independently replaceable physical parts in the assembled presentation, even though their source geometry remains separately inspectable and editable through its builders.
 
 ## Governing modelling rule
 
@@ -124,7 +132,7 @@ The pinned FreeCAD 1.1.3 smoke test now exercises both the assembled and explode
 
 ## Current state
 
-The modular FT17H implementation now contains independent builders for the mounting flange, aluminium cover, front case/horn, rear housing, phase plug, motor, carrier surround, voice coil, terminal PCB and provisional fasteners, composed by the top-level driver assembly. Builders retain ownership of component geometry and parameters; the assembly owns instance placement; exploded offsets remain presentation-only. The front case includes the horn meridian and current lateral-drawing mouth profile: tractrix reaches the Ø40 mm inner mouth, the natural offset wall meets a flat radial shoulder, and the Ø43.2 mm outer diameter descends vertically with no external bevel. The three concealed motor fasteners retain their original image-derived flange-registered centres (r=24.7 mm, phase=84.2° +Y-up) but now enter from the rear-facing motor plate, with heads behind the face and shanks projecting forward toward the horn. The user-confirmed retention sequence is horn → phase-plug ring → cardboard dome/voice-coil carrier → dome → voice coil → motor face. Exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 run #50092852125 passed all 15 job steps, including component BRep checks, rear-entry screw seats, the full assembly stack/exploded checks and save/reopen. Artifact #17133509130 was downloaded and inspected; see the current continuation trace for the measured report outputs. Physical screw identity/thread engagement, motor rear stack, carrier/cardboard material and seat, cover attachment, acoustic performance and local GUI visual inspection remain separate unresolved evidence gates.
+The modular FT17H implementation contains independent builders for the mounting flange, aluminium cover, front case/horn, rear housing, phase plug, motor, carrier surround, voice coil, terminal PCB and provisional fasteners, composed by the top-level driver assembly. Builders retain ownership of source component geometry and parameters; the assembly owns instance placement, the horn-passage/flange Boolean composition and interface validation; exploded offsets remain presentation-only. The front case builder retains the horn meridian and lateral-drawing mouth profile: tractrix reaches the Ø40 mm inner mouth, the natural offset wall meets a flat radial shoulder, and the Ø43.2 mm outer diameter descends vertically with no external bevel. The assembly fuses that passage with the flange-owned external cone into one visible `front_horn_flange` physical member. The three concealed motor fasteners retain their original image-derived flange-registered centres (r=24.7 mm, phase=84.2° +Y-up) but now enter from the rear-facing motor plate, with heads behind the face and shanks projecting forward toward the horn. The user-confirmed retention sequence is horn → phase-plug ring → cardboard dome/voice-coil carrier → dome → voice coil → motor face. Exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 run #50092852125 passed all 15 job steps, including component BRep checks, rear-entry screw seats, the full assembly stack/exploded checks and save/reopen. Artifact #17133509130 was downloaded and inspected; see the current continuation trace for the measured report outputs. Physical screw identity/thread engagement, motor rear stack, carrier/cardboard material and seat, cover attachment, acoustic performance and local GUI visual inspection remain separate unresolved evidence gates.
 
 
 ## Voice-coil / magnetic-gap construction update
