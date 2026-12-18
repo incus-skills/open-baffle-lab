@@ -1,3 +1,12 @@
+## 2026-12-18 — FT17H integral conical front transition
+
+- Re-inspected `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` as the exposed conical section, corroborated by `fostex_ft17h-ldsound.ru-4.jpg`: the dark conical annulus belongs to the main front assembly; the bright annular aluminium cover is separate and removable.
+- Registered the conical feature against the lateral elevation in `fostex_FT17H.png`: Ø65 mm base is drawing-defined; central Ø41.5 mm land is the existing provisional mating interface. The 47 px base-to-top rise at 6.2266 px/mm gives 7.55 mm; the builder uses 7.5 mm as an image-derived estimate, not a drawing callout.
+- Added the conical transition to the existing flange-owned PartDesign revolution profile in `components/mounting_flange.py`. It remains part of the flange/horn structural assembly, not an independent component. Cover geometry, horn tractrix/mouth profile, fasteners and exploded placements were not changed.
+- Added pure-Python profile tests for the conical endpoints, retained shoulder/flange section, parameter override and invalid height.
+- Exact-head Debian Testing / FreeCAD 1.1.3 CI run #942 is queued on code/test head `7094a15c3f1e3adb7831df5142736c07429cd41f` (run ID `50273208781`). No pass is claimed yet; inspect its result/artifact before accepting the BRep.
+- No local GUI/Neko inspection or physical measurement. PR #64 remains open/draft/unmerged. See `2026-12-18-integral-conical-front-transition.md`.
+
 ## 2026-12-17 — FT17H exact-head assembly CI and artifact closure
 
 - Exact PR head `4b4257b800d7943c5b0023ea2c80f9d97a557010` passed Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#49980722868](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980722868). All test/report steps passed; the Devuan-only package-install step was skipped by design.
