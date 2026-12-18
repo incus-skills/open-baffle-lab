@@ -427,8 +427,9 @@ rivet_bounds = sorted(
     (solid.BoundBox for solid in terminal_rivets_obj.Shape.Solids),
     key=lambda bounds: bounds.Center.x,
 )
+terminal_depth_offset = terminal_refs["terminal_depth_offset"]
 expected_rivet_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
-expected_rivet_y = pcb_bounds.Center.y - terminal_refs["terminal_depth_offset"]
+expected_rivet_y = pcb_bounds.Center.y - terminal_depth_offset
 for bounds, expected_x in zip(rivet_bounds, expected_rivet_x):
     if abs(bounds.Center.x - expected_x) > 1e-7:
         raise AssertionError("Terminal rivet centre does not match the horizontal side-elevation carrier registration")
