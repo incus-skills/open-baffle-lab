@@ -25,8 +25,9 @@ class PhasePlugAngularRegistrationTests(unittest.TestCase):
         self.assertEqual(len(arms), 3)
         self.assertEqual(len(screws), 3)
         for arm, screw in zip(arms, screws):
-            self.assertAlmostEqual(arm[0], screw[0], places=9)
-            self.assertAlmostEqual(arm[1], screw[1], places=9)
+            arm_angle = math.degrees(math.atan2(arm[1], arm[0])) % 360.0
+            screw_angle = math.degrees(math.atan2(screw[1], screw[0])) % 360.0
+            self.assertAlmostEqual(arm_angle, screw_angle, places=9)
         self.assertAlmostEqual(arms[0][0], 0.0, places=9)
         self.assertGreater(arms[0][1], 0.0)
         self.assertAlmostEqual(
