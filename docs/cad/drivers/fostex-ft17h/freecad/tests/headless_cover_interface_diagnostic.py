@@ -299,7 +299,10 @@ full_cap_shape_local = full_cap_obj.Shape.copy()
 for screw_x, screw_y in screw_centres:
     clearance_hole = Part.makeCylinder(
         clearance_diameter / 2.0, wall_thickness,
-        App.Vector(screw_x, screw_y, -wall_thickness),
+        App.Vector(
+            screw_x, screw_y,
+            float(cover_obj.Placement.Base.z) - wall_thickness
+        ),
         App.Vector(0, 0, 1),
     )
     full_cap_shape_local = full_cap_shape_local.cut(clearance_hole)
