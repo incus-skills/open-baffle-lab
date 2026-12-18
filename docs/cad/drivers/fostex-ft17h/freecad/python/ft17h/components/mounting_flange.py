@@ -376,7 +376,7 @@ def build(doc, parameters=None, context=None):
 
     cone_section = _xz_sketch(
         body, "FrontConicalTransitionSection",
-        "Front conical transition — provisional image-derived axial rise", App
+        "Horn-coupled external slope with hidden construction overlap", App
     )
     cone_points = conical_transition_profile(
         parameters, horn_parameters, horn_placement_z
@@ -611,6 +611,14 @@ def build(doc, parameters=None, context=None):
     # component Body. Spreadsheet annotations are not a second parameter source.
     for key in DEFAULT_PARAMETERS:
         record = _record(parameters, key)
+        if key in cone_interface:
+            record["value"] = cone_interface[key]
+            if key != "front_cone_base_station_z":
+                record["status"] = "derived"
+                record["provenance"] = (
+                    "Resolved from the shared horn-passage outer-rim / mounting-flange "
+                    "interface; source dimensions retain their own evidence status."
+                )
         prefix = "Parameter_" + key
         _set_string_property(body, prefix + "_Value", record.get("value"))
         _set_string_property(body, prefix + "_Unit", record.get("unit", ""))
