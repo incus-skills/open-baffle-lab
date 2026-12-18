@@ -38,24 +38,34 @@ class PhasePlugAngularRegistrationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "derived from phase_plug.support_phase"):
             resolve_angular_registration({}, {"fixing_pattern_phase": 0.0})
 
-    def test_bullet_has_short_rounded_tip_conical_transition_and_cylindrical_barrel(self):
+    def test_bullet_is_a_pointed_revolved_taper_with_full_length_barrel(self):
         stations = phase_plug._value({}, "bullet_stations")
         tip_length = float(phase_plug._value({}, "bullet_tip_length"))
+        barrel_height = float(phase_plug._value({}, "bullet_barrel_height"))
+        total_length = float(phase_plug._value({}, "bullet_length"))
         max_radius = float(phase_plug._value({}, "bullet_max_radius"))
-        self.assertAlmostEqual(stations[0][1], 0.0)
-        self.assertAlmostEqual(stations[-2][1], tip_length)
-        self.assertAlmostEqual(stations[-2][0], max_radius)
-        self.assertAlmostEqual(stations[-1][0], max_radius)
-        self.assertGreater(stations[-1][1], stations[-2][1])
-        radii = [point[0] for point in stations]
-        self.assertTrue(all(a < b for a, b in zip(radii[:-1], radii[1:-1])))
-        # The revised nose transitions from a small rounded tip into a
-        # substantially straighter conical flank; the rear barrel is constant.
-        early_slope = (stations[2][0] - stations[1][0]) / (stations[2][1] - stations[1][1])
-        mid_slope = (stations[5][0] - stations[4][0]) / (stations[5][1] - stations[4][1])
-        self.assertGreater(early_slope, 0.0)
-        self.assertGreater(mid_slope, 0.0)
-        self.assertAlmostEqual(stations[-1][0], stations[-2][0])
+
+        self.assertEqual(len(stations), 3)
+        self.assertEqual(stations[0], (0.0, 0.0))
+        self.assertEqual(stations[1], (max_radius, tip_length))
+        self.assertEqual(stations[2], (max_radius, total_length))
+        self.assertAlmostEqual(tip_length + barrel_height, total_length)
+
+        # The nose is one straight meridian from the axis apex to the
+        # full-radius station; the rear barrel retains the same radius.
+        mid_station = tip_length / 2.0
+        self.assertAlmostEqual(
+            phase_plug.profile_radius_at_station(stations, mid_station),
+            max_radius / 2.0,
+        )
+        self.assertAlmostEqual(
+            phase_plug.profile_radius_at_station(stations, tip_length),
+            max_radius,
+        )
+        self.assertAlmostEqual(
+            phase_plug.profile_radius_at_station(stations, total_length),
+            max_radius,
+        )
 
 
 if __name__ == "__main__":
