@@ -11,19 +11,16 @@ import math
 COMPONENT_ID = "phase_plug"
 DEFAULT_PARAMETERS = {
     "bullet_tip_length": {"value": 3.0, "unit": "mm", "status": "preliminary",
-                          "provenance": "Extended provisional rounded-nose transition, qualitatively shaped to fostex_ft17h-phase-plug.jpg; not image-calibrated"},
+                          "provenance": "Provisional axial length of the straight revolved taper from the pointed apex to the full-radius barrel; profile form follows the user-clarified fostex_ft17h_angled-left_1.png silhouette, not a dimensional extraction"},
     "bullet_barrel_height": {"value": 4.0, "unit": "mm", "status": "preliminary",
                              "provenance": "User-requested provisional cylindrical barrel height; not a measured physical dimension"},
     "bullet_length": {"value": 7.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Derived provisional total from 3.0 mm rounded-nose transition plus 4.0 mm cylindrical barrel"},
     "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
                           "provenance": "Generic scaffold maximum radius; not a physical estimate"},
-    "bullet_stations": {"value": ((0.0, 0.0), (0.18, 0.06), (0.42, 0.18),
-                                  (0.78, 0.42), (1.25, 0.82), (1.85, 1.32),
-                                  (2.55, 1.92), (3.25, 2.5), (3.85, 2.88),
-                                  (4.2, 3.0), (4.2, 7.0)),
+    "bullet_stations": {"value": ((0.0, 0.0), (4.2, 3.0), (4.2, 7.0)),
                         "unit": "mm (radius, axial station)", "status": "preliminary",
-                        "provenance": "Qualitative revision from fostex_ft17h-phase-plug.jpg: extended rounded nose with a smooth convex-to-near-conical flank, meeting a constant-radius rear barrel at 3.0 mm; the photograph is not dimension-calibrated"},
+                        "provenance": "Three-point meridian: a straight taper from the pointed axis apex to the provisional 4.2 mm barrel radius over 3.0 mm, followed by a constant-radius 4.0 mm rear barrel. Shape interpretation follows the user-clarified PNG; all numeric stations remain provisional"},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
     "support_phase": {"value": 90.0, "unit": "deg", "status": "user_confirmed_geometric_registration",
@@ -37,7 +34,7 @@ DEFAULT_PARAMETERS = {
     "support_width": {"value": 1.0, "unit": "mm", "status": "preliminary",
                       "provenance": "Generic scaffold only"},
     "support_thickness": {"value": 1.0, "unit": "mm", "status": "preliminary",
-                          "provenance": "Provisional axial support span from barrel station 3.0 to bullet end station 4.0 mm; retained within the cylindrical barrel region"},
+                          "provenance": "Provisional axial support span from bullet station 6.0 to its rear plane at 7.0 mm; retained within the cylindrical barrel region"},
     "support_carrier_overlap": {"value": 0.3, "unit": "mm", "status": "preliminary",
                                 "provenance": "Provisional positive axial engagement into carrier annulus; not measured"},
     "carrier_inner_radius": {"value": 9.0, "unit": "mm", "status": "preliminary",
@@ -177,25 +174,21 @@ def build(doc, parameters=None, context=None):
             parent.addObject(body)
         _clear_body(doc, body)
 
-    # Bullet: use one interpolated smooth meridian for the rounded nose and
-    # convex-to-near-conical flank, then a straight constant-radius barrel.
+    # Bullet: revolve a straight meridian from the pointed axis apex to the
+    # full-radius station, then retain the constant-radius rear barrel.
     bullet_sketch = bullet.newObject("Sketcher::SketchObject", "BulletProfile")
     bullet_sketch.Label = "Bullet meridian — smooth provisional nose and barrel"
     bullet_sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    # Interpolate the rounded nose and convex flank as one smooth B-spline.
-    # The rear barrel and axial closure remain straight, explicit edges.
-    nose_points = [App.Vector(radius, station, 0)
-                   for radius, station in bullet_stations[:-1]]
-    nose_curve = Part.BSplineCurve()
-    nose_curve.interpolate(nose_points)
-    bullet_sketch.addGeometry(nose_curve, False)
-    rear_axis = App.Vector(0, bullet_length, 0)
+    # The first segment is a true straight cone meridian ending at the
+    # centreline apex; the remaining edges close the cylindrical barrel.
+    nose_apex = App.Vector(bullet_stations[0][0], bullet_stations[0][1], 0)
+    taper_end = App.Vector(bullet_stations[-2][0], bullet_stations[-2][1], 0)
     rear_outer = App.Vector(bullet_max_radius, bullet_length, 0)
-    nose_end = nose_points[-1]
-    for start, end in ((nose_end, rear_outer), (rear_outer, rear_axis),
-                       (rear_axis, nose_points[0])):
+    rear_axis = App.Vector(0, bullet_length, 0)
+    for start, end in ((nose_apex, taper_end), (taper_end, rear_outer),
+                       (rear_outer, rear_axis), (rear_axis, nose_apex)):
         bullet_sketch.addGeometry(Part.LineSegment(start, end), False)
     doc.recompute()
     bullet_revolution = bullet.newObject("PartDesign::Revolution", "BulletRevolution")
