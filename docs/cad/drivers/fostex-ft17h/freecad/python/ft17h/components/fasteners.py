@@ -25,11 +25,11 @@ def resolve_parameters(parameters=None):
         "shank_diameter": v["hidden_screw_shank_diameter"],
         "length": v["hidden_screw_length"],
         "counterbore_depth": v["hidden_screw_counterbore_depth"],
-        "counterbore_z_interval": (0.0, v["hidden_screw_head_height"]),
+        "counterbore_z_interval": (0.0, v["hidden_screw_counterbore_depth"]),
         "head_entry_face": "front-case conical surface, local cone Z datum",
         "shank_axis_direction": "+Z rearward from cone into motor face",
-        "head_z_interval": (0.0, v["hidden_screw_head_height"]),
-        "shank_z_interval": (v["hidden_screw_head_height"], v["hidden_screw_head_height"] + v["hidden_screw_length"]),
+        "head_z_interval": (v["hidden_screw_counterbore_depth"] - v["hidden_screw_head_height"], v["hidden_screw_counterbore_depth"]),
+        "shank_z_interval": (v["hidden_screw_counterbore_depth"], v["hidden_screw_counterbore_depth"] + v["hidden_screw_length"]),
         "thread_minor_diameter": v["hidden_screw_thread_minor_diameter"],
         "thread_engagement": v["hidden_screw_thread_engagement"],
         "drive": "Phillips crosshead",
@@ -46,8 +46,8 @@ def _candidate_screw(Part, App, x, y, v):
     The screw axis remains parallel to the motor axis, not normal to the
     sloping cone surface.
     """
-    head_front = 0.0
-    shank_start = v["hidden_screw_head_height"]
+    head_front = v["hidden_screw_counterbore_depth"] - v["hidden_screw_head_height"]
+    shank_start = v["hidden_screw_counterbore_depth"]
 
     # Part.makeCylinder extends in +Z: the shank starts at the head's
     # motor-facing bearing plane and runs rearward into the threaded receiver.
