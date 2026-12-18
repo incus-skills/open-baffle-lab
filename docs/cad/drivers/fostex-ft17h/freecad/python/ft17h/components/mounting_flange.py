@@ -29,7 +29,11 @@ DEFAULT_PARAMETERS = {
     "bevel_height": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
                      "provenance": "User-confirmed axial height of flange-to-cover bevel"},
     "front_cone_height": {"value": 7.5, "unit": "mm", "status": "image_derived_estimate",
-                          "provenance": "Provisional vertical height from the Ø65 base plane to the Ø41.5 central land, estimated from the calibrated lateral elevation in Library image fostex_FT17H.png (approximately 47 px at 6.2266 px/mm); exposed conical section is directly visible in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg. Not a labelled dimension or physical measurement."},
+                          "provenance": "Provisional vertical height from the Ø65 rim plane to the Ø41.5 central land, estimated from the calibrated lateral elevation in Library image fostex_FT17H.png (approximately 47 px at 6.2266 px/mm); exposed conical section is directly visible in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg. Not a labelled dimension or physical measurement."},
+    "front_cone_rim_radius": {"value": 32.5, "unit": "mm", "status": "calculated_relationship",
+                              "provenance": "Named horn-rim/external-slope junction radius, initially derived as cover_od / 2 from the Ø65 interface. The sloping external profile terminates at this rim station; it is not a separate lip or projecting ledge."},
+    "front_cone_rim_station_z": {"value": 0.0, "unit": "mm", "status": "datum",
+                                 "provenance": "Named axial station of the horn-rim/external-slope junction, coincident with the established flange-front datum. This is a coordinate relationship, not a measured axial dimension."},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
                          "provenance": "Raster-derived placeholder; not dimensioned"},
     "counterbore_standard": {"value": "ISO 7045 M3.5 Phillips pan head", "unit": "standard",
@@ -119,18 +123,24 @@ def conical_transition_profile(parameters=None):
     parameters = parameters or {}
     inner_radius = float(_value(parameters, "cover_id")) / 2.0
     cover_radius = float(_value(parameters, "cover_od")) / 2.0
+    rim_radius = float(_value(parameters, "front_cone_rim_radius"))
+    rim_z = float(_value(parameters, "front_cone_rim_station_z"))
     thickness = float(_value(parameters, "flange_thickness"))
     cone_height = float(_value(parameters, "front_cone_height"))
-    if min(inner_radius, cover_radius, thickness, cone_height) <= 0:
+    if min(inner_radius, cover_radius, rim_radius, thickness, cone_height) <= 0:
         raise ValueError("Flange and conical-transition dimensions must be positive")
-    if inner_radius >= cover_radius:
-        raise ValueError("Central land radius must be smaller than cone base radius")
-    # The frustum's z=0..thickness annular cap overlaps the existing flange
-    # plate, so the additive revolution creates one connected Body solid.
+    if inner_radius >= rim_radius:
+        raise ValueError("Central land radius must be smaller than horn-rim radius")
+    if rim_z < -1e-9 or rim_z > thickness + 1e-9:
+        raise ValueError("Horn-rim station must meet the flange-front datum envelope")
+    # The horn rim is the endpoint of the external cone itself. Keep this
+    # junction explicit: no extra radial ledge, overhanging lip or separate
+    # rim segment is inserted between the slope and its rim. The annular
+    # continuation rearward overlaps the flange plate and remains one Body.
     return [
-        (inner_radius, -cone_height),
-        (cover_radius, 0.0),
-        (cover_radius, thickness),
+        (inner_radius, rim_z - cone_height),
+        (rim_radius, rim_z),
+        (rim_radius, thickness),
         (inner_radius, thickness),
     ]
 
@@ -203,15 +213,19 @@ def build(doc, parameters=None, context=None):
     cover_id = float(_value(parameters, "cover_id"))
     bevel_height = float(_value(parameters, "bevel_height"))
     cone_height = float(_value(parameters, "front_cone_height"))
+    cone_rim_radius = float(_value(parameters, "front_cone_rim_radius"))
+    cone_rim_z = float(_value(parameters, "front_cone_rim_station_z"))
     thickness = float(_value(parameters, "flange_thickness"))
 
     if min(flange_od, outer_pcd, hole_diameter, cover_od, cover_id,
-           bevel_height, cone_height, thickness) <= 0:
+           bevel_height, cone_height, thickness, cone_rim_radius) <= 0:
         raise ValueError("Flange dimensions must be positive")
     if hole_count < 1 or outer_pcd >= flange_od:
         raise ValueError("Invalid flange mounting-hole pattern")
     if cover_id >= cover_od or cover_od >= flange_od:
         raise ValueError("Expected cover ID < cover OD < flange OD")
+    if cone_rim_z < -1e-9 or cone_rim_z > thickness + 1e-9:
+        raise ValueError("Horn-rim station must meet the flange-front datum envelope")
 
     body = doc.getObject(BODY_NAME)
     if body is None:
@@ -468,9 +482,9 @@ def build(doc, parameters=None, context=None):
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
-        "FrontConicalTransitionStatus": "Separate additive PartDesign Revolution within the flange Body; one-solid union with flange plate. Base Ø%.3f mm drawing-defined; central land Ø%.3f mm provisional interface; axial height %.3f mm image-derived estimate from calibrated lateral elevation, not a labelled dimension or physical measurement." % (cover_od, cover_id, cone_height),
+        "FrontConicalTransitionStatus": "Additive PartDesign Revolution within the flange Body; one-solid union with flange plate. The external slope terminates directly at the named horn-rim station (radius %.3f mm, z=%.3f mm); no intermediate projecting lip/ledge is modelled. Rim radius is a calculated relationship; central land Ø%.3f mm is a provisional interface; axial rise %.3f mm is image-derived, not a labelled dimension or physical measurement." % (cone_rim_radius, cone_rim_z, cover_id, cone_height),
         "CoverMatingBevelRadialRun": "%.3f mm derived from (OD - cover OD) / 2" % ((flange_od-cover_od)/2.0),
-        "ModelBoundary": "Full-OD flange plate, integral front conical transition and front-face shoulder; Ø%.3f outside edge is not tapered or reduced" % flange_od,
+        "ModelBoundary": "Full-OD flange plate plus integral external cone terminating directly at the horn rim; no separate rim component or slope-to-rim overhang. Ø%.3f outside edge is retained" % flange_od,
         "BuilderSource": "Extracted from build_ft17h_component_assembly.FCMacro / MountingFlange",
         "BuilderContract": "Owns this Body and its child features only; repeat execution replaces owned child feature history",
     }
