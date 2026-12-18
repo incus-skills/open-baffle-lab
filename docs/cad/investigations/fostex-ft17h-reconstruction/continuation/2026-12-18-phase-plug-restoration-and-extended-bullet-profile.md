@@ -60,3 +60,8 @@ No CI run for this corrected head has yet been observed. The previous run #50398
 ## Next bounded action
 
 Run and inspect exact-head Debian Testing / FreeCAD 1.1.3 validation for the current branch head. If the B-spline sketch or unified Boolean fails, inspect the actual FreeCAD BRep and report/artifact before changing profile stations or weakening topology assertions. Stop short of claiming visual fidelity or dimensional accuracy: the user must inspect the rebuilt phase plug in their local FreeCAD view. Preserve the broader horn/flange and `overhang.jpg` work as separate unresolved items.
+
+
+## Validation update — 2026-12-18
+
+After the source/test commits, exact code/test head `b296ae05cb93069a56bec96d5f2a372c7e00aaff` triggered Debian Testing / FreeCAD 1.1.3 workflow run [#50400615809](https://github.com/incus-skills/open-baffle-lab/actions/runs/50400615809). At the latest poll, the job was still initializing its container; no test step had executed and no conclusion was available. Subsequent commits `43e449a89df9598cc6e3243cc8134b4d86b5a301` and `6cd402d9450342a6a6ad1506e0337d2becc093cd` add this continuation trace and index entry only. PR #64 remains open/draft/unmerged; current PR head is `6cd402d9450342a6a6ad1506e0337d2becc093cd`.
