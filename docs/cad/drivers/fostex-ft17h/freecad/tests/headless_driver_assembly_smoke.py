@@ -311,8 +311,11 @@ screw_cover_common = float(screws_world.common(cover_world).Volume)
 if screw_host_common > 1e-7:
     raise AssertionError(
         "Screw/cone interference: head common=%.9g mm3, shank common=%.9g mm3, "
-        "combined common=%.9g mm3" %
-        (head_host_common, shank_host_common, screw_host_common)
+        "combined common=%.9g mm3; flange placement=%s flange bounds=%s "
+        "screw placement=%s screw local bounds=%s motor placement=%s" %
+        (head_host_common, shank_host_common, screw_host_common,
+         flange_body.Placement, flange_world.BoundBox, screw_object.Placement,
+         screw_object.Shape.BoundBox, motor_placement)
     )
 if screw_cover_common > 1e-7:
     raise AssertionError(
