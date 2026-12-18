@@ -1,5 +1,13 @@
 ## 2026-12-18 — FT17H integral conical front transition
 
+- Re-inspected `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` as the exposed conical section, corroborated by `fostex_ft17h-ldsound.ru-4.jpg`: the dark conical annulus remains with the main front assembly when the bright annular aluminium cover is removed.
+- Registered the feature against the lateral elevation in `fostex_FT17H.png`: Ø65 mm base is drawing-defined; central Ø41.5 mm land is the current provisional mating interface. A 47 px rise at 6.2266 px/mm gives 7.55 mm; the builder uses 7.5 mm as an image-derived estimate, not a drawing callout.
+- Added a solid annular-frustum `PartDesign::Revolution` inside the existing `MountingFlange` Body. It overlaps the flange plate through its thickness and is guarded by a one-valid-solid postcondition before the hole features are built. The original flange/shoulder profile is unchanged. The horn tractrix/mouth and the separate aluminium cover are unchanged.
+- Added pure-Python tests for both the preserved flange section and new frustum profile, parameter override and invalid height. Exact-head Debian Testing / FreeCAD 1.1.3 run #949 is in progress on `7df579dde54d884db937763055072decb09111b1` (run ID `50273576847`); no pass is claimed yet.
+- No local GUI/Neko inspection or physical measurement. PR #64 remains open/draft/unmerged. See `2026-12-18-integral-conical-front-transition.md`.
+
+## 2026-12-18 — FT17H integral conical front transition
+
 - Re-inspected `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` as the exposed conical section, corroborated by `fostex_ft17h-ldsound.ru-4.jpg`: the dark conical annulus belongs to the main front assembly; the bright annular aluminium cover is separate and removable.
 - Registered the conical feature against the lateral elevation in `fostex_FT17H.png`: Ø65 mm base is drawing-defined; central Ø41.5 mm land is the existing provisional mating interface. The 47 px base-to-top rise at 6.2266 px/mm gives 7.55 mm; the builder uses 7.5 mm as an image-derived estimate, not a drawing callout.
 - Added the conical transition to the existing flange-owned PartDesign revolution profile in `components/mounting_flange.py`. It remains part of the flange/horn structural assembly, not an independent component. Cover geometry, horn tractrix/mouth profile, fasteners and exploded placements were not changed.
