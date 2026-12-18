@@ -335,10 +335,21 @@ def build(doc, parameters=None, context=None):
         (screw_radius - inner_cone_radius) /
         (outer_cone_radius - inner_cone_radius)
     ) * cone_height
+    # A motor-axis-parallel counterbore intersects the sloped cone obliquely.
+    # Set the head's outer face below the lowest cone-surface station across
+    # the full counterbore radius, not at the centreline surface station.
+    # This keeps the complete flat head face behind the cover-mating envelope.
+    seat_inner_radius = screw_radius - head_diameter / 2.0
+    if seat_inner_radius <= inner_cone_radius:
+        raise ValueError("Motor screw head seat overlaps the cone's central land")
+    seat_top_z = -cone_height + (
+        (seat_inner_radius - inner_cone_radius) /
+        (outer_cone_radius - inner_cone_radius)
+    ) * cone_height
     motor_seat_sketch = body.newObject("Sketcher::SketchObject", "MotorScrewHeadSeats")
     motor_seat_sketch.Label = "3 × Ø%.3g axial head-seat profiles on motor fixing pattern" % head_diameter
     # Sketch at the blind seat floor; Pocket removes -Z to the cone surface.
-    motor_seat_sketch.Placement.Base = App.Vector(0, 0, cone_surface_z + head_depth)
+    motor_seat_sketch.Placement.Base = App.Vector(0, 0, seat_top_z + head_depth)
     for x, y in motor_centres:
         motor_seat_sketch.addGeometry(
             Part.Circle(App.Vector(x, y, 0), App.Vector(0, 0, 1), head_diameter / 2.0),
@@ -361,8 +372,8 @@ def build(doc, parameters=None, context=None):
             % (flange_od, hole_count, hole_diameter, outer_pcd),
         "FastenerDefinitionStatus": "Provisional %s Phillips pan-head envelope; not confirmed original FT17H hardware" % counterbore_standard,
         "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter through the full flange and bevel; a separate shallow PartDesign Pocket creates the user-confirmed 0.8 mm bevel-zone counterbore",
-        "CounterboreEntrySide": "Flange mounting counterbores remain on bevel side. Motor screw head seats are axial cylindrical pockets opening through the sloped front cone; axes are parallel to the motor axis.",
-        "MotorScrewHeadSeatStatus": "Three axial cylindrical recesses in the integral front cone; centres and provisional head diameter/depth are sourced from the motor builder. Aluminium-cover clearance requires geometric validation.",
+        "CounterboreEntrySide": "Flange mounting counterbores remain on bevel side. Motor screw head seats are axial cylindrical pockets parallel to the motor axis. Their seat-top datum is offset to clear the sloped cone across the full head diameter; the exposed opening is consequently oblique to the cone surface.",
+        "MotorScrewHeadSeatStatus": "Three axial cylindrical recesses in the integral front cone; the flat head-bearing plane is set from the lowest conical surface station across the full provisional counterbore radius so the head remains below the cone/cover mating envelope. Head dimensions remain provisional; verify the assembled cover/head BRep clearance in pinned CI.",
         "CounterboreSeatStatus": "User-confirmed %.3f mm counterbore pocket depth, limited to the %.3f mm bevel-height envelope and ending at or below the z=0 front-face datum; it does not pass through the %.3f mm flange plate. Counterbore diameter and fastener head clearance remain provisional."
             % (counterbore_depth, bevel_height, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
@@ -414,7 +425,10 @@ def build(doc, parameters=None, context=None):
             "motor_screw_head_seat_feature": motor_seats,
             "motor_screw_centres": tuple(motor_centres),
             "motor_screw_cone_surface_z": cone_surface_z,
-            "motor_screw_head_seat_plane_z": cone_surface_z + head_depth,
+            "motor_screw_head_seat_plane_z": seat_top_z,
+            "motor_screw_cone_surface_z_at_centre": cone_surface_z,
+            "motor_screw_head_seat_top_z": seat_top_z,
+            "motor_screw_head_seat_inner_radius": seat_inner_radius,
             "mounting_hole_centres": tuple(centres),
         },
         "parameters": dict((key, _value(parameters, key))
