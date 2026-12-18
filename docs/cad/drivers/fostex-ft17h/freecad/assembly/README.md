@@ -285,3 +285,10 @@ This supports the physical identity and broad role of a separate annular cover o
 ## Concealed motor-fixing screw interface — 2026-12-18
 
 The three motor-fixing screws enter from the front-case cone. Their heads sit in axial cylindrical recesses cut into the integral conical transition; the separate aluminium cover must clear the tightened heads. The screw shanks extend rearward into blind threaded-pilot representations owned by the motor front plate. Head-seat geometry is owned by the flange builder; pilot holes are owned by the motor builder; installed screw placement and under-head length are derived by the assembly composition layer. The 2.05 mm pilot diameter and 2.5 mm engagement are provisional M2.5-scale candidates only. Exact thread identity, material suitability and cover clearance are not yet validated. This interface does not change assembled component placements for exploded presentation.
+
+
+## Lateral screw-seat and terminal azimuth correction — 2026-12-18
+
+The cone counterbore datum is now calculated at the innermost cone-surface station across the candidate head radius, rather than at the screw centreline. This is required because the screw axes remain parallel to motor Z while the conical surface is sloped. A separate coaxial shank-clearance passage continues through the cone to the motor-front interface; the motor plate retains the blind threaded-pilot representation. The full headless assembly smoke checks the screw solids against both the cone host and the separate aluminium cover. Candidate head, recess, bore and thread dimensions remain provisional.
+
+The terminal opening and PCB now share a +90° azimuth from the former -Y wall to +X. The board, terminals, rivets and retaining-screw reference are transformed together; the local 180° tab-facing orientation is preserved. The combined orientation is 270°. See the dated continuation trace for the screenshot evidence and exact validation boundary.
