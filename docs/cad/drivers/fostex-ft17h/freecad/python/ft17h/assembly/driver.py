@@ -141,19 +141,11 @@ def build(doc, parameters=None, context=None):
     motor_placement = acoustic_handle["motor_placement"]
     motor_values = motor_builder.resolve_parameters(component_parameters("motor"))
     flange_values = flange_handle["parameters"]
-    cone_inner_radius = float(flange_values["cover_id"]) / 2.0
-    cone_outer_radius = float(flange_values["cover_od"]) / 2.0
-    screw_radius = float(motor_values["fixing_pattern_radius"])
-    cone_height = float(flange_values["front_cone_height"])
-    cone_surface_z = -cone_height + ((screw_radius - cone_inner_radius) / (cone_outer_radius - cone_inner_radius)) * cone_height
-    head_radius = float(motor_values["hidden_screw_head_diameter"]) / 2.0
-    seat_inner_radius = screw_radius - head_radius
-    if seat_inner_radius <= cone_inner_radius:
-        raise ValueError("Motor screw head seat overlaps the cone's central land")
-    # Match the flange builder: locate the flat head face below the lowest
-    # cone-surface station across the full head radius. The head is then
-    # recessed behind the cover-mating envelope despite the sloped entry face.
-    seat_top_z = -cone_height + ((seat_inner_radius - cone_inner_radius) / (cone_outer_radius - cone_inner_radius)) * cone_height
+    seat_datum = flange_builder.motor_screw_seat_datum(
+        component_parameters("mounting_flange"), motor_values
+    )
+    cone_surface_z = seat_datum["cone_surface_z_at_centre"]
+    seat_top_z = seat_datum["seat_top_z"]
     head_seat_depth = float(motor_values["hidden_screw_counterbore_depth"])
     thread_engagement = float(motor_values["hidden_screw_thread_engagement"])
     under_head_length = float(motor_placement.Base.z) + thread_engagement - (seat_top_z + head_seat_depth)
