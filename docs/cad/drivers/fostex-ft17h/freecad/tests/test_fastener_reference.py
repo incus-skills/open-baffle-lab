@@ -152,8 +152,16 @@ def test_conical_head_seat_datum_and_assembled_underhead_length():
     # full recess radius, not at the cone centreline where the sloped surface
     # would leave part of the cylindrical opening capped.
     seat_outer_radius = radius + motor["hidden_screw_counterbore_diameter"] / 2.0
+    seat_inner_radius = radius - motor["hidden_screw_counterbore_diameter"] / 2.0
     seat_top_z = -cone_height + ((seat_outer_radius - inner_radius) / (outer_radius - inner_radius)) * cone_height
+    seat_opening_surface_z = -cone_height + ((seat_inner_radius - inner_radius) / (outer_radius - inner_radius)) * cone_height
+    seat_opening_z = seat_opening_surface_z - 0.1
+    seat_floor_z = seat_top_z + motor["hidden_screw_counterbore_depth"]
     assert seat_top_z == pytest.approx(-3.4148936170)
+    assert seat_opening_surface_z == pytest.approx(-6.5425531915)
+    assert seat_opening_z == pytest.approx(-6.6425531915)
+    assert seat_floor_z == pytest.approx(-1.6148936170)
+    assert seat_floor_z - seat_opening_z > motor["hidden_screw_counterbore_depth"]
     motor_front_z = 10.8
     head_bearing_z = seat_top_z + motor["hidden_screw_head_height"]
     length = motor_front_z + motor["hidden_screw_thread_engagement"] - head_bearing_z
