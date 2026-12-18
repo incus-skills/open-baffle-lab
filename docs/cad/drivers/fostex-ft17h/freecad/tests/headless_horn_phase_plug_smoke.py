@@ -206,7 +206,7 @@ report = {
     "phase_plug_barrel_start_radius_mm": barrel_r0,
     "phase_plug_barrel_end_radius_mm": barrel_r1,
     "phase_plug_bullet_solid_count": bullet_solid_count,
-    "phase_plug_bullet_profile_curve": "interpolated B-spline nose and flank",
+    "phase_plug_bullet_profile_curve": "straight pointed conical meridian revolved into a 4 mm cylindrical barrel",
     "phase_plug_support_solid_count": support_solid_count,
     "phase_plug_bullet_support_common_volume_mm3": float(bullet_support_common.Volume),
     "phase_plug_support_carrier_common_volume_mm3": float(support_carrier_common.Volume),
@@ -215,7 +215,7 @@ report = {
     "save_reopen": "passed",
     "reopened_unified_solid_count": persisted_solids,
     "validation": "passed",
-    "evidence_boundary": "40 mm horn ID is preliminary/raster-derived; 4 mm barrel height and 3 mm rounded-nose transition are provisional; bullet diameter and smooth meridian stations remain provisional; BRep checks establish construction validity only.",
+    "evidence_boundary": "40 mm horn ID is preliminary/raster-derived; 3 mm conical taper length, 4 mm barrel height and 4.2 mm maximum radius remain provisional; profile topology follows the user-clarified PNG silhouette, not calibrated dimensions; BRep checks establish construction validity only.",
 }
 with open(report_path, "w") as stream:
     json.dump(report, stream, indent=2, sort_keys=True)
