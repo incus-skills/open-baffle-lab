@@ -425,8 +425,12 @@ if float(notch_intersection.Volume) > 1e-7:
         "probe volume=%s bounds=%s" %
         (notch_intersection.Volume, pcb_bounds)
     )
-if terminal_contacts_obj.Shape.BoundBox.XMax <= pcb_bounds.XMax + 2.0:
-    raise AssertionError("Male spade tabs do not project outward from the rotated +X PCB carrier")
+if terminal_contacts_obj.Shape.BoundBox.XMax <= expected_rivet_x + 2.0:
+    raise AssertionError(
+        "Male spade tabs do not project outward from the rotated +X PCB carrier; "
+        "contacts=%s rivet_x=%s board=%s" %
+        (terminal_contacts_obj.Shape.BoundBox, expected_rivet_x, pcb_bounds)
+    )
 if "male flat spade quick-connect tab" not in terminal_contacts_obj.TerminalType.lower():
     raise AssertionError("Terminal geometry is not identified as the male spade-tab representation")
 if (terminal_rivets_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
