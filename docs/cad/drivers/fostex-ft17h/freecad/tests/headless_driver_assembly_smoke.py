@@ -303,29 +303,31 @@ terminal_contacts_obj = handle["components"]["terminal_pcb"]["objects"]["termina
 if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
-# The PCB face is parallel to the motor-front XY plane (normal +Z), with its
-# centre aligned to the case-owned opening centre in the case-local datum.
-# Width/depth/thickness are checked independently: X/Y/Z respectively.
+# The PCB face remains parallel to the motor-front XY plane (normal +Z).
+# The case-owned opening, board centre and carrier outline share the same
+# user-directed +90-degree azimuth: former -Y wall becomes +X wall.
 opening = terminal_cutout_interface()
 pcb_bounds = pcb_obj.Shape.BoundBox
 case_placement = case_obj.Placement
 expected_global_centre = (
-    opening["centre_x"] + case_placement.Base.x,
-    opening["centre_y"] + pcb_bounds.YLength / 2.0 + case_placement.Base.y,
+    opening["centre_x"] - pcb_bounds.XLength / 2.0 + case_placement.Base.x,
+    opening["centre_y"] + case_placement.Base.y,
     opening["centre_z"] + case_placement.Base.z,
 )
+if abs(float(opening["azimuth_deg"]) - 90.0) > 1e-7:
+    raise AssertionError("Terminal cutout azimuth is not the user-directed 90-degree correction")
 if abs(pcb_bounds.Center.x - expected_global_centre[0]) > 1e-7:
-    raise AssertionError("Terminal PCB X centre is not aligned with the case opening")
+    raise AssertionError("Terminal PCB X centre is not aligned with the rotated case opening")
 if abs(pcb_bounds.Center.y - expected_global_centre[1]) > 1e-7:
-    raise AssertionError("Terminal PCB Y centre does not follow its inward insertion datum")
-if abs(pcb_bounds.YMin - (opening["centre_y"] + case_placement.Base.y)) > 1e-7:
-    raise AssertionError("Terminal PCB entry edge is not registered to the case opening plane")
+    raise AssertionError("Terminal PCB Y centre does not follow the rotated insertion datum")
+if abs(pcb_bounds.XMax - (opening["centre_x"] + case_placement.Base.x)) > 1e-7:
+    raise AssertionError("Terminal PCB entry edge is not registered to the +X case opening")
 if abs(pcb_bounds.Center.z - expected_global_centre[2]) > 1e-7:
     raise AssertionError("Terminal PCB axial centre is not aligned with the rear-datum case opening")
-if abs(pcb_bounds.XLength - 29.2) > 1e-7:
-    raise AssertionError("Terminal PCB X width differs from the opening-derived width")
-if abs(pcb_bounds.YLength - 8.0) > 1e-7:
-    raise AssertionError("Terminal PCB Y depth differs from its provisional image-derived value")
+if abs(pcb_bounds.XLength - 8.0) > 1e-7:
+    raise AssertionError("Terminal PCB depth is not rotated onto the X axis")
+if abs(pcb_bounds.YLength - 29.2) > 1e-7:
+    raise AssertionError("Terminal PCB width is not rotated onto the Y axis")
 if abs(pcb_bounds.ZLength - 1.0) > 1e-7:
     raise AssertionError("Terminal PCB thickness is not oriented along assembly Z")
 if (terminal_contacts_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
@@ -355,16 +357,16 @@ if len(retaining_screw_ref.Shape.Vertexes) != 1:
     raise AssertionError("PCB retaining screw centre reference must remain a distinct point")
 rivet_bounds = sorted(
     (solid.BoundBox for solid in terminal_rivets_obj.Shape.Solids),
-    key=lambda bounds: bounds.Center.x,
+    key=lambda bounds: bounds.Center.y,
 )
-expected_rivet_x = (pcb_bounds.Center.x - 8.2, pcb_bounds.Center.x + 8.2)
+expected_rivet_y = (pcb_bounds.Center.y - 8.2, pcb_bounds.Center.y + 8.2)
 terminal_depth_offset = terminal_refs["terminal_depth_offset"]
-expected_rivet_y = pcb_bounds.Center.y + terminal_depth_offset
-for bounds, expected_x in zip(rivet_bounds, expected_rivet_x):
-    if abs(bounds.Center.x - expected_x) > 1e-7:
-        raise AssertionError("Terminal rivet centre does not match the side-elevation carrier registration")
-    if abs(bounds.Center.y - expected_rivet_y) > 1e-7:
-        raise AssertionError("Terminal rivet centre differs from the editable carrier-depth offset")
+expected_rivet_x = pcb_bounds.Center.x - terminal_depth_offset
+for bounds, expected_y in zip(rivet_bounds, expected_rivet_y):
+    if abs(bounds.Center.y - expected_y) > 1e-7:
+        raise AssertionError("Terminal rivet centre does not match the rotated side-elevation carrier registration")
+    if abs(bounds.Center.x - expected_rivet_x) > 1e-7:
+        raise AssertionError("Terminal rivet centre differs from the rotated editable carrier-depth offset")
     if abs(bounds.XLength - 2.4) > 1e-7 or abs(bounds.YLength - 2.4) > 1e-7:
         raise AssertionError("Provisional rivet head diameter differs from its editable 2.4 mm seed")
 terminal_pcb_common = terminal_contacts_obj.Shape.common(pcb_obj.Shape)
