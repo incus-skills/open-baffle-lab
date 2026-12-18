@@ -159,7 +159,10 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     parameters = parameters or {}
     motor_values = motor_builder.resolve_parameters(motor_parameters or {})
     inner_radius = float(_value(parameters, "front_cone_rim_radius"))
+    central_interface_radius = float(_value(parameters, "cover_id")) / 2.0
     outer_radius = float(_value(parameters, "cover_od")) / 2.0
+    if abs(inner_radius - central_interface_radius) > 1e-7:
+        raise ValueError("Horn-rim radius must coincide with the central cover-ID interface")
     cone_height = float(_value(parameters, "front_cone_height"))
     base_z = float(_value(parameters, "front_cone_base_station_z"))
     screw_radius = float(motor_values["fixing_pattern_radius"])
