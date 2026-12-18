@@ -28,10 +28,20 @@ DEFAULT_PARAMETERS = {
                  "provenance": "Integrated macro; provisional mating interface derived from cover ID"},
     "bevel_height": {"value": 0.8, "unit": "mm", "status": "user_confirmed",
                      "provenance": "User-confirmed axial height of flange-to-cover bevel"},
-    "front_cone_height": {"value": 7.5, "unit": "mm", "status": "image_derived_estimate",
-                          "provenance": "Provisional vertical height from the Ø65 rim plane to the Ø41.5 central land, estimated from the calibrated lateral elevation in Library image fostex_FT17H.png (approximately 47 px at 6.2266 px/mm); exposed conical section is directly visible in fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg. Not a labelled dimension or physical measurement."},
-    "front_cone_rim_radius": {"value": 20.75, "unit": "mm", "status": "preliminary",
-                              "provenance": "Named upper horn-rim radius, initially derived as cover_id / 2 from the provisional Ø41.5 central interface. The external slope begins directly at this rim; it is not a separate projecting lip."},
+    "front_cone_height_reference_estimate": {"value": 7.5, "unit": "mm", "status": "image_derived_estimate",
+                                              "provenance": "Independent raster estimate from the calibrated lateral elevation in Library image fostex_FT17H.png (approximately 47 px at 6.2266 px/mm). Retained as evidence for comparison; it is not forced onto the horn/flange junction or promoted to a measured dimension."},
+    "front_cone_join_overlap_depth": {"value": 0.3, "unit": "mm", "status": "provisional_placeholder",
+                                      "provenance": "Small construction-only overlap that keeps the flange transition root inside the horn passage BRep for a robust one-solid assembly fusion. Not a physical section dimension or tolerance."},
+    "front_cone_root_radius": {"value": 20.75, "unit": "mm", "status": "derived",
+                               "provenance": "Central overlap-root radius derived from cover_id / 2; this is hidden inside the joined horn passage, not the external horn rim."},
+    "front_cone_root_station_z": {"value": -7.500143, "unit": "mm", "status": "derived",
+                                  "provenance": "Construction-only root station derived from the resolved horn outer-rim station minus front_cone_join_overlap_depth; not an exposed profile station."},
+    "front_cone_rim_radius": {"value": 21.6, "unit": "mm", "status": "derived",
+                              "provenance": "Derived from horn_mouth_id / 2 + horn_wall_thickness + horn_mouth_flat_width; the external slope starts at the actual outer edge of the horn-mouth land."},
+    "front_cone_rim_station_z": {"value": -7.200143, "unit": "mm", "status": "derived",
+                                 "provenance": "Derived from the placed horn passage's outer normal-offset mouth-wall endpoint; shared with the outer edge of the horn-mouth land."},
+    "front_cone_height": {"value": 7.200143, "unit": "mm", "status": "derived",
+                          "provenance": "Calculated from front_cone_base_station_z minus the resolved front_cone_rim_station_z; the visible external slope height is not the independent 7.5 mm raster estimate."},
     "front_cone_base_station_z": {"value": 0.0, "unit": "mm", "status": "datum",
                                   "provenance": "Named axial station where the external cone meets the Ø65 base/interface, coincident with the established flange-front datum."},
     "flange_thickness": {"value": 3.0, "unit": "mm", "status": "preliminary",
@@ -59,6 +69,99 @@ def _record(parameters, key):
 
 def _value(parameters, key):
     return _record(parameters, key)["value"]
+
+
+def resolve_conical_interface(parameters=None, horn_parameters=None,
+                              horn_placement_z=-8.0):
+    """Resolve the flange slope from the actual placed horn-mouth outer rim.
+
+    The 7.5 mm image estimate is retained as independent evidence. The visible
+    slope instead begins at the horn passage's outer land endpoint. A small
+    provisional root overlap remains hidden inside the horn BRep so the two
+    source builders can be fused into one valid solid.
+    """
+    from ft17h.components import front_case as front_case_builder
+
+    parameters = parameters or {}
+    horn_parameters = horn_parameters or {}
+    base_z = float(_value(parameters, "front_cone_base_station_z"))
+    cover_id = float(_value(parameters, "cover_id"))
+    cover_od = float(_value(parameters, "cover_od"))
+    mouth_radius = float(front_case_builder._value(
+        horn_parameters, "horn_mouth_id"
+    )) / 2.0
+    throat_radius = float(front_case_builder._value(
+        horn_parameters, "horn_throat_id"
+    )) / 2.0
+    wall = float(front_case_builder._value(
+        horn_parameters, "horn_wall_thickness"
+    ))
+    flat_width = float(front_case_builder._value(
+        horn_parameters, "horn_mouth_flat_width"
+    ))
+    sample_count = int(front_case_builder._value(
+        horn_parameters, "horn_sample_count"
+    ))
+    _, outer_profile, *_ = front_case_builder._build_horn_meridian(
+        mouth_radius, throat_radius, wall, sample_count, flat_width
+    )
+    rim_radius = mouth_radius + wall + flat_width
+    rim_station_z = float(horn_placement_z) + float(outer_profile[0][1])
+    root_radius = cover_id / 2.0
+    overlap_depth = float(_value(parameters, "front_cone_join_overlap_depth"))
+    root_station_z = rim_station_z - overlap_depth
+    base_radius = cover_od / 2.0
+    cone_height = base_z - rim_station_z
+
+    if min(cover_id, cover_od, wall, flat_width, overlap_depth,
+           base_radius, rim_radius, cone_height) <= 0.0:
+        raise ValueError("Horn/flange interface dimensions must be positive")
+    if not (mouth_radius < root_radius < rim_radius < base_radius):
+        raise ValueError(
+            "Horn/flange interface requires mouth ID radius < overlap root "
+            "< horn outer rim < Ø65 cone base radius"
+        )
+    if overlap_depth >= float(outer_profile[0][1]) - 1e-9:
+        raise ValueError(
+            "Horn/flange construction overlap must remain inside the horn "
+            "outer-rim axial land"
+        )
+    if not (float(horn_placement_z) < root_station_z < rim_station_z < base_z):
+        raise ValueError("Horn/flange axial stations are not ordered")
+
+    resolved = {
+        "front_cone_root_radius": root_radius,
+        "front_cone_root_station_z": root_station_z,
+        "front_cone_rim_radius": rim_radius,
+        "front_cone_rim_station_z": rim_station_z,
+        "front_cone_height": cone_height,
+        "front_cone_base_station_z": base_z,
+        "front_cone_base_radius": base_radius,
+        "horn_mouth_outer_rim_radius": rim_radius,
+        "horn_mouth_outer_rim_station_z": rim_station_z,
+        "horn_mouth_outer_rim_local_z": float(outer_profile[0][1]),
+        "horn_mouth_inner_radius": mouth_radius,
+        "horn_placement_z": float(horn_placement_z),
+        "join_overlap_depth": overlap_depth,
+        "image_derived_height_reference": float(_value(
+            parameters, "front_cone_height_reference_estimate"
+        )),
+    }
+    # These are dependent outputs. Reject independent overrides that would
+    # recreate the mismatch this interface contract is intended to prevent.
+    for key in ("front_cone_root_radius", "front_cone_root_station_z",
+                "front_cone_rim_radius", "front_cone_rim_station_z",
+                "front_cone_height"):
+        supplied = parameters.get(key)
+        if supplied is None:
+            continue
+        supplied_value = supplied.get("value") if isinstance(supplied, dict) else supplied
+        if abs(float(supplied_value) - float(resolved[key])) > 1e-7:
+            raise ValueError(
+                "%s is derived from the horn/flange interface and cannot be "
+                "overridden independently" % key
+            )
+    return resolved
 
 
 def _set_string_property(obj, name, value, group="Evidence"):
@@ -118,73 +221,59 @@ def section_profile(parameters=None):
     ]
 
 
-def conical_transition_profile(parameters=None):
-    """Return a solid annular frustum that fuses into the flange plate."""
+def conical_transition_profile(parameters=None, horn_parameters=None,
+                                horn_placement_z=-8.0):
+    """Return the closed flange meridian with a hidden horn-joint overlap.
+
+    The visible external slope begins at the placed horn passage's actual outer
+    rim. The first segment is a construction-only overlap buried in the horn
+    passage; it must not appear as a projecting lip in the joined BRep.
+    """
     parameters = parameters or {}
-    inner_radius = float(_value(parameters, "cover_id")) / 2.0
-    rim_radius = float(_value(parameters, "front_cone_rim_radius"))
-    base_radius = float(_value(parameters, "cover_od")) / 2.0
-    base_z = float(_value(parameters, "front_cone_base_station_z"))
+    interface = resolve_conical_interface(
+        parameters, horn_parameters, horn_placement_z
+    )
     thickness = float(_value(parameters, "flange_thickness"))
-    cone_height = float(_value(parameters, "front_cone_height"))
-    if min(rim_radius, base_radius, thickness, cone_height) <= 0:
-        raise ValueError("Flange and conical-transition dimensions must be positive")
-    if abs(rim_radius - inner_radius) > 1e-7:
-        raise ValueError("Horn-rim radius must coincide with the central cover-ID interface")
-    if rim_radius >= base_radius:
-        raise ValueError("Horn-rim radius must be smaller than the cone base radius")
-    if base_z < -1e-9 or base_z > thickness + 1e-9:
-        raise ValueError("Cone-base station must meet the flange-front datum envelope")
-    # The external slope starts directly at the named upper horn rim and
-    # reaches the cone base without an intermediate radial lip or ledge.
-    # The rearward annular continuation overlaps the flange plate and remains
-    # within the same physical MountingFlange Body.
+    if thickness <= 0.0:
+        raise ValueError("Flange thickness must be positive")
     return [
-        (rim_radius, base_z - cone_height),
-        (base_radius, base_z),
-        (base_radius, thickness),
-        (rim_radius, thickness),
+        (interface["front_cone_root_radius"],
+         interface["front_cone_root_station_z"]),
+        (interface["front_cone_rim_radius"],
+         interface["front_cone_rim_station_z"]),
+        (interface["front_cone_base_radius"],
+         interface["front_cone_base_station_z"]),
+        (interface["front_cone_base_radius"], thickness),
+        (interface["front_cone_root_radius"], thickness),
     ]
 
-def motor_screw_seat_datum(parameters=None, motor_parameters=None):
-    """Return the axial screw-head seat datum against the sloped cone.
 
-    The screw axis is parallel to motor Z. The flat head face is set at the
-    outermost/highest cone-surface station across the full counterbore
-    diameter. This makes the axial cylindrical recess open through the
-    sloped cone at its outer edge while clearing the separate cover on the
-    cone's outer side. This is derived from provisional inputs.
-    """
+def motor_screw_seat_datum(parameters=None, motor_parameters=None,
+                            horn_parameters=None, horn_placement_z=-8.0):
+    """Return screw-head seat datums against the horn-coupled external slope."""
     from ft17h.components import motor as motor_builder
     parameters = parameters or {}
     motor_values = motor_builder.resolve_parameters(motor_parameters or {})
-    inner_radius = float(_value(parameters, "front_cone_rim_radius"))
-    central_interface_radius = float(_value(parameters, "cover_id")) / 2.0
-    outer_radius = float(_value(parameters, "cover_od")) / 2.0
-    if abs(inner_radius - central_interface_radius) > 1e-7:
-        raise ValueError(
-            "Motor screw seat cannot be placed: horn rim/central cover-ID "
-            "interface mismatch in conical transition"
-        )
-    cone_height = float(_value(parameters, "front_cone_height"))
-    base_z = float(_value(parameters, "front_cone_base_station_z"))
+    interface = resolve_conical_interface(
+        parameters, horn_parameters, horn_placement_z
+    )
+    inner_radius = float(interface["front_cone_rim_radius"])
+    base_radius = float(interface["front_cone_base_radius"])
+    base_z = float(interface["front_cone_base_station_z"])
+    rim_z = float(interface["front_cone_rim_station_z"])
+    cone_height = float(interface["front_cone_height"])
     screw_radius = float(motor_values["fixing_pattern_radius"])
     seat_radius = float(motor_values["hidden_screw_counterbore_diameter"]) / 2.0
     seat_outer_radius = screw_radius + seat_radius
-    if not inner_radius < seat_outer_radius < outer_radius:
+    if not inner_radius < seat_outer_radius < base_radius:
         raise ValueError("Motor screw head seat must remain on the conical transition")
-    slope = cone_height / (outer_radius - inner_radius)
-    centre_z = base_z - cone_height + (screw_radius - inner_radius) * slope
-    seat_top_z = base_z - cone_height + (seat_outer_radius - inner_radius) * slope
+    slope = cone_height / (base_radius - inner_radius)
+    centre_z = rim_z + (screw_radius - inner_radius) * slope
+    seat_top_z = rim_z + (seat_outer_radius - inner_radius) * slope
     seat_inner_radius = screw_radius - seat_radius
     if seat_inner_radius <= inner_radius:
         raise ValueError("Motor screw head seat extends inside the conical transition")
-    seat_opening_surface_z = base_z - cone_height + (seat_inner_radius - inner_radius) * slope
-    # A cylindrical cutter parallel to the motor axis must cross the complete
-    # sloped outer surface. The head itself occupies [seat_top_z,
-    # seat_top_z + head_depth]; the cutter must additionally extend outward
-    # below the lowest cone-surface station across the counterbore aperture.
-    # The 0.1 mm extension is a boolean-opening allowance, not a fit tolerance.
+    seat_opening_surface_z = rim_z + (seat_inner_radius - inner_radius) * slope
     opening_z = seat_opening_surface_z - 0.1
     return {
         "cone_surface_z_at_centre": centre_z,
@@ -196,6 +285,10 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
         "seat_opening_z": opening_z,
         "cone_radial_slope": slope,
         "counterbore_radius": seat_radius,
+        "cone_rim_radius": inner_radius,
+        "cone_rim_station_z": rim_z,
+        "cone_base_radius": base_radius,
+        "cone_base_station_z": base_z,
     }
 
 
@@ -221,9 +314,17 @@ def build(doc, parameters=None, context=None):
     cover_od = float(_value(parameters, "cover_od"))
     cover_id = float(_value(parameters, "cover_id"))
     bevel_height = float(_value(parameters, "bevel_height"))
-    cone_height = float(_value(parameters, "front_cone_height"))
-    cone_rim_radius = float(_value(parameters, "front_cone_rim_radius"))
-    cone_base_z = float(_value(parameters, "front_cone_base_station_z"))
+    horn_parameters = context.get("horn_parameters") or {}
+    horn_placement_z = float(context.get("horn_placement_z", -8.0))
+    cone_interface = resolve_conical_interface(
+        parameters, horn_parameters, horn_placement_z
+    )
+    cone_height = float(cone_interface["front_cone_height"])
+    cone_rim_radius = float(cone_interface["front_cone_rim_radius"])
+    cone_rim_station_z = float(cone_interface["front_cone_rim_station_z"])
+    cone_root_radius = float(cone_interface["front_cone_root_radius"])
+    cone_root_station_z = float(cone_interface["front_cone_root_station_z"])
+    cone_base_z = float(cone_interface["front_cone_base_station_z"])
     thickness = float(_value(parameters, "flange_thickness"))
 
     if min(flange_od, outer_pcd, hole_diameter, cover_od, cover_id,
@@ -233,8 +334,8 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Invalid flange mounting-hole pattern")
     if cover_id >= cover_od or cover_od >= flange_od:
         raise ValueError("Expected cover ID < cover OD < flange OD")
-    if abs(cone_rim_radius - cover_id / 2.0) > 1e-7:
-        raise ValueError("Horn-rim radius must coincide with the central cover-ID interface")
+    if abs(cone_root_radius - cover_id / 2.0) > 1e-7:
+        raise ValueError("Cone overlap-root radius must coincide with the central cover-ID interface")
     if cone_base_z < -1e-9 or cone_base_z > thickness + 1e-9:
         raise ValueError("Cone-base station must meet the flange-front datum envelope")
 
@@ -277,7 +378,9 @@ def build(doc, parameters=None, context=None):
         body, "FrontConicalTransitionSection",
         "Front conical transition — provisional image-derived axial rise", App
     )
-    cone_points = conical_transition_profile(parameters)
+    cone_points = conical_transition_profile(
+        parameters, horn_parameters, horn_placement_z
+    )
     _profile(cone_section, cone_points, App, Part)
     doc.recompute()
 
@@ -402,7 +505,9 @@ def build(doc, parameters=None, context=None):
     screw_radius = motor_values["fixing_pattern_radius"]
     if not inner_cone_radius < screw_radius < outer_cone_radius:
         raise ValueError("Motor screw centres must intersect the front conical transition")
-    seat_datum = motor_screw_seat_datum(parameters, motor_values)
+    seat_datum = motor_screw_seat_datum(
+        parameters, motor_values, horn_parameters, horn_placement_z
+    )
     cone_surface_z = seat_datum["cone_surface_z_at_centre"]
     seat_top_z = seat_datum["seat_top_z"]
     seat_outer_radius = seat_datum["seat_outer_radius"]
@@ -493,9 +598,9 @@ def build(doc, parameters=None, context=None):
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
-        "FrontConicalTransitionStatus": "Additive PartDesign Revolution within the flange Body; one-solid union with flange plate. The external slope begins directly at the named upper horn rim (radius %.3f mm, z=%.3f mm) and reaches the Ø%.3f base at z=%.3f mm; no intermediate projecting lip/ledge is inserted. Rim radius is a provisional interface relationship; axial rise %.3f mm is image-derived, not a labelled dimension or physical measurement." % (cone_rim_radius, cone_base_z-cone_height, cover_od, cone_base_z, cone_height),
+        "FrontConicalTransitionStatus": "Additive PartDesign Revolution within the flange Body. Its visible external slope begins at the placed horn passage outer-rim edge (radius %.3f mm, z=%.3f mm) and reaches the Ø%.3f base at z=%.3f mm. A %.3f mm construction-only overlap root at radius %.3f mm is buried inside the horn passage for the one-solid assembly fusion; it is not an exposed ledge or a physical dimension. The independent %.3f mm image-derived estimate is retained for comparison; the visible slope height %.3f mm is calculated from the shared interface stations." % (cone_rim_radius, cone_rim_station_z, cover_od, cone_base_z, cone_interface["join_overlap_depth"], cone_root_radius, cone_interface["image_derived_height_reference"], cone_height),
         "CoverMatingBevelRadialRun": "%.3f mm derived from (OD - cover OD) / 2" % ((flange_od-cover_od)/2.0),
-        "ModelBoundary": "Full-OD flange plate plus integral external cone terminating directly at the horn rim; no separate rim component or slope-to-rim overhang. Ø%.3f outside edge is retained" % flange_od,
+        "ModelBoundary": "Full-OD mounting flange plus a horn-coupled external cone. The assembly-level joined BRep combines this Body with the tractrix horn passage; the removable aluminium cover remains separate. Ø%.3f outside edge is retained" % flange_od,
         "BuilderSource": "Extracted from build_ft17h_component_assembly.FCMacro / MountingFlange",
         "BuilderContract": "Owns this Body and its child features only; repeat execution replaces owned child feature history",
     }
@@ -528,7 +633,8 @@ def build(doc, parameters=None, context=None):
         "component_id": COMPONENT_ID,
         "body": body,
         "shape": shank_clearance,
-        "interfaces": ("flange_cover_mating", "flange_mounting_fasteners"),
+        "interfaces": ("flange_cover_mating", "flange_mounting_fasteners",
+                       "integral_horn_passage_mounting_flange_joint"),
         "references": {
             "section_sketch": section,
             "conical_transition_sketch": cone_section,
@@ -547,7 +653,10 @@ def build(doc, parameters=None, context=None):
             "motor_screw_head_seat_outer_radius": seat_outer_radius,
             "motor_screw_shank_clearance_diameter": shank_clearance_diameter,
             "mounting_hole_centres": tuple(centres),
+            "front_cone_interface": dict(cone_interface),
         },
-        "parameters": dict((key, _value(parameters, key))
-                           for key in DEFAULT_PARAMETERS),
+        "parameters": dict(
+            (key, cone_interface[key] if key in cone_interface else _value(parameters, key))
+            for key in DEFAULT_PARAMETERS
+        ),
     }
