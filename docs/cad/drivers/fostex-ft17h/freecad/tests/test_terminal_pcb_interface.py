@@ -147,6 +147,19 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             resolve_parameters({"terminal_top_splay_angle": 90.0})
 
+    def test_case_opening_azimuth_is_shared_and_overrideable(self):
+        opening = terminal_cutout_interface({
+            "terminal_cutout_azimuth_deg": 0.0
+        })
+        self.assertAlmostEqual(opening["centre_x"], 0.0)
+        self.assertAlmostEqual(opening["centre_y"], -30.0)
+        self.assertAlmostEqual(opening["azimuth_deg"], 0.0)
+        rotated = terminal_cutout_interface({
+            "terminal_cutout_azimuth_deg": 90.0
+        })
+        self.assertAlmostEqual(rotated["centre_x"], 30.0)
+        self.assertAlmostEqual(rotated["centre_y"], 0.0)
+
     def test_case_opening_remains_case_owned(self):
         opening = terminal_cutout_interface()
         self.assertAlmostEqual(opening["centre_x"], 30.0)
