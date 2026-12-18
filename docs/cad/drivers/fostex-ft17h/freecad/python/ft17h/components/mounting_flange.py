@@ -122,7 +122,6 @@ def conical_transition_profile(parameters=None):
     """Return a solid annular frustum that fuses into the flange plate."""
     parameters = parameters or {}
     inner_radius = float(_value(parameters, "cover_id")) / 2.0
-    cover_radius = float(_value(parameters, "cover_od")) / 2.0
     rim_radius = float(_value(parameters, "front_cone_rim_radius"))
     rim_z = float(_value(parameters, "front_cone_rim_station_z"))
     thickness = float(_value(parameters, "flange_thickness"))
@@ -387,7 +386,7 @@ def build(doc, parameters=None, context=None):
     head_diameter = motor_values["hidden_screw_counterbore_diameter"]
     head_depth = motor_values["hidden_screw_counterbore_depth"]
     inner_cone_radius = cover_id / 2.0
-    outer_cone_radius = cover_od / 2.0
+    outer_cone_radius = cone_rim_radius
     screw_radius = motor_values["fixing_pattern_radius"]
     if not inner_cone_radius < screw_radius < outer_cone_radius:
         raise ValueError("Motor screw centres must intersect the front conical transition")
