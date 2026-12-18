@@ -16,22 +16,22 @@ The model uses **7.5 mm** as an `image_derived_estimate`, not as a drawing-state
 
 ## Parametric implementation
 
-On branch `investigation/ft17h-modular-assembly`, the flange-owned revolved section now includes the conical transition. Its current meridian is:
+On branch `investigation/ft17h-modular-assembly`, the original flange plate/shoulder meridian is preserved. A second, additive `PartDesign::Revolution` is now built inside the same `MountingFlange` Body from a closed annular-frustum profile:
 
 - central interface radius: 20.75 mm (Ø41.5; provisional mating interface);
 - cone base radius: 32.5 mm (Ø65; drawing-defined);
 - axial rise: 7.5 mm (image-derived estimate);
-- existing flange shoulder bevel and full Ø87 mm flange plate remain in the same section.
+- the frustum's rear annular cap overlaps the existing flange plate through its 3.0 mm provisional thickness, so the additive feature must fuse into one valid solid before the mounting-hole features are built.
 
-The transition is built into the existing `MountingFlange` PartDesign Body and its native revolution sketch. It is not a separate loose feature or a presentation-only shape. The horn builder and its tractrix inner passage, 0.8 mm normal-offset wall, sharp mouth edge and flat annular land were not changed. The aluminium cover remains its own removable Body with its existing two-bevel profile and provisional 0.5 mm wall; exploded-view component identities and offsets were not changed.
+The conical transition is therefore structural material, not merely a conical shell or an unjoined surface. The horn remains its own builder/body; at the current reference placements, its outer mouth cylinder intersects the cone's central wall over a short axial interval while leaving the Ø40 acoustic passage open. This is a geometric interface relationship, not a claim that the two separate CAD Bodies have been boolean-fused into one component. The horn builder and its tractrix inner passage, 0.8 mm normal-offset wall, sharp mouth edge and flat annular land were not changed. The aluminium cover remains its own removable Body with its existing two-bevel profile and provisional 0.5 mm wall; exploded-view component identities and offsets were not changed.
 
 The cone is therefore a provisional structural reconstruction of the exposed annular front section. Its 7.5 mm rise and the exact physical bond/contact condition remain open to later measurement. No claim of manufactured fit or physical validation is made.
 
 ## Tests and validation
 
-- Added pure-Python profile regression tests for the cone endpoints, existing shoulder and flange plate, parameter override, and rejection of non-positive cone height.
-- The existing headless FreeCAD assembly workflow also rebuilds the actual revolved flange BRep and runs its assembly/persistence checks.
-- Exact-head Debian Testing / FreeCAD 1.1.3 CI run #942 was queued on code/test head `7094a15c3f1e3adb7831df5142736c07429cd41f` (workflow run ID `50273208781`). Its result must be checked before claiming CAD/BRep validation.
+- Added pure-Python profile regression tests that separately verify the unchanged flange/shoulder meridian and the new solid annular-frustum profile, including parameter override and rejection of non-positive cone height.
+- The FreeCAD builder creates an additive PartDesign Revolution inside the flange Body and stops if its result is not one valid solid. The existing headless assembly workflow then rebuilds the actual flange BRep and runs assembly/persistence checks.
+- Initial runs on intermediate commits were cancelled as source and test corrections landed. Exact-head Debian Testing / FreeCAD 1.1.3 run #949 is in progress on code/test head `7df579dde54d884db937763055072decb09111b1` (workflow run ID `50273576847`). Its result must be checked before claiming CAD/BRep validation.
 - No local FreeCAD GUI/Neko RPC inspection or physical measurement was available. PR #64 remains open/draft and unmerged.
 
 ## Source and provenance
