@@ -1864,3 +1864,14 @@ Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab 
 - Six documentation-only commits followed code-validation head fc8b6d3250a9f1580a83fc58ace356934eea0434. No builder, test, workflow or geometry source changed. The detailed commit identities and artifact evidence are in `2026-12-17-cover-teardown-photo-evidence.md`.
 - PR #64 remains open/draft and stacked; no merge. Local GUI/Neko and Devuan manual dispatch remain unverified.
 - Next: obtain underside/edge-on or physical evidence of the annular cover and seat before changing its builder.
+
+
+## 2026-12-18 — Cone-recessed motor fastener interface
+
+- Implemented the user-confirmed ownership boundary: axial cylindrical head counterbores in the front-case cone; blind threaded-pilot representations in the motor front plate; rearward (+Z) screw shanks entering those receivers.
+- The flange builder consumes the motor builder's screw centres and provisional head dimensions. The motor builder no longer cuts screw-head counterbores. The driver derives screw placement and under-head length from the cone-surface station, motor-front placement and pilot engagement depth.
+- Current calculated cone-surface station at the 24.7 mm screw radius is approximately -4.9787 mm in the flange-local datum. Current provisional thread-pilot inputs are Ø2.05 mm × 2.5 mm engagement; installed under-head length calculates to approximately 16.48 mm at the current motor-front datum. These are construction candidates, not confirmed hardware dimensions or validated material engagement.
+- Added source tests and a dated continuation trace. Exact-head Debian Testing / FreeCAD 1.1.3 validation and the full-assembly BRep report remain required. Aluminium-cover clearance has not yet been accepted; inspect the report for cover/head interference before treating the stack as fit-validated.
+- PR #64 remains open and unmerged. No local GUI/Neko validation is claimed.
+
+See `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-18-cone-recessed-motor-fastener-interface.md`.
