@@ -325,7 +325,7 @@ def build(doc, parameters=None, context=None):
     motor_values = motor_builder.resolve_parameters(context.get("motor_parameters") or {})
     motor_centres = motor_builder.hidden_screw_centres(motor_values)
     head_diameter = motor_values["hidden_screw_counterbore_diameter"]
-    head_depth = motor_values["hidden_screw_head_height"]
+    head_depth = motor_values["hidden_screw_counterbore_depth"]
     inner_cone_radius = cover_id / 2.0
     outer_cone_radius = cover_od / 2.0
     screw_radius = motor_values["fixing_pattern_radius"]
