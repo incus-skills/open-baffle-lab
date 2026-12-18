@@ -21,6 +21,66 @@ from ft17h.components import motor as motor_builder
 from ft17h.assembly import front_acoustic_stack as acoustic_builder
 
 
+def _set_string_property(obj, name, value, group="Assembly"):
+    if name not in obj.PropertiesList:
+        obj.addProperty("App::PropertyString", name, group)
+    setattr(obj, name, str(value))
+
+
+def _join_front_horn_flange(doc, parent, flange_body, horn_body, App):
+    """Create the single physical BRep from the two editable source builders.
+
+    Source Bodies remain in the document as hidden construction inputs. The
+    visible assembly member is their regenerated Boolean union; the source
+    builders and their parameter/evidence records remain authoritative.
+    """
+    flange_shape = flange_body.Shape
+    horn_shape = horn_body.Shape
+    if (flange_shape.isNull() or not flange_shape.isValid() or
+            horn_shape.isNull() or not horn_shape.isValid()):
+        raise RuntimeError("Horn passage and mounting flange source BReps must be valid")
+    common = flange_shape.common(horn_shape)
+    if common.isNull() or float(common.Volume) <= 1e-7:
+        raise RuntimeError(
+            "Horn passage and mounting flange must have a positive-volume "
+            "construction overlap before they can be joined"
+        )
+    joined_shape = flange_shape.fuse(horn_shape)
+    if (joined_shape.isNull() or not joined_shape.isValid() or
+            len(joined_shape.Solids) != 1):
+        raise RuntimeError(
+            "Integral horn-passage/mounting-flange BRep must be one valid solid"
+        )
+    joined = doc.getObject("FrontHornFlangeIntegral")
+    if joined is None:
+        joined = doc.addObject("Part::Feature", "FrontHornFlangeIntegral")
+    if joined not in parent.Group:
+        parent.addObject(joined)
+    joined.Label = "Integral horn passage and mounting flange"
+    joined.Shape = joined_shape
+    joined.Placement = App.Placement(App.Vector(0, 0, 0), App.Rotation())
+    _set_string_property(joined, "ComponentID", "front_horn_flange", "Component")
+    _set_string_property(
+        joined, "BuilderSource",
+        "ft17h.assembly.driver / Boolean union of mounting_flange and horn_passage"
+    )
+    _set_string_property(
+        joined, "SourceComponents",
+        "mounting_flange; horn_passage; source builder Bodies retained hidden"
+    )
+    _set_string_property(
+        joined, "JoinStatus",
+        "One valid solid from a positive-volume BRep overlap; source parameters "
+        "remain provisional where recorded and this is not physical validation"
+    )
+    for source in (flange_body, horn_body):
+        if hasattr(source, "ViewObject"):
+            source.ViewObject.Visibility = False
+    if hasattr(joined, "ViewObject"):
+        joined.ViewObject.Visibility = True
+    return joined
+
+
 def build(doc, parameters=None, context=None):
     """Build the modular FT17H driver into one assembly parent.
 
@@ -41,14 +101,9 @@ def build(doc, parameters=None, context=None):
     def component_parameters(name):
         return parameters.get(name) or {}
 
-    # The flange establishes the assembly's front-face axial datum (Z=0).
-    flange_handle = flange_builder.build(
-        doc, parameters=component_parameters("mounting_flange"),
-        context={"parent": parent, "motor_parameters": component_parameters("motor")},
-    )
-
     # The cover builder owns its profile; its own reference placement is the
-    # flange mating datum. An explicit caller placement takes precedence.
+    # flange mating datum. Build it first because its rear datum positions the
+    # horn passage, which in turn defines the flange cone's actual upper rim.
     cover_context = {
         "parent": parent,
         "motor_parameters": component_parameters("motor"),
@@ -103,6 +158,20 @@ def build(doc, parameters=None, context=None):
     )
     acoustic_context["front_case_placements"] = front_case_placements
 
+    # Resolve the mounting-flange cone from the same horn parameters and
+    # placement that will be used by the front-acoustic-stack builder. This
+    # prevents a duplicated or independently guessed rim station.
+    horn_placement_z = float(front_case_placements["horn_passage"].Base.z)
+    flange_handle = flange_builder.build(
+        doc, parameters=component_parameters("mounting_flange"),
+        context={
+            "parent": parent,
+            "motor_parameters": component_parameters("motor"),
+            "horn_parameters": front_case_parameters,
+            "horn_placement_z": horn_placement_z,
+        },
+    )
+
     acoustic_handle = acoustic_builder.build(
         doc,
         front_case_parameters=component_parameters("front_case"),
@@ -110,6 +179,13 @@ def build(doc, parameters=None, context=None):
         stack_parameters=component_parameters("front_acoustic_stack"),
         context=acoustic_context,
     )
+
+    horn_source = acoustic_handle["components"]["front_case"]["objects"]["horn_passage"]
+    joined_front = _join_front_horn_flange(
+        doc, parent, flange_handle["body"], horn_source, App
+    )
+    flange_handle["joined_object"] = joined_front
+    flange_handle["joined_sources"] = (flange_handle["body"], horn_source)
 
     # Rear housing local Z=0 is registered to the established Z=23.5 mm
     # front/rear shell joint unless the caller supplies an explicit placement.
@@ -146,7 +222,8 @@ def build(doc, parameters=None, context=None):
     motor_values = motor_builder.resolve_parameters(component_parameters("motor"))
     flange_values = flange_handle["parameters"]
     seat_datum = flange_builder.motor_screw_seat_datum(
-        component_parameters("mounting_flange"), motor_values
+        component_parameters("mounting_flange"), motor_values,
+        front_case_parameters, horn_placement_z
     )
     cone_surface_z = seat_datum["cone_surface_z_at_centre"]
     seat_top_z = seat_datum["seat_top_z"]
@@ -190,7 +267,7 @@ def build(doc, parameters=None, context=None):
         ) if obj is not None
     ]
     presentation_objects = {
-        "mounting_flange": [flange_handle["body"]],
+        "mounting_flange": [joined_front, flange_handle["body"]],
         "aluminium_cover": [cover_handle["body"]],
         "front_case": [front_case_objects["front_case"]],
         "horn_passage": [front_case_objects["horn_passage"]],
@@ -230,6 +307,7 @@ def build(doc, parameters=None, context=None):
         "components": components,
         "presentation_objects": presentation_objects,
         "interfaces": (
+            "integral_horn_passage_mounting_flange_joint",
             "flange_cover_mating",
             "cover_horn_case_relationship",
             "front_rear_case_joint",
@@ -245,6 +323,7 @@ def build(doc, parameters=None, context=None):
         ),
         "placements": {
             "aluminium_cover": cover_placement,
+            "front_horn_flange": joined_front.Placement,
             "front_case": case_placement,
             "rear_housing": rear_placement,
             "rear_concentric_feature": (
@@ -277,8 +356,11 @@ def build(doc, parameters=None, context=None):
             "The PCB is a preliminary carrier with separate riveted bent/splayed "
             "spade terminals and a retaining-screw centre reference; rivet diameter, "
             "metal gauge, stamped radii and electrical joints remain unresolved. "
-            "The motor hidden fasteners are provisional Phillips candidate solids; catalogue identity, thread and substrate engagement remain unresolved. No "
-            "full-driver physical fit or collision validation "
-            "is implied by successful composition."
+            "The horn passage and mounting flange are represented by one regenerated "
+            "assembly-level Boolean-union BRep; their separate builder Bodies remain "
+            "hidden source geometry. The motor hidden fasteners are provisional Phillips "
+            "candidate solids; catalogue identity, thread and substrate engagement remain "
+            "unresolved. No full-driver physical fit or collision validation is implied "
+            "by successful composition."
         ),
     }
