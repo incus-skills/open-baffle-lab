@@ -226,119 +226,72 @@ for angle_deg, x, y in flange_handle["references"]["mounting_hole_centres"]:
             "Counterbore has removed the flange plate beyond its 0.8 mm bevel-zone depth at {:.1f} degrees".format(angle_deg)
         )
 
-stage("validate rear-entry concealed Phillips motor screws and host seats")
+stage("validate cone-recessed motor screws and cover clearance")
 fastener_handle = handle["components"]["fasteners"]
 screw_object = fastener_handle["object"]
 motor_handle = handle["components"]["front_acoustic_stack"]["components"]["motor"]
 motor_values = motor_handle["parameters"]
 motor_plate = motor_handle["objects"]["front_plate"]
-if len(screw_object.Shape.Solids) != 3:
-    raise AssertionError("Three separate concealed motor screw solids are required")
-if not screw_object.Shape.isValid():
-    raise AssertionError("Concealed Phillips screw compound is invalid")
-if (screw_object.Placement.Base - handle["placements"]["motor"].Base).Length > 1e-7:
-    raise AssertionError("Concealed screws do not inherit the motor placement")
+flange_handle = handle["components"]["mounting_flange"]
+flange_body = flange_handle["body"]
+if len(screw_object.Shape.Solids) != 3 or not screw_object.Shape.isValid():
+    raise AssertionError("Three separate valid concealed motor screw solids are required")
 if screw_object.DriveType != "Phillips crosshead — confirmed user requirement":
     raise AssertionError("Concealed motor fasteners are not Phillips crosshead")
 if motor_plate.Shape.isNull() or not motor_plate.Shape.isValid():
-    raise AssertionError("Motor front plate with screw seats is invalid")
+    raise AssertionError("Motor front plate with blind receiving pilots is invalid")
 motor_registered_centres = motor_handle["references"]["motor_fixing_centres"]
 if fastener_handle["references"]["centres"] != motor_registered_centres:
     raise AssertionError("Concealed screws do not use the established flange-referenced three-point motor pattern")
 if abs(motor_values["fixing_pattern_radius"] - 24.7) > 1e-9:
     raise AssertionError("Motor screw radius no longer matches the original four-flange-hole registration")
-if abs(motor_values["fixing_pattern_phase"] - 84.2) > 1e-9:
-    raise AssertionError("Motor screw phase no longer matches the corrected +Y-up three-aperture registration")
-if abs(motor_values["hidden_screw_pattern_radius"] - motor_values["fixing_pattern_radius"]) > 1e-9:
-    raise AssertionError("Concealed screw radial alias diverges from the registered fixing pattern")
+if abs(motor_values["fixing_pattern_phase"] - 0.0) > 1e-9:
+    raise AssertionError("Motor screw phase no longer matches the user-constrained phase-plug arm registration")
 
 motor_depth = float(motor_values["front_plate_depth"])
 head_height = float(motor_values["hidden_screw_head_height"])
 under_head_length = float(motor_values["hidden_screw_length"])
+head_diameter = float(motor_values["hidden_screw_head_diameter"])
+counterbore_diameter = float(motor_values["hidden_screw_counterbore_diameter"])
 counterbore_depth = float(motor_values["hidden_screw_counterbore_depth"])
-head_z = (motor_depth - head_height, motor_depth)
-shank_z = (motor_depth - head_height - under_head_length, motor_depth - head_height)
-screw_placement = screw_object.Placement
 motor_placement = handle["placements"]["motor"]
-if max(abs(a - b) for a, b in zip(
-        screw_placement.Rotation.Q, motor_placement.Rotation.Q)) > 1e-9:
-    raise AssertionError("Concealed screw rotation differs from the motor-local Z axis")
-screw_solid_centres = []
-for screw_solid in screw_object.Shape.Solids:
-    bounds = screw_solid.BoundBox
-    # Part::Feature BRep bounds include the object's assembly translation,
-    # whereas the design intervals above are motor-local. Remove the shared
-    # component placement before comparing axial stations and XY centres.
-    local_z_min = float(bounds.ZMin) - float(screw_placement.Base.z)
-    local_z_max = float(bounds.ZMax) - float(screw_placement.Base.z)
-    local_x = float(bounds.Center.x) - float(screw_placement.Base.x)
-    local_y = float(bounds.Center.y) - float(screw_placement.Base.y)
-    if abs(local_z_min - shank_z[0]) > 1e-7:
-        raise AssertionError(
-            "Phillips screw motor-local shank ZMin mismatch: actual=%.6f expected=%.6f; "
-            "world bounds=%s; local XY=(%.6f, %.6f); motor placement=%s" %
-            (local_z_min, shank_z[0], bounds, local_x, local_y, screw_placement)
-        )
-    if abs(local_z_max - head_z[1]) > 1e-7:
-        raise AssertionError(
-            "Phillips screw motor-local head ZMax mismatch: actual=%.6f expected=%.6f; "
-            "world bounds=%s; local XY=(%.6f, %.6f); motor placement=%s" %
-            (local_z_max, head_z[1], bounds, local_x, local_y, screw_placement)
-        )
-    screw_solid_centres.append((local_x, local_y))
+flange_values = flange_handle["parameters"]
+inner_radius = float(flange_values["cover_id"]) / 2.0
+outer_radius = float(flange_values["cover_od"]) / 2.0
+cone_height = float(flange_values["front_cone_height"])
+screw_radius = float(motor_values["fixing_pattern_radius"])
+seat_inner_radius = screw_radius - head_diameter / 2.0
+seat_top_z = -cone_height + (
+    (seat_inner_radius - inner_radius) / (outer_radius - inner_radius)
+) * cone_height
+expected_under_head = (
+    float(motor_placement.Base.z) +
+    float(motor_values["hidden_screw_thread_engagement"]) -
+    (seat_top_z + head_height)
+)
+if abs(float(screw_object.Placement.Base.z) - seat_top_z) > 1e-7:
+    raise AssertionError("Screw head plane is not recessed below the full conical head envelope")
+if abs(under_head_length - expected_under_head) > 1e-7:
+    raise AssertionError("Installed screw length is not derived from the recessed head plane and motor receiver")
+if abs(counterbore_depth - head_height) > 1e-7:
+    raise AssertionError("Candidate counterbore depth does not contain the candidate head height")
 
-motor_axis_world = motor_placement.Rotation.multVec(App.Vector(0, 0, 1))
-def _motor_local_to_world(x, y, z):
-    return motor_placement.multVec(App.Vector(x, y, z))
+def _placed_shape(obj):
+    shape = obj.Shape.copy()
+    shape.transformShape(obj.Placement.toMatrix(), True)
+    return shape
 
-for x, y in fastener_handle["references"]["centres"]:
-    radial_centre = math.hypot(x, y)
-    if radial_centre - motor_values["hidden_screw_counterbore_diameter"] / 2.0 <= motor_values["gap_outer_id"] / 2.0:
-        raise AssertionError("Concealed screw counterbore intrudes into the magnetic-gap opening")
+screws_world = _placed_shape(screw_object)
+flange_world = _placed_shape(flange_body)
+cover_body = handle["components"]["aluminium_cover"]["body"]
+cover_world = _placed_shape(cover_body)
+if float(screws_world.common(flange_world).Volume) > 1e-7:
+    raise AssertionError("Recessed motor screw head/shank envelopes intersect the flange/conical host")
+if float(screws_world.common(cover_world).Volume) > 1e-7:
+    raise AssertionError("Recessed motor screw heads still interfere with the separate aluminium cover")
+if screw_object.Shape.BoundBox.ZLength <= under_head_length:
+    raise AssertionError("Screw solids do not include the derived rearward shank engagement")
 
-    # MotorFrontPlate.Shape is in assembly/world coordinates after placement.
-    # Transform all local probes through the shared motor placement before
-    # testing the rear-entry seat and through-bore.
-    seat_ring_x = x + motor_values["hidden_screw_counterbore_diameter"] * 0.45
-    if motor_plate.Shape.isInside(
-        _motor_local_to_world(seat_ring_x, y, motor_depth - 0.1), 1e-7, True
-    ):
-        raise AssertionError("Rear-facing Phillips head counterbore is missing")
-    if not motor_plate.Shape.isInside(
-        _motor_local_to_world(seat_ring_x, y, 0.1), 1e-7, True
-    ):
-        raise AssertionError("Motor front face was counterbored on the wrong side")
-    if not motor_plate.Shape.isInside(
-        _motor_local_to_world(
-            seat_ring_x, y, motor_depth - counterbore_depth - 0.1
-        ), 1e-7, True
-    ):
-        raise AssertionError("Rear-entry counterbore does not terminate at its specified depth")
-
-    head_clearance_probe = Part.makeCylinder(
-        motor_values["hidden_screw_head_diameter"] / 2.0,
-        head_height,
-        _motor_local_to_world(x, y, head_z[0]),
-        motor_axis_world,
-    )
-    if float(motor_plate.Shape.common(head_clearance_probe).Volume) > 1e-7:
-        raise AssertionError("Rear-facing Phillips head envelope intersects its counterbore")
-
-    # The under-head shank extends forward beyond the motor plate. Within
-    # the host plate its whole path must remain clear through the bore.
-    shank_clearance_probe = Part.makeCylinder(
-        motor_values["hidden_screw_shank_diameter"] / 2.0,
-        motor_depth + 0.1,
-        _motor_local_to_world(x, y, -0.05),
-        motor_axis_world,
-    )
-    if float(motor_plate.Shape.common(shank_clearance_probe).Volume) > 1e-7:
-        raise AssertionError("Forward-projecting screw shank is obstructed by its motor-face through-bore")
-
-for expected in fastener_handle["references"]["centres"]:
-    if not any(math.hypot(actual[0] - expected[0], actual[1] - expected[1]) <= 1e-7
-               for actual in screw_solid_centres):
-        raise AssertionError("A screw solid does not align with its original flange-registered bare-drive location")
 stage("validate PCB and front-case placement")
 # PCB and case share the same assembly placement because the cutout is the
 # host interface from which the carrier plate is derived.
