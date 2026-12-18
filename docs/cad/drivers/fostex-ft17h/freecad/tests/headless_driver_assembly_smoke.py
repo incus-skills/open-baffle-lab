@@ -194,10 +194,15 @@ expected_union_volume = (
 )
 if abs(float(joined_shape.Volume) - expected_union_volume) > max(1e-5, expected_union_volume * 1e-8):
     raise AssertionError("Joined horn/flange volume does not equal the source BRep union")
-if flange_body.ViewObject.Visibility or horn_source.ViewObject.Visibility:
-    raise AssertionError("Separate horn/flange source Bodies must remain hidden behind the joined physical representation")
-if not joined_front.ViewObject.Visibility:
-    raise AssertionError("Joined horn/flange BRep is not the visible assembly representation")
+flange_view = getattr(flange_body, "ViewObject", None)
+horn_view = getattr(horn_source, "ViewObject", None)
+joined_view = getattr(joined_front, "ViewObject", None)
+visibility_checked = all(view is not None for view in (flange_view, horn_view, joined_view))
+if visibility_checked:
+    if flange_view.Visibility or horn_view.Visibility:
+        raise AssertionError("Separate horn/flange source Bodies must remain hidden behind the joined physical representation")
+    if not joined_view.Visibility:
+        raise AssertionError("Joined horn/flange BRep is not the visible assembly representation")
 cone_interface = flange_handle["references"]["front_cone_interface"]
 if abs(float(cone_interface["front_cone_rim_radius"]) - float(cone_interface["horn_mouth_outer_rim_radius"])) > 1e-7:
     raise AssertionError("External cone slope does not start at the horn passage outer rim")
@@ -214,7 +219,17 @@ front_horn_flange_join = {
     "image_derived_height_reference_mm": float(cone_interface["image_derived_height_reference"]),
     "visible_slope_height_mm": float(cone_interface["front_cone_height"]),
     "one_valid_solid": True,
-    "source_bodies_hidden": True,
+    "visibility_check": (
+        "passed" if visibility_checked else
+        "unavailable; headless FreeCAD runtime has no ViewObject"
+    ),
+    "source_bodies_hidden": (
+        bool(not flange_view.Visibility and not horn_view.Visibility)
+        if visibility_checked else None
+    ),
+    "joined_object_visible": (
+        bool(joined_view.Visibility) if visibility_checked else None
+    ),
 }
 flange_hole = doc.getObject("FlangeMountingHole")
 flange_counterbore = doc.getObject("FlangeCounterborePocket")
