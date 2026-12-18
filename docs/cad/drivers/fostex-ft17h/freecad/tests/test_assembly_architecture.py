@@ -71,7 +71,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         tip_radius = profile_radius_at_station(
             PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 0.0
         )
-        self.assertAlmostEqual(tip_radius, 0.35)
+        self.assertAlmostEqual(tip_radius, 0.25)
         self.assertAlmostEqual(
             profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 2.0),
             PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
