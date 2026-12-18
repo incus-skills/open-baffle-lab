@@ -134,3 +134,6 @@ Do not create a trace that pretends to describe work not actually performed. The
 - [2026-12-09 — Drawing-to-CAD geometry specification](2026-12-09-drawing-to-cad-geometry.md): drawing datum interpretation, first axial silhouette, distinct outer/inner fixing patterns and initial macro authoring.
 
 The current working position remains in INVESTIGATION-STATE.md, read together with the later modelling-strategy decision and continuation trace. Create further dated traces only at genuine session/task handoffs; link to models, scripts, calculations and validation records rather than duplicating them.
+
+
+- [2026-12-18 — Cone-recessed motor fastener interface](2026-12-18-cone-recessed-motor-fastener-interface.md): moves head recesses to the integral front cone, makes motor-face receivers blind threaded-pilot candidates, and derives installed screw length from assembled datums; exact thread, engagement suitability and aluminium-cover clearance remain unverified.
