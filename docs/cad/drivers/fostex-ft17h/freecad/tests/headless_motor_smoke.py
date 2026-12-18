@@ -117,8 +117,8 @@ if len(concealed_centres) != 3 or concealed_centres != registered_centres:
     raise AssertionError("Concealed screws do not use the authoritative three-point flange-registered pattern")
 if abs(motor_values["hidden_screw_pattern_radius"] - 24.7) > 1e-9:
     raise AssertionError("Concealed motor screws are not on the original 24.7 mm flange-referenced image radius")
-if abs(motor_values["fixing_pattern_phase"] - 84.2) > 1e-9:
-    raise AssertionError("Image screen-space phase was not converted to the FreeCAD +Y-up frame")
+if abs(motor_values["fixing_pattern_phase"] - 0.0) > 1e-9:
+    raise AssertionError("Motor screw phase no longer matches the user-constrained phase-plug arm registration")
 front_plate_depth = float(motor_values["front_plate_depth"])
 head_height = float(motor_values["hidden_screw_head_height"])
 under_head_length = float(motor_values["hidden_screw_length"])
