@@ -93,21 +93,19 @@ def _profile(sketch, points, App, Part):
 
 
 def section_profile(parameters=None):
-    """Return the flange/conical-transition meridian in component-local XZ."""
+    """Return the original flange plate and shoulder meridian in local XZ."""
     parameters = parameters or {}
     inner_radius = float(_value(parameters, "cover_id")) / 2.0
     cover_radius = float(_value(parameters, "cover_od")) / 2.0
     outer_radius = float(_value(parameters, "flange_od")) / 2.0
     thickness = float(_value(parameters, "flange_thickness"))
     bevel_height = float(_value(parameters, "bevel_height"))
-    cone_height = float(_value(parameters, "front_cone_height"))
-    if min(inner_radius, cover_radius, outer_radius, thickness,
-           bevel_height, cone_height) <= 0:
-        raise ValueError("Flange and conical-transition dimensions must be positive")
+    if min(inner_radius, cover_radius, outer_radius, thickness, bevel_height) <= 0:
+        raise ValueError("Flange dimensions must be positive")
     if not inner_radius < cover_radius < outer_radius:
         raise ValueError("Expected central land radius < cone base radius < flange radius")
     return [
-        (inner_radius, -cone_height),
+        (inner_radius, 0.0),
         (cover_radius, 0.0),
         (cover_radius, -bevel_height),
         (outer_radius, 0.0),
@@ -115,6 +113,26 @@ def section_profile(parameters=None):
         (inner_radius, thickness),
     ]
 
+
+def conical_transition_profile(parameters=None):
+    """Return a solid annular frustum that fuses into the flange plate."""
+    parameters = parameters or {}
+    inner_radius = float(_value(parameters, "cover_id")) / 2.0
+    cover_radius = float(_value(parameters, "cover_od")) / 2.0
+    thickness = float(_value(parameters, "flange_thickness"))
+    cone_height = float(_value(parameters, "front_cone_height"))
+    if min(inner_radius, cover_radius, thickness, cone_height) <= 0:
+        raise ValueError("Flange and conical-transition dimensions must be positive")
+    if inner_radius >= cover_radius:
+        raise ValueError("Central land radius must be smaller than cone base radius")
+    # The frustum's z=0..thickness annular cap overlaps the existing flange
+    # plate, so the additive revolution creates one connected Body solid.
+    return [
+        (inner_radius, -cone_height),
+        (cover_radius, 0.0),
+        (cover_radius, thickness),
+        (inner_radius, thickness),
+    ]
 
 def build(doc, parameters=None, context=None):
     """Create/update the flange in doc and return its component handle.
@@ -183,6 +201,33 @@ def build(doc, parameters=None, context=None):
     revolution.Angle = 360.0
     doc.recompute()
     section.Visibility = False
+
+    cone_section = _xz_sketch(
+        body, "FrontConicalTransitionSection",
+        "Front conical transition — provisional image-derived axial rise", App
+    )
+    cone_points = conical_transition_profile(parameters)
+    _profile(cone_section, cone_points, App, Part)
+    doc.recompute()
+
+    cone_revolution = body.newObject(
+        "PartDesign::Revolution", "FrontConicalTransition"
+    )
+    cone_revolution.Label = "Integral front conical transition — Ø%.3g / Ø%.3g" % (
+        cover_od, cover_id
+    )
+    cone_revolution.Profile = cone_section
+    cone_revolution.ReferenceAxis = (cone_section, ["V_Axis"])
+    cone_revolution.Angle = 360.0
+    doc.recompute()
+    if (cone_revolution.Shape.isNull() or
+            not cone_revolution.Shape.isValid() or
+            len(cone_revolution.Shape.Solids) != 1):
+        raise RuntimeError(
+            "Integral front conical transition must fuse into one valid flange solid"
+        )
+    cone_section.Visibility = False
+    revolution.Visibility = False
 
     holes_sketch = body.newObject("Sketcher::SketchObject", "FlangeMountingHoles")
     holes_sketch.Label = (
@@ -270,6 +315,7 @@ def build(doc, parameters=None, context=None):
     holes_sketch.Visibility = False
     counterbore_sketch.Visibility = False
     revolution.Visibility = False
+    cone_revolution.Visibility = False
     holes.Visibility = False
 
     metadata = {
@@ -283,7 +329,7 @@ def build(doc, parameters=None, context=None):
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
         "CentralApertureStatus": "Ø%.3f derived from cover ID as provisional mating interface; not separately dimensioned" % cover_id,
         "CoverMatingBevelStatus": "%.3f mm axial height: user-confirmed; shoulder runs from flange OD to cover OD" % bevel_height,
-        "FrontConicalTransitionStatus": "Integral revolved flange/horn transition: base Ø%.3f mm drawing-defined; central land Ø%.3f mm provisional interface; axial height %.3f mm image-derived estimate from calibrated lateral elevation. Photo confirms exposed conical surface; cone height is not a labelled dimension or physical measurement." % (cover_od, cover_id, cone_height),
+        "FrontConicalTransitionStatus": "Separate additive PartDesign Revolution within the flange Body; one-solid union with flange plate. Base Ø%.3f mm drawing-defined; central land Ø%.3f mm provisional interface; axial height %.3f mm image-derived estimate from calibrated lateral elevation, not a labelled dimension or physical measurement." % (cover_od, cover_id, cone_height),
         "CoverMatingBevelRadialRun": "%.3f mm derived from (OD - cover OD) / 2" % ((flange_od-cover_od)/2.0),
         "ModelBoundary": "Full-OD flange plate, integral front conical transition and front-face shoulder; Ø%.3f outside edge is not tapered or reduced" % flange_od,
         "BuilderSource": "Extracted from build_ft17h_component_assembly.FCMacro / MountingFlange",
@@ -321,6 +367,8 @@ def build(doc, parameters=None, context=None):
         "interfaces": ("flange_cover_mating", "flange_mounting_fasteners"),
         "references": {
             "section_sketch": section,
+            "conical_transition_sketch": cone_section,
+            "conical_transition_feature": cone_revolution,
             "mounting_hole_sketch": holes_sketch,
             "counterbore_sketch": counterbore_sketch,
             "mounting_hole_centres": tuple(centres),
