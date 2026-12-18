@@ -80,6 +80,8 @@ Continuation traces are created at genuine session or agent handoff points. Each
 
 Do not create a trace that pretends to describe work not actually performed. The initial investigation state was reconstructed from repository records and the preceding conversation; it is not a verbatim session trace.
 
+- [2026-12-18 — Horn-passage / mounting-flange junction implementation](2026-12-18-overhang-rejection-and-integral-horn-rim.md#horn-passage--mounting-flange-junction-implementation--2026-12-18): derives the visible cone slope from the placed horn passage's outer mouth-land edge, retains the 7.5 mm raster estimate separately, adds a hidden provisional Boolean overlap, and composes the source Bodies into one visible integral BRep. Exact-head Debian/FreeCAD CI run #50390313189 is in progress; earlier headless visibility and OCCT volume-equality test failures and their corrections are recorded. Local GUI and physical validation remain outstanding.
+
 ## Current status
 
 - [2026-12-14 — Horn-mouth annular face boundary and exact-head validation](2026-12-14-horn-mouth-annular-face-boundary.md): records the distinct 0.8 mm annular BRep face correction and its pinned FreeCAD 1.1.3 validation; run #575 reached the top-level assembly after all geometry/interface assertions, then exposed four resolved terminal-reference values missing from the PCB builder handle. Commit `4a591f7c5b0c252b39d370cb0f97c5af0b93ff55` restores those reference values without changing geometry; exact-head run #577 is pending. Exploded switching and both FCStd persistence paths remain unverified.
