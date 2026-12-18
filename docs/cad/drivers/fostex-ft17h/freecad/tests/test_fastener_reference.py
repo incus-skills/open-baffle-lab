@@ -94,7 +94,7 @@ def test_hidden_screw_radius_alias_cannot_diverge_from_flange_registered_pattern
         }})
 
 
-def test_candidate_head_fits_rear_face_counterbore_and_plate_envelope():
+def test_candidate_head_faces_cone_and_shank_runs_rearward_through_motor():
     result = resolve_parameters()
     p = result["motor_parameters"]
     assert p["hidden_screw_head_diameter"] < p["hidden_screw_counterbore_diameter"]
@@ -102,11 +102,11 @@ def test_candidate_head_fits_rear_face_counterbore_and_plate_envelope():
     assert p["hidden_screw_clearance_bore_diameter"] < p["hidden_screw_counterbore_diameter"]
     assert result["pattern_radius"] + p["hidden_screw_counterbore_diameter"] / 2.0 < p["front_plate_radius"]
     assert result["length"] == 8.0  # Under-head length, independent of head height.
-    assert result["head_entry_face"] == "rear-facing motor-plate plane, local Z=front_plate_depth"
-    assert result["shank_axis_direction"] == "-Z forward through motor face toward horn/front-case stack"
-    assert result["head_z_interval"] == pytest.approx((1.2, 3.0))
-    assert result["counterbore_z_interval"] == pytest.approx((1.2, 3.0))
-    assert result["shank_z_interval"] == pytest.approx((-6.8, 1.2))
+    assert result["head_entry_face"] == "front/cone-facing motor side, local Z=0"
+    assert result["shank_axis_direction"] == "+Z rearward through motor face"
+    assert result["head_z_interval"] == pytest.approx((-1.8, 0.0))
+    assert result["counterbore_z_interval"] == pytest.approx((-1.8, 0.0))
+    assert result["shank_z_interval"] == pytest.approx((0.0, 8.0))
 
 
 def test_inconsistent_candidate_seat_parameters_are_rejected():
