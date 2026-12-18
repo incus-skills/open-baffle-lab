@@ -86,6 +86,34 @@ DEFAULT_STACK_PARAMETERS = {
 }
 
 
+def resolve_angular_registration(phase_plug_parameters=None,
+                                motor_parameters=None):
+    """Use the phase-plug support phase as the sole three-screw phase datum."""
+    phase_plug_parameters = phase_plug_parameters or {}
+    motor_parameters = dict(motor_parameters or {})
+    phase = float(phase_plug_builder._value(
+        phase_plug_parameters, "support_phase"
+    ))
+    supplied = motor_parameters.get("fixing_pattern_phase")
+    if isinstance(supplied, dict):
+        supplied = supplied.get("value")
+    if supplied is not None and abs(float(supplied) - phase) > 1e-9:
+        raise ValueError(
+            "Motor fixing_pattern_phase is derived from phase_plug.support_phase; "
+            "rotate the phase-plug arms and motor screws together"
+        )
+    motor_parameters["fixing_pattern_phase"] = {
+        "value": phase,
+        "unit": "deg",
+        "status": "derived_from_phase_plug_support_phase",
+        "provenance": (
+            "Derived from the phase-plug builder's authoritative support_phase; "
+            "three motor screw centres are coaxial with the three radial arms"
+        ),
+    }
+    return phase, motor_parameters
+
+
 def _stack_values(parameters, phase_plug_parameters=None,
                   voice_coil_parameters=None):
     parameters = parameters or {}
@@ -164,6 +192,10 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     import FreeCAD as App
 
     context = context or {}
+    phase_plug_parameters = dict(phase_plug_parameters or {})
+    phase_support_phase, motor_parameters = resolve_angular_registration(
+        phase_plug_parameters, context.get("motor_parameters") or {}
+    )
     parent = context.get("parent")
     if parent is None:
         parent = doc.getObject("FT17H_FrontAcousticStack")
@@ -261,7 +293,6 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         )
     motor_front_z = float(motor_placement.Base.z)
 
-    motor_parameters = context.get("motor_parameters") or {}
     surround_parameters = context.get("surround_parameters") or {}
     # The PCB retaining screw is a distinct fourth receiver, not one of the
     # three phase-plug/motor-fixing screws. Derive its centre from the paired
@@ -363,6 +394,12 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
         "motor_front_global_z": motor_front_z,
         "motor_placement": motor_placement,
         "phase_plug_placements": dict(phase_placements),
+        "angular_registration": {
+            "authoritative_parameter": "phase_plug.support_phase",
+            "phase_deg": phase_support_phase,
+            "motor_fixing_pattern_phase_deg": motor_handle["parameters"]["fixing_pattern_phase"],
+            "relationship": "motor screws coaxial with phase-plug radial arms",
+        },
         "stack_parameters": stack,
         "placement_status": (
             "explicit_caller_placements" if explicit_phase_placements
