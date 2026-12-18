@@ -413,6 +413,11 @@ def build(doc, parameters=None, context=None):
     shank_clearance.Length = thickness - (seat_top_z + head_depth)
     shank_clearance.Reversed = False
     doc.recompute()
+    # Explicitly promote the final clearance pocket to the Body tip so the
+    # assembled Body.Shape contains the new passages, not the preceding head
+    # seat feature. This is especially important after repeated builder runs.
+    body.Tip = shank_clearance
+    doc.recompute()
     if (shank_clearance.Shape.isNull() or
             not shank_clearance.Shape.isValid() or
             len(shank_clearance.Shape.Solids) != 1):
@@ -424,6 +429,10 @@ def build(doc, parameters=None, context=None):
             App.Vector(x, y, thickness / 2.0), 1e-7, True
         ):
             raise RuntimeError("Motor screw shank-clearance passage is obstructed within the flange plate")
+    if body.Tip != shank_clearance or abs(
+        float(body.Shape.Volume) - float(shank_clearance.Shape.Volume)
+    ) > max(1e-7, float(shank_clearance.Shape.Volume) * 1e-9):
+        raise RuntimeError("MountingFlange Body.Shape does not expose the final screw-clearance pocket")
     shank_sketch.Visibility = False
     motor_seats.Visibility = False
     counterbores.Visibility = False
