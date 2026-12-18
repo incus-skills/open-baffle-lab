@@ -60,3 +60,12 @@ The current primary CI validation target is the pinned Debian Testing-derived im
 - Confirmed the catalog entry remains `freecad-scripts`, a community-authored FreeCAD Python/macro/automation skill.
 - Reviewed the returned `SKILL.md`. No bundled reference file was fetched in this documentation-only increment because no FreeCAD API or geometry implementation was changed.
 - This retrieval does not change the pinned FreeCAD compatibility target, component ownership or project evidence policy.
+
+
+## Retrieval refresh — 2026-12-18
+
+- Reloaded through Skillselion MCP using the exact ID `skill:github/awesome-copilot#freecad-scripts` before the horn-passage / mounting-flange geometry and assembly-composition changes.
+- Read bundled references `references/geometry-and-shapes.md` and `references/scripting-fundamentals.md`.
+- Applied the Part shape hierarchy and Boolean-operation guidance to the source-BRep `common` / `fuse` workflow; retained explicit validity and solid-count postconditions and recorded OCCT volume residual rather than assuming exact floating-point inclusion/exclusion.
+- Used document-object and `Part::Feature` guidance for the assembly-level derived physical representation. GUI `ViewObject` visibility was guarded because the pinned headless FreeCAD runtime exposes no GUI view object; this does not claim a local GUI appearance check.
+- The skill is operational guidance only. The shared horn-rim relationship, provisional overlap allowance, evidence statuses and physical-member classification remain governed by project-local decisions and tests.
