@@ -50,7 +50,7 @@ def _candidate_screw(Part, App, x, y, v):
     shank_start = v["hidden_screw_head_height"]
 
     # Part.makeCylinder extends in +Z: the shank starts at the head's
-    # motor-facing bearing plane and runs rearward through the motor face.
+    # motor-facing bearing plane and runs rearward into the threaded receiver.
     shank = Part.makeCylinder(
         v["hidden_screw_shank_diameter"] / 2.0,
         v["hidden_screw_length"],
@@ -126,7 +126,8 @@ def build(doc, parameters=None, context=None):
     set_string("PatternRegistrationSource", "Three larger photographed motor fixing points registered relative to four drawing-defined Ø76 PCD flange holes; radius 24.7 mm / phase 0 deg +X, user-constrained registration to unchanged phase-plug arms and flange-hole bisectors")
     set_string("ModelBoundary", "Candidate fastener solids only; head recessed in front-case cone, shank extends +Z into blind motor-face threaded pilot; no thread helix, verified catalogue geometry, or validated material engagement")
     for key in ("hidden_screw_clearance_bore_diameter", "hidden_screw_counterbore_diameter",
-                "hidden_screw_counterbore_depth", "hidden_screw_head_diameter",
+                "hidden_screw_counterbore_depth", "hidden_screw_thread_minor_diameter",
+                "hidden_screw_thread_engagement", "hidden_screw_head_diameter",
                 "hidden_screw_head_height", "hidden_screw_shank_diameter", "hidden_screw_length"):
         set_string("Parameter_" + key, v["motor_parameters"][key])
     doc.recompute()
