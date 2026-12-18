@@ -204,7 +204,8 @@ class DriverAssemblyTests(unittest.TestCase):
                     "front_case": {"objects": {
                         "front_case": case_object, "horn_passage": horn_object}},
                     "phase_plug": {"objects": phase_objects},
-                    "motor": {"objects": motor_objects},
+                    "motor": {"objects": motor_objects,
+                              "parameters": {"fixing_pattern_phase": 90.0}},
                     "carrier_surround": {"objects": {"carrier_surround": surround_object}},
                     "voice_coil": {"objects": voice_objects},
                 },
@@ -305,6 +306,9 @@ class DriverAssemblyTests(unittest.TestCase):
         screw_placement = calls["fasteners"][1]["placement"]
         self.assertAlmostEqual(screw_placement.Base.z, -3.5340151607)
         self.assertAlmostEqual(calls["fasteners"][0]["motor_parameters"]["hidden_screw_length"], 15.0340151607)
+        self.assertAlmostEqual(
+            calls["fasteners"][0]["motor_parameters"]["fixing_pattern_phase"], 90.0
+        )
         self.assertAlmostEqual(calls["flange"][1]["horn_placement_z"], -8.0)
         self.assertIs(calls["flange"][1]["horn_parameters"], parameters["front_case"])
         joined = result["components"]["front_horn_flange"]["body"]
