@@ -121,6 +121,7 @@ def section_profile(parameters=None):
 def conical_transition_profile(parameters=None):
     """Return a solid annular frustum that fuses into the flange plate."""
     parameters = parameters or {}
+    inner_radius = float(_value(parameters, "cover_id")) / 2.0
     rim_radius = float(_value(parameters, "front_cone_rim_radius"))
     base_radius = float(_value(parameters, "cover_od")) / 2.0
     base_z = float(_value(parameters, "front_cone_base_station_z"))
