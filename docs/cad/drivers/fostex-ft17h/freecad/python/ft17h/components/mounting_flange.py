@@ -137,10 +137,11 @@ def conical_transition_profile(parameters=None):
 def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     """Return the axial screw-head seat datum against the sloped cone.
 
-    The screw axis is parallel to motor Z. The flat head face must sit below
-    the cone surface at the innermost point of the full counterbore diameter;
-    using the cone centreline station leaves part of the head-seat opening
-    capped by the sloped cone. This is derived from provisional inputs.
+    The screw axis is parallel to motor Z. The flat head face is set at the
+    outermost/highest cone-surface station across the full counterbore
+    diameter. This makes the axial cylindrical recess open through the
+    sloped cone at its outer edge while clearing the separate cover on the
+    cone's outer side. This is derived from provisional inputs.
     """
     from ft17h.components import motor as motor_builder
     parameters = parameters or {}
@@ -150,16 +151,16 @@ def motor_screw_seat_datum(parameters=None, motor_parameters=None):
     cone_height = float(_value(parameters, "front_cone_height"))
     screw_radius = float(motor_values["fixing_pattern_radius"])
     seat_radius = float(motor_values["hidden_screw_counterbore_diameter"]) / 2.0
-    seat_inner_radius = screw_radius - seat_radius
-    if not inner_radius < seat_inner_radius < outer_radius:
+    seat_outer_radius = screw_radius + seat_radius
+    if not inner_radius < seat_outer_radius < outer_radius:
         raise ValueError("Motor screw head seat must remain on the conical transition")
     slope = cone_height / (outer_radius - inner_radius)
     centre_z = -cone_height + (screw_radius - inner_radius) * slope
-    seat_top_z = -cone_height + (seat_inner_radius - inner_radius) * slope
+    seat_top_z = -cone_height + (seat_outer_radius - inner_radius) * slope
     return {
         "cone_surface_z_at_centre": centre_z,
         "seat_top_z": seat_top_z,
-        "seat_inner_radius": seat_inner_radius,
+        "seat_outer_radius": seat_outer_radius,
         "cone_radial_slope": slope,
         "counterbore_radius": seat_radius,
     }
@@ -365,7 +366,7 @@ def build(doc, parameters=None, context=None):
     seat_datum = motor_screw_seat_datum(parameters, motor_values)
     cone_surface_z = seat_datum["cone_surface_z_at_centre"]
     seat_top_z = seat_datum["seat_top_z"]
-    seat_inner_radius = seat_datum["seat_inner_radius"]
+    seat_outer_radius = seat_datum["seat_outer_radius"]
     motor_seat_sketch = body.newObject("Sketcher::SketchObject", "MotorScrewHeadSeats")
     motor_seat_sketch.Label = "3 × Ø%.3g axial head-seat profiles on motor fixing pattern" % head_diameter
     # Sketch at the blind seat floor; Pocket removes -Z to the cone surface.
@@ -426,7 +427,7 @@ def build(doc, parameters=None, context=None):
         "FastenerDefinitionStatus": "Provisional %s Phillips pan-head envelope; not confirmed original FT17H hardware" % counterbore_standard,
         "HoleDefinitionPolicy": "Unthreaded PartDesign Hole retains drawing-defined through-hole diameter through the full flange and bevel; a separate shallow PartDesign Pocket creates the user-confirmed 0.8 mm bevel-zone counterbore",
         "CounterboreEntrySide": "Flange mounting counterbores remain on bevel side. Motor screw head seats are axial cylindrical pockets parallel to the motor axis. Their seat-top datum is offset to clear the sloped cone across the full head diameter; the exposed opening is consequently oblique to the cone surface.",
-        "MotorScrewHeadSeatStatus": "Three axial cylindrical counterbores and coaxial shank-clearance passages in the integral front cone. The flat head-bearing plane is set below the lowest conical surface station across the full provisional counterbore radius so the head remains behind the cover-mating envelope. Head dimensions remain provisional; verify assembled BRep clearance in pinned CI.",
+        "MotorScrewHeadSeatStatus": "Three axial cylindrical counterbores and coaxial shank-clearance passages in the integral front cone. The flat head-bearing plane is set below the highest conical surface station at the outer edge of the full provisional counterbore radius so the head remains behind the cover-mating envelope. Head dimensions remain provisional; verify assembled BRep clearance in pinned CI.",
         "CounterboreSeatStatus": "User-confirmed %.3f mm counterbore pocket depth, limited to the %.3f mm bevel-height envelope and ending at or below the z=0 front-face datum; it does not pass through the %.3f mm flange plate. Counterbore diameter and fastener head clearance remain provisional."
             % (counterbore_depth, bevel_height, thickness),
         "ThicknessStatus": "%.3f mm raster-derived placeholder; base plate retains full OD" % thickness,
@@ -483,7 +484,7 @@ def build(doc, parameters=None, context=None):
             "motor_screw_head_seat_plane_z": seat_top_z,
             "motor_screw_cone_surface_z_at_centre": cone_surface_z,
             "motor_screw_head_seat_top_z": seat_top_z,
-            "motor_screw_head_seat_inner_radius": seat_inner_radius,
+            "motor_screw_head_seat_outer_radius": seat_outer_radius,
             "motor_screw_shank_clearance_diameter": shank_clearance_diameter,
             "mounting_hole_centres": tuple(centres),
         },
