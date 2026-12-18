@@ -762,6 +762,7 @@ if fastener_obj.ComponentID != "fasteners":
 
 # Report primitives, not FreeCAD document proxies. The report is emitted only
 # after both reopened documents have been closed, so capture these values now.
+fastener_seat_top_z = float(screw_object.Placement.Base.z)
 fastener_report_metrics = {
     "count": len(fastener_handle["references"]["centres"]),
     "solid_count": len(fastener_obj.Shape.Solids),
@@ -1190,11 +1191,11 @@ report = {
     "motor_hidden_fastener_centres_local_xy_mm": [
         [float(x), float(y)] for x, y in front_components["motor"]["references"]["motor_fixing_centres"]
     ],
-    "motor_hidden_fastener_head_entry_face": "front-case conical transition; axial head plane recessed below the full head-diameter cone envelope",
+    "motor_hidden_fastener_head_entry_face": "front-case conical transition; axial head plane recessed at the outermost cone-surface station across the full counterbore diameter",
     "motor_hidden_fastener_shank_direction": "+Z rearward into motor-front blind threaded-pilot receivers",
     "motor_hidden_fastener_head_z_mm": [0.0, float(head_height)],
     "motor_hidden_fastener_shank_z_mm": [float(head_height), float(head_height + under_head_length)],
-    "motor_hidden_fastener_host_seat_top_z_mm": float(screw_object.Placement.Base.z),
+    "motor_hidden_fastener_host_seat_top_z_mm": fastener_seat_top_z,
     "motor_hidden_fastener_candidate": "ISO 7045-style Phillips pan-head M2.5; provisional envelope",
     "motor_hidden_fastener_head_seats": "three axial cylindrical counterbores in the integral front cone; full BRep screw/host and screw/cover intersection checks passed",
     "front_to_rear_physical_stack_order": list(front_stack["physical_stack_order"]),
