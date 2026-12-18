@@ -148,9 +148,9 @@ def test_conical_head_seat_datum_and_assembled_underhead_length():
     radius = motor["fixing_pattern_radius"]
     cone_z = -cone_height + ((radius - inner_radius) / (outer_radius - inner_radius)) * cone_height
     assert cone_z == pytest.approx(-4.9787234043)
-    # A flat screw head must sit below the lowest conical station across its
-    # full head radius, not at the cone centreline where the sloped surface
-    # would leave part of the head proud and collide with the cover.
+    # The axial counterbore opens at the highest conical station across its
+    # full recess radius, not at the cone centreline where the sloped surface
+    # would leave part of the cylindrical opening capped.
     seat_outer_radius = radius + motor["hidden_screw_counterbore_diameter"] / 2.0
     seat_top_z = -cone_height + ((seat_outer_radius - inner_radius) / (outer_radius - inner_radius)) * cone_height
     assert seat_top_z == pytest.approx(-3.4148936170)
