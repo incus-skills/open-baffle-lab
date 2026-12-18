@@ -626,10 +626,10 @@ def build(doc, parameters=None, case_parameters=None, context=None):
         "Parameter_board_thickness_Provenance": resolved["thickness_record"].get("provenance", ""),
         "PairedCaseOpening": "%.3f x %.3f mm" % (
             opening["opening_width"], opening["opening_height"]),
-        "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; 90° azimuth from former -Y to +X wall user-directed and shared with PCB.",
+        "PairedCaseOpeningStatus": "Width and height user-confirmed; centreline 22 mm from rear datum user-confirmed; 0° azimuth retains the photo-registered lower (-Y) wall position and is shared with PCB.",
         "BoardOutlineStatus": "Rounded perimeter with central terminal-edge relief is a provisional visual reconstruction from the low-resolution terminal photograph; X width is derived from the case opening while Y depth, Z thickness, relief size and corner radii remain provisional.",
         "TerminalPositionEvidence": "Two terminal positions are observed in Library image fostex_FT17H.png; terminal/carrier topology and the retaining screw are additionally visible in Library image fostex_ft17h-terminals.jpg. User-confirmed width and angular constraints are parameterised separately from provisional rivet dimensions.",
-        "CentreAlignmentStatus": "Board entry edge and case-owned opening are registered after the same 90° azimuth transform; board width/depth axes rotate together. Opening dimensions and rear-datum measurement are unchanged.",
+        "CentreAlignmentStatus": "Board entry edge and case-owned opening are registered at the photo-registered lower (-Y) wall with shared 0° azimuth; the 180° local carrier rotation places board width on X and depth on Y. Opening dimensions and rear-datum measurement are unchanged.",
     }
     for name, value in properties.items():
         if name not in obj.PropertiesList:
