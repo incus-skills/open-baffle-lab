@@ -415,21 +415,21 @@ def build(doc, parameters=None, context=None):
         _set_string_property(plate, "TerminalCarrierRetainingPilotCentreXY",
             "(%.4f, %.4f) mm motor-local" % (terminal_x, terminal_y))
     _set_string_property(plate, "HiddenFastenerSeatStatus",
-        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. MotorFrontPlate owns blind threaded pilot representations only; head counterbores are owned by the front-case cone. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
+        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures: provisional image-derived radius %.3f mm; angular phase %.1f degrees is derived from the phase-plug support-arm datum (+Y / 12 o'clock). MotorFrontPlate owns blind threaded pilot representations only; head counterbores are owned by the front-case cone. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "HiddenFastenerEntrySide",
         "Front-facing motor plate at local Z=0; blind threaded pilot extends +Z into plate")
     _set_string_property(plate, "HiddenFastenerAxisDirection",
         "Screw shank enters from front/cone side and extends +Z rearward into the blind threaded receiver")
     _set_string_property(plate, "HiddenFastenerPatternRegistration",
-        "Three larger photographed motor screw positions: r=%.3f mm, phase=%.1f deg +Y-up, registered relative to four drawing-defined flange holes on Ø76 PCD; image-derived preliminary" %
+        "Three larger photographed motor screw positions: r=%.3f mm image-derived preliminary; phase=%.1f deg derived from phase_plug.support_phase (+Y / 12 o'clock), with 120 deg spacing" %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "LocatingRecessStatus",
         "B is the concentric carrier locating relief (1 mm provisional depth); C and D are outward-facing semicircular wire reliefs cut from its floor (0.5 mm provisional depth each). Each semicircle's farthest radial tangent point defines its angle from A centre, projected onto A's outer circumference. Plan dimensions and angular positions remain provisional.")
     _set_string_property(plate, "LeadReliefStatus",
         "Two outward-facing semicircular wire-relief cuts C/D begin at the floor of B. Each angle is defined by the farthest radial tangent point from A centre, projected onto A outer circumference. Count and depth are user-supplied provisional placeholders; semicircle radius is half the provisional width. Angles remain independent construction placeholders, not image-registered; no diametric relationship is asserted.")
     _set_string_property(plate, "FixingPatternStatus",
-        "Three outer motor-front screw locations are derived from the three larger front-case fixing apertures registered to the four drawing-defined Ø76 PCD flange holes. Radius %.3f mm and phase %.1f degrees in FreeCAD +Y-up are image-derived preliminary values. These are the concealed Phillips screw seat centres; they are not the separate Ø7.1 mm central drawing datum or the four flange fasteners." %
+        "Three outer motor-front screw locations correspond to the three larger front-case fixing apertures. Radius %.3f mm remains image-derived preliminary; phase %.1f degrees is derived from the phase-plug support_phase so screws align with arms at +Y / 12 o'clock. These are the concealed Phillips screw seat centres; they are not the separate Ø7.1 mm central drawing datum or the four flange fasteners." %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "ModelBoundary", "Motor-front envelope with carrier locating recess; rear magnet stack and detailed motor internals not inferred")
     _set_string_property(land, "ModelBoundary", "Separate broader concentric step; exact axial section unresolved")
