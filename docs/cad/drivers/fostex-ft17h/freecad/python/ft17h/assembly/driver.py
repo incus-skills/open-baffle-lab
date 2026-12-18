@@ -243,8 +243,21 @@ def build(doc, parameters=None, context=None):
     )
 
     doc.recompute()
+    front_horn_flange_handle = {
+        "component_id": "front_horn_flange",
+        "body": joined_front,
+        "source_objects": (flange_handle["body"], horn_source),
+        "interfaces": ("integral_horn_passage_mounting_flange_joint",),
+        "geometry_state": "derived_assembly_representation",
+        "parameters": {
+            "front_cone_interface": dict(
+                flange_handle["references"]["front_cone_interface"]
+            )
+        },
+    }
     components = {
         "mounting_flange": flange_handle,
+        "front_horn_flange": front_horn_flange_handle,
         "aluminium_cover": cover_handle,
         "front_acoustic_stack": acoustic_handle,
         "rear_housing": rear_handle,
@@ -269,7 +282,8 @@ def build(doc, parameters=None, context=None):
         ) if obj is not None
     ]
     presentation_objects = {
-        "mounting_flange": [joined_front, flange_handle["body"]],
+        "mounting_flange": [flange_handle["body"]],
+        "front_horn_flange": [joined_front],
         "aluminium_cover": [cover_handle["body"]],
         "front_case": [front_case_objects["front_case"]],
         "horn_passage": [front_case_objects["horn_passage"]],
