@@ -328,12 +328,15 @@ counterbore_diameter = float(motor_values["hidden_screw_counterbore_diameter"])
 counterbore_depth = float(motor_values["hidden_screw_counterbore_depth"])
 motor_placement = handle["placements"]["motor"]
 flange_values = flange_handle["parameters"]
-inner_radius = float(flange_values["cover_id"]) / 2.0
-outer_radius = float(flange_values["cover_od"]) / 2.0
-cone_height = float(flange_values["front_cone_height"])
+cone_interface = flange_handle["references"]["front_cone_interface"]
+inner_radius = float(cone_interface["front_cone_rim_radius"])
+outer_radius = float(cone_interface["front_cone_base_radius"])
+cone_height = float(cone_interface["front_cone_height"])
+rim_station_z = float(cone_interface["front_cone_rim_station_z"])
+base_station_z = float(cone_interface["front_cone_base_station_z"])
 screw_radius = float(motor_values["fixing_pattern_radius"])
 seat_outer_radius = screw_radius + counterbore_diameter / 2.0
-seat_top_z = -cone_height + (
+seat_top_z = rim_station_z + (
     (seat_outer_radius - inner_radius) / (outer_radius - inner_radius)
 ) * cone_height
 expected_under_head = (
