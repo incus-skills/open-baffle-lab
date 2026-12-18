@@ -134,6 +134,7 @@ doc.recompute()
 
 expected_component_ids = {
     "mounting_flange",
+    "front_horn_flange",
     "aluminium_cover",
     "front_acoustic_stack",
     "rear_housing",
@@ -180,7 +181,7 @@ if not solid_objects:
 stage("validate integral horn-passage / mounting-flange join")
 flange_handle = handle["components"]["mounting_flange"]
 flange_body = flange_handle["body"]
-joined_front = flange_handle["joined_object"]
+joined_front = handle["components"]["front_horn_flange"]["body"]
 horn_source = handle["components"]["front_acoustic_stack"]["components"]["front_case"]["objects"]["horn_passage"]
 join_common = flange_body.Shape.common(horn_source.Shape)
 joined_shape = joined_front.Shape
