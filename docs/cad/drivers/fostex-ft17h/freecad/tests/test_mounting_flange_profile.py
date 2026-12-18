@@ -74,11 +74,11 @@ class MountingFlangeProfileTests(unittest.TestCase):
 
     def test_screw_seat_uses_the_same_resolved_horn_rim_and_slope(self):
         horn_parameters = {
-            "horn_mouth_id": {"value": 42.0, "unit": "mm"},
+            "horn_mouth_id": {"value": 40.5, "unit": "mm"},
             "horn_wall_thickness": {"value": 0.9, "unit": "mm"},
-            "horn_mouth_flat_width": {"value": 1.0, "unit": "mm"},
+            "horn_mouth_flat_width": {"value": 0.9, "unit": "mm"},
         }
-        parameters = {"cover_id": {"value": 44.0, "unit": "mm"}}
+        parameters = {"cover_id": {"value": 42.0, "unit": "mm"}}
         interface = mounting_flange.resolve_conical_interface(
             parameters, horn_parameters, -8.1
         )
