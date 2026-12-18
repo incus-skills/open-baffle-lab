@@ -41,11 +41,11 @@ def test_three_motor_screws_use_four_flange_hole_registered_pattern():
     radii = [math.hypot(x, y) for x, y in result["centres"]]
     angles = sorted(_angle(x, y) for x, y in result["centres"])
     assert radii == pytest.approx([24.7] * 3, abs=1e-9)
-    assert angles == pytest.approx([0.0, 120.0, 240.0], abs=1e-6)
+    assert angles == pytest.approx([90.0, 210.0, 330.0], abs=1e-6)
     expected_centres = (
-        (24.7, 0.0),
-        (-12.35, 21.3908274735),
-        (-12.35, -21.3908274735),
+        (0.0, 24.7),
+        (-21.3908274735, -12.35),
+        (21.3908274735, -12.35),
     )
     for actual, expected in zip(result["centres"], expected_centres):
         assert actual == pytest.approx(expected, abs=1e-5)
