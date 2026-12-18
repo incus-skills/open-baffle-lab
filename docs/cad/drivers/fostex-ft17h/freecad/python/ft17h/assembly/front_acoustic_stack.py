@@ -29,7 +29,7 @@ PHYSICAL_STACK_RELATIONS = (
     ("horn", "phase_plug_ring",
      "Phase-plug ring/support assembly is forward of the cardboard dome/voice-coil carrier in the retention chain; the dome cap occupies the intervening central acoustic volume. This is not a claim of direct ring-to-cardboard contact."),
     ("phase_plug_ring", "cardboard_dome_voice_coil_carrier",
-     "The forward phase-plug ring retains the cardboard carrier toward the motor face. The three concealed Phillips screws are entered from the rear-facing side of the motor face; their shanks project forward (-Z) toward the front-case/horn stack. Their three XY centres retain the original flange-hole-registered bare-drive pattern."),
+     "The forward phase-plug ring retains the cardboard carrier toward the motor face. The three concealed Phillips screws are entered from the front-case cone side (-Z); their shanks project rearward (+Z) through the motor-face clearance bores. Their three XY centres retain the original flange-hole-registered bare-drive pattern."),
     ("cardboard_dome_voice_coil_carrier", "dome",
      "The cardboard annular part is the dome/voice-coil carrier at the motor-front recess; the convex dome cap projects hornward from its rear carrier datum. Exact radial edge/adhesive seating remains provisional."),
     ("dome", "voice_coil",
