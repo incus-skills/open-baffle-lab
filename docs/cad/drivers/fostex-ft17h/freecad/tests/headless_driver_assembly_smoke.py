@@ -316,8 +316,8 @@ if fastener_handle["references"]["centres"] != motor_registered_centres:
     raise AssertionError("Concealed screws do not use the established flange-referenced three-point motor pattern")
 if abs(motor_values["fixing_pattern_radius"] - 24.7) > 1e-9:
     raise AssertionError("Motor screw radius no longer matches the original four-flange-hole registration")
-if abs(motor_values["fixing_pattern_phase"] - 0.0) > 1e-9:
-    raise AssertionError("Motor screw phase no longer matches the user-constrained phase-plug arm registration")
+if abs(motor_values["fixing_pattern_phase"] - 90.0) > 1e-9:
+    raise AssertionError("Motor screws must align with the phase-plug arm at +Y / 12 o'clock")
 
 motor_depth = float(motor_values["front_plate_depth"])
 head_height = float(motor_values["hidden_screw_head_height"])
