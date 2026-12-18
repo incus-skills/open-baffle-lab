@@ -318,6 +318,18 @@ if abs(motor_values["fixing_pattern_radius"] - 24.7) > 1e-9:
     raise AssertionError("Motor screw radius no longer matches the original four-flange-hole registration")
 if abs(motor_values["fixing_pattern_phase"] - 90.0) > 1e-9:
     raise AssertionError("Motor screws must align with the phase-plug arm at +Y / 12 o'clock")
+phase_handle_for_registration = handle["components"]["front_acoustic_stack"]["components"]["phase_plug"]
+phase_support_centres = phase_handle_for_registration["references"]["support_centres"]
+if len(phase_support_centres) != 3 or len(motor_registered_centres) != 3:
+    raise AssertionError("Phase-plug arms and motor fixing pattern must each have three centres")
+for arm_centre, screw_centre in zip(phase_support_centres, motor_registered_centres):
+    arm_angle = math.atan2(float(arm_centre[1]), float(arm_centre[0]))
+    screw_angle = math.atan2(float(screw_centre[1]), float(screw_centre[0]))
+    angular_residual = math.atan2(
+        math.sin(arm_angle - screw_angle), math.cos(arm_angle - screw_angle)
+    )
+    if abs(angular_residual) > 1e-9:
+        raise AssertionError("A motor fixing screw is not angularly coaxial with its phase-plug radial arm")
 
 motor_depth = float(motor_values["front_plate_depth"])
 head_height = float(motor_values["hidden_screw_head_height"])
