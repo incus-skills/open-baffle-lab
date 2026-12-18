@@ -47,6 +47,7 @@ class MountingFlangeProfileTests(unittest.TestCase):
 
     def test_rim_radius_and_base_station_are_editable_parameters(self):
         parameters = {
+            "cover_id": {"value": 42.0, "unit": "mm"},
             "front_cone_rim_radius": {
                 "value": 21.0, "unit": "mm",
                 "status": "provisional_parameter",
