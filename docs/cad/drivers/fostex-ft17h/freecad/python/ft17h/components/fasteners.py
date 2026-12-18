@@ -77,7 +77,7 @@ def _candidate_screw(Part, App, x, y, v):
         slot_width, slot_length, slot_depth + 0.02,
         App.Vector(
             x - slot_width / 2.0, y - slot_length / 2.0,
-            head_back - slot_depth,
+            head_front - 0.02,
         ),
     )
     return shank.fuse(head).cut(slot_a.fuse(slot_b))
@@ -122,7 +122,7 @@ def build(doc, parameters=None, context=None):
     set_string("EngagementStatus", "Head faces the front-case cone on the -Z side; shank runs +Z rearward through the motor-face clearance bore. Under-head length is provisional; receiving thread and engagement remain unresolved")
     set_string("HeadSeatEntryFace", "front-case cone-facing side, local Z=0 datum")
     set_string("ScrewAxisDirection", "+Z rearward from front-case cone through motor face")
-    set_string("PatternRegistrationSource", "Three larger photographed motor fixing points registered relative to four drawing-defined Ø76 PCD flange holes; radius 24.7 mm / phase 84.2 deg +Y-up, image-derived preliminary")
+    set_string("PatternRegistrationSource", "Three larger photographed motor fixing points registered relative to four drawing-defined Ø76 PCD flange holes; radius 24.7 mm / phase 0 deg +X, user-constrained registration to unchanged phase-plug arms and flange-hole bisectors")
     set_string("ModelBoundary", "Candidate fastener solids only; cone-facing Phillips head on the -Z side with shank extending +Z through the motor face; no thread helix, standards-accurate recess, or verified catalogue geometry")
     for key in ("hidden_screw_clearance_bore_diameter", "hidden_screw_counterbore_diameter",
                 "hidden_screw_counterbore_depth", "hidden_screw_head_diameter",
