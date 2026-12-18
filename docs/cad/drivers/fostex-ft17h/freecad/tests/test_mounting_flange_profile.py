@@ -10,17 +10,22 @@ from ft17h.components import mounting_flange
 
 
 class MountingFlangeProfileTests(unittest.TestCase):
-    def test_integral_conical_transition_uses_drawing_interfaces(self):
+    def test_existing_flange_and_shoulder_profile_is_preserved(self):
         points = mounting_flange.section_profile()
-        self.assertEqual(points[0], (20.75, -7.5))
-        self.assertEqual(points[1], (32.5, 0.0))
-        self.assertEqual(points[2], (32.5, -0.8))
-        self.assertEqual(points[3], (43.5, 0.0))
-        self.assertEqual(points[4], (43.5, 3.0))
-        self.assertEqual(points[5], (20.75, 3.0))
+        self.assertEqual(points, [
+            (20.75, 0.0), (32.5, 0.0), (32.5, -0.8),
+            (43.5, 0.0), (43.5, 3.0), (20.75, 3.0),
+        ])
+
+    def test_integral_conical_transition_is_a_solid_annular_frustum(self):
+        points = mounting_flange.conical_transition_profile()
+        self.assertEqual(points, [
+            (20.75, -7.5), (32.5, 0.0),
+            (32.5, 3.0), (20.75, 3.0),
+        ])
 
     def test_cone_height_can_be_overridden_without_changing_interfaces(self):
-        points = mounting_flange.section_profile({
+        points = mounting_flange.conical_transition_profile({
             "front_cone_height": {
                 "value": 8.0,
                 "unit": "mm",
@@ -30,11 +35,10 @@ class MountingFlangeProfileTests(unittest.TestCase):
         })
         self.assertEqual(points[0], (20.75, -8.0))
         self.assertEqual(points[1], (32.5, 0.0))
-        self.assertEqual(points[2], (32.5, -0.8))
 
     def test_rejects_non_positive_cone_height(self):
         with self.assertRaisesRegex(ValueError, "must be positive"):
-            mounting_flange.section_profile({"front_cone_height": 0.0})
+            mounting_flange.conical_transition_profile({"front_cone_height": 0.0})
 
 
 if __name__ == "__main__":
