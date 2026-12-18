@@ -332,24 +332,35 @@ if (pcb_obj.Placement.Base - case_obj.Placement.Base).Length > 1e-7:
     raise AssertionError("Terminal PCB placement diverges from its front case")
 
 # The PCB face remains parallel to the motor-front XY plane (normal +Z).
-# The case-owned opening, board centre and carrier outline share the same
-# user-directed +90-degree azimuth: former -Y wall becomes +X wall.
+# The case-owned opening and carrier share the corrected 270-degree azimuth:
+# the former +X registration is reversed to the -X wall. The local 180-degree
+# carrier orientation remains independent and unchanged.
 opening = terminal_cutout_interface()
 pcb_bounds = pcb_obj.Shape.BoundBox
 case_placement = case_obj.Placement
+azimuth_rad = math.radians(float(opening["azimuth_deg"]))
+radial_half_depth = pcb_bounds.XLength / 2.0
 expected_global_centre = (
-    opening["centre_x"] - pcb_bounds.XLength / 2.0 + case_placement.Base.x,
-    opening["centre_y"] + case_placement.Base.y,
+    opening["centre_x"] - radial_half_depth * math.sin(azimuth_rad) + case_placement.Base.x,
+    opening["centre_y"] + radial_half_depth * math.cos(azimuth_rad) + case_placement.Base.y,
     opening["centre_z"] + case_placement.Base.z,
 )
-if abs(float(opening["azimuth_deg"]) - 90.0) > 1e-7:
-    raise AssertionError("Terminal cutout azimuth is not the user-directed 90-degree correction")
+if abs(float(opening["azimuth_deg"]) - 270.0) > 1e-7:
+    raise AssertionError("Terminal cutout azimuth is not the user-directed 180-degree reversal to the -X wall")
 if abs(pcb_bounds.Center.x - expected_global_centre[0]) > 1e-7:
     raise AssertionError("Terminal PCB X centre is not aligned with the rotated case opening")
 if abs(pcb_bounds.Center.y - expected_global_centre[1]) > 1e-7:
     raise AssertionError("Terminal PCB Y centre does not follow the rotated insertion datum")
-if abs(pcb_bounds.XMax - (opening["centre_x"] + case_placement.Base.x)) > 1e-7:
-    raise AssertionError("Terminal PCB entry edge is not registered to the +X case opening")
+radial_x = math.sin(azimuth_rad)
+radial_y = -math.cos(azimuth_rad)
+if abs(radial_x) >= abs(radial_y):
+    entry_edge = pcb_bounds.XMax if radial_x > 0.0 else pcb_bounds.XMin
+    expected_entry_edge = opening["centre_x"] + case_placement.Base.x
+else:
+    entry_edge = pcb_bounds.YMax if radial_y > 0.0 else pcb_bounds.YMin
+    expected_entry_edge = opening["centre_y"] + case_placement.Base.y
+if abs(entry_edge - expected_entry_edge) > 1e-7:
+    raise AssertionError("Terminal PCB entry edge is not registered to the rotated case opening")
 if abs(pcb_bounds.Center.z - expected_global_centre[2]) > 1e-7:
     raise AssertionError("Terminal PCB axial centre is not aligned with the rear-datum case opening")
 if abs(pcb_bounds.XLength - 8.0) > 1e-7:

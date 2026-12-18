@@ -31,17 +31,17 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         self.assertEqual(resolved["board_edge_notch_depth"], 1.4)
         self.assertEqual(resolved["board_notch_corner_radius"], 0.35)
         self.assertEqual(resolved["carrier_rotation_deg"], 180.0)
-        self.assertAlmostEqual(resolved["opening"]["azimuth_deg"], 90.0)
-        self.assertAlmostEqual(resolved["opening"]["centre_x"], 30.0)
+        self.assertAlmostEqual(resolved["opening"]["azimuth_deg"], 270.0)
+        self.assertAlmostEqual(resolved["opening"]["centre_x"], -30.0)
         self.assertAlmostEqual(resolved["opening"]["centre_y"], 0.0)
-        self.assertAlmostEqual(resolved["board_centre"][0], 26.0)
+        self.assertAlmostEqual(resolved["board_centre"][0], -26.0)
         self.assertAlmostEqual(resolved["board_centre"][1], 0.0)
         self.assertEqual(resolved["board_centre"][2], 16.5)
         self.assertAlmostEqual(resolved["board_entry_edge_y"], 0.0)
-        self.assertAlmostEqual(resolved["combined_rotation_deg"], 270.0)
-        # The opening is on +X. The PCB width axis must be tangent (-Y)
-        # and its depth axis radial (+X), so the board and opening are a
-        # matched 90-degree case rotation, not merely a moved board centre.
+        self.assertAlmostEqual(resolved["combined_rotation_deg"], 450.0)
+        # The opening is on -X. The PCB width axis is tangent (+Y), and its
+        # depth axis is radial (-X). This is the paired 180-degree correction
+        # from the previous +X registration, not an independent board move.
         width_axis = (
             math.cos(math.radians(resolved["combined_rotation_deg"])),
             math.sin(math.radians(resolved["combined_rotation_deg"])),
@@ -49,7 +49,7 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         depth_axis = (-width_axis[1], width_axis[0])
         self.assertAlmostEqual(abs(width_axis[1]), 1.0)
         self.assertAlmostEqual(width_axis[0], 0.0, places=7)
-        self.assertAlmostEqual(depth_axis[0], 1.0)
+        self.assertAlmostEqual(depth_axis[0], -1.0)
         self.assertAlmostEqual(depth_axis[1], 0.0, places=7)
         self.assertEqual(resolved["terminal_depth_offset"], 0.0)
         self.assertEqual(DEFAULT_PARAMETERS["terminal_depth_offset"]["status"], "preliminary")
@@ -171,13 +171,19 @@ class TerminalPCBInterfaceTests(unittest.TestCase):
         })
         self.assertAlmostEqual(rotated["centre_x"], 30.0)
         self.assertAlmostEqual(rotated["centre_y"], 0.0)
+        opposite = terminal_cutout_interface({
+            "terminal_cutout_azimuth_deg": 270.0
+        })
+        self.assertAlmostEqual(opposite["centre_x"], -30.0)
+        self.assertAlmostEqual(opposite["centre_y"], 0.0)
 
     def test_case_opening_remains_case_owned(self):
         opening = terminal_cutout_interface()
-        self.assertAlmostEqual(opening["centre_x"], 30.0)
+        self.assertAlmostEqual(opening["centre_x"], -30.0)
         self.assertAlmostEqual(opening["centre_y"], 0.0)
         self.assertEqual(opening["centre_z"], 16.5)
-        self.assertAlmostEqual(opening["azimuth_deg"], 90.0)
+        self.assertAlmostEqual(opening["azimuth_deg"], 270.0)
+        self.assertAlmostEqual((opening["azimuth_deg"] - 90.0) % 360.0, 180.0)
         self.assertEqual(opening["centre_from_rear"], 22.0)
 
 

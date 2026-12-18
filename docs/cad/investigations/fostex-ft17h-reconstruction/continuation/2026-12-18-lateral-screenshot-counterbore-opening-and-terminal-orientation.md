@@ -70,3 +70,14 @@ Do not claim local GUI inspection. The user should rerun `build_ft17h_driver_ass
 - The local screenshot defect is therefore addressed in the source and the exact-head generated assembly. Local GUI inspection remains outstanding; the user should pull this exact head and rerun `build_ft17h_driver_assembly.FCMacro`. If the local file still differs, first verify it is the newly regenerated document rather than an older FCStd, then compare its case/PCB placements and BRep bounds to the artifact report.
 
 No physical fastener identity, thread strength, material engagement, dimensional conformance or real-hardware fit is established by this CAD validation. PR #64 remains open, draft and unmerged.
+
+
+## Subsequent local visual correction — terminal interface is 180° opposite
+
+After regenerating the assembly, the user identified that the terminal-carrier PCB and its case cut-out were still 180° wrong in relation to the phase-plug radial arms / concealed motor-fixing screws. This supersedes the earlier +90° / +X-wall placement recorded above; that earlier change was source- and headless-test-correct but did not match the latest visual registration.
+
+The paired case-owned azimuth is therefore changed from 90° to 270° about +Z. The opening moves from +X to -X, and the PCB, notch, contacts, rivets and retaining reference continue to consume the same case-owned placement/azimuth. The PCB local 180° carrier rotation remains unchanged. The combined transform is 450° (equivalent to 90°): PCB depth is radial toward -X, width is tangential along +Y, and the 8.0 × 29.2 mm local bounding extents remain on X × Y respectively. The board centre is now (-26, 0, 16.5) mm in case-local coordinates, with the entry edge at X=-30 mm. The slot dimensions and rear-datum centreline are unchanged.
+
+The phase-plug arms, three hidden motor-screw centres/orientations, motor, flange counterbores and aluminium cover are not rotated or otherwise changed. Existing screw/arm registration assertions remain in place. The new terminal tests explicitly require the 270° azimuth, -X opening, -X radial PCB depth axis, +Y tangential width axis, and the 180° difference from the former +X registration. The full assembly smoke now derives the board centre and entry edge from the azimuth vector rather than hard-coding the +X case.
+
+The preferred FreeCAD Scripts skill was reloaded through Skillselion MCP (skill:github/awesome-copilot#freecad-scripts); references/geometry-and-shapes.md was consulted. This is a coordinate/parameter correction, not a new FreeCAD API operation. Exact-head Debian Testing / FreeCAD 1.1.3 validation is required after the source commit. Local visual confirmation remains user evidence; no new local GUI inspection is claimed by this repository update.
