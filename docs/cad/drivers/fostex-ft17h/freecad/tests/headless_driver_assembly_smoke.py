@@ -250,7 +250,8 @@ if abs(motor_values["fixing_pattern_phase"] - 0.0) > 1e-9:
 
 motor_depth = float(motor_values["front_plate_depth"])
 head_height = float(motor_values["hidden_screw_head_height"])
-under_head_length = float(motor_values["hidden_screw_length"])
+fastener_motor_values = fastener_handle["parameters"]["motor_parameters"]
+under_head_length = float(fastener_motor_values["hidden_screw_length"])
 head_diameter = float(motor_values["hidden_screw_head_diameter"])
 counterbore_diameter = float(motor_values["hidden_screw_counterbore_diameter"])
 counterbore_depth = float(motor_values["hidden_screw_counterbore_depth"])
