@@ -383,12 +383,12 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, p + "_Provenance", rec.get("provenance", ""))
 
     _set_string_property(plate, "HiddenFastenerSeatStatus",
-        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. Counterbores enter from the rear-facing motor-plate side at local Z=front_plate_depth. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
+        "Three photographed motor-front Phillips screw seats registered to the three larger front-case apertures and four Ø76 PCD flange holes: provisional image-derived radius %.3f mm, phase %.1f degrees in +X-right/+Y-up. MotorFrontPlate owns blind threaded pilot representations only; head counterbores are owned by the front-case cone. The separate Ø7.1 mm central drawing datum and four flange screws are not this pattern. M2.5 candidate seat/head dimensions remain provisional; substrate thread engagement is unresolved." %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
     _set_string_property(plate, "HiddenFastenerEntrySide",
-        "Rear-facing side of MotorFrontPlate at local Z=front_plate_depth")
+        "Front-facing motor plate at local Z=0; blind threaded pilot extends +Z into plate")
     _set_string_property(plate, "HiddenFastenerAxisDirection",
-        "Head at rear-facing side; shank extends in -Z forward through the motor face toward the horn/front-case stack")
+        "Screw shank enters from front/cone side and extends +Z rearward into the blind threaded receiver")
     _set_string_property(plate, "HiddenFastenerPatternRegistration",
         "Three larger photographed motor screw positions: r=%.3f mm, phase=%.1f deg +Y-up, registered relative to four drawing-defined flange holes on Ø76 PCD; image-derived preliminary" %
         (v["fixing_pattern_radius"], v["fixing_pattern_phase"]))
