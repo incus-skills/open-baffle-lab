@@ -402,30 +402,31 @@ if float(terminal_pcb_common.Volume) > 1e-7:
     raise AssertionError("Bent terminal solids overlap the PCB laminate")
 if not pcb_obj.Shape.isValid():
     raise AssertionError("Shaped terminal PCB outline is not a valid BRep")
-# The carrier's central edge relief is authored on +Y and brought to the
-# terminal-facing -Y edge by the user-confirmed 180-degree in-plane rotation.
+# The carrier's central edge relief is authored on +Y, then transformed
+# by the local 180-degree carrier orientation plus the shared +90-degree
+# case azimuth onto the terminal-facing +X edge.
 notch_width = float(terminal_refs["board_edge_notch_width"])
 notch_depth = float(terminal_refs["board_edge_notch_depth"])
+notch_radius = float(terminal_refs["board_notch_corner_radius"])
 notch_probe = Part.makeBox(
-    notch_width - 2.0 * float(terminal_refs["board_notch_corner_radius"]),
     notch_depth * 0.5,
+    notch_width - 2.0 * notch_radius,
     float(terminal_refs["board_thickness"]) * 0.8,
     App.Vector(
-        pcb_bounds.Center.x - notch_width / 2.0 +
-        float(terminal_refs["board_notch_corner_radius"]),
-        pcb_bounds.YMin + notch_depth * 0.1,
+        pcb_bounds.XMax - notch_depth * 0.9,
+        pcb_bounds.Center.y - notch_width / 2.0 + notch_radius,
         pcb_bounds.ZMin + float(terminal_refs["board_thickness"]) * 0.1,
     ),
 )
 notch_intersection = pcb_obj.Shape.common(notch_probe)
 if float(notch_intersection.Volume) > 1e-7:
     raise AssertionError(
-        "PCB central edge relief is not present on the terminal-facing edge; "
+        "PCB central edge relief is not present on the rotated +X terminal-facing edge; "
         "probe volume=%s bounds=%s" %
         (notch_intersection.Volume, pcb_bounds)
     )
-if float(terminal_contacts_obj.Shape.BoundBox.YMin) >= expected_rivet_y - 2.0:
-    raise AssertionError("Male spade tabs do not project outward from the rotated PCB carrier")
+if terminal_contacts_obj.Shape.BoundBox.XMax <= pcb_bounds.XMax + 2.0:
+    raise AssertionError("Male spade tabs do not project outward from the rotated +X PCB carrier")
 if "male flat spade quick-connect tab" not in terminal_contacts_obj.TerminalType.lower():
     raise AssertionError("Terminal geometry is not identified as the male spade-tab representation")
 if (terminal_rivets_obj.Placement.Base - pcb_obj.Placement.Base).Length > 1e-7:
