@@ -29,6 +29,32 @@ DEFAULT_PARAMETERS = {
 }
 
 
+def spherical_cap_radius(skirt_radius, sagitta):
+    """Sphere radius for a spherical cap, using skirt radius and cap sagitta."""
+    a, h = float(skirt_radius), float(sagitta)
+    if a <= 0.0 or h <= 0.0:
+        raise ValueError("Dome skirt radius and sagitta must be positive")
+    return (a * a + h * h) / (2.0 * h)
+
+
+def dome_profile_summary(parameters=None):
+    """Return dome-profile inputs and derived spherical-cap radius."""
+    parameters = parameters or {}
+    ro = _value(parameters, "dome_outer_radius")
+    h = _value(parameters, "dome_cap_height")
+    model = str(_record(parameters, "dome_profile_model")["value"])
+    if model != "spherical_cap":
+        raise ValueError("Unsupported dome_profile_model: %s" % model)
+    return {
+        "model": model,
+        "chord": 2.0 * ro,
+        "sagitta": h,
+        "sphere_radius": spherical_cap_radius(ro, h),
+        "status": "provisional_reconstruction_envelope_not_measured",
+        "reference_image_role": "25.4mm_tweeter_diaphragm_example.jpg is qualitative profile guidance only; its 16 mm chord and 4 mm sagitta are not used as FT17H dimensions",
+    }
+
+
 def _record(parameters, key):
     record = dict(DEFAULT_PARAMETERS[key])
     supplied = parameters.get(key)
@@ -96,7 +122,7 @@ def build(doc, parameters=None, context=None):
         raise ValueError("Unsupported dome_profile_model: %s" % profile_model)
     # Treat dome_outer_radius as the skirt radius, not the sphere radius.
     # Derive spherical radii from the skirt radius and cap height.
-    sphere_ro = (ro * ro + h * h) / (2.0 * h)
+    sphere_ro = spherical_cap_radius(ro, h)
     inner_skirt = ro - (ro - ri)
     sphere_ri = (inner_skirt * inner_skirt + h * h) / (2.0 * h)
     outer_sphere = Part.makeSphere(sphere_ro, App.Vector(0, 0, sphere_ro - h))
@@ -188,12 +214,5 @@ def build(doc, parameters=None, context=None):
             "winding_axial_overlap": fit.winding_axial_overlap,
         },
         "parameters": values,
-        "dome_profile": {
-            "model": profile_model,
-            "chord": 2.0 * ro,
-            "sagitta": h,
-            "sphere_radius": sphere_ro,
-            "status": "provisional_reconstruction_envelope_not_measured",
-            "reference_image_role": "25.4mm_tweeter_diaphragm_example.jpg is qualitative profile guidance only; its 16 mm chord and 4 mm sagitta are not used as FT17H dimensions",
-        },
+        "dome_profile": dome_profile_summary(parameters),
     }
