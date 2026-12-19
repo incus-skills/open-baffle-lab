@@ -41,6 +41,51 @@ class VoiceCoilGapTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             spherical_cap_radius(0.0, 4.0)
 
+    def test_station_defined_dome_meridian_is_editable_and_independent(self):
+        from ft17h.components.voice_coil import resolve_dome_meridian, dome_profile_summary
+        parameters = {
+            "dome_profile_model": "meridian_spline",
+            "dome_meridian_stations": (
+                (1.0, 0.0), (0.75, 0.30), (0.5, 0.62),
+                (0.25, 0.88), (0.0, 1.0),
+            ),
+            "dome_outer_radius": 10.0,
+            "dome_inner_radius": 9.5,
+            "dome_cap_height": 4.5,
+        }
+        result = resolve_dome_meridian(parameters)
+        self.assertEqual(result["model"], "meridian_spline")
+        self.assertEqual(result["stations"], parameters["dome_meridian_stations"])
+        self.assertEqual(result["outer_meridian"][0], (10.0, 0.0))
+        self.assertEqual(result["outer_meridian"][-1], (0.0, -4.5))
+        self.assertEqual(result["inner_meridian"][0], (0.0, -4.5))
+        self.assertEqual(result["inner_meridian"][-1], (9.5, 0.0))
+        self.assertIsNone(dome_profile_summary(parameters)["sphere_radius"])
+        self.assertIn("not a constant-thickness offset",
+                      result["inner_profile_relationship"])
+
+    def test_station_defined_dome_meridian_rejects_bad_order_or_endpoints(self):
+        from ft17h.components.voice_coil import resolve_dome_meridian
+        bad_tables = (
+            ((0.9, 0.0), (0.5, 0.5), (0.0, 1.0)),
+            ((1.0, 0.0), (0.5, 0.7), (0.6, 0.8), (0.0, 1.0)),
+            ((1.0, 0.0), (0.5, 0.5), (0.0, 0.9)),
+            ((1.0, 0.0), (0.5, 1.1), (0.0, 1.0)),
+        )
+        for stations in bad_tables:
+            with self.subTest(stations=stations):
+                with self.assertRaises(ValueError):
+                    resolve_dome_meridian({
+                        "dome_profile_model": "meridian_spline",
+                        "dome_meridian_stations": stations,
+                    })
+
+    def test_spherical_cap_remains_default_profile_model(self):
+        from ft17h.components.voice_coil import dome_profile_summary
+        profile = dome_profile_summary()
+        self.assertEqual(profile["model"], "spherical_cap")
+        self.assertAlmostEqual(profile["sphere_radius"], 13.3611111111)
+
     def test_authoritative_pole_to_bore_relationship(self):
         self.assertAlmostEqual(
             DEFAULT_FIT.bore_id,
