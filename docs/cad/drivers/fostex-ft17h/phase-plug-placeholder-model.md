@@ -125,3 +125,13 @@ This is an analytical descriptor update, not a FreeCAD bullet BRep change. The c
 ### Source-photo limitation recorded — 2026-12-19
 
 Re-inspected the Library photograph `fostex_ft17h-phase-plug.jpg`. It supports the central raised bullet, three radial supports and surrounding annular carrier as observed topology. The view is predominantly axial/top-down and perspective-affected; it does not establish the bullet's axial meridian, tip curvature, length or diameter. It therefore cannot justify replacing the current pointed-taper-plus-barrel profile with a rounded or spline profile, nor calibrate the current provisional stations. The current profile remains an editable candidate pending a side/profile observation, defensible multi-view registration or physical measurement.
+
+## 2026-12-19 — Bullet meridian downgraded to unsupported scaffold
+
+The current three-point bullet meridian is not defensible as a stock reconstruction. Its straight line from an artificial pointed axis apex to the maximum-radius barrel is a convenient CAD construction, not an observed stock profile, a measured profile or a reliable extraction from the available images. The former wording that attributed this profile to the angled-left PNG is withdrawn: that PNG is an existing CAD view, not independent physical evidence of the stock meridian.
+
+The available physical photographs establish useful topology and assembly context: a central raised bullet, three radial supports and an annular carrier; they do not provide a sufficiently controlled side/profile view to establish the bullet's axial meridian. The ldsound.ru dome/carrier/former photographs concern the diaphragm/carrier assembly and do not supply the missing bullet side profile. The patent's schematic geometry is not evidence for the FT17H profile.
+
+The FreeCAD builder now marks the bullet meridian and its associated tip length, total length and maximum radius as scaffold-only/unresolved. The existing geometry is retained temporarily so the component and assembly remain buildable. Its pointed nose must not be described as stock-like or used as the baseline for acoustic interpretation. This is a metadata/provenance correction; no replacement curve has been invented and no BRep geometry has changed.
+
+The support engagement barrel, three radial supports, annular carrier, unified physical-part output and registered +Y support datum remain unchanged. The next profile update requires either a genuine side/profile view with a usable scale and known orientation, a defensible multi-view reconstruction, or physical measurement. Until then, the correct stock meridian is unresolved.
