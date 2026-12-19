@@ -1,5 +1,11 @@
 """FT17H phase-plug component builder.
 
+The current revolved bullet meridian is a construction scaffold only. Its
+straight pointed taper is not a defensible reconstruction of the stock profile
+and must not be interpreted as an observed or image-derived meridian. The
+three-support / annular-carrier topology and component-local coordinate frame
+are retained while profile evidence is unresolved.
+
 Preserves the integrated reference macro's three outputs: a revolved bullet,
 a three-solid support compound and a separate annular carrier. Geometry is
 built in component-local coordinates; assembly placements are returned as
@@ -10,17 +16,17 @@ import math
 
 COMPONENT_ID = "phase_plug"
 DEFAULT_PARAMETERS = {
-    "bullet_tip_length": {"value": 3.0, "unit": "mm", "status": "preliminary",
-                          "provenance": "Provisional axial length of the straight revolved taper from the pointed apex to the full-radius barrel; profile form follows the user-clarified fostex_ft17h_angled-left_1.png silhouette, not a dimensional extraction"},
+    "bullet_tip_length": {"value": 3.0, "unit": "mm", "status": "scaffold_only",
+                          "provenance": "Temporary construction length for the unsupported straight pointed taper; not extracted from a stock meridian. The angled-left PNG is an existing CAD view, not independent physical profile evidence."},
     "bullet_barrel_height": {"value": 4.0, "unit": "mm", "status": "preliminary",
                              "provenance": "User-requested provisional cylindrical barrel height; not a measured physical dimension"},
-    "bullet_length": {"value": 7.0, "unit": "mm", "status": "preliminary",
-                      "provenance": "Derived provisional total from 3.0 mm rounded-nose transition plus 4.0 mm cylindrical barrel"},
-    "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "preliminary",
-                          "provenance": "Generic scaffold maximum radius; not a physical estimate"},
+    "bullet_length": {"value": 7.0, "unit": "mm", "status": "scaffold_only",
+                      "provenance": "Derived construction envelope from the unsupported 3.0 mm straight pointed taper plus 4.0 mm cylindrical barrel; not a stock dimension"},
+    "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "scaffold_only",
+                          "provenance": "Generic scaffold maximum radius; not a physical estimate or registered image measurement"},
     "bullet_stations": {"value": ((0.0, 0.0), (4.2, 3.0), (4.2, 7.0)),
-                        "unit": "mm (radius, axial station)", "status": "preliminary",
-                        "provenance": "Three-point meridian: a straight taper from the pointed axis apex to the provisional 4.2 mm barrel radius over 3.0 mm, followed by a constant-radius 4.0 mm rear barrel. Shape interpretation follows the user-clarified PNG; all numeric stations remain provisional"},
+                        "unit": "mm (radius, axial station)", "status": "unresolved_scaffold",
+                        "provenance": "Unsupported three-point construction meridian: straight taper from an artificial pointed axis apex to provisional 4.2 mm radius, then constant-radius barrel. It is not a stock profile extraction; all stations are temporary scaffold values pending suitable side/profile evidence or physical measurement."},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
     "support_phase": {"value": 90.0, "unit": "deg", "status": "user_confirmed_geometric_registration",
@@ -174,10 +180,12 @@ def build(doc, parameters=None, context=None):
             parent.addObject(body)
         _clear_body(doc, body)
 
-    # Bullet: revolve a straight meridian from the pointed axis apex to the
-    # full-radius station, then retain the constant-radius rear barrel.
+    # Bullet: current unsupported scaffold only. The straight pointed taper is
+    # retained temporarily to preserve a buildable envelope; it is not claimed
+    # to represent the stock meridian. Replace only after profile evidence is
+    # registered; preserve the support-engagement barrel and interfaces.
     bullet_sketch = bullet.newObject("Sketcher::SketchObject", "BulletProfile")
-    bullet_sketch.Label = "Bullet meridian — smooth provisional nose and barrel"
+    bullet_sketch.Label = "Bullet meridian — unsupported scaffold only (not stock profile)"
     bullet_sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
