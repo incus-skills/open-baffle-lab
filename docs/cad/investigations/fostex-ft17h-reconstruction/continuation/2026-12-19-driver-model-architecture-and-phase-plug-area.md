@@ -80,3 +80,13 @@ Re-inspected the Library image `fostex_ft17h-phase-plug.jpg`. It supports the ob
 Exact-head run [#50547078552](https://github.com/incus-skills/open-baffle-lab/actions/runs/50547078552) on source head `7a031862a053e54d9277679bbaf65d6f9229921f` completed with failure. The full pure-Python pytest step passed, including the new annular passage-area tests. The next step, the pre-existing station-defined diaphragm meridian BRep smoke, failed; the motor, cover, horn/phase-plug and top-level assembly smoke steps were skipped. This failure is not evidence of a phase-plug BRep failure, because that smoke did not execute. The failure is in the existing diaphragm-meridian path and requires its own correction/revalidation. The new area-model tests therefore pass, while phase-plug BRep validation remains unexecuted in this run.
 
 The branch head subsequently advanced with documentation-only commits; re-check the live head and PR before further work.
+
+## 2026-12-19 — Bullet meridian evidence reassessment
+
+The current bullet meridian is explicitly rejected as a defensible stock reconstruction. The builder's straight line from an artificial pointed apex to a full-radius barrel is a construction scaffold only. Earlier provenance that associated its shape with `fostex_ft17h_angled-left_1.png` is withdrawn: inspection shows that file is an existing CAD view, not independent physical evidence of the stock meridian.
+
+The available physical photographs show the central raised bullet and its three-support / annular-carrier topology, but do not provide a calibrated axial side profile. The ldsound.ru photographs of the diaphragm dome and carrier/former do not resolve the phase-plug bullet meridian. No alternative rounded, spherical, conical or spline profile is justified by these sources.
+
+Updated the phase-plug component builder's documentation and parameter provenance to classify the current bullet profile and its dimensions as `unresolved_scaffold` / `scaffold_only`. The existing BRep construction is intentionally retained only as a buildable placeholder; no new curve or numeric stock dimensions were introduced. The support engagement barrel, three radial supports, annular carrier, unified output and +Y support datum are unchanged.
+
+This is an evidence/provenance correction, not a geometric redesign. The next geometric update is blocked on a genuine side/profile image with scale and orientation, defensible multi-view registration, or physical measurement. The current profile must not be used as the stock baseline for acoustic conclusions.
