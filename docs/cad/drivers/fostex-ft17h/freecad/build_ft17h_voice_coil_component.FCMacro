@@ -29,10 +29,15 @@ print("FT17H voice-coil builder completed in document: %s" % _doc.Name)
 print("Outputs: separate former, dome and winding-clearance envelope.")
 
 _dome = _handle.get("dome_profile", {})
-print("Dome meridian: model=%s, chord=%.3f mm, sagitta=%.3f mm, sphere radius=%.3f mm" %
+print("Dome meridian: model=%s, chord=%.3f mm, sagitta=%.3f mm, stations=%d" %
       (_dome.get("model", "not reported"),
        float(_dome.get("chord", 0.0)),
        float(_dome.get("sagitta", 0.0)),
-       float(_dome.get("sphere_radius", 0.0))))
+       int(_dome.get("station_count", 0))))
+if _dome.get("sphere_radius") is not None:
+    print("  derived spherical-cap radius: %.4f mm" % float(_dome["sphere_radius"]))
+else:
+    print("  spherical-cap radius: not applicable to station-defined meridian")
+print("  inner meridian: %s" % _dome.get("inner_profile_relationship", "not reported"))
 print("The generic 25.4mm tweeter example is qualitative only; its 16 mm / 4 mm values are not FT17H dimensions.")
 print("All dimensions and gap-fit values remain preliminary; see evidence properties.")
