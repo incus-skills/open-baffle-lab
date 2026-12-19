@@ -1,3 +1,5 @@
+import math
+
 """FT17H voice-coil former and dome builder.
 
 Former, winding envelope and dome remain distinct geometric outputs.
@@ -148,7 +150,6 @@ def build(doc, parameters=None, context=None):
     """Create/update former and dome in doc; assembly owns their placement."""
     import FreeCAD as App
     import Part
-    import math
 
     from ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, VoiceCoilGapFit
 
