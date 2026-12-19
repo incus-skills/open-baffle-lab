@@ -1,0 +1,43 @@
+# FT17H voice-coil former and dome — standalone inspection entry point.
+# Reuses the active document; does not close or clear sibling geometry.
+import os
+import sys
+import FreeCAD as App
+
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+
+from ft17h.components.voice_coil import build
+
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_VoiceCoil_Component")
+
+_handle = build(_doc)
+_doc.recompute()
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H voice-coil builder completed in document: %s" % _doc.Name)
+print("Outputs: separate former, dome and winding-clearance envelope.")
+
+_dome = _handle.get("dome_profile", {})
+print("Dome meridian: model=%s, chord=%.3f mm, sagitta=%.3f mm, stations=%d" %
+      (_dome.get("model", "not reported"),
+       float(_dome.get("chord", 0.0)),
+       float(_dome.get("sagitta", 0.0)),
+       int(_dome.get("station_count", 0))))
+if _dome.get("sphere_radius") is not None:
+    print("  derived spherical-cap radius: %.4f mm" % float(_dome["sphere_radius"]))
+else:
+    print("  spherical-cap radius: not applicable to station-defined meridian")
+print("  inner meridian: %s" % _dome.get("inner_profile_relationship", "not reported"))
+print("The generic 25.4mm tweeter example is qualitative only; its 16 mm / 4 mm values are not FT17H dimensions.")
+print("All dimensions and gap-fit values remain preliminary; see evidence properties.")

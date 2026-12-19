@@ -1,0 +1,37 @@
+# Build the FT17H assembly and apply the motor/phase-plug detail presentation.
+import os
+import sys
+import FreeCAD as App
+
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+
+from ft17h.assembly.driver import build
+from ft17h.exploded_views import (
+    restore_document_presentation,
+    capture_assembled_placements,
+    apply_exploded_view,
+)
+
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_DriverAssembly")
+
+restore_document_presentation(_doc)
+_handle = build(_doc)
+_doc.recompute()
+capture_assembled_placements(_handle)
+_result = apply_exploded_view(_doc, _handle, "motor_phase_plug_detail")
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H motor/phase-plug detail presentation applied.")
+print("Offsets are illustrative display translations, not a physical disassembly sequence.")
+print("Moved objects: %s" % ", ".join(_result["moved_object_names"]))

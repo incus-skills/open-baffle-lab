@@ -170,3 +170,34 @@ The current macro has therefore been advanced from zero-thickness case envelopes
 - Existing flange, aluminium cover, horn, phase-plug bullet, three supports, carrier, screw/feature references and evidence spreadsheet remain in the same assembly macro.
 
 The 1.0 mm wall is an established modelling placeholder for parameterisation, not a measured case specification. The board thickness is likewise a visual placeholder. The macro has not yet been run in FreeCAD 1.1.3; shell validity, cutout placement, fit, and overall visual correspondence must be checked in the live document. Do not describe this as validated geometry until that inspection is complete.
+
+
+## Terminal carrier PCB / case-slot pairing — 2026-12-12
+
+The next extraction increment follows the same interface-ownership rule as the motor/voice-coil fit: the front case owns its slot, while the terminal PCB builder derives its outline from the case-owned opening. The two parts are not dimensioned independently and reconciled later.
+
+The existing front-case parameters preserve the user-confirmed opening: 29.6 × 5.3 mm, horizontally centred, with centreline 22.0 mm from the rear datum. The earlier 19.3 mm value remains superseded. The opening position and geometry remain case-owned and are not moved to accommodate the PCB.
+
+The user corrected the earlier carrier placeholder: it had the wrong orientation and outline. The PCB face is parallel to the motor-front XY plane (normal +Z), with its centre registered to the case-opening centre in the front-case local datum. The centre is therefore (0, -30.0, 16.5) mm locally, with the axial coordinate derived from the user-confirmed 22.0 mm distance from the rear datum. The PCB receives the same assembly placement as the case; the PCB builder does not alter the case geometry.
+
+The current editable construction is 29.2 mm X width, 8.0 mm Y depth and 1.0 mm Z thickness. X width is derived from the user-confirmed 29.6 mm opening width with a preliminary 0.2 mm allowance on each X edge. Y depth is an 8.0 mm by-eye provisional construction seed chosen to produce a shallow carrier footprint consistent with the qualitative photograph. The image has no calibrated scale for this dimension; 8.0 mm is neither image-measured nor derived and is not a physical dimension. Z thickness remains a 1.0 mm placeholder. The old 29.2 × 4.9 × 1.0 mm plate, standing in the opening plane, is superseded.
+
+The photograph establishes the purple carrier-board topology, its orientation parallel to the motor-front plane and qualitative footprint; it does not establish laminate thickness, terminal positions, pad geometry, solder joints or coil-lead routing. This increment therefore constructs the carrier plate only. Electrical terminal/contact details and the route from the motor-front lead reliefs remain unresolved.
+
+A standalone inspection entry point is `build_ft17h_front_case_terminal_interface.FCMacro`. Source-level tests cover the opening-derived X width, independently provisional image-derived Y depth, centre registration and board orientation. The headless FreeCAD 1.1.3 smoke test checks the local bounding-box orientation/centre, case-wall BRep clearance and save/reopen persistence. These tests still require execution on the new source head.
+
+
+
+## Motor-front A–D topology and shared A-gap fit — 2026-12-12
+
+The user's by-eye feature definition supersedes any earlier three-relief motor-front description:
+
+- A is the central voice-coil magnetic gap.
+- B is the next concentric feature, locating the dome/voice-coil carrier; depth is a user-supplied 1.0 mm placeholder.
+- C and D are two distinct wire-relief features at the floor of B; each has a user-supplied additional depth of 0.5 mm and intersects the lower circumference of B.
+
+The motor builder now cuts A as an annular clearance from the front plate and returns a separate clearance reference. The voice-coil builder receives the motor's pole-piece OD, outer gap ID and axial stations from the front acoustic assembly. Current preliminary values (pole-piece OD 13.3 mm, former ID/OD 13.7/14.1 mm, winding OD 15.8 mm, outer gap ID 16.2 mm) calculate 0.2 mm radial clearance on each side. These values are not physical measurements or manufacturing tolerances.
+
+C/D have independent angular construction placeholders (currently 281° and 101°), not image-registered and not evidence of diametric opposition. Their width and radial extension are also placeholders. The previous three-slot/120-degree arrangement is superseded. The carrier-surround builder uses the same C/D parameters. The cardboard carrier surround is not assumed to be identical to the dome/voice-coil carrier.
+
+Source tests were updated but not executed in this session. FreeCAD 1.1.3 Boolean validity, visual intersections, shape continuity, assembly seating, recompute and save/reopen remain outstanding. See the 2026-12-12 hidden-fastener/A–D continuation record.

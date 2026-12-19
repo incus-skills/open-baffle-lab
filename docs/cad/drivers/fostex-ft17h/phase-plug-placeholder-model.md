@@ -39,6 +39,22 @@ The macro also creates `PhasePlugEvidence`, a spreadsheet that records parameter
 
 All dependent geometry must inherit the status of its parent parameters. A successful PartDesign recompute establishes only that the chosen scaffold geometry is constructible.
 
+## Related diaphragm dome profile reference
+
+The Library image `25.4mm_tweeter_diaphragm_example.jpg` is a qualitative reference for interpreting a dome meridian: skirt-to-crown transition, crown curvature and cap depth relative to the base chord. Its embossed pattern makes perspective and surface curvature easier to read. The generic example's 16 mm chord and 4 mm sagitta are not FT17H measurements and are not used as FT17H builder inputs.
+
+The diaphragm itself is owned by `ft17h.components.voice_coil`, not by the phase-plug builder. Its current spherical-cap shell is an explicit provisional model choice using the existing FT17H reconstruction seeds: 20.0 mm skirt chord (10.0 mm radius), 4.5 mm cap sagitta and 9.5 mm inner shell radius. These values are not confirmed by the example image. The calculated outer sphere radius is 13.3611 mm, derived from provisional inputs. Actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved.
+
+The builder reports the dome profile model and derived geometry; the standalone voice-coil macro and top-level driver macro print that information for inspection. Both spherical-cap and station-defined B-spline implementations are available; the spherical cap remains the default. A measured FT17H meridian and a physically defensible shell-thickness model remain future work; do not imply the current spline seed is a measured or acoustically optimised profile.
+
+## Voice-coil dome meridian alternatives
+
+The diaphragm dome is owned by `ft17h.components.voice_coil`, not by the phase-plug builder. Its profile selector now offers `spherical_cap` (the unchanged default) and `meridian_spline` (an editable normalized station table). The latter interpolates a B-spline through skirt-to-apex stations and revolves the resulting closed meridian section to construct the shell.
+
+Station pairs are `(radius_fraction, depth_fraction)`, beginning at (1, 0) and ending at (0, 1). The initial station table is calculated from the existing provisional 10.0 mm skirt radius and 4.5 mm sagitta; it is a convenient alternative representation of that seed, not a new measured profile or an extraction from the generic example photograph.
+
+For both models the inner profile is the same normalized depth curve radially scaled to the provisional 9.5 mm inner skirt radius. It is not a constant-thickness offset. The actual diaphragm meridian and wall-thickness distribution remain unresolved. The generic example image continues to inform qualitative interpretation only; its 16 mm / 4 mm example dimensions are not transferred.
+
 ## What this model is for
 
 The placeholder is useful even before its dimensions are known because it:
@@ -84,3 +100,14 @@ The phase-plug centre must now be located first in the drive-unit frame, then tr
 This registration is documented separately in [drive-unit registration](drive-unit-registration.md) and represented by [the reference macro](freecad/build_ft17h_drive_unit_registration.FCMacro). It does not change the current phase-plug scaffold dimensions. In particular, keep bullet, support and carrier numeric defaults scaffold-only until image registration supports upgrades.
 
 The nominal 16 mm feature can provide a local image scale only after its exact two image boundaries have been selected. Do not conflate the voice-coil gap with the adjacent dome/carrier indentation. Drive-unit outer diameter and indentation diameter remain unresolved until those edges and the outer envelope are marked and measured. Front-view registration does not establish axial placement.
+
+
+## 2026-12-14 — Unified connected part and revised bullet profile
+
+The isolated `fostex_ft17h-phase-plug.jpg` shows the bullet with a full-diameter cylindrical barrel behind a rounded taper to the forward tip, connected by three radial arms to the annular ring. The assembly builder now retains the bullet/support/ring as editable construction sources but creates one Boolean-fused `PhasePlugUnified` output for the physical part. The exploded view moves that unified output as one object; it no longer separates the bullet, arms and ring.
+
+The provisional bullet profile is now a 2.0 mm rounded-tip transition into a 4.0 mm constant-radius barrel, Ø8.4 mm scaffold diameter, 6.0 mm total axial length. The 4.0 mm barrel height is user-requested; the tip length and maximum diameter remain generic preliminary values, not photo-calibrated dimensions. The meridian closes on the rear axis plane to avoid an unintended diagonal closure across the bullet interior.
+
+The drawing's top elevation has three close concentric horn-mouth lines. Scaling the innermost line against the Ø87 flange gives approximately Ø40 mm, while the next/outer lines correspond to the separate 0.8 mm wall offset and 0.8 mm flat annular land. The tractrix's internal mouth diameter is therefore changed from the previous Ø43 mm outer-ring interpretation to 40.0 mm, with status still preliminary/raster-derived. This remains an approximate raster reading, not a measured manufactured diameter.
+
+Validation must establish that the fused FreeCAD BRep is valid and contains exactly one solid, that the support arms overlap both bullet and annular ring, that the 4 mm cylindrical barrel is present, and that save/reopen preserves the unified object. Do not promote the provisional tip length, diameter or mouth diameter to physical measurements.
