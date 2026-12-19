@@ -62,6 +62,34 @@ class PhasePlugAcousticModelTests(unittest.TestCase):
         self.assertNotEqual(baseline["axisymmetric_throat_clear_area"],
                             changed["axisymmetric_throat_clear_area"])
 
+
+    def test_annular_passage_area_profile_tracks_matched_horn_and_bullet_radii(self):
+        profile = model.annular_passage_area_profile((
+            (0.0, 8.45, 4.2),
+            (1.0, 9.2, 4.2),
+            (2.0, 10.1, 3.5),
+        ))
+        self.assertEqual(len(profile), 3)
+        self.assertAlmostEqual(
+            profile[0]["axisymmetric_clear_area"],
+            math.pi * (8.45 ** 2 - 4.2 ** 2),
+        )
+        self.assertGreater(
+            profile[2]["axisymmetric_clear_area"],
+            profile[1]["axisymmetric_clear_area"],
+        )
+
+    def test_annular_passage_area_requires_positive_clearance_and_ordered_stations(self):
+        with self.assertRaises(ValueError):
+            model.annular_passage_area(4.0, 4.0)
+        with self.assertRaises(ValueError):
+            model.annular_passage_area_profile(((0.0, 8.0, 4.0),))
+        with self.assertRaises(ValueError):
+            model.annular_passage_area_profile((
+                (1.0, 8.0, 4.0),
+                (1.0, 9.0, 4.0),
+            ))
+
     def test_rejects_incompatible_throat_or_plug_envelope(self):
         with self.assertRaises(ValueError):
             model.resolve_model({"horn_throat_id": 40.0, "horn_mouth_id": 40.0},
