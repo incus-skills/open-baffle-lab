@@ -117,6 +117,9 @@ def resolve_model(horn_parameters, diaphragm_parameters=None,
             "stock_tractrix_approximation" if horn_profile is None
             else "injected_replaceable_profile"
         ),
+        "waveguide_perturbation": _value(
+            {}, "waveguide_perturbation", DEFAULT_MODEL_PARAMETERS
+        ),
         "horn_throat_id": throat_d,
         "horn_mouth_id": mouth_d,
         "horn_throat_area": throat_area,
