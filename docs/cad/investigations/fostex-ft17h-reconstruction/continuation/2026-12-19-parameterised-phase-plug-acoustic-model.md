@@ -82,12 +82,12 @@ The bounded follow-up was to allow a non-spherical, editable dome meridian witho
 
 ### Tests and operational reference
 
-Added pure-Python coverage for station-defined meridian resolution, endpoint and monotonic constraints, inner/outer profile relationships, and preservation of the spherical-cap default. The test source has been updated; execution is pending exact-head CI.
+Added pure-Python coverage for station-defined meridian resolution, endpoint and monotonic constraints, inner/outer profile relationships, and preservation of the spherical-cap default. Added `headless_voice_coil_meridian_smoke.py` and a dedicated FreeCAD CI step to build the optional spline profile, require one valid positive-volume solid, save/reopen the FCStd, and compare persisted volume. Execution is pending exact-head CI.
 
 Before the FreeCAD source edit, loaded the repository-mandated Skillselion skill `skill:github/awesome-copilot#freecad-scripts` and consulted its `references/geometry-and-shapes.md`, `references/parametric-objects.md`, and `references/scripting-fundamentals.md`. The geometry reference supports B-spline interpolation, planar wires/faces and revolution; compatibility remains subject to the pinned FreeCAD 1.1.3 runtime. No FeaturePython proxy or GUI-specific property editor was introduced; the component builder's parameter dictionary remains the source of editable values.
 
 ### Validation boundary and next action
 
-No local FreeCAD GUI, local macro run, BRep smoke, acoustic simulation or physical measurement is claimed. Exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 CI must validate the new B-spline face/revolution and save/reopen path. If the spline section fails to create one valid solid, inspect the exact failure and correct the geometry rather than weakening the postcondition.
+No local FreeCAD GUI or local macro run, acoustic simulation or physical measurement is claimed. The dedicated headless BRep smoke is now part of exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 CI and will validate the new B-spline face/revolution and save/reopen path. If the spline section fails to create one valid solid, inspect the exact failure and correct the geometry rather than weakening the postcondition.
 
 The next action is to run and inspect exact-head CI. Only after the BRep is validated should any visual refinement or alternative profile study proceed. The profile station table is a geometric representation facility, not an acoustic optimization or a claim that the generic diaphragm example is a suitable FT17H profile.
