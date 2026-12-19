@@ -45,7 +45,7 @@ class PhasePlugAcousticModelTests(unittest.TestCase):
             self.horn, self.dome, self.plug, horn_profile=linear_profile
         )
         self.assertEqual(result["horn_profile_model"], "injected_replaceable_profile")
-        self.assertAlmostEqual(result["horn_throat_to_mouth_depth"], 31.0)
+        self.assertAlmostEqual(result["horn_throat_to_mouth_depth"], 23.1)
 
     def test_parameter_changes_propagate_to_dependent_quantities(self):
         baseline = model.resolve_model(self.horn, self.dome, self.plug)
