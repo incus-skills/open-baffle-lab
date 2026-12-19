@@ -54,7 +54,7 @@ def resolve_dome_meridian(parameters=None):
     ri = _value(parameters, "dome_inner_radius")
     h = _value(parameters, "dome_cap_height")
     model = str(_record(parameters, "dome_profile_model")["value"])
-    if not (0.0 < ri < ro and h > 0.0):
+    if not (0.0 < ri < ro and 0.0 < h <= ro):
         raise ValueError("Dome radii and sagitta must define a positive nested envelope")
     if model == "spherical_cap":
         sphere_radius = spherical_cap_radius(ro, h)
@@ -63,6 +63,13 @@ def resolve_dome_meridian(parameters=None):
         stations = tuple(
             (q, (math.sqrt(max(0.0, sphere_radius ** 2 - (ro * q) ** 2))
                  - centre_z) / h)
+            for q in fractions
+        )
+        inner_sphere_radius = spherical_cap_radius(ri, h)
+        inner_centre_z = inner_sphere_radius - h
+        inner_stations = tuple(
+            (q, (math.sqrt(max(0.0, inner_sphere_radius ** 2 - (ri * q) ** 2))
+                 - inner_centre_z) / h)
             for q in fractions
         )
     elif model == "meridian_spline":
@@ -85,6 +92,7 @@ def resolve_dome_meridian(parameters=None):
                 depth_fraction > stations[index - 1][1]
             ):
                 raise ValueError("Meridian stations must move strictly from skirt to apex")
+        inner_stations = stations
         sphere_radius = None
     else:
         raise ValueError("Unsupported dome_profile_model: %s" % model)
@@ -92,17 +100,21 @@ def resolve_dome_meridian(parameters=None):
     outer = tuple((ro * radius_fraction, -h * depth_fraction)
                   for radius_fraction, depth_fraction in stations)
     inner = tuple((ri * radius_fraction, -h * depth_fraction)
-                  for radius_fraction, depth_fraction in reversed(stations))
+                  for radius_fraction, depth_fraction in reversed(inner_stations))
+    inner_relationship = (
+        "separate spherical-cap meridian using inner skirt radius and same cap sagitta; "
+        "not a constant-thickness offset"
+        if model == "spherical_cap" else
+        "same normalised depth curve, radially scaled to inner skirt radius; "
+        "not a constant-thickness offset"
+    )
     return {
         "model": model,
         "stations": stations,
         "outer_meridian": outer,
         "inner_meridian": inner,
         "sphere_radius": sphere_radius,
-        "inner_profile_relationship": (
-            "same normalised depth curve, radially scaled to inner skirt radius; "
-            "not a constant-thickness offset"
-        ),
+        "inner_profile_relationship": inner_relationship,
     }
 
 
