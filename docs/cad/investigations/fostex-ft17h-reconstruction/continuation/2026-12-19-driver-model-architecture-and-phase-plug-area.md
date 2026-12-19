@@ -72,3 +72,11 @@ Run the exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 CI for the new pure-Pyt
 ## Resume instructions
 
 Re-check the live branch head, PR #64, workflow runs and current source before continuing. Read this trace, the driver model architecture, the phase-plug component note, the phase-plug builder and tests. Continue to distinguish source observations, provisional geometry, calculated passage descriptors, CAD validity and acoustic performance.
+
+## Follow-up inspection and exact-head CI
+
+Re-inspected the Library image `fostex_ft17h-phase-plug.jpg`. It supports the observed central bullet, three radial arms and annular carrier topology, but is an axial/top-down perspective view and does not establish the bullet's axial meridian. This reinforces the decision not to invent a new nose curve from image proportions.
+
+Exact-head run [#50547078552](https://github.com/incus-skills/open-baffle-lab/actions/runs/50547078552) on source head `7a031862a053e54d9277679bbaf65d6f9229921f` completed with failure. The full pure-Python pytest step passed, including the new annular passage-area tests. The next step, the pre-existing station-defined diaphragm meridian BRep smoke, failed; the motor, cover, horn/phase-plug and top-level assembly smoke steps were skipped. This failure is not evidence of a phase-plug BRep failure, because that smoke did not execute. The failure is in the existing diaphragm-meridian path and requires its own correction/revalidation. The new area-model tests therefore pass, while phase-plug BRep validation remains unexecuted in this run.
+
+The branch head subsequently advanced with documentation-only commits; re-check the live head and PR before further work.
