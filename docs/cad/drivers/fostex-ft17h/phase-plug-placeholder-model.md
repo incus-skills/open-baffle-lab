@@ -39,6 +39,14 @@ The macro also creates `PhasePlugEvidence`, a spreadsheet that records parameter
 
 All dependent geometry must inherit the status of its parent parameters. A successful PartDesign recompute establishes only that the chosen scaffold geometry is constructible.
 
+## Related diaphragm dome profile reference
+
+The Library image `25.4mm_tweeter_diaphragm_example.jpg` is a qualitative reference for interpreting a dome meridian: skirt-to-crown transition, crown curvature and cap depth relative to the base chord. Its embossed pattern makes perspective and surface curvature easier to read. The generic example's 16 mm chord and 4 mm sagitta are not FT17H measurements and are not used as FT17H builder inputs.
+
+The diaphragm itself is owned by `ft17h.components.voice_coil`, not by the phase-plug builder. Its current spherical-cap shell is an explicit provisional model choice using the existing FT17H reconstruction seeds: 20.0 mm skirt chord (10.0 mm radius), 4.5 mm cap sagitta and 9.5 mm inner shell radius. These values are not confirmed by the example image. The calculated outer sphere radius is 13.3611 mm, derived from provisional inputs. Actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved.
+
+The builder reports the dome profile model and derived geometry; the standalone voice-coil macro and top-level driver macro print that information for inspection. Spherical cap is the only implemented dome profile model at present. A measured or independently fitted meridian remains a future replaceable implementation; do not imply a spline alternative is already implemented.
+
 ## What this model is for
 
 The placeholder is useful even before its dimensions are known because it:
