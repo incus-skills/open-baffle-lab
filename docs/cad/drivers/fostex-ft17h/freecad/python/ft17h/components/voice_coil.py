@@ -220,13 +220,24 @@ def build(doc, parameters=None, context=None):
         outer_curve.interpolate(outer_points)
         inner_curve = Part.BSplineCurve()
         inner_curve.interpolate(inner_points)
-        section_wire = Part.Wire([
+        # Sort the independently interpolated meridian edges before wire
+        # construction.  Their common apex is an exact shared axis point;
+        # the skirt is closed by the radial bridge.
+        section_edges = Part.sortEdges([
             outer_curve.toShape(),
             inner_curve.toShape(),
             Part.makeLine(inner_points[-1], outer_points[0]),
         ])
+        if len(section_edges) != 1:
+            raise ValueError(
+                "Dome meridian edges do not form one connected wire (%d chains)" %
+                len(section_edges)
+            )
+        section_wire = Part.Wire(section_edges[0])
+        if not section_wire.isClosed():
+            raise ValueError("Dome meridian section wire is not closed")
         section_face = Part.Face(section_wire)
-        if not section_face.isValid():
+        if section_face.isNull() or not section_face.isValid():
             raise ValueError("Dome meridian section did not form a valid face")
         dome_shape = section_face.revolve(
             App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0
