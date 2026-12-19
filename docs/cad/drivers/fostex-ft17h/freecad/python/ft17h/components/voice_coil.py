@@ -1,11 +1,10 @@
-import math
-
 """FT17H voice-coil former and dome builder.
 
 Former, winding envelope and dome remain distinct geometric outputs.
 Dimensions are editable preliminary construction parameters. The shared
 magnetic-gap fit is evaluated through ft17h.interfaces.voice_coil_gap.
 """
+import math
 COMPONENT_ID = "voice_coil"
 DEFAULT_PARAMETERS = {
     "former_id": {"value": 13.7, "unit": "mm", "status": "preliminary",
