@@ -44,7 +44,7 @@ Added pure-Python tests in `tests/test_phase_plug_acoustic_model.py` for:
 
 This increment establishes the analytical interface and dependency relationships; it does not yet replace the FreeCAD bullet solid with a claimed acoustically correct profile. That would require an explicitly selected candidate profile/area law and acoustic objective, followed by analysis. The current CAD bullet remains a scaffold pending that next derivation.
 
-The next bounded step is to connect the pure analytical model to the phase-plug component's named parameters without duplicating ownership, then define and compare candidate central-plug meridians and radial passage area distributions. Keep the support/ring topology and +Y / 12-o'clock angular datum unchanged unless analysis establishes a reason to alter them. Record geometric path lengths separately from frequency-dependent acoustic phase. Preserve the current tractrix as the stock horn default and allow a future measured or alternative profile to implement the same interface.
+The analytical model is now called by the front-acoustic-stack orchestrator and exposed in its returned assembly handle; it consumes the front-case-owned horn dimensions and phase-plug parameter overrides without duplicating the horn parameter definitions. The next bounded step is to define and compare candidate central-plug meridians and radial passage area distributions. Keep the support/ring topology and +Y / 12-o'clock angular datum unchanged unless analysis establishes a reason to alter them. Record geometric path lengths separately from frequency-dependent acoustic phase. Preserve the current tractrix as the stock horn default and allow a future measured or alternative profile to implement the same interface.
 
 ## Validation status
 
