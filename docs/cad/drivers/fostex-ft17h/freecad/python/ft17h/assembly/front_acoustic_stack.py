@@ -15,6 +15,7 @@ from ft17h.components import motor as motor_builder
 from ft17h.components import carrier_surround as surround_builder
 from ft17h.components import voice_coil as voice_coil_builder
 from ft17h.components import terminal_pcb as terminal_pcb_builder
+from ft17h.acoustics import phase_plug_model as phase_plug_acoustic_model
 
 
 PHYSICAL_STACK_ORDER = (
@@ -372,6 +373,11 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     )
     _set_parent_stack_order(parent)
 
+    acoustic_model = phase_plug_acoustic_model.resolve_model(
+        case_handle["parameters"],
+        phase_plug_parameters=phase_plug_parameters,
+    )
+
     doc.recompute()
 
     return {
@@ -403,6 +409,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
             "relationship": "motor screws coaxial with phase-plug radial arms",
         },
         "stack_parameters": stack,
+        "acoustic_model": acoustic_model,
         "placement_status": (
             "explicit_caller_placements" if explicit_phase_placements
             else "derived_connected_joint_placements"
