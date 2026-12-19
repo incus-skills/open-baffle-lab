@@ -141,4 +141,4 @@ The exact stock meridian remains subject to the available photographic evidence 
 - [FT17H investigation state](INVESTIGATION-STATE.md)
 - [FT17H phase-plug component record](../../drivers/fostex-ft17h/phase-plug-placeholder-model.md)
 - [Parameterised phase-plug acoustic model](../../drivers/fostex-ft17h/freecad/python/ft17h/acoustics/phase_plug_model.py)
-- [FreeCAD skill reference](../FREECAD-SKILL-REFERENCE.md)
+- [FreeCAD skill reference](../../FREECAD-SKILL-REFERENCE.md)
