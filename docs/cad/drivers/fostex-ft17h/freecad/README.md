@@ -102,7 +102,7 @@ The FT17H voice-coil/dome builder keeps its existing reconstruction envelope ind
 The spherical-cap relation is:
 `R = (a² + h²) / (2h)`, where `a` is skirt radius and `h` is cap sagitta. For the current FT17H construction seed (a=10.0 mm, h=4.5 mm), the derived outer sphere radius is 13.3611 mm. This is a calculation from provisional inputs, not a physical measurement.
 
-The builder and both voice-coil/top-level assembly macros report the selected model and its chord, sagitta and derived sphere radius. The profile remains a replaceable modelling choice; a future measured meridian or a better fitted curve can replace the spherical-cap implementation without treating the example image as FT17H evidence. The actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved. The embossed pattern is not modelled as part of the underlying meridian.
+The builder and both voice-coil/top-level assembly macros report the selected model, chord, sagitta and station count; the spherical-cap radius is reported only when applicable. The actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved. The embossed pattern is not modelled as part of the underlying meridian. The selectable station-defined B-spline is a geometry facility, not an acoustically optimised or measured FT17H profile.
 
 ### Editable diaphragm meridian implementations
 
