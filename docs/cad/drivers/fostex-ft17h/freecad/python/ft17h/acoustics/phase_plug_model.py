@@ -75,6 +75,47 @@ def spherical_cap_profile_radius(axial_from_base, chord, sagitta):
     return math.sqrt(max(0.0, radicand))
 
 
+
+def annular_passage_area(outer_radius, inner_radius):
+    """Ideal axisymmetric annular area at one matched axial station.
+
+    This is a geometric area descriptor only. It excludes radial supports,
+    boundary-layer effects, non-axisymmetric flow and frequency-dependent
+    acoustic impedance/phase.
+    """
+    outer, inner = float(outer_radius), float(inner_radius)
+    if inner < 0.0 or outer <= inner:
+        raise ValueError("Annular passage requires outer radius > non-negative inner radius")
+    return math.pi * (outer * outer - inner * inner)
+
+
+def annular_passage_area_profile(stations):
+    """Evaluate ideal annular area from (x, horn radius, plug radius) stations.
+
+    The supplied radii must already share a common axial datum. This function
+    does not register or infer the relative axial placement of horn and plug.
+    """
+    resolved = []
+    previous_x = None
+    for station in stations:
+        if len(station) != 3:
+            raise ValueError("Each passage station must be (axial_position, horn_radius, plug_radius)")
+        x, horn_radius, plug_radius = (float(value) for value in station)
+        if previous_x is not None and x <= previous_x:
+            raise ValueError("Passage axial stations must be strictly increasing")
+        area = annular_passage_area(horn_radius, plug_radius)
+        resolved.append({
+            "axial_position": x,
+            "horn_inner_radius": horn_radius,
+            "phase_plug_outer_radius": plug_radius,
+            "axisymmetric_clear_area": area,
+        })
+        previous_x = x
+    if len(resolved) < 2:
+        raise ValueError("At least two matched axial stations are required")
+    return tuple(resolved)
+
+
 def resolve_model(horn_parameters, diaphragm_parameters=None,
                   phase_plug_parameters=None, horn_profile=None):
     """Resolve current interfaces and derived geometry without selecting acoustics.
