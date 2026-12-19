@@ -135,3 +135,19 @@ The available physical photographs establish useful topology and assembly contex
 The FreeCAD builder now marks the bullet meridian and its associated tip length, total length and maximum radius as scaffold-only/unresolved. The existing geometry is retained temporarily so the component and assembly remain buildable. Its pointed nose must not be described as stock-like or used as the baseline for acoustic interpretation. This is a metadata/provenance correction; no replacement curve has been invented and no BRep geometry has changed.
 
 The support engagement barrel, three radial supports, annular carrier, unified physical-part output and registered +Y support datum remain unchanged. The next profile update requires either a genuine side/profile view with a usable scale and known orientation, a defensible multi-view reconstruction, or physical measurement. Until then, the correct stock meridian is unresolved.
+
+## 2026-12-19 — Additional installed view provides bullet silhouette and registration landmarks
+
+The Library image `fostex_ft17h-ldsound.ru-9_002.jpg` has now been identified as an important source for the bullet meridian investigation. It shows the exposed central phase-plug tip inside the dark horn interior. The contrast between the metallic bullet and black background makes the visible projected silhouette substantially easier to identify than in the previously considered axial close-up. The four flange mounting holes provide four registration landmarks on the flange plane.
+
+This changes the evidence assessment: a useful image-derived silhouette is available and should be reconstructed before asking for another photograph. It does not yet make the silhouette a calibrated physical meridian. The camera view is oblique; the bullet lies behind the flange plane, and the horn mouth/rim and bullet occupy different depths. A planar registration derived from the four flange holes can correct the flange plane and establish its orientation, but cannot by itself remove perspective/parallax from the recessed bullet. The bullet's axial orientation and projected profile must be interpreted with this depth difference in mind.
+
+Recommended extraction sequence:
+1. Mark the four flange-hole centres and the flange outer boundary.
+2. Register the flange plane using the known flange geometry and the four hole centres; record the residual and uncertainty.
+3. Identify the bullet tip and both visible silhouette boundaries against the dark horn interior.
+4. Establish the image camera/view direction relative to the flange plane and estimate the bullet's axial depth from other known geometry or an independent view.
+5. Separate what is directly visible (projected silhouette) from any reconstructed meridian (a geometric inference from the projection).
+6. Only then define candidate meridian stations, with image-derived estimates and uncertainty kept separate from measured dimensions.
+
+The existing pointed-taper CAD profile remains scaffold-only. No new meridian or numeric dimensions are promoted in this update. The four holes are registration references, not by themselves a scale for the recessed bullet unless camera pose and depth are accounted for.
