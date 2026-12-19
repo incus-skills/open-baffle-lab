@@ -81,6 +81,7 @@ class FrontAcousticStackTests(unittest.TestCase):
             "reference_placements": case_placements,
             "references": {"horn_throat_depth": 12.0,
                            "terminal_cutout_local_z": 16.5},
+            "parameters": {"horn_throat_id": 16.9, "horn_mouth_id": 40.0},
         }
         phase_handle = {"objects": {}, "interfaces": ("phase_plug_support_stack",),
                         "parameters": {"carrier_height": 2.0}}
@@ -117,6 +118,8 @@ class FrontAcousticStackTests(unittest.TestCase):
         self.assertEqual(captured["phase_plug_carrier"].Base.z, 3.8)
         self.assertEqual(result["stack_parameters"]["bullet_behind_throat"]["status"], "preliminary")
         self.assertEqual(result["throat_global_z"], 4.0)
+        self.assertAlmostEqual(result["acoustic_model"]["horn_throat_id"], 16.9)
+        self.assertAlmostEqual(result["acoustic_model"]["horn_mouth_id"], 40.0)
         self.assertEqual(result["motor_front_global_z"], 10.8)
         self.assertEqual(captured["motor"]["placement"].Base.z, 10.8)
         self.assertAlmostEqual(
