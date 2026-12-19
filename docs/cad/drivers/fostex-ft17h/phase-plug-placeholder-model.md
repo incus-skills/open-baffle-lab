@@ -47,6 +47,14 @@ The diaphragm itself is owned by `ft17h.components.voice_coil`, not by the phase
 
 The builder reports the dome profile model and derived geometry; the standalone voice-coil macro and top-level driver macro print that information for inspection. Spherical cap is the only implemented dome profile model at present. A measured or independently fitted meridian remains a future replaceable implementation; do not imply a spline alternative is already implemented.
 
+## Voice-coil dome meridian alternatives
+
+The diaphragm dome is owned by `ft17h.components.voice_coil`, not by the phase-plug builder. Its profile selector now offers `spherical_cap` (the unchanged default) and `meridian_spline` (an editable normalized station table). The latter interpolates a B-spline through skirt-to-apex stations and revolves the resulting closed meridian section to construct the shell.
+
+Station pairs are `(radius_fraction, depth_fraction)`, beginning at (1, 0) and ending at (0, 1). The initial station table is calculated from the existing provisional 10.0 mm skirt radius and 4.5 mm sagitta; it is a convenient alternative representation of that seed, not a new measured profile or an extraction from the generic example photograph.
+
+For both models the inner profile is the same normalized depth curve radially scaled to the provisional 9.5 mm inner skirt radius. It is not a constant-thickness offset. The actual diaphragm meridian and wall-thickness distribution remain unresolved. The generic example image continues to inform qualitative interpretation only; its 16 mm / 4 mm example dimensions are not transferred.
+
 ## What this model is for
 
 The placeholder is useful even before its dimensions are known because it:
