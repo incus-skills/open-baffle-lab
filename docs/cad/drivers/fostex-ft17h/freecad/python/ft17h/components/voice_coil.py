@@ -45,9 +45,9 @@ def resolve_dome_meridian(parameters=None):
     """Resolve editable normalized outer/inner meridians in local (radius, z).
 
     Station pairs are (radius_fraction, depth_fraction), ordered from skirt
-    to apex. The inner meridian shares the normalized depth curve and is
-    radially scaled to the independently parameterised inner skirt radius.
-    This is a construction relationship, not a constant-thickness offset.
+    to apex. The spherical model derives separate inner/outer circular arcs;
+    the spline model scales one normalized station curve to the inner skirt.
+    Neither relationship claims a constant-thickness normal offset.
     """
     parameters = parameters or {}
     ro = _value(parameters, "dome_outer_radius")
