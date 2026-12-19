@@ -26,6 +26,9 @@ DEFAULT_PARAMETERS = {
                         "provenance": "Existing FT17H reconstruction envelope seed; not measured or transferred from the generic dome example"},
     "dome_profile_model": {"value": "spherical_cap", "unit": "model", "status": "provisional_model_choice",
                            "provenance": "Selectable initial meridian model; the generic dome example illustrates curvature but does not establish the FT17H profile"},
+    "dome_meridian_stations": {"value": ((1.0, 0.0), (0.8, 0.408946), (0.6, 0.683785), (0.4, 0.863821), (0.2, 0.966548), (0.0, 1.0)),
+                               "unit": "normalised (radius fraction, depth fraction)", "status": "provisional_derived_profile_seed",
+                               "provenance": "Editable meridian stations generated from the existing provisional 10.0 mm skirt radius / 4.5 mm spherical-cap seed; normalized coordinates, not FT17H measurements or extracted from the generic example image. Used only when dome_profile_model=meridian_spline."},
 }
 
 
@@ -37,19 +40,85 @@ def spherical_cap_radius(skirt_radius, sagitta):
     return (a * a + h * h) / (2.0 * h)
 
 
+def resolve_dome_meridian(parameters=None):
+    """Resolve editable normalized outer/inner meridians in local (radius, z).
+
+    Station pairs are (radius_fraction, depth_fraction), ordered from skirt
+    to apex. The inner meridian shares the normalized depth curve and is
+    radially scaled to the independently parameterised inner skirt radius.
+    This is a construction relationship, not a constant-thickness offset.
+    """
+    parameters = parameters or {}
+    ro = _value(parameters, "dome_outer_radius")
+    ri = _value(parameters, "dome_inner_radius")
+    h = _value(parameters, "dome_cap_height")
+    model = str(_record(parameters, "dome_profile_model")["value"])
+    if not (0.0 < ri < ro and h > 0.0):
+        raise ValueError("Dome radii and sagitta must define a positive nested envelope")
+    if model == "spherical_cap":
+        sphere_radius = spherical_cap_radius(ro, h)
+        centre_z = sphere_radius - h
+        fractions = (1.0, 0.8, 0.6, 0.4, 0.2, 0.0)
+        stations = tuple(
+            (q, (math.sqrt(max(0.0, sphere_radius ** 2 - (ro * q) ** 2))
+                 - centre_z) / h)
+            for q in fractions
+        )
+    elif model == "meridian_spline":
+        stations = tuple(
+            (float(pair[0]), float(pair[1]))
+            for pair in _record(parameters, "dome_meridian_stations")["value"]
+        )
+        if len(stations) < 3:
+            raise ValueError("A spline meridian requires at least three stations")
+        if abs(stations[0][0] - 1.0) > 1e-9 or abs(stations[0][1]) > 1e-9:
+            raise ValueError("Meridian stations must begin at skirt (1, 0)")
+        if abs(stations[-1][0]) > 1e-9 or abs(stations[-1][1] - 1.0) > 1e-9:
+            raise ValueError("Meridian stations must end at apex (0, 1)")
+        for index, (radius_fraction, depth_fraction) in enumerate(stations):
+            if not (0.0 <= radius_fraction <= 1.0 and
+                    0.0 <= depth_fraction <= 1.0):
+                raise ValueError("Normalised meridian stations must lie within [0, 1]")
+            if index and not (
+                radius_fraction < stations[index - 1][0] and
+                depth_fraction > stations[index - 1][1]
+            ):
+                raise ValueError("Meridian stations must move strictly from skirt to apex")
+        sphere_radius = None
+    else:
+        raise ValueError("Unsupported dome_profile_model: %s" % model)
+
+    outer = tuple((ro * radius_fraction, -h * depth_fraction)
+                  for radius_fraction, depth_fraction in stations)
+    inner = tuple((ri * radius_fraction, -h * depth_fraction)
+                  for radius_fraction, depth_fraction in reversed(stations))
+    return {
+        "model": model,
+        "stations": stations,
+        "outer_meridian": outer,
+        "inner_meridian": inner,
+        "sphere_radius": sphere_radius,
+        "inner_profile_relationship": (
+            "same normalised depth curve, radially scaled to inner skirt radius; "
+            "not a constant-thickness offset"
+        ),
+    }
+
+
 def dome_profile_summary(parameters=None):
-    """Return dome-profile inputs and derived spherical-cap radius."""
+    """Return editable dome-profile inputs and derived geometry."""
     parameters = parameters or {}
     ro = _value(parameters, "dome_outer_radius")
     h = _value(parameters, "dome_cap_height")
-    model = str(_record(parameters, "dome_profile_model")["value"])
-    if model != "spherical_cap":
-        raise ValueError("Unsupported dome_profile_model: %s" % model)
+    meridian = resolve_dome_meridian(parameters)
     return {
-        "model": model,
+        "model": meridian["model"],
         "chord": 2.0 * ro,
         "sagitta": h,
-        "sphere_radius": spherical_cap_radius(ro, h),
+        "sphere_radius": meridian["sphere_radius"],
+        "station_count": len(meridian["stations"]),
+        "stations": meridian["stations"],
+        "inner_profile_relationship": meridian["inner_profile_relationship"],
         "status": "provisional_reconstruction_envelope_not_measured",
         "reference_image_role": "25.4mm_tweeter_diaphragm_example.jpg is qualitative profile guidance only; its 16 mm chord and 4 mm sagitta are not used as FT17H dimensions",
     }
@@ -79,14 +148,16 @@ def build(doc, parameters=None, context=None):
     """Create/update former and dome in doc; assembly owns their placement."""
     import FreeCAD as App
     import Part
+    import math
 
     from ft17h.interfaces.voice_coil_gap import DEFAULT_FIT, VoiceCoilGapFit
 
     parameters = parameters or {}
     context = context or {}
     values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS
-              if key != "dome_profile_model"}
+              if key not in ("dome_profile_model", "dome_meridian_stations")}
     values["dome_profile_model"] = str(_record(parameters, "dome_profile_model")["value"])
+    values["dome_meridian_stations"] = tuple(_record(parameters, "dome_meridian_stations")["value"])
     if not (0 < values["former_id"] < values["former_od"] < values["winding_od"]):
         raise ValueError("Former and winding diameters must be strictly nested")
     if values["dome_inner_radius"] >= values["dome_outer_radius"]:
@@ -114,24 +185,42 @@ def build(doc, parameters=None, context=None):
     ro = values["dome_outer_radius"]
     ri = values["dome_inner_radius"]
     h = values["dome_cap_height"]
-    # The example image is a qualitative profile reference only. Keep the
-    # FT17H construction envelope independent: its existing 10.0 mm skirt
-    # radius and 4.5 mm cap height remain provisional reconstruction seeds.
-    # The spherical-cap implementation is an explicit selectable model, not
-    # a claim that the physical FT17H diaphragm is spherical.
-    profile_model = str(_record(parameters, "dome_profile_model")["value"])
-    if profile_model != "spherical_cap":
-        raise ValueError("Unsupported dome_profile_model: %s" % profile_model)
-    # Treat dome_outer_radius as the skirt radius, not the sphere radius.
-    # Derive spherical radii from the skirt radius and cap height.
-    sphere_ro = spherical_cap_radius(ro, h)
-    inner_skirt = ro - (ro - ri)
-    sphere_ri = (inner_skirt * inner_skirt + h * h) / (2.0 * h)
-    outer_sphere = Part.makeSphere(sphere_ro, App.Vector(0, 0, sphere_ro - h))
-    inner_sphere = Part.makeSphere(sphere_ri, App.Vector(0, 0, sphere_ri - h))
-    cap_clip = Part.makeBox(2 * ro + 2, 2 * ro + 2, h,
-                            App.Vector(-ro - 1, -ro - 1, -h))
-    dome_shape = outer_sphere.cut(inner_sphere).common(cap_clip)
+    # The generic example image is qualitative only. The selected profile
+    # implementation is an explicit model choice, not measured FT17H geometry.
+    meridian = resolve_dome_meridian(parameters)
+    profile_model = meridian["model"]
+    if profile_model == "spherical_cap":
+        sphere_ro = meridian["sphere_radius"]
+        sphere_ri = spherical_cap_radius(ri, h)
+        outer_sphere = Part.makeSphere(sphere_ro, App.Vector(0, 0, sphere_ro - h))
+        inner_sphere = Part.makeSphere(sphere_ri, App.Vector(0, 0, sphere_ri - h))
+        cap_clip = Part.makeBox(2 * ro + 2, 2 * ro + 2, h,
+                                App.Vector(-ro - 1, -ro - 1, -h))
+        dome_shape = outer_sphere.cut(inner_sphere).common(cap_clip)
+    else:
+        # Closed meridian section in XZ plane; inner curve is radially scaled
+        # to the inner skirt radius, not a constant-thickness normal offset.
+        outer_points = [App.Vector(radius, 0, z)
+                        for radius, z in meridian["outer_meridian"]]
+        inner_points = [App.Vector(radius, 0, z)
+                        for radius, z in meridian["inner_meridian"]]
+        outer_curve = Part.BSplineCurve()
+        outer_curve.interpolate(outer_points)
+        inner_curve = Part.BSplineCurve()
+        inner_curve.interpolate(inner_points)
+        section_wire = Part.Wire([
+            outer_curve.toShape(),
+            inner_curve.toShape(),
+            Part.makeLine(inner_points[-1], outer_points[0]),
+        ])
+        section_face = Part.Face(section_wire)
+        if not section_face.isValid():
+            raise ValueError("Dome meridian section did not form a valid face")
+        dome_shape = section_face.revolve(
+            App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0
+        )
+        if not dome_shape.isValid() or len(dome_shape.Solids) != 1:
+            raise ValueError("Dome meridian revolution must produce one valid solid")
 
     dome = doc.getObject("VoiceCoilDome")
     if dome is None:
@@ -139,7 +228,7 @@ def build(doc, parameters=None, context=None):
     elif dome.TypeId != "Part::Feature":
         raise TypeError("VoiceCoilDome exists but is not a Part::Feature")
     dome.Shape = dome_shape
-    dome.Label = "Dome — horn-facing spherical-cap shell; skirt at cardboard carrier datum"
+    dome.Label = "Dome — horn-facing %s meridian shell; skirt at cardboard carrier datum" % profile_model
 
     # Keep the winding envelope as a reference object, not merged into the
     # former or dome. This is the envelope used by the gap fit contract.
@@ -193,7 +282,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
 
     _set_string_property(former, "ModelBoundary", "Hollow former only; winding is a separate envelope")
-    _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation selected by dome_profile_model; generic example image is qualitative only; convex face projects toward horn (-Z), former/motor is +Z")
+    _set_string_property(dome, "ModelBoundary", "Separate meridian shell selected by dome_profile_model; inner profile is radially scaled, not a constant-thickness offset; generic example image is qualitative only; convex face projects toward horn (-Z), former/motor is +Z")
     _set_string_property(winding, "ModelBoundary", "Clearance envelope only; no wire, adhesive or winding detail")
 
     parent = context.get("parent")
