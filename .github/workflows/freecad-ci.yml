@@ -81,6 +81,17 @@ jobs:
           export PYTHONPATH="$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/python${PYTHONPATH:+:$PYTHONPATH}"
           python3 -m pytest -q "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests"
 
+      - name: Run station-defined FT17H diaphragm meridian BRep smoke test
+        shell: bash
+        env:
+          FREECAD_BUILD_DIR: ${{ github.workspace }}/build
+        run: |
+          set -euo pipefail
+          executable="$(command -v freecadcmd || command -v FreeCADCmd)"
+          "$executable" "$GITHUB_WORKSPACE/docs/cad/drivers/fostex-ft17h/freecad/tests/headless_voice_coil_meridian_smoke.py"
+          test -s build/dome-meridian-validation-report.json
+          python3 -c "import json; p=json.load(open('build/dome-meridian-validation-report.json')); assert p.get('validation') == 'passed'; assert p.get('profile_model') == 'meridian_spline'; assert p.get('shape_valid') is True and p.get('solid_count') == 1 and p.get('volume_mm3', 0) > 0; assert p.get('save_reopen') == 'passed' and p.get('reopened_shape_valid') is True and p.get('reopened_solid_count') == 1"
+
       - name: Run FT17H motor geometry smoke test
         shell: bash
         env:
