@@ -68,3 +68,9 @@ Alternative horn loadings, including longer tractrix or other flare profiles, re
 - [Evidence-to-geometry methodology](../../methodology/evidence-to-geometry.md)
 - [FreeCAD construction experiment](../../drivers/fostex-ft17h/freecad/README.md)
 - [External FreeCAD Scripts capability record](../../../capability-discovery/sources/freecad-scripts.md)
+
+## Geometry and acoustic parameterisation direction
+
+The reconstruction now has a broader documented objective: describe the stock driver's physical relationships and acoustic function, support traceable adaptations, and provide reusable methods for a future compression-driver tweeter. This does not change the current stock reconstruction or authorise a general redesign. See [Driver model architecture — geometry, physical behaviour and acoustic function](DRIVER-MODEL-ARCHITECTURE.md).
+
+Parameterisation should connect geometric inputs to physical/acoustic descriptors where defensible. It must not turn geometric validity into acoustic validation. Keep stock configuration, adaptation candidates and future driver designs distinct. The present FT17H adaptation remains limited to the bullet profile of its existing single-piece central phase plug; retain the three supports, carrier, shared angular datum, stock horn and all other interfaces unless separately authorised and evidenced.
