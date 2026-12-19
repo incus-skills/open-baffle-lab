@@ -89,6 +89,21 @@ Two provisional exploded presentations are implemented: a complete-driver view a
 The integrated macro remains unchanged during this first architecture increment. FreeCAD 1.1.3 execution and repeat-run testing of the first builder, native exploded-view API inspection, further component-builder extraction and regression comparison remain pending. A recursive source-tree audit found no separate motor/pole-piece construction macro in this branch; the integrated macro contains only the simpler initial motor envelope. Do not build the definitive motor component from that envelope until the more-developed motor/pole-piece source is located or committed.
 
 
+## Diaphragm dome profile reference and parameter boundary
+
+The reference image `25.4mm_tweeter_diaphragm_example.jpg` is retained as a **qualitative geometric reference**, not an FT17H dimensional source. Its embossed surface makes the dome's transition from skirt into crown, depth relative to its base chord, and three-dimensional curvature easier to interpret. The accompanying 16 mm chord and 4 mm sagitta describe that generic example only; they are not copied into the FT17H model.
+
+The FT17H voice-coil/dome builder keeps its existing reconstruction envelope independently parameterised:
+- `dome_outer_radius = 10.0 mm` (20.0 mm skirt chord): provisional reconstruction placeholder.
+- `dome_inner_radius = 9.5 mm`: provisional shell-construction placeholder, not a measured diaphragm thickness.
+- `dome_cap_height = 4.5 mm`: provisional reconstruction placeholder.
+- `dome_profile_model = spherical_cap`: explicit initial mathematical model choice, not a claim that the physical diaphragm is spherical.
+
+The spherical-cap relation is:
+`R = (a² + h²) / (2h)`, where `a` is skirt radius and `h` is cap sagitta. For the current FT17H construction seed (a=10.0 mm, h=4.5 mm), the derived outer sphere radius is 13.3611 mm. This is a calculation from provisional inputs, not a physical measurement.
+
+The builder and both voice-coil/top-level assembly macros report the selected model and its chord, sagitta and derived sphere radius. The profile remains a replaceable modelling choice; a future measured meridian or a better fitted curve can replace the spherical-cap implementation without treating the example image as FT17H evidence. The actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved. The embossed pattern is not modelled as part of the underlying meridian.
+
 ## Terminal PCB component and paired interface
 
 The modular implementation includes `python/ft17h/components/terminal_pcb.py` and `python/ft17h/assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The case owns the unchanged user-confirmed 29.6 × 5.3 mm opening and 22.0 mm rear-datum centreline. The PCB face is oriented parallel to the motor-front XY plane (normal +Z) and its centre is aligned with the case opening centre. Its X width is 29.2 mm (opening width less a preliminary 0.2 mm per-edge allowance), its Y depth is an 8.0 mm by-eye provisional construction seed, and its Z thickness is a 1.0 mm provisional placeholder. The former 29.2 × 4.9 × 1.0 mm standing-plate construction is superseded.
