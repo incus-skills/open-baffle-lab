@@ -40,7 +40,9 @@ DEFAULT_MODEL_PARAMETERS = {
 
 
 def _value(records, key, defaults):
-    record = records.get(key, defaults[key])
+    record = records[key] if key in records else defaults.get(key)
+    if record is None:
+        raise KeyError("Missing required parameter: %s" % key)
     return record.get("value") if isinstance(record, dict) else record
 
 
