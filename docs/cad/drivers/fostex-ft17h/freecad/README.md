@@ -104,6 +104,19 @@ The spherical-cap relation is:
 
 The builder and both voice-coil/top-level assembly macros report the selected model and its chord, sagitta and derived sphere radius. The profile remains a replaceable modelling choice; a future measured meridian or a better fitted curve can replace the spherical-cap implementation without treating the example image as FT17H evidence. The actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved. The embossed pattern is not modelled as part of the underlying meridian.
 
+### Editable diaphragm meridian implementations
+
+The voice-coil/dome component now supports two selectable meridian implementations through its component-owned parameters:
+
+- `dome_profile_model = spherical_cap` (default): preserves the existing analytical spherical-cap shell construction and the current provisional FT17H envelope.
+- `dome_profile_model = meridian_spline`: constructs the dome from an editable table of normalized `(radius_fraction, depth_fraction)` stations, interpolated as a B-spline meridian and revolved around the driver axis.
+
+For the station-defined option, stations run from skirt `(1, 0)` to apex `(0, 1)`; radius fractions must decrease strictly and depth fractions increase strictly within [0, 1]. The default station table is a normalized seed calculated from the existing provisional 10.0 mm / 4.5 mm spherical-cap envelope. It is not a new measured or image-traced FT17H profile. Edit `dome_meridian_stations` to investigate another meridian while retaining the independently editable skirt radius and cap height.
+
+The inner meridian currently uses the same normalized depth curve, radially scaled to `dome_inner_radius`. This preserves the existing inner/outer skirt relationship but is **not** a constant-thickness normal offset. The shell thickness distribution therefore remains an unresolved construction approximation; no material gauge or diaphragm manufacturing process is inferred.
+
+The generic `25.4mm_tweeter_diaphragm_example.jpg` remains qualitative guidance for interpreting skirt-to-crown curvature and cap depth. Its illustrative 16 mm chord / 4 mm sagitta are not imported into either FT17H profile implementation. The spherical-cap remains the default until FT17H-specific measurements or a documented design decision justify selecting another profile. Both macros report the selected profile, station count and inner-profile relationship.
+
 ## Terminal PCB component and paired interface
 
 The modular implementation includes `python/ft17h/components/terminal_pcb.py` and `python/ft17h/assembly/front_case_terminal.py`, with standalone entry point `build_ft17h_front_case_terminal_interface.FCMacro`. The case owns the unchanged user-confirmed 29.6 × 5.3 mm opening and 22.0 mm rear-datum centreline. The PCB face is oriented parallel to the motor-front XY plane (normal +Z) and its centre is aligned with the case opening centre. Its X width is 29.2 mm (opening width less a preliminary 0.2 mm per-edge allowance), its Y depth is an 8.0 mm by-eye provisional construction seed, and its Z thickness is a 1.0 mm provisional placeholder. The former 29.2 × 4.9 × 1.0 mm standing-plate construction is superseded.
