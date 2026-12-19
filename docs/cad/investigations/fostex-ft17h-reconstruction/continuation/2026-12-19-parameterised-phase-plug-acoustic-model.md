@@ -64,3 +64,30 @@ Updated `ft17h.components.voice_coil`:
 Updated `build_ft17h_voice_coil_component.FCMacro` and `build_ft17h_driver_assembly.FCMacro` to report dome model, chord, sagitta and derived sphere radius. The top-level macro also prints the example-image boundary so its 16/4 values cannot be mistaken for FT17H parameters. Documentation updated in the FreeCAD README and phase-plug placeholder model record.
 
 Added pure-Python tests for the current dome profile calculation and positive geometry guard. No FreeCAD GUI execution, BRep smoke run, or acoustic simulation has been performed for these edits yet.
+
+
+## 2026-12-19 — General editable diaphragm meridian
+
+The bounded follow-up was to allow a non-spherical, editable dome meridian without changing the stock horn, phase-plug geometry, stack topology or current default dome BRep.
+
+### Source changes
+
+- `ft17h.components.voice_coil` now supports `dome_profile_model` values `spherical_cap` (default) and `meridian_spline`.
+- Added `dome_meridian_stations`, an editable normalized `(radius_fraction, depth_fraction)` table. The table begins at skirt (1,0), ends at apex (0,1), and is validated for bounds and strictly monotonic progression.
+- The default normalized station table is calculated from the existing provisional 10.0 mm skirt radius / 4.5 mm cap height. It is a representation of that construction seed, not a separate measurement or image trace. The generic example image remains qualitative only.
+- The station-defined path interpolates the outer and inner meridians as B-splines and revolves the closed XZ section about the driver axis. The inner curve uses the same normalized depth profile scaled to the independently parameterised 9.5 mm inner skirt radius. This is explicitly **not** a constant-thickness normal offset; actual shell thickness distribution remains unresolved.
+- The existing spherical-cap implementation remains the default and is retained as a separate branch. No default dimensions, horn profile, phase-plug dimensions, support orientation, motor screw registration or assembly placements were changed.
+- The standalone voice-coil macro and top-level assembly macro now report selected meridian type, station count, spherical-cap radius when applicable, and the inner-profile relationship.
+- Updated the FreeCAD README and phase-plug placeholder model note to document both profile choices and the evidence boundary.
+
+### Tests and operational reference
+
+Added pure-Python coverage for station-defined meridian resolution, endpoint and monotonic constraints, inner/outer profile relationships, and preservation of the spherical-cap default. The test source has been updated; execution is pending exact-head CI.
+
+Before the FreeCAD source edit, loaded the repository-mandated Skillselion skill `skill:github/awesome-copilot#freecad-scripts` and consulted its `references/geometry-and-shapes.md`, `references/parametric-objects.md`, and `references/scripting-fundamentals.md`. The geometry reference supports B-spline interpolation, planar wires/faces and revolution; compatibility remains subject to the pinned FreeCAD 1.1.3 runtime. No FeaturePython proxy or GUI-specific property editor was introduced; the component builder's parameter dictionary remains the source of editable values.
+
+### Validation boundary and next action
+
+No local FreeCAD GUI, local macro run, BRep smoke, acoustic simulation or physical measurement is claimed. Exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 CI must validate the new B-spline face/revolution and save/reopen path. If the spline section fails to create one valid solid, inspect the exact failure and correct the geometry rather than weakening the postcondition.
+
+The next action is to run and inspect exact-head CI. Only after the BRep is validated should any visual refinement or alternative profile study proceed. The profile station table is a geometric representation facility, not an acoustic optimization or a claim that the generic diaphragm example is a suitable FT17H profile.
