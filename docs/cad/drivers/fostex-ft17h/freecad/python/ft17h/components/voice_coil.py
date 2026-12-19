@@ -18,12 +18,14 @@ DEFAULT_PARAMETERS = {
                             "provenance": "Local coil-gap registration datum"},
     "winding_axial_end": {"value": 2.5, "unit": "mm", "status": "preliminary",
                           "provenance": "Initial winding axial build; editable"},
-    "dome_outer_radius": {"value": 10.0, "unit": "mm", "status": "preliminary",
-                          "provenance": "Initial dome envelope seed; not dimensioned"},
-    "dome_inner_radius": {"value": 9.5, "unit": "mm", "status": "preliminary",
-                          "provenance": "Initial dome wall construction seed"},
-    "dome_cap_height": {"value": 4.5, "unit": "mm", "status": "preliminary",
-                        "provenance": "Initial dome cap envelope seed"},
+    "dome_outer_radius": {"value": 10.0, "unit": "mm", "status": "provisional_placeholder",
+                          "provenance": "Existing FT17H reconstruction envelope seed; not measured or extracted from the generic 25.4mm_tweeter_diaphragm_example.jpg"},
+    "dome_inner_radius": {"value": 9.5, "unit": "mm", "status": "provisional_placeholder",
+                          "provenance": "Provisional inner shell radius used only to construct a thin dome shell; actual diaphragm thickness/profile unresolved"},
+    "dome_cap_height": {"value": 4.5, "unit": "mm", "status": "provisional_placeholder",
+                        "provenance": "Existing FT17H reconstruction envelope seed; not measured or transferred from the generic dome example"},
+    "dome_profile_model": {"value": "spherical_cap", "unit": "model", "status": "provisional_model_choice",
+                           "provenance": "Selectable initial meridian model; the generic dome example illustrates curvature but does not establish the FT17H profile"},
 }
 
 
@@ -84,6 +86,14 @@ def build(doc, parameters=None, context=None):
     ro = values["dome_outer_radius"]
     ri = values["dome_inner_radius"]
     h = values["dome_cap_height"]
+    # The example image is a qualitative profile reference only. Keep the
+    # FT17H construction envelope independent: its existing 10.0 mm skirt
+    # radius and 4.5 mm cap height remain provisional reconstruction seeds.
+    # The spherical-cap implementation is an explicit selectable model, not
+    # a claim that the physical FT17H diaphragm is spherical.
+    profile_model = str(_record(parameters, "dome_profile_model")["value"])
+    if profile_model != "spherical_cap":
+        raise ValueError("Unsupported dome_profile_model: %s" % profile_model)
     # Treat dome_outer_radius as the skirt radius, not the sphere radius.
     # Derive spherical radii from the skirt radius and cap height.
     sphere_ro = (ro * ro + h * h) / (2.0 * h)
@@ -155,7 +165,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
 
     _set_string_property(former, "ModelBoundary", "Hollow former only; winding is a separate envelope")
-    _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation; convex face projects toward horn (-Z), former/motor is +Z")
+    _set_string_property(dome, "ModelBoundary", "Separate spherical-cap shell approximation selected by dome_profile_model; generic example image is qualitative only; convex face projects toward horn (-Z), former/motor is +Z")
     _set_string_property(winding, "ModelBoundary", "Clearance envelope only; no wire, adhesive or winding detail")
 
     parent = context.get("parent")
@@ -178,4 +188,12 @@ def build(doc, parameters=None, context=None):
             "winding_axial_overlap": fit.winding_axial_overlap,
         },
         "parameters": values,
+        "dome_profile": {
+            "model": profile_model,
+            "chord": 2.0 * ro,
+            "sagitta": h,
+            "sphere_radius": sphere_ro,
+            "status": "provisional_reconstruction_envelope_not_measured",
+            "reference_image_role": "25.4mm_tweeter_diaphragm_example.jpg is qualitative profile guidance only; its 16 mm chord and 4 mm sagitta are not used as FT17H dimensions",
+        },
     }
