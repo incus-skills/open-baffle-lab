@@ -84,7 +84,9 @@ def build(doc, parameters=None, context=None):
 
     parameters = parameters or {}
     context = context or {}
-    values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS}
+    values = {key: _value(parameters, key) for key in DEFAULT_PARAMETERS
+              if key != "dome_profile_model"}
+    values["dome_profile_model"] = str(_record(parameters, "dome_profile_model")["value"])
     if not (0 < values["former_id"] < values["former_od"] < values["winding_od"]):
         raise ValueError("Former and winding diameters must be strictly nested")
     if values["dome_inner_radius"] >= values["dome_outer_radius"]:
