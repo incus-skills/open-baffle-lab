@@ -1,10 +1,14 @@
 """FT17H phase-plug component builder.
 
-The current revolved bullet meridian is a construction scaffold only. Its
-straight pointed taper is not a defensible reconstruction of the stock profile
-and must not be interpreted as an observed or image-derived meridian. The
-three-support / annular-carrier topology and component-local coordinate frame
-are retained while profile evidence is unresolved.
+The current revolved bullet meridian remains a construction scaffold, not a
+reconstruction of the stock profile. Library image
+`fostex_ft17h-ldsound.ru-9_002.jpg` provides a useful high-contrast projected
+silhouette of the exposed bullet tip inside the horn and four flange-hole
+registration landmarks. The view is oblique and the bullet is recessed behind
+the flange plane, so its projected outline is profile evidence but not yet a
+calibrated axial meridian. The three-support / annular-carrier topology and
+component-local coordinate frame are retained while the silhouette is
+registered and interpreted.
 
 Preserves the integrated reference macro's three outputs: a revolved bullet,
 a three-solid support compound and a separate annular carrier. Geometry is
@@ -17,7 +21,7 @@ import math
 COMPONENT_ID = "phase_plug"
 DEFAULT_PARAMETERS = {
     "bullet_tip_length": {"value": 3.0, "unit": "mm", "status": "scaffold_only",
-                          "provenance": "Temporary construction length for the unsupported straight pointed taper; not extracted from a stock meridian. The angled-left PNG is an existing CAD view, not independent physical profile evidence."},
+                          "provenance": "Temporary construction length for the unsupported straight taper; not extracted from a stock meridian. The projected bullet silhouette in `fostex_ft17h-ldsound.ru-9_002.jpg` is a candidate source for profile reconstruction, but its oblique view and depth behind the flange plane have not been calibrated."},
     "bullet_barrel_height": {"value": 4.0, "unit": "mm", "status": "preliminary",
                              "provenance": "User-requested provisional cylindrical barrel height; not a measured physical dimension"},
     "bullet_length": {"value": 7.0, "unit": "mm", "status": "scaffold_only",
@@ -26,7 +30,7 @@ DEFAULT_PARAMETERS = {
                           "provenance": "Generic scaffold maximum radius; not a physical estimate or registered image measurement"},
     "bullet_stations": {"value": ((0.0, 0.0), (4.2, 3.0), (4.2, 7.0)),
                         "unit": "mm (radius, axial station)", "status": "unresolved_scaffold",
-                        "provenance": "Unsupported three-point construction meridian: straight taper from an artificial pointed axis apex to provisional 4.2 mm radius, then constant-radius barrel. It is not a stock profile extraction; all stations are temporary scaffold values pending suitable side/profile evidence or physical measurement."},
+                        "provenance": "Unsupported three-point construction meridian: straight taper from an artificial pointed axis apex to provisional 4.2 mm radius, then constant-radius barrel. It is not a stock profile extraction. `fostex_ft17h-ldsound.ru-9_002.jpg` now provides a high-contrast projected bullet silhouette and flange-hole registration landmarks; station values remain scaffold-only until perspective, recess depth and axial orientation are resolved."},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
     "support_phase": {"value": 90.0, "unit": "deg", "status": "user_confirmed_geometric_registration",
