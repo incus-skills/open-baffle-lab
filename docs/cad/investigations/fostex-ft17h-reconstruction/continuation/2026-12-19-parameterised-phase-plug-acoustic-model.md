@@ -103,3 +103,10 @@ The next action is to run and inspect exact-head CI. Only after the BRep is vali
 
 - Follow-up run [#50499267539](https://github.com/incus-skills/open-baffle-lab/actions/runs/50499267539) exposed a second fixture path: some front-stack tests supply neither a resolved `parameters` record in the fake handle nor explicit front-case inputs. The analytical handoff now falls back in order to the builder handle's resolved parameters, explicit front-case input, then `front_case_builder.DEFAULT_PARAMETERS`. This reuses the component's authoritative defaults rather than duplicating horn values. The two failing tests exercised those two different fixture shapes; no test assertions were weakened.
 - Exact executable head `97e09b43a40f340f44726cb8482b0cd7ab7a7c25` is under run [#50499419952](https://github.com/incus-skills/open-baffle-lab/actions/runs/50499419952). At this note's update, Debian container initialization is in progress; pure-Python tests and the new spline BRep/save-reopen smoke remain unexecuted.
+
+
+### Spline BRep failure and corrective iteration
+
+- Run [#50499419952](https://github.com/incus-skills/open-baffle-lab/actions/runs/50499419952) completed the pure-Python suite successfully (**90 passed, 6 subtests passed**) but failed the new FreeCAD smoke before solid creation: `Dome meridian section did not form a valid face`. This confirms the parameter resolver/tests alone were insufficient to establish the CAD-kernel geometry.
+- Updated the spline section construction to sort the independently interpolated outer/inner meridian edges with `Part.sortEdges`, require exactly one connected chain, explicitly require a closed wire, and reject a null or invalid face before revolution. This makes the connectivity/closure preconditions observable rather than allowing a later opaque BRep failure.
+- Exact-head run [#50517613769](https://github.com/incus-skills/open-baffle-lab/actions/runs/50517613769), commit `94845001509281108d6468e53d0d3fd59b185566`, is currently in progress. At the latest check it was still initializing its Debian/FreeCAD container; no result is claimed yet.
