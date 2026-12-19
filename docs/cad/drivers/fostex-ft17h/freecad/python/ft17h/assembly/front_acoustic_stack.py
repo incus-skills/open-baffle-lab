@@ -374,7 +374,7 @@ def build(doc, front_case_parameters=None, phase_plug_parameters=None,
     _set_parent_stack_order(parent)
 
     acoustic_model = phase_plug_acoustic_model.resolve_model(
-        front_case_parameters or {},
+        case_handle.get("parameters") or front_case_parameters or {},
         phase_plug_parameters=phase_plug_parameters,
     )
 
