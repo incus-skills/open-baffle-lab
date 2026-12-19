@@ -26,6 +26,21 @@ class VoiceCoilGapTests(unittest.TestCase):
         self.assertEqual(DEFAULT_PARAMETERS["former_od"]["status"], "preliminary")
 
 
+    def test_dome_profile_is_explicit_and_example_dimensions_are_not_transferred(self):
+        from ft17h.components.voice_coil import dome_profile_summary, spherical_cap_radius
+        profile = dome_profile_summary()
+        self.assertEqual(profile["model"], "spherical_cap")
+        self.assertAlmostEqual(profile["chord"], 20.0)
+        self.assertAlmostEqual(profile["sagitta"], 4.5)
+        self.assertAlmostEqual(profile["sphere_radius"], 13.3611111111)
+        self.assertIn("not used as FT17H dimensions", profile["reference_image_role"])
+        self.assertAlmostEqual(spherical_cap_radius(8.0, 4.0), 10.0)
+
+    def test_dome_profile_rejects_nonpositive_geometry(self):
+        from ft17h.components.voice_coil import spherical_cap_radius
+        with self.assertRaises(ValueError):
+            spherical_cap_radius(0.0, 4.0)
+
     def test_authoritative_pole_to_bore_relationship(self):
         self.assertAlmostEqual(
             DEFAULT_FIT.bore_id,
