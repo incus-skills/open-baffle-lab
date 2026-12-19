@@ -49,3 +49,18 @@ The analytical model is now called by the front-acoustic-stack orchestrator and 
 ## Validation status
 
 The new tests are source files only at this point. No local FreeCAD GUI or acoustic simulation has been run. Exact-head CI must be checked after the commits complete; a passing pure-Python test does not validate the FreeCAD BRep or acoustic performance.
+
+
+## 2026-12-19 — Diaphragm example image incorporated as qualitative profile reference
+
+The user confirmed that `25.4mm_tweeter_diaphragm_example.jpg` is useful for describing the dome profile, particularly the skirt-to-crown transition, cap depth relative to chord and three-dimensional curvature made legible by the embossed pattern. It is not an FT17H diaphragm and its illustrative 16 mm chord / 4 mm sagitta are not transferred to FT17H dimensions.
+
+Updated `ft17h.components.voice_coil`:
+- Added explicit `dome_profile_model = spherical_cap` model-choice parameter.
+- Kept the existing FT17H reconstruction seeds independently: 10.0 mm skirt radius (20.0 mm chord), 4.5 mm cap sagitta and 9.5 mm inner shell radius. All remain provisional placeholders; actual FT17H meridian and shell thickness are unresolved.
+- Factored the spherical-cap relation into `spherical_cap_radius(skirt_radius, sagitta)` and added `dome_profile_summary()` so the inputs and derived 13.3611 mm sphere radius are inspectable and testable.
+- Added returned profile metadata and explicit CAD evidence/model-boundary text. Only spherical-cap geometry is implemented; a measured/fitted curve is a future alternative, not claimed as present.
+
+Updated `build_ft17h_voice_coil_component.FCMacro` and `build_ft17h_driver_assembly.FCMacro` to report dome model, chord, sagitta and derived sphere radius. The top-level macro also prints the example-image boundary so its 16/4 values cannot be mistaken for FT17H parameters. Documentation updated in the FreeCAD README and phase-plug placeholder model record.
+
+Added pure-Python tests for the current dome profile calculation and positive geometry guard. No FreeCAD GUI execution, BRep smoke run, or acoustic simulation has been performed for these edits yet.
