@@ -26,7 +26,7 @@ class PhasePlugAcousticModelTests(unittest.TestCase):
     def test_dome_example_is_calculated_but_remains_separately_parameterised(self):
         self.assertAlmostEqual(model.spherical_cap_radius(16.0, 4.0), 10.0)
         self.assertAlmostEqual(
-            model.spherical_cap_profile_radius(4.0, 16.0, 4.0), 8.0
+            model.spherical_cap_profile_radius(4.0, 16.0, 4.0), 0.0
         )
         self.assertAlmostEqual(
             model.spherical_cap_profile_radius(0.0, 16.0, 4.0), 8.0
