@@ -137,11 +137,16 @@ print("FT17H physical component stack (front to rear): %s" %
 # illustrative 16 mm chord / 4 mm sagitta are not copied into FT17H geometry.
 _voice_handle = _handle["components"]["front_acoustic_stack"]["components"]["voice_coil"]
 _dome_profile = _voice_handle.get("dome_profile", {})
-print("FT17H diaphragm dome profile: model=%s, chord=%.3f mm, sagitta=%.3f mm, sphere_radius=%.3f mm" %
+print("FT17H diaphragm dome profile: model=%s, chord=%.3f mm, sagitta=%.3f mm, stations=%d" %
       (_dome_profile.get("model", "not reported"),
        float(_dome_profile.get("chord", 0.0)),
        float(_dome_profile.get("sagitta", 0.0)),
-       float(_dome_profile.get("sphere_radius", 0.0))))
+       int(_dome_profile.get("station_count", 0))))
+if _dome_profile.get("sphere_radius") is not None:
+    print("  derived spherical-cap radius: %.4f mm" % float(_dome_profile["sphere_radius"]))
+else:
+    print("  spherical-cap radius: not applicable to station-defined meridian")
+print("  inner meridian: %s" % _dome_profile.get("inner_profile_relationship", "not reported"))
 print("  status=%s" % _dome_profile.get("status", "not reported"))
 print("  reference: 25.4mm_tweeter_diaphragm_example.jpg is qualitative profile guidance only; its 16 mm / 4 mm values are not FT17H dimensions.")
 
