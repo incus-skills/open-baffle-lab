@@ -91,3 +91,11 @@ Before the FreeCAD source edit, loaded the repository-mandated Skillselion skill
 No local FreeCAD GUI or local macro run, acoustic simulation or physical measurement is claimed. The dedicated headless BRep smoke is now part of exact-head Debian Testing / FreeCAD 1.1.3+dfsg-3 CI and will validate the new B-spline face/revolution and save/reopen path. If the spline section fails to create one valid solid, inspect the exact failure and correct the geometry rather than weakening the postcondition.
 
 The next action is to run and inspect exact-head CI. Only after the BRep is validated should any visual refinement or alternative profile study proceed. The profile station table is a geometric representation facility, not an acoustic optimization or a claim that the generic diaphragm example is a suitable FT17H profile.
+
+
+### Exact-head CI follow-up
+
+- Initial executable head `179d1d893e267a6d83cd1997f3f1587a395940da0` run [#50499105873](https://github.com/incus-skills/open-baffle-lab/actions/runs/50499105873) reached the pure-Python suite: 89 passed, 1 failed. The failure was in the earlier front-stack acoustic-model integration, which attempted to read `case_handle["parameters"]`; the front-case builder does not return that key. This was not a dome-meridian assertion failure.
+- Corrected the handoff to pass `front_case_parameters or {}`, the same caller-owned parameter input consumed by the front-case builder, preserving builder defaults when omitted. No test was weakened.
+- Exact executable head `70dd2f0df81ab416a91d2925601f7e4bc2a8d573` is under Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#50499267539](https://github.com/incus-skills/open-baffle-lab/actions/runs/50499267539). At the latest check, the job was still initializing its container; the pure-Python suite and dedicated BRep/save-reopen smoke had not yet executed. Do not claim a pass until this exact-head run completes.
+- Subsequent commits `3b13ff1` and `39e6fa2` reconcile the README and phase-plug model note with the newly available spline option. They are documentation-only and do not change executable source or tests.
