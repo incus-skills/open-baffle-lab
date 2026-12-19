@@ -1,0 +1,51 @@
+# Parameterised phase-plug acoustic model — 2026-12-19
+
+## Scope and design decision
+
+The user confirmed that the immediate objective is a parameterised stock-FT17H reconstruction with explicit relationships, evidence provenance and replaceable implementations. The current horn remains the stock-driver reconstruction and retains the tractrix as its nearest current mathematical approximation to the undimensioned internal profile. The tractrix is provisional, not withdrawn and not promoted to measured manufacturer geometry.
+
+The Earl Geddes constant-directivity waveguide concept is retained as an acoustic-design perturbation: it motivates examination of the throat-exit field, channel distribution and wavefront behaviour. It does not authorise replacing or extending the stock FT17H horn in this phase-plug work. A future stock-horn replacement or pure-waveguide conversion is a separate implementation/investigation.
+
+## Evidence inputs retained
+
+The current authoritative horn inputs remain in `components/front_case.py`:
+- `horn_mouth_id = 40.0 mm`: preliminary / raster-derived from the innermost internal mouth boundary in `fostex_FT17H.png`; approximate, pending calibrated registration.
+- `horn_throat_id = 16.9 mm`: preliminary / image-derived from the user-identified concentric throat boundary; approximate.
+- The builder's existing tractrix relation and calculated throat-to-mouth depth remain active. They are not withdrawn because the actual internal profile has not been measured and tractrix is the nearest current approximation.
+
+The user supplied a generic diaphragm example with 16 mm chord and 4 mm sagitta. The spherical-cap radius calculation is 10 mm. These two dimensions are **illustrative placeholders only**, not FT17H diaphragm measurements. The actual FT17H dome profile remains unresolved. The 16 mm / 4 mm values are parameterised separately from the horn and phase-plug values so they can be replaced without changing the horn evidence.
+
+The current phase-plug 4.2 mm maximum radius remains a generic preliminary scaffold value. Its pointed 3 mm taper / 4 mm barrel is not acoustically validated and must not be described as a physically correct final plug.
+
+## Implementation
+
+Added pure-Python module:
+`docs/cad/drivers/fostex-ft17h/freecad/python/ft17h/acoustics/phase_plug_model.py`
+
+The module deliberately runs without FreeCAD and defines:
+- the current stock-tractrix profile as the default replaceable horn-profile interface;
+- an injectable alternative horn-profile callable with the same (mouth radius, throat radius) -> axial depth contract;
+- separate diaphragm spherical-cap inputs and derived radius/profile functions;
+- throat and mouth areas, expansion ratio and tractrix throat-to-mouth depth;
+- an axisymmetric throat clear-area estimate for a central plug envelope;
+- an explicit evidence boundary stating that this axisymmetric area excludes radial-arm blockage and is not the true three-channel area.
+
+The Geddes concept is stored as an investigative perturbation label, not a replacement horn profile. The model does not claim acoustic phase coherence, impedance matching, modal behaviour, directivity or performance. Geometric path lengths and cross-sectional areas are inputs/derived descriptors for later acoustic analysis, not proof of equal acoustic phase.
+
+Added pure-Python tests in `tests/test_phase_plug_acoustic_model.py` for:
+- retained tractrix depth and area relationships using the existing 40.0 / 16.9 mm provisional inputs;
+- the generic spherical-cap example (16 mm chord, 4 mm sagitta, 10 mm sphere radius);
+- distinction between ideal axisymmetric clearance and actual three radial passages;
+- replaceable horn-profile interface;
+- propagation of throat, diaphragm and plug parameter changes;
+- rejection of incompatible throat and plug-envelope values.
+
+## Architectural boundary and next work
+
+This increment establishes the analytical interface and dependency relationships; it does not yet replace the FreeCAD bullet solid with a claimed acoustically correct profile. That would require an explicitly selected candidate profile/area law and acoustic objective, followed by analysis. The current CAD bullet remains a scaffold pending that next derivation.
+
+The next bounded step is to connect the pure analytical model to the phase-plug component's named parameters without duplicating ownership, then define and compare candidate central-plug meridians and radial passage area distributions. Keep the support/ring topology and +Y / 12-o'clock angular datum unchanged unless analysis establishes a reason to alter them. Record geometric path lengths separately from frequency-dependent acoustic phase. Preserve the current tractrix as the stock horn default and allow a future measured or alternative profile to implement the same interface.
+
+## Validation status
+
+The new tests are source files only at this point. No local FreeCAD GUI or acoustic simulation has been run. Exact-head CI must be checked after the commits complete; a passing pure-Python test does not validate the FreeCAD BRep or acoustic performance.
