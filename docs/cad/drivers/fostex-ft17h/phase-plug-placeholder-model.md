@@ -45,7 +45,7 @@ The Library image `25.4mm_tweeter_diaphragm_example.jpg` is a qualitative refere
 
 The diaphragm itself is owned by `ft17h.components.voice_coil`, not by the phase-plug builder. Its current spherical-cap shell is an explicit provisional model choice using the existing FT17H reconstruction seeds: 20.0 mm skirt chord (10.0 mm radius), 4.5 mm cap sagitta and 9.5 mm inner shell radius. These values are not confirmed by the example image. The calculated outer sphere radius is 13.3611 mm, derived from provisional inputs. Actual FT17H dome meridian, skirt boundary and shell thickness remain unresolved.
 
-The builder reports the dome profile model and derived geometry; the standalone voice-coil macro and top-level driver macro print that information for inspection. Spherical cap is the only implemented dome profile model at present. A measured or independently fitted meridian remains a future replaceable implementation; do not imply a spline alternative is already implemented.
+The builder reports the dome profile model and derived geometry; the standalone voice-coil macro and top-level driver macro print that information for inspection. Both spherical-cap and station-defined B-spline implementations are available; the spherical cap remains the default. A measured FT17H meridian and a physically defensible shell-thickness model remain future work; do not imply the current spline seed is a measured or acoustically optimised profile.
 
 ## Voice-coil dome meridian alternatives
 
