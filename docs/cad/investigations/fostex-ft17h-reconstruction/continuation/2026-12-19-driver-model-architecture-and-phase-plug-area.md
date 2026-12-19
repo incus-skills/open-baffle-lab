@@ -90,3 +90,13 @@ The available physical photographs show the central raised bullet and its three-
 Updated the phase-plug component builder's documentation and parameter provenance to classify the current bullet profile and its dimensions as `unresolved_scaffold` / `scaffold_only`. The existing BRep construction is intentionally retained only as a buildable placeholder; no new curve or numeric stock dimensions were introduced. The support engagement barrel, three radial supports, annular carrier, unified output and +Y support datum are unchanged.
 
 This is an evidence/provenance correction, not a geometric redesign. The next geometric update is blocked on a genuine side/profile image with scale and orientation, defensible multi-view registration, or physical measurement. The current profile must not be used as the stock baseline for acoustic conclusions.
+
+## 2026-12-19 — Installed photograph identified as bullet silhouette evidence
+
+The user identified Library image `fostex_ft17h-ldsound.ru-9_002.jpg`. Inspection confirms that it shows the central phase-plug tip within the dark horn interior, with a high-contrast visible bullet silhouette, and all four flange mounting holes. This is a materially better source for the visible bullet outline than the earlier isolated axial photograph.
+
+The four flange holes provide four registration landmarks on the flange plane. They can support flange-plane rectification and view-orientation estimation. They do not automatically calibrate the recessed bullet: the bullet, horn rim and flange are at different depths, so parallax and perspective remain. Treat the visible contour as direct image evidence and any recovered axial meridian as a separate image-derived geometric inference with uncertainty.
+
+Updated the phase-plug builder module description and bullet parameter provenance to cite this image as a candidate silhouette source while retaining the current CAD meridian as scaffold-only. No replacement profile or dimensions were introduced in this documentation/provenance update.
+
+Next operation: mark the four hole centres, outer flange boundary, bullet tip and both visible bullet silhouette boundaries; rectify the flange plane and document the residual; then use the camera/view geometry and depth information to assess what part of the bullet meridian can actually be recovered. The existing pointed CAD taper must not be retained as a stock assumption merely because it is buildable.
