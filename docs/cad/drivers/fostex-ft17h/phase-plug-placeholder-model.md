@@ -151,3 +151,11 @@ Recommended extraction sequence:
 6. Only then define candidate meridian stations, with image-derived estimates and uncertainty kept separate from measured dimensions.
 
 The existing pointed-taper CAD profile remains scaffold-only. No new meridian or numeric dimensions are promoted in this update. The four holes are registration references, not by themselves a scale for the recessed bullet unless camera pose and depth are accounted for.
+
+## 2026-12-20 — First installed-image silhouette trace
+
+A first manual image-space trace has now been made from `fostex_ft17h-ldsound.ru-9_002.jpg`. In the original 500 × 440 px image, the approximate flange-hole centres are H1 (109,73), H2 (387,71), H3 (90,267) and H4 (410,266); the visible bullet tip is approximately (249,164). The first-pass left and right projected bullet boundaries are recorded, with pixel-space uncertainty and occlusion caveats, in the [2026-12-20 continuation trace](../investigations/fostex-ft17h-reconstruction/continuation/2026-12-20-installed-phase-plug-silhouette-registration.md).
+
+These coordinates are manual image observations, not dimensioned geometry. The four hole centres do not by themselves provide a metric projective calibration unless their corresponding flange-plane coordinates are independently known. The flange outer diameter may contribute an additional geometric constraint, but it must be fitted rather than approximated by an illustrative ellipse. Even a rectified flange plane does not remove parallax from the recessed bullet.
+
+The lower silhouette approaches the near horn-rim boundary and is partly occluded. The trace therefore does not identify the bullet base, barrel termination or complete axial meridian. No FreeCAD profile or parameter has been changed. The pointed-taper builder geometry remains an unsupported buildable scaffold only.
