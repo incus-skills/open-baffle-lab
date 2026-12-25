@@ -238,7 +238,51 @@ def build(doc, parameters=None, context=None):
             raise ValueError("Dome meridian section wire is not closed")
         section_face = Part.Face(section_wire)
         if section_face.isNull() or not section_face.isValid():
-            raise ValueError("Dome meridian section did not form a valid face")
+            # Preserve the failing topology as actionable CI diagnostics. A
+            # closed wire is not sufficient evidence that OpenCASCADE accepted
+            # the bounded face; report its actual edges and endpoint topology.
+            edge_diagnostics = []
+            for edge in section_wire.Edges:
+                endpoints = []
+                for vertex in edge.Vertexes:
+                    point = vertex.Point
+                    endpoints.append((
+                        round(float(point.x), 9),
+                        round(float(point.y), 9),
+                        round(float(point.z), 9),
+                    ))
+                bounds = edge.BoundBox
+                edge_diagnostics.append({
+                    "valid": bool(edge.isValid()),
+                    "length_mm": round(float(edge.Length), 9),
+                    "endpoints_mm": endpoints,
+                    "bounds_mm": (
+                        round(float(bounds.XMin), 9),
+                        round(float(bounds.XMax), 9),
+                        round(float(bounds.YMin), 9),
+                        round(float(bounds.YMax), 9),
+                        round(float(bounds.ZMin), 9),
+                        round(float(bounds.ZMax), 9),
+                    ),
+                })
+            try:
+                face_area = round(float(section_face.Area), 9)
+            except Exception as error:
+                face_area = "unavailable: %s" % error
+            diagnostics = {
+                "wire_valid": bool(section_wire.isValid()),
+                "wire_closed": bool(section_wire.isClosed()),
+                "wire_edge_count": len(section_wire.Edges),
+                "wire_vertex_count": len(section_wire.Vertexes),
+                "face_null": bool(section_face.isNull()),
+                "face_valid": bool(section_face.isValid()),
+                "face_area_mm2": face_area,
+                "edges": edge_diagnostics,
+            }
+            raise ValueError(
+                "Dome meridian section did not form a valid face; "
+                "topology diagnostics: %r" % diagnostics
+            )
         dome_shape = section_face.revolve(
             App.Vector(0, 0, 0), App.Vector(0, 0, 1), 360.0
         )
