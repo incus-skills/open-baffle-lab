@@ -71,25 +71,24 @@ The existing `phase_plug.py` construction remains an explicitly unsupported scaf
 
 The stock horn retains its current tractrix approximation as the nearest present mathematical approximation to the undimensioned internal passage. The Geddes constant-directivity waveguide concept remains an investigative perturbation, not a replacement for the stock horn. No acoustic phase, wavefront or performance conclusion follows from this projective registration.
 
-## Exact-head CI and artifact re-check
+## Validation state and BRep failure diagnosis
 
-The current PR branch is `investigation/ft17h-modular-assembly`, PR #64, at documentation head `87243d5a0514fa6840151f34600cfb9983091281`. The executable geometry/test head remains `893ebe14aa8a1bbbff671d55cff26252193ad862`; the later commits in this range are continuation/index documentation.
+The December 17 successful run is a historical baseline, not validation of the later December 18–20 source changes:
 
-The exact current PR-head Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#50092953711](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092953711) completed successfully. All 15 job steps passed; the optional Devuan-only installation step was skipped as designed.
+- Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#50092953711](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092953711) passed all 15 job steps on the older documentation head `87243d5a0514fa6840151f34600cfb9983091281`; its executable geometry/test head was `893ebe14aa8a1bbbff671d55cff26252193ad862`.
+- Artifact [#17133504180](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092953711/artifacts/17133504180) was downloaded and inspected (ZIP SHA-256 `72f4f22c80e8e3dd15c7b13b06d26866140917b33b5178c1f205593b8af95f88`). It contains six FCStd documents and five JSON reports. It validates the earlier rear-entry screw/stack arrangement, unified phase-plug BRep and save/reopen; it does not validate the later diaphragm spline option or subsequent angular/profile changes.
+- The 2026-12-19 acoustic-model continuation identifies executable head `94845001509281108d6468e53d0d3fd59b185566` and exact-head run [#50517613769](https://github.com/incus-skills/open-baffle-lab/actions/runs/50517613769). That run completed with **failure**, not success. The pure-Python suite passed (**90 passed, 6 subtests passed**); the pinned Debian Testing / FreeCAD 1.1.3+dfsg-3 step `headless_voice_coil_meridian_smoke.py` failed with `Dome meridian section did not form a valid face`. Subsequent motor, cover, horn/phase-plug and full-assembly stages were skipped.
+- The run log confirms the spline edge sorting produced one chain and `section_wire.isClosed()` passed. Failure occurs at the subsequent `Part.Face(section_wire)` validity check. The uploaded artifact [#17320704654](https://github.com/incus-skills/open-baffle-lab/actions/runs/50517613769/artifacts/17320704654) contains only the CI image manifest and OCCT library inventory; no FCStd or validation JSON was produced. ZIP SHA-256: `a791cb67b3d6e40aff27235828734c009f669b1d920410de4f7fc42e98cf8faa`.
 
-Downloaded and inspected artifact [#17133504180](https://github.com/incus-skills/open-baffle-lab/actions/runs/50092953711/artifacts/17133504180), `freecad-1.1.3-motor-validation`:
+The current `voice_coil.py` spline branch independently interpolates outer and inner B-spline meridians from the normalized station table. Both meet at the same axis apex and are joined at the skirt by a radial line. A degenerate/tangential apex closure is a plausible cause of the invalid face, but the logs do not yet establish that diagnosis; do not change apex thickness or profile stations on that assumption. The spherical-cap model remains the default. The failing CI smoke explicitly selects the optional `meridian_spline` path.
 
-- ZIP SHA-256: `72f4f22c80e8e3dd15c7b13b06d26866140917b33b5178c1f205593b8af95f88`.
-- Contains six FCStd documents and five JSON reports, plus the Debian image manifest and OpenCascade library inventory.
-- The driver report records 26 assembly objects, 23 solid-bearing objects and 20 exploded presentation moves; detail switching, restore and save/reopen pass.
-- The validated physical order is `horn -> phase_plug_ring -> cardboard_dome_voice_coil_carrier -> dome -> voice_coil -> motor_face`. The rear-support-to-dome-apex and ring-to-dome clearances are each 0.5 mm in the generated assembly; these remain provisional construction relationships, not physical measurements.
-- The unified phase-plug BRep is one valid solid; its three radial supports remain three separate source solids. The horn/phase-plug report confirms BRep validity and save/reopen.
-- The three candidate motor screws have rear-facing heads at local Z [1.2, 3.0] mm and shanks extending forward (-Z) over [-6.8, 1.2] mm. Their registered XY centres are unchanged and remain image-derived preliminary.
-- The drawing-governed horn-mouth-to-rear-case distance is 49.5 mm; calculated horn projection beyond the cover rear reference is 0.1 mm.
-- The five unresolved interface classes remain: rear magnetic circuit/backplate; exact terminal construction and lead routing; hidden motor-fastener identity/thread/substrate engagement; flange counterbore head clearance/fastener identity; and physical front acoustic clamp-stack seating/clearance.
+### Diagnostic instrumentation added
 
-This is headless CAD construction and persistence evidence only. It does not establish local GUI appearance, physical fit, manufacturing dimensions, magnetic/electrical behaviour or acoustic performance.
+Commit `67065579d5b2b8ab14cdfaac9765c033334bb03b` adds diagnostics to the invalid-face exception in `components/voice_coil.py`: wire validity/closure, edge and vertex counts, edge validity/length/endpoints/bounds, and face area where available. This is diagnostic-only; it does not change geometry, parameters, profile stations or test assertions.
 
+No workflow run was returned for this GitHub-app-created diagnostic commit. Do not treat it as validated; the exact branch head needs a fresh CI execution from a normal push or an explicit Actions rerun/dispatch that checks out the diagnostic commit. Re-running the old #505176 job would only re-execute its original SHA and would not test this instrumentation.
+
+The mandatory Skillselion skill `skill:github/awesome-copilot#freecad-scripts` and its geometry/shapes, scripting-fundamentals and parametric-objects references were loaded and consulted before this source diagnostic edit. No local FreeCAD runtime or Neko MCP is available in this session, so no local GUI/FCStd inspection is claimed.
 
 ## Additional oblique source view
 
@@ -105,4 +104,4 @@ This view strengthens the qualitative profile evidence but does not justify chan
 
 ## Next bounded action
 
-Do not change the phase-plug meridian from this registration. The next useful analysis is to determine whether any existing source view supplies independent camera/depth information for the installed bullet, or whether a new near-side-on physical photograph/measurement is required. Preserve the flange-plane homography as a view-registration aid only. If no independent depth cue exists, leave the bullet profile scaffold unchanged and prepare a targeted non-invasive measurement request rather than fitting a 3D profile to the 2D projection.
+Do not change the phase-plug meridian from this registration. The immediate next action is to run the exact branch head containing diagnostic commit `67065579d5b2b8ab14cdfaac9765c033334bb03b` through pinned FreeCAD CI and inspect the new topology diagnostics; do not rerun the old #505176 SHA as a substitute. Once the optional spline-face failure is understood and corrected without weakening assertions, resume the phase-plug image analysis. For the bullet itself, the second oblique view is qualitative only: request a near-side-on view or physical measurement before deriving a metric meridian, and keep the current bullet scaffold unchanged.
