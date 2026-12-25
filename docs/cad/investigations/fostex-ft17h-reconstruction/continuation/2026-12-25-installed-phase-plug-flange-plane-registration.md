@@ -2,7 +2,7 @@
 
 ## Working position
 
-PR #64 remains open/draft on `investigation/ft17h-modular-assembly`, based on PR #62's branch head `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`. The current PR head is documentation commit `8152b784f7cc40421bd69bc1fd939bbe91bdef55`; the diagnostic-only source change is commit `67065579d5b2b8ab14cdfaac9765c033334bb03b`. No merge or rebase has been performed.
+PR #64 remains open/draft on `investigation/ft17h-modular-assembly`, based on PR #62's branch head `69ad23aed6772bbaabffb81e9206dbe8330ce9eb`. The diagnostic-only source change is commit `67065579d5b2b8ab14cdfaac9765c033334bb03b`; subsequent continuation/index commits are documentation-only. No merge or rebase has been performed.
 
 This continuation resumes the 2026-12-20 image-space trace of the installed FT17H phase-plug bullet in Library image `fostex_ft17h-ldsound.ru-9_002.jpg`. It adds a first projective registration of the flange plane. It does not derive or promote a physical bullet meridian.
 
