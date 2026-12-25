@@ -90,6 +90,19 @@ Downloaded and inspected artifact [#17133504180](https://github.com/incus-skills
 
 This is headless CAD construction and persistence evidence only. It does not establish local GUI appearance, physical fit, manufacturing dimensions, magnetic/electrical behaviour or acoustic performance.
 
+
+## Additional oblique source view
+
+A second physical-looking oblique view, `fostex_ft17h_angled-left_1.png`, was also inspected from the user's Library:
+
+- 1200 × 1200 px PNG, 2,932,860 bytes.
+- SHA-256: `7ab22b808881f6bd4c7e49455eb0b4bd88155d63a40544f4b8d94c6a21022602`.
+- Four flange fixing heads and the recessed bullet are visible. The bullet is more side-projected than in `ldsound.ru-9_002.jpg`; its visible silhouette qualitatively supports a central nose transitioning into a broader convex/barrel region.
+- This is a useful second *qualitative projection*, but it does not supply camera intrinsics, camera pose, a measured depth offset, or confirmed cross-view 3D correspondences. The flange-plane registration can be repeated independently for its four mounting landmarks, but that still maps the recessed bullet only to a flange-plane-equivalent projection.
+- It therefore does not support stereo triangulation or a calibrated meridian. The two photographs may also be separate captures/units; no same-unit identity or camera calibration is established.
+
+This view strengthens the qualitative profile evidence but does not justify changing the 3.0 mm / 4.0 mm / 4.2 mm construction scaffold. It remains separate from the CAD presentation screenshot `fostex_ft17h_angled-left_1.jpg`.
+
 ## Next bounded action
 
 Do not change the phase-plug meridian from this registration. The next useful analysis is to determine whether any existing source view supplies independent camera/depth information for the installed bullet, or whether a new near-side-on physical photograph/measurement is required. Preserve the flange-plane homography as a view-registration aid only. If no independent depth cue exists, leave the bullet profile scaffold unchanged and prepare a targeted non-invasive measurement request rather than fitting a 3D profile to the 2D projection.
