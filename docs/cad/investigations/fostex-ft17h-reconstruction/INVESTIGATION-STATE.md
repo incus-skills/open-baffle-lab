@@ -1,7 +1,7 @@
 # FT17H CAD reconstruction — investigation state
 
-_Status: modular component builders and the complete FT17H assembly are implemented; pinned Debian Testing / FreeCAD 1.1.3+dfsg-3 headless geometry and persistence validation passes. Drawing/physical conformance and local interactive GUI inspection remain separate open gates._  
-_Last reconciled with repository: 2026-12-17_
+_Status: modular component builders and the complete FT17H assembly are implemented. The latest optional station-defined diaphragm-meridian BRep smoke failed under pinned Debian Testing / FreeCAD 1.1.3+dfsg-3; diagnostic instrumentation has been added but is not yet revalidated. Drawing/physical conformance and local interactive GUI inspection remain separate open gates._  
+_Last reconciled with repository: 2026-12-25_
 
 ## Objective
 
@@ -15,7 +15,49 @@ This is a scoped investigation within the wider Open Baffle Lab project. It does
 
 ## Current working position
 
-### Reconciled implementation and validation state — 2026-12-17
+### Current working position — 2026-12-25
+
+PR #64 remains open/draft on `investigation/ft17h-modular-assembly`, stacked on PR #62. No merge or rebase has been performed. Root `PROJECT-STATE.md` and `PROGRESS.md` remain shared integration records and have intentionally not been changed on this unintegrated branch.
+
+#### Modular assembly and mechanical stack
+
+The current physical front-to-rear order remains:
+
+`horn -> phase-plug ring -> cardboard dome/voice-coil carrier -> dome -> voice coil -> motor face`.
+
+The three concealed motor screws retain the user-confirmed rear-entry orientation: heads bear on the rear-facing motor-plate side and shanks extend forward (-Z) through the motor face toward the front acoustic stack. Their identity, thread and substrate engagement remain provisional. The drawing-governed horn-mouth-to-rear-case distance remains 49.5 mm, with 0.1 mm calculated horn projection; the earlier 1.0 mm value is superseded.
+
+The component builders remain the source of geometry; generated FCStd documents are validation artefacts. Complete-driver and motor/phase-plug exploded placements remain presentation-only and distinct from assembled physical placements.
+
+#### Phase-plug bullet and image evidence
+
+The current bullet is still an explicitly provisional revolved scaffold: 3.0 mm tip transition, 4.0 mm cylindrical barrel, 7.0 mm total length and 4.2 mm maximum radius. The three radial supports and annular carrier remain separate source components; the support datum is +Y / 12 o'clock. No phase-plug geometry or parameter changed in the 2026-12-25 image analysis.
+
+The 2026-12-20 installed photograph now has a first projective registration using the four drawing-defined Ø76 PCD flange-hole centres. A second oblique Library image provides a separate qualitative projection of the nose and broader barrel region. Neither image provides camera/depth calibration or confirmed cross-view correspondences, so neither supports a metric axial meridian, tip curvature or barrel length. The next evidence gate is a near-side-on view with a scale/known dimension or a physical measurement; do not infer a 3D profile from the flange-plane-equivalent traces.
+
+#### Diaphragm meridian option and current CI failure
+
+The spherical-cap dome remains the default profile model. The optional `meridian_spline` path uses editable normalized stations; its inner meridian is a radial scaling of the same depth curve, explicitly not a constant-thickness normal offset. These stations are provisional and are not measurements from the generic diaphragm example.
+
+The latest recorded executable source/test head before diagnostics was `94845001509281108d6468e53d0d3fd59b185566`. Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#50517613769](https://github.com/incus-skills/open-baffle-lab/actions/runs/50517613769) passed the pure-Python suite (**90 passed, 6 subtests passed**) but failed the dedicated spline BRep smoke at `Part.Face(section_wire)`: the sorted wire was closed, but the face was invalid. Later motor, cover, horn/phase-plug and full-assembly stages were skipped. The failure is confined to the optional spline path; it does not invalidate the default spherical-cap branch.
+
+A degenerate/tangential apex closure is a plausible explanation, not an established diagnosis. Diagnostic-only commit `67065579d5b2b8ab14cdfaac9765c033334bb03b` adds wire/edge/face topology reporting to the failure path. No workflow run was returned for this GitHub-app-authored commit, so it remains unvalidated. Do not rerun #505176 as if it tested the diagnostic commit; that run checks out the older `948450...` SHA. A fresh pinned FreeCAD run must check out the diagnostic commit before any geometry correction is selected.
+
+The older successful run #50092953711 and artifact #17133504180 validate only the earlier December 17 implementation. They are historical baseline evidence, not current validation of the later angular-registration and diaphragm-spline changes.
+
+#### Acoustic model boundary
+
+The stock horn remains the existing tractrix approximation. The Geddes constant-directivity waveguide is retained as a possible investigative perturbation, not a replacement for the stock horn. The phase-plug passage-area descriptor is an ideal axisymmetric analytical aid and does not account for support blockage, full 3D wavefront behaviour or measured acoustic performance. No acoustic simulation or physical measurement is claimed.
+
+#### Operational status and next bounded action
+
+The repository-mandated Skillselion FreeCAD Scripts skill and its geometry/shapes, scripting-fundamentals and parametric-objects references were consulted before the diagnostic source edit. No local FreeCAD runtime or Neko MCP is available in this session; local GUI appearance, FCStd inspection and visual assembly conformance remain unverified.
+
+Next: obtain a fresh pinned FreeCAD CI run on diagnostic commit `67065579d5b2b8ab14cdfaac9765c033334bb03b`; inspect the wire/edge/face diagnostics; correct the optional spline topology without weakening assertions or promoting provisional dimensions. Then return to the bullet profile only when an independent depth cue or physical measurement is available.
+
+See the [2026-12-25 continuation](continuation/2026-12-25-installed-phase-plug-flange-plane-registration.md), [2026-12-19 parameterised phase-plug acoustic model](continuation/2026-12-19-parameterised-phase-plug-acoustic-model.md), and [2026-12-20 installed phase-plug silhouette trace](continuation/2026-12-20-installed-phase-plug-silhouette-registration.md) for the detailed records.
+
+### Previous validated implementation baseline — 2026-12-17
 
 The investigation has advanced beyond the original constrained-flange and image-led placeholder stage. The repository now contains independently parameterised component builders, a top-level FT17H assembly composition, named reversible exploded presentations and headless FreeCAD smoke/contract tests. The builder source remains authoritative; generated FCStd files are validation artefacts.
 
