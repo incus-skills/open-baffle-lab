@@ -39,3 +39,12 @@ Added explicit post-recompute guards for the bullet, supports, carrier and unifi
 The axial placement relationship was traced through `front_acoustic_stack.py`: bullet, supports and carrier are separate component-local solids with intentionally different assembly placements. Their global intervals are designed to overlap at the rear barrel/support/carrier joint; the local Z ranges alone must not be interpreted without those placements. No placement change was made.
 
 This is a source-level correction only. No FreeCAD/Neko runtime is available here, so the actual sketch insertion, revolution, fuse and visibility state still require an exact-head FreeCAD run. If the next run raises one of the new guards, retain the diagnostic sources and inspect the reported BReps rather than hiding or substituting geometry.
+
+
+## User visual verification — progressive bullet now visible
+
+After pulling the builder correction, the user reports that the phase-plug bullet is now visible in the assembly and that its profile is no longer conical. This confirms the immediate GUI-level regression is resolved on the user's local setup: the bullet is being presented and the progressive profile is visibly distinct from the previous straight-sided cone.
+
+This is a visual confirmation only. It does not establish BRep validity beyond what the user's application successfully displayed, nor does it validate the provisional alpha-2 profile acoustically or establish it as the stock driver's measured geometry. Retain the current geometry and provenance labels; do not describe the profile as acoustically optimised.
+
+Next work should move from visibility repair to deliberate geometric/acoustic evaluation of the provisional nose and its relationship to the dome, throat and annular passage. Preserve the existing evidence distinctions and support/barrel contact unless new evidence justifies a change.
