@@ -62,25 +62,31 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["value"], 7.0)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_contact_station"]["value"], 6.0)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_outer_radius"]["value"], 9.3)
+        stations = progressive_bullet_stations(
+            PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
+            PHASE_PLUG_DEFAULTS["bullet_tip_length"]["value"],
+            PHASE_PLUG_DEFAULTS["bullet_alpha"]["value"],
+            PHASE_PLUG_DEFAULTS["bullet_profile_samples"]["value"],
+        )
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_alpha"]["value"], 2.0)
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_alpha"]["status"], "provisional_model_choice")
+        self.assertEqual(len(stations), 33)
         radius = profile_radius_at_station(
-            PHASE_PLUG_DEFAULTS["bullet_stations"]["value"],
-            PHASE_PLUG_DEFAULTS["support_contact_station"]["value"],
+            stations, PHASE_PLUG_DEFAULTS["support_contact_station"]["value"],
         )
         # Supports contact the rear of the 4 mm constant-radius barrel.
         self.assertAlmostEqual(radius, PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"])
-        tip_radius = profile_radius_at_station(
-            PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 0.0
-        )
+        tip_radius = profile_radius_at_station(stations, 0.0)
         self.assertAlmostEqual(tip_radius, 0.0)
         self.assertAlmostEqual(
-            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 3.0),
+            profile_radius_at_station(stations, 3.0),
             PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
         )
         self.assertAlmostEqual(
-            profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], 7.0),
+            profile_radius_at_station(stations, 7.0),
             PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"],
         )
-        terminal_radius = profile_radius_at_station(PHASE_PLUG_DEFAULTS["bullet_stations"]["value"], PHASE_PLUG_DEFAULTS["bullet_length"]["value"])
+        terminal_radius = profile_radius_at_station(stations, PHASE_PLUG_DEFAULTS["bullet_length"]["value"])
         self.assertAlmostEqual(terminal_radius, PHASE_PLUG_DEFAULTS["bullet_max_radius"]["value"])
         self.assertAlmostEqual(radius - PHASE_PLUG_DEFAULTS["support_inner_radius"]["value"], 1.0)
         self.assertAlmostEqual(
