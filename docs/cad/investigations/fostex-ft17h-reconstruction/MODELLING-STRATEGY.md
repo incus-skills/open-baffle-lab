@@ -21,7 +21,7 @@ The subsequent inspection of the external `github/awesome-copilot#freecad-script
 1. **Evidence before operation.** Identify the physical feature and the source evidence supporting its shape before selecting a FreeCAD operation.
 2. **Component-oriented representation.** Keep physically and functionally distinguishable elements separately identifiable where the evidence supports that separation. Do not infer manufacturing boundaries solely from visual appearance.
 3. **Method follows geometry.** Use Revolution only where rotational symmetry and section evidence support it; consider constrained sketches, pads/pockets, lofts, curves, surfaces or other Part operations where they better represent the observed feature.
-4. **Preserve uncertainty.** Drawing-stated dimensions, derived values, image-derived estimates, physical observations and unknowns must remain distinguishable. A required numeric CAD value does not upgrade its evidence status.
+4. **Preserve uncertainty while keeping construction useful.** A numeric placeholder may be introduced to keep a parametric feature or assembly constructible while measurements, interpretations or competing constraints remain unresolved. Its presence is not a claim of precision. Label it explicitly as provisional, record its selection purpose and provenance, keep it editable, and propagate provisional status only to dependent geometry/results. Revise or promote it when better evidence or an explicit design decision becomes available. A required numeric CAD value does not upgrade its evidence status; do not block unrelated modelling solely because the final value is unknown. Apply the repository [Provisional Parameter Policy](../../../../skills/provisional-parameter-policy/SKILL.md).
 5. **Do not fill unknown interiors.** Do not create internal walls, passages, chambers, diaphragm clearances or phase-plug geometry without supporting evidence.
 6. **Separate reconstruction questions.** Keep the as-manufactured FT17H assembly distinct from the reusable electroacoustic mechanism and from possible alternative acoustic integrations.
 7. **Separate CAD validity from reconstruction validity.** A valid FreeCAD shape or successful recompute does not establish correspondence to the physical driver.
@@ -68,3 +68,9 @@ Alternative horn loadings, including longer tractrix or other flare profiles, re
 - [Evidence-to-geometry methodology](../../methodology/evidence-to-geometry.md)
 - [FreeCAD construction experiment](../../drivers/fostex-ft17h/freecad/README.md)
 - [External FreeCAD Scripts capability record](../../../capability-discovery/sources/freecad-scripts.md)
+
+## Geometry and acoustic parameterisation direction
+
+The reconstruction now has a broader documented objective: describe the stock driver's physical relationships and acoustic function, support traceable adaptations, and provide reusable methods for a future compression-driver tweeter. This does not change the current stock reconstruction or authorise a general redesign. See [Driver model architecture — geometry, physical behaviour and acoustic function](DRIVER-MODEL-ARCHITECTURE.md).
+
+Parameterisation should connect geometric inputs to physical/acoustic descriptors where defensible. It must not turn geometric validity into acoustic validation. Keep stock configuration, adaptation candidates and future driver designs distinct. The present FT17H adaptation remains limited to the bullet profile of its existing single-piece central phase plug; retain the three supports, carrier, shared angular datum, stock horn and all other interfaces unless separately authorised and evidenced.

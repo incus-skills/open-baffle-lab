@@ -1,0 +1,33 @@
+# FT17H terminal carrier PCB — standalone component inspection entry point.
+# Reuses the active document; does not create or close sibling component objects.
+import os
+import sys
+import FreeCAD as App
+
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+
+from ft17h.components.terminal_pcb import build
+
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_TerminalCarrierPCB")
+
+_handle = build(_doc)
+_doc.recompute()
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H terminal PCB builder completed in document: %s" % _doc.Name)
+print("Derived outline: %.2f x %.2f mm; thickness %.2f mm." % (
+    _handle["references"]["board_width"],
+    _handle["references"]["board_height"],
+    _handle["references"]["board_thickness"]))
+print("Standalone local-coordinate inspection only; use the paired front-case macro to inspect seating.")

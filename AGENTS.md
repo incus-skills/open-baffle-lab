@@ -27,11 +27,19 @@ The progress trace is an entry point, not an authority that overrides source doc
 
 ## Local policy skills
 
+- [Provisional Parameter Policy](skills/provisional-parameter-policy/SKILL.md) governs the intentional use of provisional values to keep models constructible, including status, provenance, editability, dependency propagation, promotion and revision. Apply it across CAD, calculations, simulations and other parameterised work.
+
 Local policy skills guide agent decisions and evidence handling; they are distinct from functional ability skills that teach how to perform an operation. Apply relevant policy skills before using functional skills or tools.
 
 - [Fastener Interface Policy](skills/fastener-interface-policy/SKILL.md) governs fastener-first interface decisions, reconstruction evidence precedence, hole/head-seat distinctions and provisional fastener placeholders.
 - A policy skill does not itself provide a CAD capability or replace the relevant functional skill.
 - If a policy skill and an operation skill appear to conflict, follow the policy for decision/evidence handling and do not perform an operation that would violate it. Record and resolve genuine policy ambiguity rather than silently improvising.
+
+## Preferred FreeCAD functional skill
+
+For any task that writes, edits, reviews or debugs FreeCAD Python, macros, component builders, Part/Sketcher geometry, FeaturePython objects or FreeCAD automation, agents **must load and consult the repository's preferred [FreeCAD Scripts skill reference](docs/cad/FREECAD-SKILL-REFERENCE.md) through Skillselion MCP before relying on remembered API knowledge**. Use the exact catalog skill ID recorded there. Do not treat general model training or recollection as the primary FreeCAD API reference.
+
+This is a functional operation skill, not a project policy. It does not override this file, the agent-handoff skill, evidence/provenance requirements, component ownership, or the pinned FreeCAD compatibility target. Check version-sensitive guidance against the project's declared FreeCAD version and executable CI/runtime. If Skillselion MCP or the skill is unavailable, disclose that and do not claim it was consulted; use version-matched official FreeCAD documentation and executable tests as the fallback.
 
 ## Diagram policy
 
@@ -89,3 +97,5 @@ These practices reduce avoidable overlap; they do not guarantee that Git will ne
 ## Communication
 
 Be explicit about what was inspected and what was not. If a local file, measurement, repository state or external source is inaccessible, say so rather than implying it was reviewed.
+
+- [Agent Handoff and Continuation](skills/agent-handoff-continuation/SKILL.md) is mandatory for clean-session ingress and context handoff. It supplements this file; it does not override source records, Git history or evidence.

@@ -1,0 +1,162 @@
+# FT17H top-level modular driver assembly.
+# Component builders remain the sole geometry sources; this macro composes them.
+#
+# IMPORTANT: FreeCAD keeps Python imports cached for the lifetime of its GUI
+# process. Evict the project package before importing so rerunning this macro
+# after a git pull cannot silently rebuild from an older front_case.py.
+import os
+import sys
+import importlib
+import FreeCAD as App
+
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.realpath(os.path.join(_macro_dir, "python"))
+
+# Ensure this checkout wins over any other installed or previously used copy.
+sys.path[:] = [
+    entry for entry in sys.path
+    if os.path.realpath(entry or os.getcwd()) != _package_root
+]
+sys.path.insert(0, _package_root)
+
+# Remove the entire package tree, including assembly.driver and the component
+# package's eager imports. Reloading only front_case would leave stale function
+# aliases retained by driver.py / components/__init__.py.
+for _module_name in list(sys.modules):
+    if _module_name == "ft17h" or _module_name.startswith("ft17h."):
+        del sys.modules[_module_name]
+importlib.invalidate_caches()
+
+from ft17h.components import front_case as _front_case_builder
+from ft17h.assembly.driver import build
+
+# Report the precise source used and the expected square-rim meridian stations.
+_front_defaults = _front_case_builder.DEFAULT_PARAMETERS
+_mouth_radius = float(_front_defaults["horn_mouth_id"]["value"]) / 2.0
+_throat_radius = float(_front_defaults["horn_throat_id"]["value"]) / 2.0
+_wall = float(_front_defaults["horn_wall_thickness"]["value"])
+_flat = float(_front_defaults["horn_mouth_flat_width"]["value"])
+_samples = int(_front_defaults["horn_sample_count"]["value"])
+_inner, _outer, *_ = _front_case_builder._build_horn_meridian(
+    _mouth_radius, _throat_radius, _wall, _samples, _flat
+)
+_profile = _front_case_builder._build_horn_revolution_profile(
+    _inner, _outer, _mouth_radius, _wall, _flat
+)
+_outer_radius = _mouth_radius + _wall + _flat
+print("FT17H front-case builder loaded from: %s" % _front_case_builder.__file__)
+print("FT17H horn rim profile (local r,z mm):")
+print("  tractrix inner mouth: (%.6f, %.6f)" % _inner[0])
+print("  natural offset-wall endpoint: (%.6f, %.6f)" % _outer[0])
+print("  radial shoulder outer endpoint: (%.6f, %.6f)" %
+      (_outer_radius, _outer[0][1]))
+print("  vertical OD lower endpoint: (%.6f, 0.000000)" % _outer_radius)
+
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_DriverAssembly")
+
+_handle = build(_doc)
+_doc.recompute()
+
+_horn_body = _doc.getObject("TractrixHorn")
+if _horn_body is not None and not _horn_body.Shape.isNull():
+    print("FT17H rebuilt horn BRep: valid=%s, solids=%d, bounds=%s" %
+          (_horn_body.Shape.isValid(), len(_horn_body.Shape.Solids),
+           _horn_body.Shape.BoundBox))
+else:
+    print("WARNING: TractrixHorn body was not found after assembly composition.")
+
+# Distinguish the one physical cover solid from its PartDesign feature history
+# and from the separately assembled flange. A legacy/stale extra shape is
+# reported rather than silently deleted from a user document.
+_cover_handle = _handle["components"]["aluminium_cover"]
+_cover_body = _cover_handle["body"]
+_cover_children = list(_cover_body.Group)
+_cover_solids = list(_cover_body.Shape.Solids)
+print("FT17H aluminium cover: object=%s, label=%r, type=%s, valid=%s, solid_count=%d, volume_mm3=%.6f" %
+      (_cover_body.Name, _cover_body.Label, _cover_body.TypeId,
+       _cover_body.Shape.isValid(), len(_cover_solids),
+       float(_cover_body.Shape.Volume)))
+print("  cover Body feature history (not separate physical parts):")
+for _child in _cover_children:
+    print("    %s | %s | %s | visible=%s" %
+          (_child.Name, _child.Label, _child.TypeId,
+           getattr(_child, "Visibility", "unknown")))
+_cover_child_set = list(_cover_children)
+_cover_strays = [
+    _obj for _obj in _doc.Objects
+    if _obj != _cover_body and _obj not in _cover_child_set
+    and ("cover" in _obj.Name.lower() or
+         getattr(_obj, "ComponentID", "") == "aluminium_cover")
+    and hasattr(_obj, "Shape") and not _obj.Shape.isNull()
+]
+if _cover_strays:
+    print("WARNING: extra cover-named shape objects outside AluminiumCover Body:")
+    for _obj in _cover_strays:
+        print("    %s | %s | %s | solids=%d" %
+              (_obj.Name, _obj.Label, _obj.TypeId,
+               len(_obj.Shape.Solids)))
+else:
+    print("  no extra cover-named shape objects outside the single cover Body.")
+_flange_body = _handle["components"]["mounting_flange"]["body"]
+print("  separate assembly component (not a second cover piece): %s | %s" %
+      (_flange_body.Name, _flange_body.Label))
+
+# The three concealed motor screws are registered to the three larger
+# motor-front fixing apertures in the exposed-front photograph, using the
+# four Ø76 PCD flange holes as the scale/centre reference. Print the exact
+# local centres and axis orientation so the user can visually verify them.
+_motor_handle = _handle["components"]["front_acoustic_stack"]["components"]["motor"]
+_motor_values = _motor_handle["parameters"]
+_screw_centres = _motor_handle["references"]["motor_fixing_centres"]
+_screw_obj = _handle["components"]["fasteners"]["object"]
+print("FT17H concealed motor screws: count=%d, radius=%.3f mm, phase=%.1f deg (+Y-up)" %
+      (len(_screw_centres), _motor_values["fixing_pattern_radius"],
+       _motor_values["fixing_pattern_phase"]))
+for _index, (_x, _y) in enumerate(_screw_centres, 1):
+    print("  screw %d motor-local XY=(%.4f, %.4f) mm" %
+          (_index, float(_x), float(_y)))
+_motor_front_depth = float(_motor_values["front_plate_depth"])
+_screw_head_height = float(_motor_values["hidden_screw_head_height"])
+_screw_under_head_length = float(_motor_values["hidden_screw_length"])
+print("  Phillips heads: rear-facing motor-plate plane local Z=%.3f mm." % _motor_front_depth)
+print("  Head interval local Z=[%.3f, %.3f] mm; counterbore enters from rear face." %
+      (_motor_front_depth - _screw_head_height, _motor_front_depth))
+print("  Shank interval local Z=[%.3f, %.3f] mm; shanks extend -Z forward through motor face toward horn." %
+      (_motor_front_depth - _screw_head_height - _screw_under_head_length,
+       _motor_front_depth - _screw_head_height))
+print("  candidate screw BRep: valid=%s, separate solids=%d, local bounds=%s" %
+      (_screw_obj.Shape.isValid(), len(_screw_obj.Shape.Solids),
+       _screw_obj.Shape.BoundBox))
+print("FT17H physical component stack (front to rear): %s" %
+      " -> ".join(_handle["components"]["front_acoustic_stack"]["physical_stack_order"]))
+
+# Report the actual dome meridian model and its editable envelope values.
+# The generic 25.4mm tweeter image is a qualitative reference only; its
+# illustrative 16 mm chord / 4 mm sagitta are not copied into FT17H geometry.
+_voice_handle = _handle["components"]["front_acoustic_stack"]["components"]["voice_coil"]
+_dome_profile = _voice_handle.get("dome_profile", {})
+print("FT17H diaphragm dome profile: model=%s, chord=%.3f mm, sagitta=%.3f mm, stations=%d" %
+      (_dome_profile.get("model", "not reported"),
+       float(_dome_profile.get("chord", 0.0)),
+       float(_dome_profile.get("sagitta", 0.0)),
+       int(_dome_profile.get("station_count", 0))))
+if _dome_profile.get("sphere_radius") is not None:
+    print("  derived spherical-cap radius: %.4f mm" % float(_dome_profile["sphere_radius"]))
+else:
+    print("  spherical-cap radius: not applicable to station-defined meridian")
+print("  inner meridian: %s" % _dome_profile.get("inner_profile_relationship", "not reported"))
+print("  status=%s" % _dome_profile.get("status", "not reported"))
+print("  reference: 25.4mm_tweeter_diaphragm_example.jpg is qualitative profile guidance only; its 16 mm / 4 mm values are not FT17H dimensions.")
+
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+
+print("FT17H top-level modular driver assembly composed with freshly imported builders.")
+print("Component builders retain geometry ownership and parameter evidence.")
+print("Unresolved interfaces: %s" % ", ".join(_handle["unresolved_interfaces"]))

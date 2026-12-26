@@ -1,4 +1,88 @@
+## 2026-12-18 — FT17H horn-passage / mounting-flange join and overhang correction
+
+- The prior 2026-12-18 conical-transition entry below records the intermediate state and is superseded for the current horn/flange junction. The task remains the parameterized integration of the tractrix horn passage with the mounting-flange sub-assembly and removal of the `overhang.jpg` profile defect.
+- The flange external slope is now coupled to the placed horn passage's actual outer mouth-land endpoint. At current defaults, that shared endpoint is radius 21.6 mm at global Z=-7.200143 mm; the slope runs directly to radius 32.5 mm at the Z=0 flange datum. The former 0.243 mm axial step at the horn outer edge is eliminated in the parameter contract. The 7.5 mm raster estimate remains separately recorded; visible slope height is calculated (7.200143 mm). A 0.3 mm construction-only overlap root is provisional CAD Boolean allowance, not a physical dimension/tolerance.
+- The assembly now exposes `front_horn_flange` as a derived physical-member identity and fuses the editable `MountingFlange` and `TractrixHorn` source BReps into one `FrontHornFlangeIntegral` Part::Feature. The union is required to have positive common volume and one valid solid. The source Bodies remain hidden construction inputs when GUI visibility is available; the derived object is regenerated from builder sources. The aluminium cover remains a separate removable component.
+- The three motor screw-seat datums now consume the same derived rim radius/station as the visible slope. Pure-Python tests cover no-lip profile ordering, parameter propagation, stale independent rim override rejection, and screw-seat slope coupling. Headless smoke covers the actual BRep union, flange counterbores, screw/host and screw/cover clearances, assembly save/reopen, exploded-view switching and exploded restore/save/reopen.
+- Exact source/test head `725b88e1c96a94ea03355f4e16c7eff8216c2df4` passed Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#50390935895](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390935895). Artifact [#17268795423](https://github.com/incus-skills/open-baffle-lab/actions/runs/50390935895/artifacts/17268795423), SHA-256 `1065064fd13afdb846ed5b2acb622896fde854483124991bf3870efa2988480e`, inspected. The report records 16.849932198 mm³ horn/flange common volume, a 22,601.768069202 mm³ one-solid joined BRep, 27 assembly/persisted members, 24 solid-bearing objects, 20 exploded moves, and passed save/reopen plus exploded detail switching and restore/save/reopen. OCCT inclusion/exclusion residual is 0.001117036 mm³ and retained as a diagnostic, not treated as exact equality.
+- Headless FreeCAD has no GUI `ViewObject`; source/derived visibility state is not claimed from this run. No local FreeCAD GUI/Neko observation or physical measurement is claimed. `overhang.jpg` remains a rejected reconstruction, not dimensional evidence. PR #64 remains open/draft/unmerged; no merge or rebase. See `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-18-overhang-rejection-and-integral-horn-rim.md`.
+
+## 2026-12-18 — FT17H integral conical front transition
+
+- Re-inspected `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` as the exposed conical section, corroborated by `fostex_ft17h-ldsound.ru-4.jpg`: the dark conical annulus remains with the main front assembly when the bright annular aluminium cover is removed.
+- Registered the feature against the lateral elevation in `fostex_FT17H.png`: Ø65 mm base is drawing-defined; central Ø41.5 mm land is the current provisional mating interface. A 47 px rise at 6.2266 px/mm gives 7.55 mm; the builder uses 7.5 mm as an image-derived estimate, not a drawing callout.
+- Added a solid annular-frustum `PartDesign::Revolution` inside the existing `MountingFlange` Body. It overlaps the flange plate through its thickness and is guarded by a one-valid-solid postcondition before the hole features are built. The original flange/shoulder profile is unchanged. The horn tractrix/mouth and the separate aluminium cover are unchanged.
+- Added pure-Python tests for both the preserved flange section and new frustum profile, parameter override and invalid height. Exact code/test head `7df579dde54d884db937763055072decb09111b1` passed Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#949](https://github.com/incus-skills/open-baffle-lab/actions/runs/50273576847). All test and CAD smoke steps passed; Devuan-only install was skipped. Artifact #17216895071 (SHA-256 `2df96cea4bed535b2c5c4b1b090928fd54fc460e1e17eef40bf53dd9c5299a4d`) inspected; it contains the new transition sketch/feature, and the assembly report confirms validation, save/reopen and exploded restore/save/reopen.
+- The run does not independently report cone volume or flange/horn common volume. The cone-to-flange one-solid union is enforced by the builder; the horn/cone overlap remains a calculated interface, not physical fit evidence. No local GUI/Neko inspection or physical measurement.
+- Subsequent commits only updated the continuation record, index, progress trace and component inventory; no CAD source or tests changed after the passing code/test head. PR #64 remains open/draft/unmerged. See `2026-12-18-integral-conical-front-transition.md`.
+
+
+## 2026-12-17 — FT17H exact-head assembly CI and artifact closure
+
+- Exact PR head `4b4257b800d7943c5b0023ea2c80f9d97a557010` passed Debian Testing / FreeCAD `1.1.3+dfsg-3` run [#49980722868](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980722868). All test/report steps passed; the Devuan-only package-install step was skipped by design.
+- Downloaded and inspected artifact [#17081509764](https://github.com/incus-skills/open-baffle-lab/actions/runs/49980722868/artifacts/17081509764), SHA-256 `c97857dd06446c0bcd6999ab92f008584660b25388aecac57bce985ae2ac28f5`. It contains six FCStd documents, five JSON reports, the pinned Debian image manifest and OCCT library inventory.
+- Exact-run reports confirm 26 assembly objects and persisted members, 23 solid-bearing objects, 20 complete-driver exploded moves, three independently exploded concealed fasteners, detail switching and save/reopen restoration. The drawing-governed 49.5 mm horn-mouth-to-rear-case distance has zero residual; calculated projection beyond the cover rear reference is 0.1 mm.
+- The cover remains a valid one-solid BRep with save/reopen, but its 0.5 mm return is provisional and its underside/seat/bond remain physically unresolved. Other unresolved interfaces remain listed in the assembly report. Headless validation is not local GUI inspection or physical conformance.
+- All commits after the passing exact-head run are documentation-only continuation, index, investigation-state and progress updates; no CAD source, tests or workflow changed. PR #64 remains open/draft, with no merge or rebase.
+- Local interactive FreeCAD inspection remains unavailable through the current tool connection. Debian is the routine CI default; Devuan remains optional/manual, not a required gate.
+
+## 2026-12-17 — CI runtime default reaffirmed
+
+- Debian Testing is the default CI runtime, using the maintained `ghcr.io/incus-skills/open-baffle-lab/freecad-ci` image with pinned FreeCAD `1.1.3+dfsg-3`. The workflow's `workflow_dispatch` default is `debian` and the push/PR path uses that Debian image unless the optional runtime input explicitly selects Devuan.
+- Devuan Freia remains an optional compatibility path, not a required validation gate. Its conditional install step is skipped in normal Debian runs by design. No outstanding Devuan dispatch is implied by a successful default Debian CI run.
+- The exact-head Debian Testing push run #49977425809 passed all 15 steps on source head `4e269ba5aa9cda0b6ed27223a190e4face0f21dd`. The subsequent continuation/index commits do not alter CAD source; no new source validation is needed solely to test the same code under a different image.
+- Local interactive FreeCAD GUI/Neko inspection remains a separate outstanding observation. PR #64 remains open/draft; no merge or rebase.
+
+## 2026-12-16 — FT17H axial datum CI follow-up
+
+- Exact-head PR run #49896210416 on `e95479589742090afec26ad32da932cd3df2bee4` failed before checkout/FreeCAD setup because the runner's Docker pull of the pinned Devuan Freia image returned `authentication required`. All CAD steps were skipped; this is an infrastructure failure, not a model/test failure. A failed-job rerun was requested.
+- Static review caught a report serialization mismatch introduced by metric renaming: the internal dictionary used the new superseded/historical field names, while the JSON export still referenced old names. Corrected the export and set the dimension endpoint identity to `horn_mouth`, per the operator's explicit decision. Active distance residual and historical 0.9 mm difference are now separately named.
+- Correction commit: `2175a009fdb3f370513a3a8d55c4aacc921e175c`. Current PR head is this commit. Exact-head CI has not yet appeared; no pass is claimed. See the updated 2026-12-16 drawing-governed axial datum continuation.
+
+## 2026-12-16 — Drawing-governed FT17H horn axial datum
+
+- Operator confirmed that the drawing-defined 49.5 mm horn-mouth-to-rear-case distance governs. With the established cover and rear-case datums, this implies a 0.1 mm horn-mouth projection beyond the cover rear reference face.
+- Changed `front_case.horn_protrusion_from_cover` from 1.0 mm / `user_confirmed` to 0.1 mm / `calculated`; the former 1.0 mm value and 0.9 mm difference remain explicitly superseded historical evidence, not active constraints.
+- Updated the assembly placement rationale and headless smoke expectations/report keys to test the drawing-governed station and distinguish the active residual from the historical discrepancy. No horn profile, cover geometry, rear-case datum, component ownership or exploded presentation geometry changed.
+- Commits: `891aa2e53cc840324246f5d5bf2951dd917d0f9c` (parameter/provenance), `45093d1727d8fbded091ff99a15b8f565162450b` (assembly rationale), `da8a5651c4e7dc55633c719c10d89ef373f389eb` (smoke/report contract), plus this continuation record and index.
+- Exact-head FreeCAD 1.1.3 CI and artifact inspection are pending; no pass is claimed. No Neko MCP / FreeCAD RPC or local GUI inspection is available in this session. See `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-16-drawing-governed-horn-axial-datum.md`.
+
+## 2026-12-15 — FT17H exploded presentation and cover-meridian validation
+
+- Exact-head Devuan Freia / FreeCAD 1.1.3+dfsg-3 run [#49584369400](https://github.com/incus-skills/open-baffle-lab/actions/runs/49584369400) passed on `e3af1e81e94a7f2888d7f7866ffd3ec28f9ff7d7`. The existing complete-driver and motor/phase-plug detail exploded presentations passed placement, object-inventory, BRep-volume, switching, assembled restoration, save/reopen and exploded-reopen restoration checks. Artifact #16901692639 records 26 assembly members, 26 persisted members, 23 solid-bearing objects and 19 moved objects.
+- The first run exposed a report-serialization mismatch, not an exploded-view failure. Commit `e3af1e81e94a7f2888d7f7866ffd3ec28f9ff7d7` added the three already-calculated drawing-implied axial metrics to the report; no geometry or assertions changed.
+- A subsequent source audit found that the 2-D cover/horn meridian diagnostic still reconstructed an obsolete one-bevel profile. Commit `fa524d496bc06f1744b119a91a1323941ad1f974` changed it to consume the authoritative aluminium-cover builder's actual ten-point section profile and apply the assembly placement once.
+- Exact-head run [#49585768959](https://github.com/incus-skills/open-baffle-lab/actions/runs/49585768959) passed on `fa524d496bc06f1744b119a91a1323941ad1f974`. Artifact #16901359128 reports a 2-D meridian minimum of 0.5077651123118974 mm and independent 3-D cover/horn BRep minimum of 0.5077651123118953 mm. Production cover and full-cap candidate coincide; the cover remains one valid solid. The old 1.3373 mm diagnostic result is withdrawn.
+- Direct inspection of `fostex_FT17H.png` and calibrated raster registration provisionally favours the 49.5 mm dimension endpoint being the horn-mouth land: the upper central line is approximately 42.19 mm wide versus a 41.6 mm horn-mouth OD, while the lower annular line is approximately 1.36 mm radially wide versus the cover's 1.3 mm provisional land. This is image-derived correspondence, not an explicit drawing label.
+- Under that mapping, drawing-implied horn mouth Z=-8.0 mm conflicts with the current assembled Z=-8.9 mm by 0.9 mm. The user-confirmed 1.0 mm projection and the drawing-defined 49.5 mm dimension remain separate constraints. No axial geometry or parameter has been changed.
+- No Neko MCP / FreeCAD RPC connection was available; no local GUI exploded-view observation is claimed. PR #64 remains open and draft, stacked on PR #62. See `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-15-exploded-presentation-exact-head-validation.md`.
+- **Next action requiring operator input:** decide whether the 49.5 mm horn-mouth-to-rear-case dimension governs (approximately 0.1 mm projection) or the user-confirmed 1.0 mm horn projection governs with the 0.9 mm drawing discrepancy retained. Do not change axial geometry before that decision.
+
 # Project progress trace
+
+## 2026-12-14 — PCB terminal-feature rotation-centre follow-up
+
+- CI run #570 failed during PCB construction with `NameError: carrier_centre is not defined`. The outline refactor had removed a datum still used by the separately constructed terminal tabs, rivets and retaining-screw reference.
+- Restored the shared rotation-centre datum for those features without reintroducing post-construction rotation of the PCB outline. No dimensions or orientation changed. Exact-head validation is pending; relief and assembly checks are not yet passed.
+
+## 2026-12-14 — PCB terminal-edge relief transformation correction
+
+- CI run #565 confirmed the motor, cover and horn/phase-plug stages pass; the top-level assembly failed because the PCB terminal-edge relief was absent at the −Y probe region (full probe intersection, 4.368 mm³).
+- Reworked PCB profile construction so the user-confirmed carrier rotation is applied to outline and fillet-reference coordinates before BRep creation. This removes reliance on post-construction TopoShape rotation for the PCB's defining relief. Notch dimensions and the separate terminal/rivet geometry are unchanged.
+- Exact-head CI validation is pending; no pass is claimed. Continue to defer exploded-view testing until all assembly tests pass. See `2026-12-14-aluminium-cover-topology-test-correction.md`.
+
+## 2026-12-14 — Aluminium-cover topology test correction
+
+- Corrected FreeCAD CI rerun #565: pure-Python interfaces, motor geometry, aluminium-cover smoke and horn/phase-plug smoke all passed. Top-level assembly smoke now fails at the PCB terminal-edge relief probe (probe volume 4.368 mm³ intersects the carrier at bounds X ±14.6, Y −30 to −22, Z 19–20). Investigate generated PCB outline/rotation and test probe placement before changing geometry; keep exploded-view validation deferred.
+
+- User clarified that the 0.5 mm aluminium cover remains a distinct assembly component specifically so exploded view can displace it and expose the three motor-mounting screws; the assembled position remains registered against the joined horn/flange/bevel structure. Preserve separate cover and screw component identities; do not fuse them into the structure. See `2026-12-14-aluminium-cover-topology-test-correction.md`.
+
+- Replaced the obsolete interpretation of the aluminium cover as the horn/flange structural body with the explicit distinction: joined horn-profile/flange/bevel structure, plus a separate provisional 0.5 mm aluminium cover bonded to it.
+- Inspected exact-head FreeCAD CI run #564. The cover smoke produced a valid BRep and passed save/reopen; the generated report recorded two solids. CI failed only because the workflow's independent JSON postcondition still required exactly one solid.
+- Updated the cover smoke contract to keep BRep validity, positive volume, 0.5 mm profile offset and save/reopen checks while treating the observed solid count as diagnostic. Updated the workflow gate to require a positive solid count and valid BRep rather than exactly one solid.
+- Added continuation trace `2026-12-14-aluminium-cover-topology-test-correction.md` and indexed it.
+- Commits: `dc360e0` (smoke contract), `7238c0a` (workflow gate), `410f465` (trace), `ac5c8d1` (trace index).
+- Validation boundary: the corrected workflow run was cancelled by a subsequent trace-index commit before completion. No pass is claimed. The joined structural horn/flange/bevel geometry and explicit cover bond-interface validation remain outstanding; exploded-view testing remains deferred until CI passes.
 
 This file is a chronological navigation and continuity record. It is not a substitute for technical documents, issue history or Git history. Append new entries; do not rewrite earlier entries to make the history appear more conclusive.
 
@@ -1707,3 +1791,96 @@ Compare the generated phase-plug assembly visually against `fostex_ft17h-phase-p
 - Recorded the Ø41.5 mm flange aperture as a provisional interface assumption, not a separate drawing callout. Kept unestablished wall thickness, horn passage, dome and motor internals out of the model.
 - Preserved the 0.3 mm closure discrepancy between the drawing-stated 49.5 mm overall depth and current provisional axial stations (49.2 mm); did not force closure by changing a stated dimension.
 - Python syntax checked outside FreeCAD. FreeCAD 1.1.3 execution and geometric comparison remain pending. PR #62 remains draft pending user execution and drawing-overlay inspection.
+
+
+## 2026-12-14 — FT17H terminal carrier outline and male spade geometry refinement
+
+- Re-inspected the Library terminal photograph, engineering drawing and current assembly screenshot. The photograph is low-resolution (176 × 78 pixels) and supports qualitative topology only: a shaped carrier with a central terminal-edge relief, two separate terminal attachments and a central retaining screw.
+- Retained the user-confirmed 180° in-plane carrier rotation so the PCB, tabs, rivets and retaining-screw reference turn together and the tabs face outward. Added a provisional rounded carrier outline with a central terminal-facing relief (8.5 × 1.4 mm, 0.35 mm corner radius); these are image-derived construction placeholders, not calibrated dimensions.
+- Made the male flat quick-connect spade-tab construction more explicit: 4 mm riveted land, tapered shoulder, constant-width 3 mm blade, 45° side bend, 35° outward top splay, editable shoulder/tip parameters, and separate provisional rivet shank/head geometry. The 3 mm and 4 mm widths and bend/splay angles retain user-confirmed status; sheet gauge, stamped contour, rivet dimensions and mating receptacle fit remain provisional/unresolved.
+- The first BRep notch test used a point-in-solid predicate and failed to detect the expected relief. Replaced it with a probe-solid common-volume test; exact-head CI is still pending.
+- The prior exact-head CI run #49281765381 passed for source head c7748c7add2a5631e17f81fa44f4734e67521723 and its artifact recorded the 0.8 mm planar horn-mouth annulus and 1.0 mm projection beyond the cover rear/underside face. The user's latest observation says these are not visibly apparent. The intended cover face for the 1 mm projection remains ambiguous; do not move axial geometry until the visible datum is confirmed. The 50.4 mm assembled mouth-to-rear-case distance versus 49.5 mm drawing datum (0.9 mm discrepancy) remains unresolved.
+- Current branch source/test head at the time of this record: 719e5d42de28e905046a41886d637f7532867e1f. Exact-head workflows #49284859214 and #49284849202 were in progress; no pass is claimed. PR #64 remains open, draft and unmerged.
+- Added the [terminal carrier outline and male spade geometry continuation record](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-14-terminal-carrier-outline-and-spade-geometry.md) and updated the continuation index and component inventory.
+
+### Resume from
+
+Inspect exact-head Devuan Freia / FreeCAD 1.1.3 CI and the BRep notch/rivet/tab checks. Then confirm which aluminium-cover face defines the 1 mm horn projection, preferably from a current side-elevation FreeCAD screenshot. Only then change horn/cover axial placement; preserve the 49.5 mm drawing datum and document any conflict.
+
+
+### Follow-on validation and display refinement
+
+- The terminal-facing PCB relief's BRep common-volume probe passed in the pinned FreeCAD smoke run; the same run then exposed an unbound rivet-head parameter in the builder. Bound the resolved head diameter/height before construction in commit `d447fbcdb0adfcf1ca119d2e7f93b57399128072`.
+- The existing 0.8 mm horn-mouth annular BRep face was previously verified by exact-head CI. Added a contrasting GUI face colour to make that real planar land more legible without changing geometry in commit `d5f8514dabfbcfb8fb48854433c679b025305c57`.
+- Latest exact-source run #49285327422 for `d5f8514dabfbcfb8fb48854433c679b025305c57` was in progress at the last poll; no green result is claimed.
+- The user's report that the 1 mm horn/cover difference is not visible remains unresolved. The current 1 mm parameter is measured from the cover rear/underside face; confirm whether the intended reference is that face or the opposite visible face before changing horn placement. Preserve the 49.5 mm drawing datum and the existing 0.9 mm discrepancy.
+
+
+### PCB/terminal rotation defect identified and corrected
+
+- The pinned FreeCAD BRep test found the central PCB relief still on the wrong edge at source head `d447fbcdb0adfcf1ca119d2e7f93b57399128072`. The probe volume was 4.368 mm³, demonstrating that the 180° transformation had not reached the shape.
+- Root cause: the builder called `TopoShape.rotate()` without consuming its returned shape. Added a compatibility helper that accepts either a returned transformed shape or an in-place mutation, and applied it to the PCB, attachment lands, blades, fused tabs and rivets.
+- Correction: `4146a9be9cd008d1cc889b31d051536ed422798d`. Exact-head push workflow #49285601914 was in progress at the last poll; no pass is claimed.
+- Updated the [terminal carrier continuation record](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-14-terminal-carrier-outline-and-spade-geometry.md) and continuation index. The 1 mm horn projection face datum remains to be confirmed.
+
+## 2026-12-17 — Debian-default CI runtime validation follow-up
+
+- Exact-head Debian-default PR run #49951273363 successfully pulled and started the pinned GHCR image and reported FreeCAD 1.1.3+dfsg-3. The pure-Python suite passed (59 tests, 2 subtests); motor, aluminium-cover and horn/phase-plug smoke tests passed. The top-level assembly smoke script also reported PASS, including its save/reopen stage.
+- The job failed only in the workflow's post-smoke JSON assertion: the assertion referenced a retired report key. The current report exports the historical discrepancy as `superseded_user_confirmed_vs_drawing_protrusion_difference_mm`. Corrected the workflow to use that exact schema key in commit e58ef313405211f376dba54fcc530c1822802810; no geometry or report semantics changed.
+- Fresh exact-head Debian validation is pending, including the report-only cover-interface BRep diagnostic. Devuan manual-dispatch validation is still outstanding. See [Debian-default CI runtime continuation](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-17-ci-runtime-migration.md).
+
+## 2026-12-17 — Debian-default FreeCAD CI exact-head validation passed
+
+- PR #64 exact-head run [#49951532720](https://github.com/incus-skills/open-baffle-lab/actions/runs/49951532720) passed every step on Debian Testing / FreeCAD 1.1.3+dfsg-3, including 59 pure-Python tests, motor/cover/horn smoke tests, top-level assembly, report-only cover-interface diagnostic and artifact upload.
+- Downloaded and inspected artifact #17069087664 (SHA-256 `8289af63fd9372d1068de564e0e5016bd4c87ca83e6ab733486d152eee4b634d`). Assembly report records 26 objects/26 persisted members, 23 solid-bearing objects, 19 exploded moves, successful detail switching and assembled/exploded save-reopen restoration. The drawing-governed 49.5 mm horn-mouth-to-rear-case distance has zero residual and implies 0.1 mm mouth projection.
+- Cover diagnostic BReps and save/reopen are valid, but measured common volumes between production cover, envelope and candidate profiles are diagnostic intersections only. No fit/collision acceptance criteria exist; cap closure and intended bond/mating faces remain unresolved. 0.5 mm wall remains provisional. No production geometry changed.
+- PR #64 remains open/draft, stacked on the front-case scaffold base; compare shows 764 commits ahead / 0 behind. Devuan alternative was not manually dispatched because no workflow-dispatch action is available through the connected GitHub interface. Local GUI/Neko inspection remains outstanding.
+- Next bounded action: resolve drawing-defined cover mating/bond surfaces and cap topology before production geometry changes. See [CI runtime migration continuation](docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-17-ci-runtime-migration.md).
+
+
+## 2026-12-17 — FT17H cover annular closure and interface evidence
+
+- Re-inspected the aluminium-cover builder and the source drawing. The current builder already closes its revolved section at the inner radius with a 0.5 mm axial return. This is existing CAD topology, not evidence that the physical part has a 0.5 mm wall or that the underside bond face is correct.
+- The full-cap diagnostic candidate duplicates the production builder's section/offset/closure algorithm; matching BRep volume (~1976.181 mm³) proves implementation parity only, not independent drawing conformance. The thin-wall strip remains an incomplete diagnostic candidate.
+- Latest successful Debian artifact #17070370871 from run #49952125947 reports ~14.220 mm³ cover/horn-passage common volume and zero cover/flange common volume with near-zero separation. These are geometric relations only; no interface acceptance criteria exist.
+- Updated report-only diagnostic in 8046c21beb3516046395293e4ee6f9c63bac10a3 to record the builder's inner closure and disclose candidate dependence. Updated aluminium-cover-section.md in 9974d11be1d8a26aaa82899d09deb92ce16d91b3. No production builder or geometry changed. Consulted Skillselion FreeCAD Scripts skill plus geometry/shapes and scripting-fundamentals references.
+- Exact-head Debian run #49952836894 is pending at container initialization. Devuan manual dispatch and local FreeCAD GUI/Neko inspection remain unavailable.
+- Next: verify #49952836894 and inspect its report/artifact. Then seek source/physical evidence for the actual underside bond face and horn interface rather than inventing closure geometry. See the CI runtime migration continuation.
+
+## 2026-12-17 — Cover annular closure diagnostic clarification passed
+
+- Exact-head Debian run [#49952836894](https://github.com/incus-skills/open-baffle-lab/actions/runs/49952836894) passed after diagnostic-only clarification commit 8046c21beb3516046395293e4ee6f9c63bac10a3. All geometry and report steps plus artifact upload passed.
+- Artifact #17069109422 (digest sha256:bb27cdbd212e07bdb19ce2b1b1f0cddfeaecce00c56bac9ad97351d25a63a73c) inspected; save/reopen passed. It explicitly records the builder's inner annular closure at radius 20.75 mm, Z=-0.5 to 0, with 0.5 mm still provisional, and marks the full-cap candidate as not independent.
+- Cover/horn passage common volume remains ~14.220 mm³; cover/flange common volume is zero with near-zero distance. Neither relationship has an accepted physical interface criterion. No production geometry changed.
+- Current branch head before this final record update: 109159477e97d60580ce596fff26866c0e5a0ed2. PR #64 remains open/draft, stacked 772 commits ahead / 0 behind its scaffold base. Devuan manual dispatch and local FreeCAD GUI/Neko inspection remain outstanding.
+- Next action is evidence-gated: obtain a dimensioned/physical source for the cover underside and horn mating/bond surfaces before changing the production builder. See the 2026-12-17 CI runtime migration continuation.
+
+## 2026-12-17 — FT17H aluminium-cover teardown-photo evidence
+
+- Inspected the original Library drawing `fostex_FT17H.png` and teardown photos `fostex_ft17h-ldsound.ru-3.jpg`, `fostex_ft17h-ldsound.ru-4.jpg` and `fostex_ft17h-front-case-horn_exposed-mounting-screws.jpg` at native resolution; exact SHA-256 values and source roles are recorded in the new continuation.
+- Direct observation: a separate bright annular metal component is shown loose in the teardown views and installed around the central horn opening in an assembled view. With it removed, three internal fixing positions are exposed, distinct from the four outer flange fasteners. This supports the cover's separate physical identity and broad role over the internal fixing region.
+- The images do not expose a calibrated edge-on or underside section. They do not establish the seat, attachment method, sheet-versus-machined construction, wall thickness or underside topology. No pixel-derived dimensions were promoted. The 0.5 mm cover return remains provisional.
+- Corrected two stale documentation statements that still described the former 1.0 mm horn projection as active. The component inventory and assembly architecture now state the operator-approved 49.5 mm horn-mouth-to-rear-case datum and 0.1 mm calculated projection; 1.0 mm remains superseded history only.
+- Updated `aluminium-cover-section.md`, `freecad/assembly/component-inventory.md` and `freecad/assembly/README.md`; added continuation `2026-12-17-cover-teardown-photo-evidence.md`. No production builder, parameter, test or geometry changed.
+- Exact pre-documentation head `fc8b6d3250a9f1580a83fc58ace356934eea0434` passed Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#49953108866](https://github.com/incus-skills/open-baffle-lab/actions/runs/49953108866). Artifact #17068794387 (digest sha256:f12556ea8976a2f97f84ead6cc70af7ae1f8a4987e015b15035cac61c7c1b58e) was downloaded and inspected; component/assembly/cover reports passed save/reopen and assembled/exploded persistence checks. Cover/horn BRep common volume remains ~14.220 mm³ and is not accepted as a physical bond/fit result.
+- PR #64 was open/draft, 775 commits ahead and 0 behind its scaffold base at the inspected head. No local GUI/Neko observation or Devuan manual-dispatch result is claimed.
+- Next: validate the final documentation head, then seek an edge-on/underside photograph, manufacturer section or physical measurement of the loose annulus and seat before any cover-builder change.
+
+## 2026-12-17 — Cover teardown evidence exact-head validation passed
+
+- Exact documentation head `eaf84727c5f068e6d6bad709e0d56dfdf8cb820a` passed Debian Testing / FreeCAD 1.1.3+dfsg-3 run [#49965736200](https://github.com/incus-skills/open-baffle-lab/actions/runs/49965736200). Every job step passed.
+- Artifact #17075794057 (sha256:21cf778993941bd5ba8f6bde4a72fd538dbf73b77b12d26ce9e3b14b538bb6ce) downloaded and inspected. Motor, cover, horn/phase-plug, assembly and cover-interface reports passed; save/reopen passed. The assembly confirms 49.5 mm horn-mouth-to-rear-case distance, 0.1 mm calculated projection, 19 exploded moves and exploded restoration persistence.
+- Six documentation-only commits followed code-validation head fc8b6d3250a9f1580a83fc58ace356934eea0434. No builder, test, workflow or geometry source changed. The detailed commit identities and artifact evidence are in `2026-12-17-cover-teardown-photo-evidence.md`.
+- PR #64 remains open/draft and stacked; no merge. Local GUI/Neko and Devuan manual dispatch remain unverified.
+- Next: obtain underside/edge-on or physical evidence of the annular cover and seat before changing its builder.
+
+
+## 2026-12-18 — Cone-recessed motor fastener interface
+
+- Implemented the user-confirmed ownership boundary: axial cylindrical head counterbores in the front-case cone; blind threaded-pilot representations in the motor front plate; rearward (+Z) screw shanks entering those receivers.
+- The flange builder consumes the motor builder's screw centres and provisional head dimensions. The motor builder no longer cuts screw-head counterbores. The driver derives screw placement and under-head length from the cone-surface station, motor-front placement and pilot engagement depth.
+- Current calculated cone-surface station at the 24.7 mm screw radius is approximately -4.9787 mm in the flange-local datum. Current provisional thread-pilot inputs are Ø2.05 mm × 2.5 mm engagement; installed under-head length calculates to approximately 16.48 mm at the current motor-front datum. These are construction candidates, not confirmed hardware dimensions or validated material engagement.
+- Added source tests and a dated continuation trace. Exact-head Debian Testing / FreeCAD 1.1.3 validation and the full-assembly BRep report remain required. Aluminium-cover clearance has not yet been accepted; inspect the report for cover/head interference before treating the stack as fit-validated.
+- PR #64 remains open and unmerged. No local GUI/Neko validation is claimed.
+
+See `docs/cad/investigations/fostex-ft17h-reconstruction/continuation/2026-12-18-cone-recessed-motor-fastener-interface.md`.

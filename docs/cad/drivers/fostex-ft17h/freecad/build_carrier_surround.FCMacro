@@ -1,0 +1,23 @@
+# FT17H cardboard carrier-surround component builder.
+# Reuses active document and the motor builder's shared recess/relief parameters.
+import os, sys
+import FreeCAD as App
+_macro_dir = os.path.dirname(os.path.abspath(__file__))
+_package_root = os.path.join(_macro_dir, "python")
+if _package_root not in sys.path:
+    sys.path.insert(0, _package_root)
+from ft17h.components.carrier_surround import build
+_doc = App.ActiveDocument
+if _doc is None:
+    _doc = App.newDocument("FT17H_CarrierSurround")
+_handle = build(_doc)
+_doc.recompute()
+try:
+    import FreeCADGui as Gui
+    Gui.activeDocument().activeView().viewAxonometric()
+    Gui.activeDocument().activeView().fitAll()
+except Exception:
+    pass
+print("FT17H carrier-surround builder completed in document: %s" % _doc.Name)
+print("Output: annular surround with shared motor recess and lead-relief interface.")
+print("Dimensions and material thickness remain preliminary visual construction inputs.")

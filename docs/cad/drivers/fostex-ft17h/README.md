@@ -53,3 +53,9 @@ The three driver-to-horn screw positions are separate from the four Ø4.5 flange
 ## Validation status
 
 The assembly macro was syntax-checked outside FreeCAD. The current execution environment does not contain the FreeCAD Python module, so FreeCAD recompute, shape-validity, save/reopen and drawing-overlay results remain pending. Run the macro in FreeCAD 1.1.3 and record these outcomes separately.
+
+## Geometry and acoustic model direction
+
+The FT17H is the stock reference for three related but distinct objectives: reconstruct the stock unit and its component relationships; investigate bounded horn/phase-plug adaptations; and develop reusable modelling knowledge for a future compression-driver tweeter intended for coaxial integration with the Beta-12LTA. The future driver is a separate design projection, not a dimensional derivative of the FT17H.
+
+The model must describe acoustic relationships as well as dimensions. See the [driver model architecture](../../investigations/fostex-ft17h-reconstruction/DRIVER-MODEL-ARCHITECTURE.md) and [parameterised phase-plug acoustic model](freecad/python/ft17h/acoustics/phase_plug_model.py).
