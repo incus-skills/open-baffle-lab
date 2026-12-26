@@ -14,7 +14,7 @@ from ft17h.component_registry import COMPONENTS, validate_registry
 from ft17h.interfaces import INTERFACES, validate_interfaces
 from ft17h.parameters import ParameterSpec, validate_parameter, validate_parameters
 from ft17h.components.mounting_flange import COMPONENT_ID as FLANGE_BUILDER_ID, DEFAULT_PARAMETERS as FLANGE_DEFAULTS, _record as flange_parameter_record, _value as flange_parameter_value
-from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS, profile_radius_at_station
+from ft17h.components.phase_plug import COMPONENT_ID as PHASE_PLUG_BUILDER_ID, DEFAULT_PARAMETERS as PHASE_PLUG_DEFAULTS, profile_radius_at_station, progressive_bullet_stations
 from ft17h.components.aluminium_cover import COMPONENT_ID as COVER_BUILDER_ID, DEFAULT_PARAMETERS as COVER_DEFAULTS
 from ft17h.components.rear_housing import COMPONENT_ID as REAR_BUILDER_ID, DEFAULT_PARAMETERS as REAR_DEFAULTS
 from ft17h.components.front_case import COMPONENT_ID as FRONT_BUILDER_ID, DEFAULT_PARAMETERS as FRONT_DEFAULTS
