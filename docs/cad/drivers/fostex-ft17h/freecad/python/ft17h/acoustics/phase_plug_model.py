@@ -268,7 +268,8 @@ def registered_phase_plug_passage(horn_parameters, phase_plug_parameters,
 
 
 def resolve_model(horn_parameters, diaphragm_parameters=None,
-                  phase_plug_parameters=None, horn_profile=None):
+                  phase_plug_parameters=None, horn_profile=None,
+                  horn_radius_profile=None):
     """Resolve current interfaces and derived geometry without selecting acoustics.
 
     horn_profile may be a callable (mouth_radius, local_radius) -> axial
@@ -310,7 +311,8 @@ def resolve_model(horn_parameters, diaphragm_parameters=None,
     )
     if all(key in phase_plug_parameters for key in registration_keys):
         registered_profile = registered_phase_plug_passage(
-            horn_parameters, phase_plug_parameters
+            horn_parameters, phase_plug_parameters,
+            horn_radius_profile=horn_radius_profile,
         )
 
     return {
