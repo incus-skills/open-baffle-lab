@@ -76,10 +76,11 @@ class PhasePlugAcousticModelTests(unittest.TestCase):
             model.resolve_model(self.horn, self.dome, {"bullet_max_radius": 9.0})
 
     def test_alpha_power_law_matches_corrected_station_values(self):
-        expected = {0.3: 0.499, 0.5: 0.682, 0.7: 0.801, 1.0: 0.9, 2.0: 0.99}
-        for alpha, ratio in expected.items():
+        # Compare to the exact equation rather than rounded table entries.
+        # In particular, 1 - sqrt(0.1) = 0.683772..., not 0.682.
+        for alpha in (0.3, 0.5, 0.7, 1.0, 2.0):
             radius = model.phase_plug_power_profile(0.1, 0.0, 1.0, 1.0, alpha)
-            self.assertAlmostEqual(radius, ratio, places=3)
+            self.assertAlmostEqual(radius, 1.0 - 0.1 ** alpha, places=12)
         self.assertAlmostEqual(model.phase_plug_power_profile(0.0, 0.0, 1.0, 4.2, 0.5), 4.2)
         self.assertAlmostEqual(model.phase_plug_power_profile(1.0, 0.0, 1.0, 4.2, 0.5), 0.0)
 
