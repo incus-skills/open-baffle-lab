@@ -56,7 +56,7 @@ class AssemblyArchitectureTests(unittest.TestCase):
         self.assertEqual(PHASE_PLUG_BUILDER_ID, "phase_plug")
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["value"], 3)
         self.assertEqual(PHASE_PLUG_DEFAULTS["support_count"]["status"], "observed")
-        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "preliminary")
+        self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["status"], "scaffold_only")
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_barrel_height"]["value"], 4.0)
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_tip_length"]["value"], 3.0)
         self.assertEqual(PHASE_PLUG_DEFAULTS["bullet_length"]["value"], 7.0)
