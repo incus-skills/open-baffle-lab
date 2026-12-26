@@ -28,9 +28,12 @@ DEFAULT_PARAMETERS = {
                       "provenance": "Derived construction envelope from the unsupported 3.0 mm straight pointed taper plus 4.0 mm cylindrical barrel; not a stock dimension"},
     "bullet_max_radius": {"value": 4.2, "unit": "mm", "status": "scaffold_only",
                           "provenance": "Generic scaffold maximum radius; not a physical estimate or registered image measurement"},
-    "bullet_stations": {"value": ((0.0, 0.0), (4.2, 3.0), (4.2, 7.0)),
-                        "unit": "mm (radius, axial station)", "status": "unresolved_scaffold",
-                        "provenance": "Unsupported three-point construction meridian: straight taper from an artificial pointed axis apex to provisional 4.2 mm radius, then constant-radius barrel. It is not a stock profile extraction. `fostex_ft17h-ldsound.ru-9_002.jpg` now provides a high-contrast projected bullet silhouette and flange-hole registration landmarks; station values remain scaffold-only until perspective, recess depth and axial orientation are resolved."},
+    "bullet_alpha": {"value": 2.0, "unit": "dimensionless", "status": "provisional_model_choice",
+                     "provenance": "User-approved initial visual scaffold on 2026-12-26. Power-law nose profile parameter; not measured from the stock driver and not selected as acoustically optimal."},
+    "bullet_profile_samples": {"value": 32, "unit": "count", "status": "construction_parameter",
+                               "provenance": "Numerical meridian sampling density for the interpolated FreeCAD sketch edge."},
+    "bullet_stations": {"value": (), "unit": "mm (radius, axial station)", "status": "derived_from_candidate_profile",
+                        "provenance": "Generated from bullet_max_radius, bullet_tip_length and bullet_alpha; candidate visual scaffold only, not a stock profile extraction."},
     "support_count": {"value": 3, "unit": "count", "status": "observed",
                       "provenance": "Three supports visible in isolated phase-plug photograph"},
     "support_phase": {"value": 90.0, "unit": "deg", "status": "user_confirmed_geometric_registration",
@@ -70,8 +73,21 @@ def _value(parameters, key):
     return _record(parameters, key)["value"]
 
 
+def progressive_bullet_stations(max_radius, tip_length, alpha, sample_count=32):
+    """Sample a power-law nose from pointed tip to cylindrical barrel shoulder."""
+    radius, length, exponent = float(max_radius), float(tip_length), float(alpha)
+    count = int(sample_count)
+    if radius <= 0 or length <= 0 or exponent <= 0 or count < 4:
+        raise ValueError("Progressive bullet profile requires positive dimensions/exponent and at least four samples")
+    return tuple(
+        (radius * (1.0 - (1.0 - index / count) ** exponent),
+         length * index / count)
+        for index in range(count + 1)
+    )
+
+
 def profile_radius_at_station(stations, axial_station):
-    """Linearly interpolate the scaffold meridian radius at an axial station."""
+    """Linearly interpolate a sampled candidate meridian radius."""
     points = sorted((float(z), float(radius)) for radius, z in stations)
     z = float(axial_station)
     if not points or z < points[0][0] or z > points[-1][0]:
@@ -138,8 +154,12 @@ def build(doc, parameters=None, context=None):
     bullet_tip_length = float(_value(parameters, "bullet_tip_length"))
     bullet_barrel_height = float(_value(parameters, "bullet_barrel_height"))
     bullet_max_radius = float(_value(parameters, "bullet_max_radius"))
-    bullet_stations = tuple(tuple(float(v) for v in pair)
-                            for pair in _value(parameters, "bullet_stations"))
+    bullet_alpha = float(_value(parameters, "bullet_alpha"))
+    bullet_profile_samples = int(_value(parameters, "bullet_profile_samples"))
+    bullet_stations = progressive_bullet_stations(
+        bullet_max_radius, bullet_tip_length, bullet_alpha,
+        bullet_profile_samples,
+    )
     support_count = int(_value(parameters, "support_count"))
     support_phase = float(_value(parameters, "support_phase"))
     r_in = float(_value(parameters, "support_inner_radius"))
@@ -184,23 +204,25 @@ def build(doc, parameters=None, context=None):
             parent.addObject(body)
         _clear_body(doc, body)
 
-    # Bullet: current unsupported scaffold only. The straight pointed taper is
-    # retained temporarily to preserve a buildable envelope; it is not claimed
-    # to represent the stock meridian. Replace only after profile evidence is
-    # registered; preserve the support-engagement barrel and interfaces.
+    # Bullet: sampled power-law candidate nose, interpolated as one meridian
+    # edge and revolved into the existing cylindrical support-engagement barrel.
+    # Alpha=2 is a user-approved visual scaffold, not stock-profile metrology
+    # or an acoustically optimised choice.
     bullet_sketch = bullet.newObject("Sketcher::SketchObject", "BulletProfile")
-    bullet_sketch.Label = "Bullet meridian — unsupported scaffold only (not stock profile)"
+    bullet_sketch.Label = "Bullet meridian — progressive alpha=%.3g candidate (not stock profile)" % bullet_alpha
     bullet_sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    # The first segment is a true straight cone meridian ending at the
-    # centreline apex; the remaining edges close the cylindrical barrel.
-    nose_apex = App.Vector(bullet_stations[0][0], bullet_stations[0][1], 0)
-    taper_end = App.Vector(bullet_stations[-2][0], bullet_stations[-2][1], 0)
+    nose_points = [App.Vector(radius, station, 0) for radius, station in bullet_stations]
+    nose_curve = Part.BSplineCurve()
+    nose_curve.interpolate(nose_points)
+    bullet_sketch.addGeometry(nose_curve.toShape(), False)
+    shoulder = App.Vector(bullet_max_radius, bullet_tip_length, 0)
     rear_outer = App.Vector(bullet_max_radius, bullet_length, 0)
     rear_axis = App.Vector(0, bullet_length, 0)
-    for start, end in ((nose_apex, taper_end), (taper_end, rear_outer),
-                       (rear_outer, rear_axis), (rear_axis, nose_apex)):
+    tip_axis = App.Vector(0, 0, 0)
+    for start, end in ((shoulder, rear_outer), (rear_outer, rear_axis),
+                       (rear_axis, tip_axis)):
         bullet_sketch.addGeometry(Part.LineSegment(start, end), False)
     doc.recompute()
     bullet_revolution = bullet.newObject("PartDesign::Revolution", "BulletRevolution")
@@ -309,7 +331,7 @@ def build(doc, parameters=None, context=None):
             _set_string_property(obj, prefix + "_Provenance", record.get("provenance", ""))
 
     _set_string_property(bullet, "ModelBoundary",
-                         "Separate bullet approximation; profile stations are scaffold values")
+                         "Progressive power-law nose with user-approved alpha=%.3g visual scaffold; not a measured stock meridian or acoustically optimised profile" % bullet_alpha)
     _set_string_property(supports, "ModelBoundary",
                          "Separate compound of %d radial support solids; positioned to overlap the bullet wider section and carrier annulus" % support_count)
     _set_string_property(carrier, "ModelBoundary",
