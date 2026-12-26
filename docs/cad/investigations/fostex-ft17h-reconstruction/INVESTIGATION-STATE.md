@@ -257,3 +257,10 @@ Following merge of PR #61, the next modelling step is a reference-only axial ske
 The sketch is construction geometry only. A straight segment between the Ø65 radial station and the provisional horn-rim station is a display interpolation, not an assertion of a straight-sided horn. The macro creates no solid, shell, internal passage, wall thickness, diaphragm clearance or tractrix geometry. It does not change the 49.5 mm drawing-stated axial relation.
 
 The macro and [component record](../../drivers/fostex-ft17h/front-case-profile-scaffold.md) are authored on branch `investigation/ft17h-front-case-profile-scaffold`. FreeCAD 1.1.3 execution, sketch inspection, save/reopen persistence and drawing-overlay comparison remain pending. See the [2026-12-11 continuation trace](continuation/2026-12-11-front-case-profile-scaffold.md).
+
+
+### Current working position — 2026-12-26: registered alpha phase-plug passage model
+
+The analytical phase-plug model now exposes the candidate power-law meridian r_P=r_PT(1-u^alpha), with u measured base-to-tip and explicit base/tip axial positions relative to the horn-throat datum. The stock tractrix is retained and numerically inverted to obtain horn radius at each registered station. The model reports radial clearance and ideal annular area; optional first-order three-arm subtraction is enabled only when normal-plane arm width/height are supplied, and declared carrier/ring intersection zones invalidate that simplified correction. Alpha, axial registration and arm dimensions remain unselected/unresolved. No directivity rule or acoustically optimal alpha is asserted.
+
+Pure-Python tests have been authored for the corrected alpha equation, endpoint/reversed-axis behaviour, tractrix inversion, registered area coupling, arm correction/invalid zones and geometric rejection. GitHub returned no workflow run for the test commit; these tests are not yet executed. No FreeCAD builder or production bullet geometry changed. The prior optional diaphragm-spline BRep failure/diagnostic remains a separate unvalidated issue. See [the 2026-12-26 continuation](continuation/2026-12-26-registered-alpha-phase-plug-passage-model.md).
