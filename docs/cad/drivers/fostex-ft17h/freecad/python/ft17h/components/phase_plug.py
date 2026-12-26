@@ -217,7 +217,7 @@ def build(doc, parameters=None, context=None):
     nose_points = [App.Vector(radius, station, 0) for radius, station in nose_stations]
     nose_curve = Part.BSplineCurve()
     nose_curve.interpolate(nose_points)
-    bullet_sketch.addGeometry(nose_curve.toShape(), False)
+    bullet_sketch.addGeometry(nose_curve, False)
     shoulder = App.Vector(bullet_max_radius, bullet_tip_length, 0)
     rear_outer = App.Vector(bullet_max_radius, bullet_length, 0)
     rear_axis = App.Vector(0, bullet_length, 0)
@@ -302,6 +302,25 @@ def build(doc, parameters=None, context=None):
     if "Refine" in unified.PropertiesList:
         unified.Refine = True
     doc.recompute()
+    # Do not hide the editable sources unless the presentation result is a
+    # valid, non-empty solid. A failed PartDesign profile/revolution or fuse
+    # must fail loudly rather than leave a tree entry with no visible shape.
+    for source_name, source in (
+        ("bullet", bullet), ("supports", supports), ("carrier", carrier),
+    ):
+        shape = source.Shape
+        if shape.isNull() or not shape.isValid() or not shape.Solids:
+            raise RuntimeError(
+                "Phase-plug %s source BRep is null, invalid, or has no solids; "
+                "construction sources have been left visible for diagnosis" % source_name
+            )
+    unified_shape = unified.Shape
+    if (unified_shape.isNull() or not unified_shape.isValid() or
+            len(unified_shape.Solids) != 1):
+        raise RuntimeError(
+            "Phase-plug unified BRep must be one valid connected solid; "
+            "construction sources have been left visible for diagnosis"
+        )
     for source in (bullet, supports, carrier):
         source.Visibility = False
     unified.Visibility = True
