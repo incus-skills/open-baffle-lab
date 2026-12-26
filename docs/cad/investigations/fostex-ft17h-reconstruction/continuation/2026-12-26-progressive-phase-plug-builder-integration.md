@@ -27,3 +27,15 @@ The previous analytical passage model remains separate: its tractrix registratio
 ## Next action
 
 Run the pure-Python suite and pinned Debian Testing / FreeCAD 1.1.3+dfsg-3 workflow on the exact current branch head. Inspect the phase-plug BRep and complete assembly smoke results. If the interpolated edge is rejected by the FreeCAD sketch/revolution kernel, correct the curve construction while retaining the profile equation and tests; do not fall back silently to a straight cone. Then ask the user to reload the macro in a fresh FreeCAD session and inspect the visible bullet shape.
+
+## Follow-up — visible bullet regression reported
+
+The user reported that the tree lists `Phase plug — bullet (provisional)` but the bullet is not visible. Inspection of the current builder showed that source objects are intentionally hidden after the `Part::MultiFuse` presentation object is made visible. However, the builder did not verify that the revolved bullet and the unified fuse were valid, non-empty solids before hiding those sources.
+
+A likely API mismatch was also present in the new spline path: the interpolated `Part.BSplineCurve` was converted to a topological Edge with `toShape()` before being passed to `Sketcher::SketchObject.addGeometry`. That method should receive the curve geometry, not a TopoShape edge. The builder now passes the `BSplineCurve` directly.
+
+Added explicit post-recompute guards for the bullet, supports, carrier and unified result. Construction sources are hidden only after all three source BReps are non-null, valid solids and the unified result is one valid solid. If construction/fusion fails, the builder raises a descriptive error and leaves source geometry visible for diagnosis instead of silently presenting an empty tree entry.
+
+The axial placement relationship was traced through `front_acoustic_stack.py`: bullet, supports and carrier are separate component-local solids with intentionally different assembly placements. Their global intervals are designed to overlap at the rear barrel/support/carrier joint; the local Z ranges alone must not be interpreted without those placements. No placement change was made.
+
+This is a source-level correction only. No FreeCAD/Neko runtime is available here, so the actual sketch insertion, revolution, fuse and visibility state still require an exact-head FreeCAD run. If the next run raises one of the new guards, retain the diagnostic sources and inspect the reported BReps rather than hiding or substituting geometry.
