@@ -1,7 +1,7 @@
 # FT17H CAD reconstruction — investigation state
 
 _Status: modular component builders and the complete FT17H assembly are implemented. The latest optional station-defined diaphragm-meridian BRep smoke failed under pinned Debian Testing / FreeCAD 1.1.3+dfsg-3; diagnostic instrumentation has been added but is not yet revalidated. Drawing/physical conformance and local interactive GUI inspection remain separate open gates._  
-_Last reconciled with repository: 2026-12-25_
+_Last reconciled with repository: 2026-12-26_
 
 ## Objective
 
@@ -15,7 +15,7 @@ This is a scoped investigation within the wider Open Baffle Lab project. It does
 
 ## Current working position
 
-### Current working position — 2026-12-25
+### Current working position — 2026-12-26
 
 PR #64 remains open/draft on `investigation/ft17h-modular-assembly`, stacked on PR #62. No merge or rebase has been performed. Root `PROJECT-STATE.md` and `PROGRESS.md` remain shared integration records and have intentionally not been changed on this unintegrated branch.
 
@@ -31,7 +31,7 @@ The component builders remain the source of geometry; generated FCStd documents 
 
 #### Phase-plug bullet and image evidence
 
-The current bullet is still an explicitly provisional revolved scaffold: 3.0 mm tip transition, 4.0 mm cylindrical barrel, 7.0 mm total length and 4.2 mm maximum radius. The three radial supports and annular carrier remain separate source components; the support datum is +Y / 12 o'clock. No phase-plug geometry or parameter changed in the 2026-12-25 image analysis.
+The FreeCAD phase-plug builder now constructs its visible bullet from the progressive power-law meridian rather than the former straight cone. The user approved alpha=2 as an initial visual scaffold on 2026-12-26; it is explicitly a provisional model choice, not a measured stock profile or acoustically optimal value. The 3.0 mm nose transition, 4.0 mm cylindrical barrel, 7.0 mm total length and 4.2 mm maximum radius remain scaffold dimensions. The builder samples the nose into an interpolated BSpline meridian and revolves it with the existing barrel; the three radial supports, carrier, +Y support datum and assembly placements are retained. Exact-head FreeCAD BRep/assembly validation and local GUI inspection are pending.
 
 The 2026-12-20 installed photograph now has a first projective registration using the four drawing-defined Ø76 PCD flange-hole centres. A second oblique Library image provides a separate qualitative projection of the nose and broader barrel region. Neither image provides camera/depth calibration or confirmed cross-view correspondences, so neither supports a metric axial meridian, tip curvature or barrel length. The next evidence gate is a near-side-on view with a scale/known dimension or a physical measurement; do not infer a 3D profile from the flange-plane-equivalent traces.
 
@@ -271,3 +271,8 @@ Pure-Python tests have been authored for the corrected alpha equation, endpoint/
 PR validation run 51871318215 executed the pure-Python suite on Debian Testing / FreeCAD 1.1.3+dfsg-3: 98 passed, 1 failed, 6 subtests passed. The only failure was a stale architecture-test expectation for phase_plug bullet_length status ("preliminary"); the builder correctly records the derived, unsupported construction envelope as "scaffold_only". The alpha meridian and registered passage tests passed. The downstream BRep and assembly steps were skipped because the test step failed.
 
 The stale assertion was corrected in commit 58d575a073af37520b5862f9112b0353f4404861. The continuation trace records the diagnosis. No workflow run has yet been observed for the corrected head 2c268aa608e798e90d43e58f06fde9de76fa5bb8; validation is pending. Do not treat the original run as validating the corrected head.
+
+
+### Phase-plug visible-builder integration — 2026-12-26
+
+The user reported that the pulled macro still displayed a completely conical nose. Source inspection found the cause: the analytical alpha-family passage model was not connected to the production component builder, which still revolved its old straight axis-to-shoulder segment. With the user's explicit approval, the builder now generates a sampled alpha=2 power-law nose, interpolates it as a BSpline meridian edge, and revolves it with the unchanged full-radius barrel. Alpha is tagged `provisional_model_choice`; it is not stock-profile metrology or an acoustic optimum. The 32-point sampling density is a construction parameter. The established support-contact station remains on the cylindrical barrel. The source-level architecture test now checks the progressive profile and preserved support contact. No FreeCAD execution, BRep validation or local GUI inspection has yet occurred. See [the 2026-12-26 progressive builder integration trace](continuation/2026-12-26-progressive-phase-plug-builder-integration.md).
