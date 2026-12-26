@@ -156,10 +156,11 @@ def build(doc, parameters=None, context=None):
     bullet_max_radius = float(_value(parameters, "bullet_max_radius"))
     bullet_alpha = float(_value(parameters, "bullet_alpha"))
     bullet_profile_samples = int(_value(parameters, "bullet_profile_samples"))
-    bullet_stations = progressive_bullet_stations(
+    nose_stations = progressive_bullet_stations(
         bullet_max_radius, bullet_tip_length, bullet_alpha,
         bullet_profile_samples,
     )
+    bullet_stations = nose_stations + ((bullet_max_radius, bullet_length),)
     support_count = int(_value(parameters, "support_count"))
     support_phase = float(_value(parameters, "support_phase"))
     r_in = float(_value(parameters, "support_inner_radius"))
@@ -177,11 +178,11 @@ def build(doc, parameters=None, context=None):
     if abs(bullet_length - bullet_tip_length - bullet_barrel_height) > 1e-7:
         raise ValueError("Bullet length must equal tip transition plus cylindrical barrel height")
     if (abs(bullet_stations[0][1]) > 1e-7 or
-            abs(bullet_stations[-1][1] - bullet_length) > 1e-7 or
-            abs(bullet_stations[-2][1] - bullet_tip_length) > 1e-7 or
-            abs(bullet_stations[-2][0] - bullet_max_radius) > 1e-7 or
-            abs(bullet_stations[-1][0] - bullet_max_radius) > 1e-7):
-        raise ValueError("Bullet stations must end the tip transition at full radius and retain a full-radius barrel")
+            abs(bullet_stations[0][0]) > 1e-7 or
+            abs(nose_stations[-1][1] - bullet_tip_length) > 1e-7 or
+            abs(nose_stations[-1][0] - bullet_max_radius) > 1e-7 or
+            abs(bullet_stations[-1][1] - bullet_length) > 1e-7):
+        raise ValueError("Progressive nose must run from the axis to full radius before the full-radius barrel")
     if support_count < 1 or r_in <= 0 or r_out <= r_in:
         raise ValueError("Invalid phase-plug support pattern")
     if min(support_width, support_thickness, support_carrier_overlap, carrier_height) <= 0:
@@ -213,7 +214,7 @@ def build(doc, parameters=None, context=None):
     bullet_sketch.Placement = App.Placement(
         App.Vector(0, 0, 0), App.Rotation(App.Vector(1, 0, 0), 90)
     )
-    nose_points = [App.Vector(radius, station, 0) for radius, station in bullet_stations]
+    nose_points = [App.Vector(radius, station, 0) for radius, station in nose_stations]
     nose_curve = Part.BSplineCurve()
     nose_curve.interpolate(nose_points)
     bullet_sketch.addGeometry(nose_curve.toShape(), False)
