@@ -66,3 +66,16 @@ The repository-mandated Skillselion skill skill:github/awesome-copilot#freecad-s
 ## Next bounded action
 
 Run python -m unittest discover -s docs/cad/drivers/fostex-ft17h/freecad/tests -p 'test_phase_plug_acoustic_model.py' in the repository environment and inspect failures. Then run the pinned Debian Testing / FreeCAD 1.1.3+dfsg-3 workflow on the resulting exact head, separately checking whether the existing diaphragm-spline BRep diagnostic now reports actionable topology information. Do not change the production bullet geometry or select alpha until candidate sweeps and a defined acoustic evaluation are available.
+
+
+## Follow-up CI result — PR validation run 51871318215
+
+The user supplied the completed PR workflow job:
+https://github.com/incus-skills/open-baffle-lab/actions/runs/51871318215/job/160368978390
+
+Environment was confirmed as Debian Testing with FreeCAD 1.1.3+dfsg-3 and Python 3.14.11. The pure-Python suite reported 98 passed, 1 failed and 6 subtests passed. The sole failure was an outdated assertion in test_assembly_architecture.py: it expected phase_plug.DEFAULT_PARAMETERS["bullet_length"]["status"] == "preliminary", while the authoritative builder record now labels the derived, unsupported 7 mm construction envelope "scaffold_only". This is a test expectation drift, not a phase-plug model failure. The new alpha meridian, registered tractrix passage and arm-zone tests were among the passing tests.
+
+All subsequent FreeCAD BRep/assembly steps were skipped by the workflow's fail-fast dependency. Consequently this run provides no BRep or full assembly validation.
+
+Corrected the test expectation to "scaffold_only" in commit 58d575a073af37520b5862f9112b0353f4404861. The builder metadata was not weakened or relabelled: "scaffold_only" is the appropriate provenance status for a derived envelope of unsupported geometry. Validation of the correction is pending a fresh workflow run on the exact new head.
+
