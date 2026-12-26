@@ -325,6 +325,8 @@ def build(doc, parameters=None, context=None):
                              "Topology observed; numeric profile and fit dimensions are preliminary")
         for key in DEFAULT_PARAMETERS:
             record = _record(parameters, key)
+            if key == "bullet_stations":
+                record["value"] = bullet_stations
             prefix = "Parameter_" + key
             _set_string_property(obj, prefix + "_Value", record.get("value"))
             _set_string_property(obj, prefix + "_Unit", record.get("unit", ""))
@@ -349,7 +351,10 @@ def build(doc, parameters=None, context=None):
             "carrier_annulus": carrier_sketch,
         },
         "local_placement_policy": "Builder creates component-local geometry; assembly supplies placements",
-        "parameters": {key: _value(parameters, key) for key in DEFAULT_PARAMETERS},
+        "parameters": {
+            key: (bullet_stations if key == "bullet_stations" else _value(parameters, key))
+            for key in DEFAULT_PARAMETERS
+        },
         "interface_checks": {
             "bullet_contact_station": support_contact_station,
             "bullet_radius_at_contact": contact_radius,
