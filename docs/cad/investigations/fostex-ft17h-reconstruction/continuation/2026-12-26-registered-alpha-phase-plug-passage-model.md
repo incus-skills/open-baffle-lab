@@ -57,6 +57,7 @@ The source and test files were committed through GitHub Contents API:
 - model commit: af1dd9fde8235af0e67e087b065f96b31992c5e8
 - test commit: b873bab8043608a3a925b6b13e6e825664543a79
 - exact-alpha test correction: ac1d04af0d5a856053efa5d052b2e3e9a5bcb71d
+- replaceable station-radius callback exposed through resolve_model(): e466fa6205b6663caf987ad9475850eb12ba2a6d
 
 The GitHub workflow-run lookup for the test commit returned no push-triggered runs. The tests have therefore been authored but not executed in this session. No local checkout/runtime was available for Python test execution. No FreeCAD or Neko MCP runtime was available for interactive inspection. The existing December 25 optional diaphragm-spline BRep failure and unvalidated diagnostic commit remain separate and unresolved; this analytical increment does not repair or validate them.
 
